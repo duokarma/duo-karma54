@@ -2,8 +2,9 @@ import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useMotionValue, useSpring, useMotionTemplate, motion } from 'framer-motion';
 import { Nav } from '@/components/landing/Nav';
 import { Hero } from '@/components/landing/Hero';
+import { WhatWeBuild } from '@/components/landing/WhatWeBuild';
+import { MagazineSection } from '@/components/landing/MagazineSection';
 import { COLORS } from '@/components/landing/ui/theme';
-import { BottomDock } from '@/components/landing/BottomDock';
 
 const IntroReveal3D = React.lazy(() =>
   import('@/components/landing/IntroReveal3D').then((m) => ({ default: m.IntroReveal3D }))
@@ -45,10 +46,8 @@ const Cursor = !isTouchDevice
     )
   : null;
 
-// Lazy load below-the-fold components — each in its own Suspense boundary
+// Lazy load below-the-fold sections (WhatWeBuild & MagazineSection stay eager so #work / #folio nav targets are immediate)
 const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
-const WhatWeBuild = React.lazy(() => import('@/components/landing/WhatWeBuild').then((m) => ({ default: m.WhatWeBuild })));
-const MagazineSection = React.lazy(() => import('@/components/landing/MagazineSection').then((m) => ({ default: m.MagazineSection })));
 const Services = React.lazy(() => import('@/components/landing/Services').then((m) => ({ default: m.Services })));
 const PraiseMarquee = React.lazy(() => import('@/components/landing/PraiseMarquee').then((m) => ({ default: m.PraiseMarquee })));
 const GlobalPresence = React.lazy(() => import('@/components/landing/GlobalPresence').then((m) => ({ default: m.GlobalPresence })));
@@ -217,7 +216,6 @@ export function LandingPage() {
       )}
 
       <Nav />
-      <BottomDock />
 
       {showIntro && (
         <IntroErrorBoundary onError={handleIntroComplete}>
@@ -252,12 +250,8 @@ export function LandingPage() {
       <Suspense fallback={<SectionSkeleton height={300} />}>
         <About />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton height={400} />}>
-        <WhatWeBuild />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton height={600} />}>
-        <MagazineSection />
-      </Suspense>
+      <WhatWeBuild />
+      <MagazineSection />
       <Suspense fallback={<SectionSkeleton height={400} />}>
         <Services />
       </Suspense>

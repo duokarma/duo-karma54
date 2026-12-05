@@ -26,6 +26,7 @@ export const Hero = React.memo(function Hero() {
         <video
           ref={videoRef}
           src="/homepage.mp4"
+          preload="metadata"
           autoPlay
           loop
           muted
@@ -56,7 +57,7 @@ export const Hero = React.memo(function Hero() {
       </div>
 
       {/* Layer 2: Restrained Left-Aligned Editorial Composition */}
-      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-6 sm:px-10 md:px-14 pt-28 pb-28 sm:pt-36 sm:pb-24">
+      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-6 sm:px-10 md:px-14 pt-32 pb-24 sm:pt-36 sm:pb-24">
         <div className="max-w-[610px]">
           {/* Editorial Eyebrow with Hairline Rule */}
           <div className="flex items-center gap-3 mb-6">

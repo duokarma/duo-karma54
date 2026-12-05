@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer, ContactShadows } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface IntroReveal3DProps {
@@ -48,7 +48,7 @@ function createBrushedBronzeMaps(): {
   roughnessMap: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture;
 } {
-  const size = 1024;
+  const size = 512;
 
   const roughCanvas = document.createElement('canvas');
   roughCanvas.width = size;
@@ -79,23 +79,23 @@ function createBrushedBronzeMaps(): {
   rCtx.rotate(-0.42);
   bCtx.rotate(-0.42);
 
-  for (let i = 0; i < 4200; i++) {
+  for (let i = 0; i < 1400; i++) {
     const x = (rand() - 0.5) * size * 1.5;
     const y = (rand() - 0.5) * size * 1.5;
-    const len = 80 + rand() * 340;
+    const len = 40 + rand() * 170;
     const alpha = 0.035 + rand() * 0.08;
     const vR = Math.round(58 + rand() * 42);
     const vB = Math.round(102 + rand() * 52);
 
     rCtx.strokeStyle = `rgba(${vR}, ${vR}, ${vR}, ${alpha})`;
-    rCtx.lineWidth = 0.6 + rand() * 1.0;
+    rCtx.lineWidth = 0.6 + rand() * 0.9;
     rCtx.beginPath();
     rCtx.moveTo(x - len * 0.5, y);
     rCtx.lineTo(x + len * 0.5, y);
     rCtx.stroke();
 
     bCtx.strokeStyle = `rgba(${vB}, ${vB}, ${vB}, ${alpha * 0.85})`;
-    bCtx.lineWidth = 0.5 + rand() * 0.85;
+    bCtx.lineWidth = 0.5 + rand() * 0.8;
     bCtx.beginPath();
     bCtx.moveTo(x - len * 0.5, y);
     bCtx.lineTo(x + len * 0.5, y);
@@ -106,7 +106,7 @@ function createBrushedBronzeMaps(): {
 
   const cx = size * 0.58;
   const cy = size * 0.52;
-  for (let i = 0; i < 600; i++) {
+  for (let i = 0; i < 180; i++) {
     const radius = 20 + rand() * (size * 0.85);
     const startA = rand() * Math.PI * 2;
     const span = 0.25 + rand() * 1.1;
@@ -136,19 +136,17 @@ function createBrushedBronzeMaps(): {
 }
 
 /**
- * Exact 3D geometry reconstructed from D:\duo-karma54\public\duokarma-emblem.png:
- * - Component 1 (Left "D"): ONLY the complete outer D frame (vertical spine + upper arch + lower arch). Zero diagonal K strokes.
- * - Component 2 (Right "K"): ALL K strokes — vertical stem connector, both center diagonals, upper hood/arm, and lower cradle/arm.
+ * Exact 3D geometry of the two interwoven geometric ribbon forms reconstructed
+ * directly from D:\duo-karma54\public\duokarma-emblem.png:
+ * - Ribbon A (Left): Left structural arch + upper/lower curves & cross-bars (`dShape`).
+ * - Ribbon B (Right): Interweaving curved right ribbon (`kUpperShape` + `kLowerShape`).
  */
 function buildMonogramShapes(): {
   dShape: THREE.Shape;
-  kStemShape: THREE.Shape;
-  kDiagUpperShape: THREE.Shape;
-  kDiagLowerShape: THREE.Shape;
   kUpperShape: THREE.Shape;
   kLowerShape: THREE.Shape;
 } {
-  // ── Component 1: Left D ONLY (Zero diagonal K strokes) ──
+  // ── Ribbon A: Left Geometric Arch & Cross-Arms ──
   const d = new THREE.Shape();
   const cxD = wx(210);
   const cy0 = wy(272);
@@ -161,6 +159,16 @@ function buildMonogramShapes(): {
   d.lineTo(cxD + rIn * Math.cos(degToRad(0.5)), cy0 + rIn * Math.sin(degToRad(0.5)));
   d.absarc(cxD, cy0, rIn, degToRad(0.5), degToRad(90), false);
   d.lineTo(wx(134), wy(160));
+  d.lineTo(wx(134), wy(172));
+  d.lineTo(wx(168), wy(172));
+  d.lineTo(wx(220), wy(234));
+  d.lineTo(wx(192), wy(258));
+  d.lineTo(wx(134), wy(189));
+  d.lineTo(wx(134), wy(349));
+  d.lineTo(wx(266), wy(193));
+  d.lineTo(wx(294), wy(217));
+  d.lineTo(wx(164), wy(372));
+  d.lineTo(wx(134), wy(372));
   d.lineTo(wx(134), wy(384));
   d.lineTo(cxD, wy(384));
   d.absarc(cxD, cy0, rIn, degToRad(-90), degToRad(-49.0), false);
@@ -169,33 +177,7 @@ function buildMonogramShapes(): {
   d.lineTo(wx(94), wy(424));
   d.closePath();
 
-  // ── Component 2A: K vertical connecting stem (tucks strictly behind D's vertical bar at final interlock) ──
-  const kStem = new THREE.Shape();
-  kStem.moveTo(wx(98), wy(172));
-  kStem.lineTo(wx(134), wy(172));
-  kStem.lineTo(wx(134), wy(372));
-  kStem.lineTo(wx(98), wy(372));
-  kStem.closePath();
-
-  // ── Component 2B: K center-left descending diagonal (\) ──
-  const kDiagUpper = new THREE.Shape();
-  kDiagUpper.moveTo(wx(133), wy(172));
-  kDiagUpper.lineTo(wx(168), wy(172));
-  kDiagUpper.lineTo(wx(220), wy(234));
-  kDiagUpper.lineTo(wx(192), wy(258));
-  kDiagUpper.lineTo(wx(133), wy(188));
-  kDiagUpper.closePath();
-
-  // ── Component 2C: K center-left ascending diagonal (/) ──
-  const kDiagLower = new THREE.Shape();
-  kDiagLower.moveTo(wx(133), wy(350));
-  kDiagLower.lineTo(wx(266), wy(193));
-  kDiagLower.lineTo(wx(294), wy(217));
-  kDiagLower.lineTo(wx(164), wy(372));
-  kDiagLower.lineTo(wx(133), wy(372));
-  kDiagLower.closePath();
-
-  // ── Component 2D: Right K Upper Hood & Arm ──
+  // ── Ribbon B (Upper Weave): Passes behind Ribbon A upper arch ──
   const kUpper = new THREE.Shape();
   const cxK = wx(396);
   kUpper.moveTo(wx(453), wy(120));
@@ -212,7 +194,7 @@ function buildMonogramShapes(): {
   kUpper.quadraticCurveTo(wx(453), wy(200), wx(453), wy(152));
   kUpper.closePath();
 
-  // ── Component 2E: Right K Lower Cradle Arm ──
+  // ── Ribbon B (Lower Weave): Sweeps in front of Ribbon A lower arch & Ribbon B upper arm ──
   const kLower = new THREE.Shape();
   kLower.moveTo(wx(258), wy(280));
   kLower.lineTo(wx(230), wy(304));
@@ -228,9 +210,6 @@ function buildMonogramShapes(): {
 
   return {
     dShape: d,
-    kStemShape: kStem,
-    kDiagUpperShape: kDiagUpper,
-    kDiagLowerShape: kDiagLower,
     kUpperShape: kUpper,
     kLowerShape: kLower,
   };
@@ -240,24 +219,22 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
   const rootGroupRef = useRef<THREE.Group>(null);
   const dRef = useRef<THREE.Mesh>(null);
   const kGroupRef = useRef<THREE.Group>(null);
-  const kStemRef = useRef<THREE.Mesh>(null);
-  const kDiagUpperRef = useRef<THREE.Mesh>(null);
-  const kDiagLowerRef = useRef<THREE.Mesh>(null);
   const kUpperRef = useRef<THREE.Mesh>(null);
   const kLowerRef = useRef<THREE.Mesh>(null);
   const sweepLightRef = useRef<THREE.PointLight>(null);
   const startTimeRef = useRef<number | null>(null);
   const readySignaledRef = useRef(false);
 
-  const { dGeo, kStemGeo, kDiagUpperGeo, kDiagLowerGeo, kUpperGeo, kLowerGeo, material } = useMemo(() => {
-    const {
-      dShape,
-      kStemShape,
-      kDiagUpperShape,
-      kDiagLowerShape,
-      kUpperShape,
-      kLowerShape,
-    } = buildMonogramShapes();
+  const validateMode = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('validate')
+        : null,
+    []
+  );
+
+  const { dGeo, kUpperGeo, kLowerGeo, material } = useMemo(() => {
+    const { dShape, kUpperShape, kLowerShape } = buildMonogramShapes();
 
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
       depth: 0.145,
@@ -265,40 +242,20 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       bevelThickness: 0.026,
       bevelSize: 0.015,
       bevelOffset: 0,
-      bevelSegments: 8,
-      curveSegments: 52,
-    };
-
-    // Slightly slimmer stem depth so it sits seamlessly flush behind D's vertical bar without Z-fighting
-    const stemExtrudeSettings: THREE.ExtrudeGeometryOptions = {
-      depth: 0.06,
-      bevelEnabled: true,
-      bevelThickness: 0.012,
-      bevelSize: 0.008,
-      bevelOffset: 0,
       bevelSegments: 4,
-      curveSegments: 16,
+      curveSegments: 32,
     };
 
     const gD = new THREE.ExtrudeGeometry(dShape, extrudeSettings);
-    const gKS = new THREE.ExtrudeGeometry(kStemShape, stemExtrudeSettings);
-    const gKDU = new THREE.ExtrudeGeometry(kDiagUpperShape, extrudeSettings);
-    const gKDL = new THREE.ExtrudeGeometry(kDiagLowerShape, extrudeSettings);
     const gKU = new THREE.ExtrudeGeometry(kUpperShape, extrudeSettings);
     const gKL = new THREE.ExtrudeGeometry(kLowerShape, extrudeSettings);
 
     const zShift = -(extrudeSettings.depth! / 2);
     gD.translate(0, 0, zShift);
-    gKS.translate(0, 0, -(stemExtrudeSettings.depth! / 2));
-    gKDU.translate(0, 0, zShift);
-    gKDL.translate(0, 0, zShift);
     gKU.translate(0, 0, zShift);
     gKL.translate(0, 0, zShift);
 
     gD.computeVertexNormals();
-    gKS.computeVertexNormals();
-    gKDU.computeVertexNormals();
-    gKDL.computeVertexNormals();
     gKU.computeVertexNormals();
     gKL.computeVertexNormals();
 
@@ -320,9 +277,6 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
     return {
       dGeo: gD,
-      kStemGeo: gKS,
-      kDiagUpperGeo: gKDU,
-      kDiagLowerGeo: gKDL,
       kUpperGeo: gKU,
       kLowerGeo: gKL,
       material: mat,
@@ -332,16 +286,13 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     return () => {
       dGeo.dispose();
-      kStemGeo.dispose();
-      kDiagUpperGeo.dispose();
-      kDiagLowerGeo.dispose();
       kUpperGeo.dispose();
       kLowerGeo.dispose();
       material.roughnessMap?.dispose();
       material.bumpMap?.dispose();
       material.dispose();
     };
-  }, [dGeo, kStemGeo, kDiagUpperGeo, kDiagLowerGeo, kUpperGeo, kLowerGeo, material]);
+  }, [dGeo, kUpperGeo, kLowerGeo, material]);
 
   useFrame((state) => {
     if (!readySignaledRef.current) {
@@ -355,52 +306,57 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
     const elapsed = state.clock.getElapsedTime() - startTimeRef.current;
 
-    // ── Keyframe 1: Component 1 (D ONLY) begins far left ──
-    const pD = easeInOutQuart(rangeProgress(elapsed, 0.35, 2.2));
+    // ── Keyframe 1: Ribbon A (Left) starts cleanly separated on the left ──
+    const pD =
+      validateMode === 'assembled'
+        ? 1
+        : validateMode === 'ribbonA'
+          ? 0
+          : easeInOutQuart(rangeProgress(elapsed, 0.28, 2.15));
     if (dRef.current) {
+      dRef.current.visible = validateMode !== 'ribbonB';
       dRef.current.position.set(
-        THREE.MathUtils.lerp(-1.55, 0, pD),
+        validateMode === 'ribbonA' ? 0.35 : THREE.MathUtils.lerp(-1.58, 0, pD),
         0,
         0
       );
       dRef.current.rotation.set(
-        THREE.MathUtils.lerp(0.03, 0, pD),
-        THREE.MathUtils.lerp(0.12, 0, pD),
+        validateMode ? 0 : THREE.MathUtils.lerp(0.03, 0, pD),
+        validateMode ? 0 : THREE.MathUtils.lerp(0.14, 0, pD),
         0
       );
     }
 
-    // ── Keyframe 2: Component 2 (Complete K Group) begins far right, glides & weaves cleanly into D ──
-    const pK = easeInOutQuart(rangeProgress(elapsed, 0.35, 2.25));
+    // ── Keyframe 2: Ribbon B (Right) starts cleanly separated on the right, weaves into Ribbon A ──
+    const pK =
+      validateMode === 'assembled'
+        ? 1
+        : validateMode === 'ribbonB'
+          ? 0
+          : easeInOutQuart(rangeProgress(elapsed, 0.28, 2.2));
     if (kGroupRef.current) {
+      kGroupRef.current.visible = validateMode !== 'ribbonA';
       kGroupRef.current.position.set(
-        THREE.MathUtils.lerp(1.72, 0, pK),
+        validateMode === 'ribbonB' ? -0.55 : THREE.MathUtils.lerp(1.58, 0, pK),
         0,
         0
       );
       kGroupRef.current.rotation.set(
-        THREE.MathUtils.lerp(-0.03, 0, pK),
-        THREE.MathUtils.lerp(-0.12, 0, pK),
+        validateMode ? 0 : THREE.MathUtils.lerp(-0.03, 0, pK),
+        validateMode ? 0 : THREE.MathUtils.lerp(-0.14, 0, pK),
         0
       );
     }
 
-    // Sub-layer over-under Z weave inside K so zero faces collide during approach or lockup:
-    // - kStem glides smoothly behind D's vertical bar (0 -> -0.105)
-    // - kDiagUpper & kDiagLower arch cleanly across D's front gap, settling coplanar at 0 inside D cavity
-    // - kUpper weaves behind D's top curve (resting at -0.05)
-    // - kLower weaves over D's bottom curve and over kUpper (resting at +0.05)
-    const pWeave = easeInOutQuart(rangeProgress(elapsed, 0.42, 2.25));
-    const weaveArc = Math.sin(pWeave * Math.PI);
-    if (kStemRef.current) {
-      kStemRef.current.position.set(0, 0, THREE.MathUtils.lerp(-0.02, -0.11, pWeave));
-    }
-    if (kDiagUpperRef.current) {
-      kDiagUpperRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.012, pWeave) + weaveArc * 0.22);
-    }
-    if (kDiagLowerRef.current) {
-      kDiagLowerRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.012, pWeave) + weaveArc * 0.22);
-    }
+    // Over-under Z weave so Ribbon B upper leg slips behind Ribbon A top arch (-0.05)
+    // and Ribbon B lower cradle sweeps cleanly over Ribbon A lower arch (+0.05)
+    const pWeave =
+      validateMode === 'assembled'
+        ? 1
+        : validateMode
+          ? 0
+          : easeInOutQuart(rangeProgress(elapsed, 0.35, 2.22));
+    const weaveArc = validateMode ? 0 : Math.sin(pWeave * Math.PI);
     if (kUpperRef.current) {
       kUpperRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.05, pWeave) - weaveArc * 0.24);
     }
@@ -408,23 +364,23 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       kLowerRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, 0.05, pWeave) + weaveArc * 0.26);
     }
 
-    // ── Keyframe 3: Centered framing well above DUOKARMA wordmark ──
-    const pAssemble = easeOutQuint(rangeProgress(elapsed, 0.0, 2.4));
-    const pHold = rangeProgress(elapsed, 2.1, 3.65);
+    // ── Keyframe 3: Centered framing above DUOKARMA wordmark ──
+    const pAssemble = validateMode ? 1 : easeOutQuint(rangeProgress(elapsed, 0.0, 2.35));
+    const pHold = validateMode ? 0 : rangeProgress(elapsed, 2.1, 3.65);
     if (rootGroupRef.current) {
-      rootGroupRef.current.position.y = THREE.MathUtils.lerp(0.24, 0.38, pAssemble);
-      rootGroupRef.current.rotation.y = THREE.MathUtils.lerp(0.03, 0.0, pAssemble) - pHold * 0.03;
-      rootGroupRef.current.rotation.x = THREE.MathUtils.lerp(0.02, 0.0, pAssemble);
+      rootGroupRef.current.position.y = validateMode ? 0.15 : THREE.MathUtils.lerp(0.24, 0.38, pAssemble);
+      rootGroupRef.current.rotation.y = validateMode ? 0 : THREE.MathUtils.lerp(0.03, 0.0, pAssemble) - pHold * 0.03;
+      rootGroupRef.current.rotation.x = validateMode ? 0 : THREE.MathUtils.lerp(0.02, 0.0, pAssemble);
     }
 
-    // ── Keyframe 4: Camera zooms smoothly so wide separated D & K frame cleanly inside desktop & mobile ──
+    // ── Keyframe 4: Camera zooms smoothly so wide separated ribbons frame cleanly on desktop & mobile ──
     const aspect = state.size.width / Math.max(1, state.size.height);
-    const responsiveZScale = aspect < 1 ? Math.min(2.2, 1.06 / aspect) : 1;
-    const pCam = easeInOutQuart(rangeProgress(elapsed, 0.15, 2.38));
-    const camSettle = rangeProgress(elapsed, 2.38, 3.7);
-    const baseZ = THREE.MathUtils.lerp(9.1, 7.15, pCam) + camSettle * 0.14;
+    const responsiveZScale = aspect < 1 ? Math.min(2.15, 1.05 / aspect) : 1;
+    const pCam = validateMode ? 1 : easeInOutQuart(rangeProgress(elapsed, 0.12, 2.35));
+    const camSettle = validateMode ? 0 : rangeProgress(elapsed, 2.35, 3.7);
+    const baseZ = THREE.MathUtils.lerp(8.9, 7.15, pCam) + camSettle * 0.14;
     const camZ = baseZ * responsiveZScale;
-    state.camera.position.set(0, THREE.MathUtils.lerp(0.08, 0.0, pCam), camZ);
+    state.camera.position.set(0, THREE.MathUtils.lerp(0.06, 0.0, pCam), camZ);
     state.camera.lookAt(0, aspect < 1 ? -0.1 : 0.02, 0);
 
     // ── Keyframe 5: Warm champagne-gold highlight sweep across bevels after interlock ──
@@ -443,8 +399,8 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
   return (
     <>
-      {/* High-Contrast Luxury Product Studio HDR Lightformers (sculptural champagne & deep bronze reflections) */}
-      <Environment resolution={256} frames={1}>
+      {/* Lightweight Studio HDR Lightformers (sculptural champagne & deep bronze reflections) */}
+      <Environment resolution={128} frames={1}>
         <group>
           {/* Soft frontal warm diffuser preserving midtone metallic sheen */}
           <Lightformer
@@ -501,8 +457,8 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
         position={[-3.4, 4.6, 4.2]}
         intensity={2.25}
         color="#FFF0D4"
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={512}
+        shadow-mapSize-height={512}
         shadow-camera-left={-2.2}
         shadow-camera-right={2.2}
         shadow-camera-top={2.2}
@@ -510,7 +466,7 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
         shadow-camera-near={1}
         shadow-camera-far={15}
         shadow-bias={-0.0002}
-        shadow-radius={3.5}
+        shadow-radius={3}
       />
       <directionalLight position={[4.8, -1.4, 2.8]} intensity={0.9} color="#7697C2" />
       <directionalLight position={[0.2, 2.2, -4.0]} intensity={1.75} color="#E6BD7D" />
@@ -520,27 +476,14 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       <pointLight position={[0, 0.4, 3.2]} intensity={0.4} distance={9} color="#C79F69" />
       <pointLight ref={sweepLightRef} position={[-4.2, 1.2, 2.8]} intensity={0} distance={9} color="#FFE8C2" />
 
-      {/* Two Completely Independent 3D Letter Objects: Left D & Right K */}
+      {/* Two Interwoven Geometric Ribbon Objects: Ribbon A (Left) & Ribbon B (Right) */}
       <group ref={rootGroupRef}>
         <mesh ref={dRef} geometry={dGeo} material={material} castShadow receiveShadow />
         <group ref={kGroupRef}>
-          <mesh ref={kStemRef} geometry={kStemGeo} material={material} castShadow receiveShadow />
-          <mesh ref={kDiagUpperRef} geometry={kDiagUpperGeo} material={material} castShadow receiveShadow />
-          <mesh ref={kDiagLowerRef} geometry={kDiagLowerGeo} material={material} castShadow receiveShadow />
           <mesh ref={kUpperRef} geometry={kUpperGeo} material={material} castShadow receiveShadow />
           <mesh ref={kLowerRef} geometry={kLowerGeo} material={material} castShadow receiveShadow />
         </group>
       </group>
-
-      {/* Soft Floating Ambient Drop Shadow Only (Zero Visible Floor Mesh or Horizon Line) */}
-      <ContactShadows
-        position={[0, -1.26, 0]}
-        opacity={0.38}
-        scale={6.8}
-        blur={3.2}
-        far={2.6}
-        color="#010308"
-      />
     </>
   );
 }
@@ -550,6 +493,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
   const [showWordmark, setShowWordmark] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const finishedRef = useRef(false);
+  const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const finish = () => {
     if (finishedRef.current) return;
@@ -573,6 +517,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
     const failsafeTimer = window.setTimeout(() => {
       if (!finishedRef.current) {
         finishedRef.current = true;
+        setExiting(true);
         onComplete();
       }
     }, 5200);
@@ -619,7 +564,8 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
       <div className="absolute inset-0">
         <Canvas
           shadows
-          dpr={[1, 1.75]}
+          frameloop={exiting ? 'never' : 'always'}
+          dpr={isCompactViewport ? 1 : [1, 1.5]}
           camera={{ position: [0, 0.08, 8.5], fov: 34, near: 0.1, far: 40 }}
           gl={{
             alpha: true,
