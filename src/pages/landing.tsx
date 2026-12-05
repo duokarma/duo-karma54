@@ -2,11 +2,8 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useMotionValue, useSpring, useMotionTemplate, motion } from 'framer-motion';
 import { Nav } from '@/components/landing/Nav';
 import { Hero } from '@/components/landing/Hero';
-import { LoadingScreen } from '@/components/landing/ui/LoadingScreen';
 import { COLORS } from '@/components/landing/ui/theme';
 import { BottomDock } from '@/components/landing/BottomDock';
-import { IntroProvider } from '@/context/IntroContext';
-import { useIntro } from '@/hooks/use-intro';
 
 // Detect touch/mobile devices — module-level, no re-renders
 const isTouchDevice =
@@ -41,8 +38,7 @@ function SectionSkeleton({ height = 200 }: { height?: number }) {
   return <div style={{ height }} aria-hidden="true" />;
 }
 
-// Inner component that consumes intro context for the fade-in effect
-function LandingPageInner() {
+export function LandingPage() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdMounted, setCmdMounted] = useState(false);
 
@@ -88,8 +84,6 @@ function LandingPageInner() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const { introDone } = useIntro();
-
   return (
     <main
       style={{
@@ -97,11 +91,6 @@ function LandingPageInner() {
         minHeight: '100vh',
         position: 'relative',
         overflowX: 'hidden',
-        opacity: introDone ? 1 : 0,
-        filter: introDone ? 'blur(0px)' : 'blur(4px)',
-        transition: isTouchDevice
-          ? 'opacity 0.15s ease, filter 0.15s ease'
-          : 'opacity 0.8s cubic-bezier(0.16,1,0.3,1), filter 0.8s cubic-bezier(0.16,1,0.3,1)',
       }}
     >
       <style>{`
@@ -207,14 +196,5 @@ function LandingPageInner() {
         <Footer />
       </Suspense>
     </main>
-  );
-}
-
-export function LandingPage() {
-  return (
-    <IntroProvider>
-      <LoadingScreen />
-      <LandingPageInner />
-    </IntroProvider>
   );
 }
