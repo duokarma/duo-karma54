@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { COLORS } from './ui/theme';
 import { Eyebrow } from './ui/Eyebrow';
@@ -103,26 +103,62 @@ const SERVICES: ServiceItem[] = [
 ];
 
 export function Services() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedServiceId, setSelectedServiceId] = useState<string>(SERVICES[0].id);
+  const [panelOffset, setPanelOffset] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const selectedIndex = Math.max(
+    0,
+    SERVICES.findIndex((s) => s.id === selectedServiceId)
+  );
+  const selectedService = SERVICES[selectedIndex];
+
+  useLayoutEffect(() => {
+    const syncPanelOffset = () => {
+      const listEl = listRef.current;
+      const panelEl = panelRef.current;
+      const rowEl = rowRefs.current[selectedIndex];
+      if (!listEl || !panelEl || !rowEl) return;
+
+      const listHeight = listEl.offsetHeight;
+      const panelHeight = panelEl.offsetHeight;
+      const maxOffset = Math.max(0, listHeight - panelHeight);
+      const rowCenter = rowEl.offsetTop + rowEl.offsetHeight / 2;
+      const idealOffset = rowCenter - panelHeight / 2;
+      setPanelOffset(Math.round(Math.max(0, Math.min(maxOffset, idealOffset))));
+    };
+
+    syncPanelOffset();
+    window.addEventListener('resize', syncPanelOffset);
+    return () => window.removeEventListener('resize', syncPanelOffset);
+  }, [selectedIndex]);
+
+  const scrollToContact = () => {
+    const el = document.getElementById('contact');
+    if (!el) return;
+    const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 84;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (headerHeight + 8));
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       const next = (index + 1) % SERVICES.length;
-      setActiveIndex(next);
+      setSelectedServiceId(SERVICES[next].id);
       document.getElementById(`service-item-${next}`)?.focus();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       const prev = (index - 1 + SERVICES.length) % SERVICES.length;
-      setActiveIndex(prev);
+      setSelectedServiceId(SERVICES[prev].id);
       document.getElementById(`service-item-${prev}`)?.focus();
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      setActiveIndex(index);
+      setSelectedServiceId(SERVICES[index].id);
     }
   };
-
-  const activeService = SERVICES[activeIndex] || SERVICES[0];
 
   return (
     <section
@@ -131,7 +167,7 @@ export function Services() {
         background: COLORS.bg,
         padding: '140px 5%',
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'clip',
       }}
     >
       <div className="max-w-[1200px] mx-auto w-full">
@@ -157,28 +193,35 @@ export function Services() {
 
         {/* Layout Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start relative">
-          
+
           {/* Left Column — Services list */}
           <div
+            ref={listRef}
             className="lg:col-span-7 flex flex-col"
             style={{ borderTop: `1px solid ${COLORS.line}` }}
             role="tablist"
             aria-label="DuoKarma Services"
           >
             {SERVICES.map((service, index) => {
-              const isActive = activeIndex === index;
+              const isActive = selectedService.id === service.id;
               const formattedNumber = String(index + 1).padStart(2, '0');
 
               return (
-                <div key={service.id} style={{ borderBottom: `1px solid ${COLORS.line}` }}>
+                <div
+                  key={service.id}
+                  ref={(el) => {
+                    rowRefs.current[index] = el;
+                  }}
+                  style={{ borderBottom: `1px solid ${COLORS.line}` }}
+                >
                   {/* Service Row Button */}
                   <button
                     id={`service-item-${index}`}
+                    type="button"
                     role="tab"
                     aria-selected={isActive}
                     tabIndex={0}
-                    onClick={() => setActiveIndex(index)}
-                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => setSelectedServiceId(service.id)}
                     onKeyDown={(e) => handleKeyDown(e, index)}
                     className="group w-full flex items-center justify-between text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A46D] rounded-sm"
                     style={{
@@ -186,6 +229,7 @@ export function Services() {
                       background: 'transparent',
                       border: 'none',
                       cursor: 'pointer',
+                      touchAction: 'manipulation',
                     }}
                   >
                     <span
@@ -223,7 +267,7 @@ export function Services() {
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                           style={{ overflow: 'hidden' }}
                         >
                           <div
@@ -279,6 +323,30 @@ export function Services() {
                                 ))}
                               </ul>
                             </div>
+
+                            <div style={{ marginTop: 22, paddingTop: 16, borderTop: `1px solid ${COLORS.line}` }}>
+                              <button
+                                type="button"
+                                onClick={scrollToContact}
+                                style={{
+                                  background: 'transparent',
+                                  border: 'none',
+                                  padding: 0,
+                                  cursor: 'pointer',
+                                  fontFamily: "'IBM Plex Mono', monospace",
+                                  fontSize: 11,
+                                  letterSpacing: '0.1em',
+                                  textTransform: 'uppercase',
+                                  color: COLORS.accent,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 8,
+                                }}
+                              >
+                                <span>Inquire for {service.name}</span>
+                                <span>→</span>
+                              </button>
+                            </div>
                           </div>
                         </motion.div>
                       )}
@@ -289,15 +357,20 @@ export function Services() {
             })}
           </div>
 
-          {/* Right Column — Desktop Floating Active Detail Panel (>= 1024px) */}
-          <div className="hidden lg:block lg:col-span-5 sticky top-32">
-            <AnimatePresence mode="wait">
+          {/* Right Column — Desktop Row-Synchronized Detail Panel (>= 1024px) */}
+          <div className="hidden lg:block lg:col-span-5" role="tabpanel" aria-labelledby={`service-item-${selectedIndex}`}>
+            <div
+              ref={panelRef}
+              style={{
+                transform: `translateY(${panelOffset}px)`,
+                transition: 'transform 0.34s cubic-bezier(0.16, 1, 0.3, 1)',
+              }}
+            >
               <motion.div
-                key={activeService.id}
-                initial={{ opacity: 0, y: 10 }}
+                key={selectedService.id}
+                initial={{ opacity: 0.45, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 style={{
                   background: COLORS.card,
                   border: `1px solid ${COLORS.line}`,
@@ -306,146 +379,145 @@ export function Services() {
                   boxShadow: '0 20px 48px rgba(0,0,0,0.5)',
                 }}
               >
-                {/* Header label */}
-                <div
+              {/* Header label */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingBottom: 16,
+                  marginBottom: 20,
+                  borderBottom: `1px solid ${COLORS.line}`,
+                }}
+              >
+                <span
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    paddingBottom: 16,
-                    marginBottom: 20,
-                    borderBottom: `1px solid ${COLORS.line}`,
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 11,
+                    letterSpacing: '0.14em',
+                    textTransform: 'uppercase',
+                    color: COLORS.accent,
                   }}
                 >
-                  <span
-                    style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: 11,
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
-                      color: COLORS.accent,
-                    }}
-                  >
-                    Service {String(activeIndex + 1).padStart(2, '0')} // Capability
-                  </span>
-                  <span
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: '50%',
-                      background: COLORS.accent,
-                      display: 'inline-block',
-                    }}
-                  />
-                </div>
-
-                {/* Service Title */}
-                <h3
+                  Service {String(selectedIndex + 1).padStart(2, '0')} // Capability
+                </span>
+                <span
                   style={{
-                    fontFamily: "'Fraunces', serif",
-                    fontSize: 'clamp(24px, 2vw, 30px)',
-                    fontWeight: 400,
-                    color: COLORS.text,
-                    lineHeight: 1.25,
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    background: COLORS.accent,
+                    display: 'inline-block',
+                  }}
+                />
+              </div>
+
+              {/* Service Title */}
+              <h3
+                style={{
+                  fontFamily: "'Fraunces', serif",
+                  fontSize: 'clamp(24px, 2vw, 30px)',
+                  fontWeight: 400,
+                  color: COLORS.text,
+                  lineHeight: 1.25,
+                  marginBottom: 14,
+                }}
+              >
+                {selectedService.name}
+              </h3>
+
+              {/* Description */}
+              <p
+                style={{
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: 14.5,
+                  color: COLORS.secondary,
+                  lineHeight: 1.65,
+                  marginBottom: 28,
+                }}
+              >
+                {selectedService.description}
+              </p>
+
+              {/* Capabilities list */}
+              <div style={{ paddingTop: 22, borderTop: `1px solid ${COLORS.line}` }}>
+                <div
+                  style={{
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 11,
+                    letterSpacing: '0.14em',
+                    textTransform: 'uppercase',
+                    color: COLORS.accent,
                     marginBottom: 14,
                   }}
                 >
-                  {activeService.name}
-                </h3>
-
-                {/* Description */}
-                <p
+                  Core Capabilities
+                </div>
+                <ul
                   style={{
-                    fontFamily: "'Inter', sans-serif",
-                    fontSize: 14.5,
-                    color: COLORS.secondary,
-                    lineHeight: 1.65,
-                    marginBottom: 28,
+                    listStyle: 'none',
+                    padding: 0,
+                    margin: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10,
                   }}
                 >
-                  {activeService.description}
-                </p>
-
-                {/* Capabilities list */}
-                <div style={{ paddingTop: 22, borderTop: `1px solid ${COLORS.line}` }}>
-                  <div
-                    style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: 11,
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
-                      color: COLORS.accent,
-                      marginBottom: 14,
-                    }}
-                  >
-                    Core Capabilities
-                  </div>
-                  <ul
-                    style={{
-                      listStyle: 'none',
-                      padding: 0,
-                      margin: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 10,
-                    }}
-                  >
-                    {activeService.capabilities.map((cap) => (
-                      <li
-                        key={cap}
+                  {selectedService.capabilities.map((cap) => (
+                    <li
+                      key={cap}
+                      style={{
+                        fontFamily: "'Inter', sans-serif",
+                        fontSize: 13.5,
+                        color: COLORS.text,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                      }}
+                    >
+                      <span
                         style={{
-                          fontFamily: "'Inter', sans-serif",
-                          fontSize: 13.5,
-                          color: COLORS.text,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
+                          width: 4,
+                          height: 4,
+                          borderRadius: '50%',
+                          background: COLORS.accent,
+                          flexShrink: 0,
                         }}
-                      >
-                        <span
-                          style={{
-                            width: 4,
-                            height: 4,
-                            borderRadius: '50%',
-                            background: COLORS.accent,
-                            flexShrink: 0,
-                          }}
-                        />
-                        <span>{cap}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                      />
+                      <span>{cap}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-                {/* Direct CTA */}
-                <div style={{ marginTop: 32, paddingTop: 20, borderTop: `1px solid ${COLORS.line}` }}>
-                  <button
-                    onClick={() => {
-                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      padding: 0,
-                      cursor: 'pointer',
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: 11.5,
-                      letterSpacing: '0.1em',
-                      textTransform: 'uppercase',
-                      color: COLORS.accent,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      transition: 'color 0.2s ease',
-                    }}
-                    className="hover:text-[#D7BC8C]"
-                  >
-                    <span>Inquire for your business</span>
-                    <span>→</span>
-                  </button>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+              {/* Direct CTA derived from selectedService */}
+              <div style={{ marginTop: 32, paddingTop: 20, borderTop: `1px solid ${COLORS.line}` }}>
+                <button
+                  type="button"
+                  onClick={scrollToContact}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 0,
+                    cursor: 'pointer',
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 11.5,
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    color: COLORS.accent,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    transition: 'color 0.2s ease',
+                  }}
+                  className="hover:text-[#D7BC8C]"
+                >
+                  <span>Inquire about {selectedService.name}</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </motion.div>
+            </div>
           </div>
         </div>
       </div>

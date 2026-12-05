@@ -32,6 +32,10 @@ function easeOutQuint(t: number): number {
   return 1 - Math.pow(1 - t, 5);
 }
 
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
+}
+
 function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
 }
@@ -221,6 +225,13 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
   const kGroupRef = useRef<THREE.Group>(null);
   const kUpperRef = useRef<THREE.Mesh>(null);
   const kLowerRef = useRef<THREE.Mesh>(null);
+  const orbitArcARef = useRef<THREE.Mesh>(null);
+  const orbitArcBRef = useRef<THREE.Mesh>(null);
+  const keyLightRef = useRef<THREE.DirectionalLight>(null);
+  const rimLightRef = useRef<THREE.DirectionalLight>(null);
+  const leftCatchRef = useRef<THREE.PointLight>(null);
+  const rightCatchRef = useRef<THREE.PointLight>(null);
+  const orbitGlowLightRef = useRef<THREE.PointLight>(null);
   const sweepLightRef = useRef<THREE.PointLight>(null);
   const startTimeRef = useRef<number | null>(null);
   const readySignaledRef = useRef(false);
@@ -233,7 +244,7 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     []
   );
 
-  const { dGeo, kUpperGeo, kLowerGeo, material } = useMemo(() => {
+  const { dGeo, kUpperGeo, kLowerGeo, orbitArcAGeo, orbitArcBGeo, material, orbitMat } = useMemo(() => {
     const { dShape, kUpperShape, kLowerShape } = buildMonogramShapes();
 
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
@@ -259,6 +270,22 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     gKU.computeVertexNormals();
     gKL.computeVertexNormals();
 
+    // Two endless sweeping orbital perimeter bronze arcs staying cleanly off-screen at ends on all aspects
+    const curveA = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-14.0, -1.5, -6.2),
+      new THREE.Vector3(-8.5, 2.1, -5.0),
+      new THREE.Vector3(-3.0, 4.6, -4.8),
+      new THREE.Vector3(4.5, 7.2, -6.0),
+    ]);
+    const curveB = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.5, -7.2, -6.0),
+      new THREE.Vector3(3.0, -4.6, -4.8),
+      new THREE.Vector3(8.5, -2.1, -5.0),
+      new THREE.Vector3(14.0, 1.5, -6.2),
+    ]);
+    const gArcA = new THREE.TubeGeometry(curveA, 48, 0.028, 8, false);
+    const gArcB = new THREE.TubeGeometry(curveB, 48, 0.028, 8, false);
+
     const { roughnessMap, bumpMap } = createBrushedBronzeMaps();
 
     const mat = new THREE.MeshPhysicalMaterial({
@@ -272,14 +299,24 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       anisotropyRotation: Math.PI / 4,
       clearcoat: 0.14,
       clearcoatRoughness: 0.26,
-      envMapIntensity: 1.8,
+      envMapIntensity: 1.85,
+    });
+
+    const oMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#4B3720'),
+      metalness: 0.88,
+      roughness: 0.38,
+      envMapIntensity: 0.85,
     });
 
     return {
       dGeo: gD,
       kUpperGeo: gKU,
       kLowerGeo: gKL,
+      orbitArcAGeo: gArcA,
+      orbitArcBGeo: gArcB,
       material: mat,
+      orbitMat: oMat,
     };
   }, []);
 
@@ -288,11 +325,14 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       dGeo.dispose();
       kUpperGeo.dispose();
       kLowerGeo.dispose();
+      orbitArcAGeo.dispose();
+      orbitArcBGeo.dispose();
       material.roughnessMap?.dispose();
       material.bumpMap?.dispose();
       material.dispose();
+      orbitMat.dispose();
     };
-  }, [dGeo, kUpperGeo, kLowerGeo, material]);
+  }, [dGeo, kUpperGeo, kLowerGeo, orbitArcAGeo, orbitArcBGeo, material, orbitMat]);
 
   useFrame((state) => {
     if (!readySignaledRef.current) {
@@ -305,57 +345,84 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     }
 
     const elapsed = state.clock.getElapsedTime() - startTimeRef.current;
+    const aspect = state.size.width / Math.max(1, state.size.height);
+    const isPortrait = aspect < 1;
 
-    // ── Keyframe 1: Ribbon A (Left) starts cleanly separated on the left ──
-    const pD =
+    // ── Scene 1: Awakening (0.0s -> 0.72s) golden studio illumination swells up from midnight shadow ──
+    const awaken = validateMode ? 1 : easeOutCubic(rangeProgress(elapsed, 0.0, 0.72));
+    const lightFade = 0.22 + 0.78 * awaken;
+    if (keyLightRef.current) keyLightRef.current.intensity = 2.15 * lightFade;
+    if (rimLightRef.current) rimLightRef.current.intensity = 1.85 * lightFade;
+    if (leftCatchRef.current) leftCatchRef.current.intensity = 2.0 * lightFade;
+    if (rightCatchRef.current) rightCatchRef.current.intensity = 1.65 * lightFade;
+
+    // Subtle moving orbital rim highlight grazing outer background ribbons
+    if (orbitGlowLightRef.current) {
+      const orbitSweep = rangeProgress(elapsed, 0.0, 4.0);
+      orbitGlowLightRef.current.position.set(
+        THREE.MathUtils.lerp(-5.2, 5.2, orbitSweep),
+        Math.sin(orbitSweep * Math.PI * 1.2) * 2.2,
+        -3.2
+      );
+      orbitGlowLightRef.current.intensity = (0.4 + 0.6 * awaken) * 4.2;
+    }
+
+    if (orbitArcARef.current) {
+      orbitArcARef.current.rotation.z = elapsed * 0.022;
+      orbitArcARef.current.position.x = Math.sin(elapsed * 0.4) * 0.14;
+    }
+    if (orbitArcBRef.current) {
+      orbitArcBRef.current.rotation.z = -elapsed * 0.02;
+      orbitArcBRef.current.position.x = -Math.sin(elapsed * 0.4) * 0.14;
+    }
+
+    // ── Scene 2 & 3: Orbital choreography (0.18s -> 2.32s) ──
+    const pOrb =
       validateMode === 'assembled'
         ? 1
-        : validateMode === 'ribbonA'
+        : validateMode === 'ribbonA' || validateMode === 'ribbonB'
           ? 0
-          : easeInOutQuart(rangeProgress(elapsed, 0.28, 2.15));
+          : easeInOutQuart(rangeProgress(elapsed, 0.18, 2.32));
+    const orbArc = validateMode ? 0 : Math.sin(pOrb * Math.PI);
+    const orbitSpreadX = isPortrait ? 1.48 : 1.92;
+
+    // Ribbon A (Left) sweeps along upper-forward elliptical orbit into center
     if (dRef.current) {
       dRef.current.visible = validateMode !== 'ribbonB';
       dRef.current.position.set(
-        validateMode === 'ribbonA' ? 0.35 : THREE.MathUtils.lerp(-1.58, 0, pD),
-        0,
-        0
+        validateMode === 'ribbonA' ? 0.35 : THREE.MathUtils.lerp(-orbitSpreadX, 0, pOrb),
+        orbArc * (isPortrait ? 0.36 : 0.46),
+        orbArc * 0.68
       );
       dRef.current.rotation.set(
-        validateMode ? 0 : THREE.MathUtils.lerp(0.03, 0, pD),
-        validateMode ? 0 : THREE.MathUtils.lerp(0.14, 0, pD),
-        0
+        validateMode ? 0 : -orbArc * 0.22,
+        validateMode ? 0 : THREE.MathUtils.lerp(0.55, 0, pOrb),
+        validateMode ? 0 : THREE.MathUtils.lerp(-0.14, 0, pOrb)
       );
     }
 
-    // ── Keyframe 2: Ribbon B (Right) starts cleanly separated on the right, weaves into Ribbon A ──
-    const pK =
-      validateMode === 'assembled'
-        ? 1
-        : validateMode === 'ribbonB'
-          ? 0
-          : easeInOutQuart(rangeProgress(elapsed, 0.28, 2.2));
+    // Ribbon B (Right) counters along lower-rear mirrored orbital arc without colliding
     if (kGroupRef.current) {
       kGroupRef.current.visible = validateMode !== 'ribbonA';
       kGroupRef.current.position.set(
-        validateMode === 'ribbonB' ? -0.55 : THREE.MathUtils.lerp(1.58, 0, pK),
-        0,
-        0
+        validateMode === 'ribbonB' ? -0.55 : THREE.MathUtils.lerp(orbitSpreadX, 0, pOrb),
+        -orbArc * (isPortrait ? 0.34 : 0.42),
+        -orbArc * 0.56
       );
       kGroupRef.current.rotation.set(
-        validateMode ? 0 : THREE.MathUtils.lerp(-0.03, 0, pK),
-        validateMode ? 0 : THREE.MathUtils.lerp(-0.14, 0, pK),
-        0
+        validateMode ? 0 : orbArc * 0.24,
+        validateMode ? 0 : THREE.MathUtils.lerp(-0.58, 0, pOrb),
+        validateMode ? 0 : THREE.MathUtils.lerp(0.16, 0, pOrb)
       );
     }
 
-    // Over-under Z weave so Ribbon B upper leg slips behind Ribbon A top arch (-0.05)
-    // and Ribbon B lower cradle sweeps cleanly over Ribbon A lower arch (+0.05)
+    // Scene 4: Over-under Z weave locks accurately right before magnetic snap
     const pWeave =
       validateMode === 'assembled'
         ? 1
         : validateMode
           ? 0
-          : easeInOutQuart(rangeProgress(elapsed, 0.35, 2.22));
+          : easeInOutQuart(rangeProgress(elapsed, 0.65, 2.28));
     const weaveArc = validateMode ? 0 : Math.sin(pWeave * Math.PI);
     if (kUpperRef.current) {
       kUpperRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.05, pWeave) - weaveArc * 0.24);
@@ -364,36 +431,43 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       kLowerRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, 0.05, pWeave) + weaveArc * 0.26);
     }
 
-    // ── Keyframe 3: Centered framing above DUOKARMA wordmark ──
-    const pAssemble = validateMode ? 1 : easeOutQuint(rangeProgress(elapsed, 0.0, 2.35));
-    const pHold = validateMode ? 0 : rangeProgress(elapsed, 2.1, 3.65);
+    // Magnetic snap harmonic impulse (2.22s -> 2.58s) + subtle settle micro-pivot
+    const pSnap = validateMode ? 0 : rangeProgress(elapsed, 2.22, 2.58);
+    const snapPulse = Math.sin(pSnap * Math.PI) * 0.026;
+    const pHold = validateMode ? 0 : rangeProgress(elapsed, 2.35, 3.95);
+    const pHeroFrame = validateMode ? 1 : easeOutQuint(rangeProgress(elapsed, 0.1, 2.45));
     if (rootGroupRef.current) {
-      rootGroupRef.current.position.y = validateMode ? 0.15 : THREE.MathUtils.lerp(0.24, 0.38, pAssemble);
-      rootGroupRef.current.rotation.y = validateMode ? 0 : THREE.MathUtils.lerp(0.03, 0.0, pAssemble) - pHold * 0.03;
-      rootGroupRef.current.rotation.x = validateMode ? 0 : THREE.MathUtils.lerp(0.02, 0.0, pAssemble);
+      rootGroupRef.current.position.y = validateMode ? 0.15 : THREE.MathUtils.lerp(0.18, 0.38, pHeroFrame);
+      rootGroupRef.current.rotation.y = validateMode ? 0 : THREE.MathUtils.lerp(0.08, 0.0, pHeroFrame) - pHold * 0.03;
+      rootGroupRef.current.rotation.x = validateMode ? 0 : THREE.MathUtils.lerp(0.04, 0.0, pHeroFrame);
+      const scale = 1 + snapPulse;
+      rootGroupRef.current.scale.set(scale, scale, scale);
     }
 
-    // ── Keyframe 4: Camera zooms smoothly so wide separated ribbons frame cleanly on desktop & mobile ──
-    const aspect = state.size.width / Math.max(1, state.size.height);
-    const responsiveZScale = aspect < 1 ? Math.min(2.15, 1.05 / aspect) : 1;
-    const pCam = validateMode ? 1 : easeInOutQuart(rangeProgress(elapsed, 0.12, 2.35));
-    const camSettle = validateMode ? 0 : rangeProgress(elapsed, 2.35, 3.7);
-    const baseZ = THREE.MathUtils.lerp(8.9, 7.15, pCam) + camSettle * 0.14;
+    // Cinematic orbital camera sweep into symmetrical portrait framing (full headroom on mobile)
+    const responsiveZScale = isPortrait ? Math.min(2.35, 1.08 / aspect) : 1;
+    const pCam = validateMode ? 1 : easeInOutQuart(rangeProgress(elapsed, 0.0, 2.45));
+    const camSettle = validateMode ? 0 : rangeProgress(elapsed, 2.45, 3.95);
+    const baseZ = THREE.MathUtils.lerp(9.6, 7.15, pCam) + camSettle * 0.12;
     const camZ = baseZ * responsiveZScale;
-    state.camera.position.set(0, THREE.MathUtils.lerp(0.06, 0.0, pCam), camZ);
-    state.camera.lookAt(0, aspect < 1 ? -0.1 : 0.02, 0);
+    state.camera.position.set(
+      validateMode ? 0 : THREE.MathUtils.lerp(isPortrait ? -0.3 : -0.82, 0, pCam),
+      validateMode ? 0 : THREE.MathUtils.lerp(0.32, 0.0, pCam),
+      camZ
+    );
+    state.camera.lookAt(0, isPortrait ? -0.1 : 0.02, 0);
 
-    // ── Keyframe 5: Warm champagne-gold highlight sweep across bevels after interlock ──
+    // ── Scene 5: Golden Brand Sweep across assembled bevels (2.38s -> 3.48s) ──
     if (sweepLightRef.current) {
-      const sweep = rangeProgress(elapsed, 1.85, 3.05);
+      const sweep = rangeProgress(elapsed, 2.38, 3.48);
       const sweepCurve = easeInOutQuart(sweep);
       sweepLightRef.current.position.set(
-        THREE.MathUtils.lerp(-4.2, 4.2, sweepCurve),
-        1.2,
-        2.8
+        THREE.MathUtils.lerp(-4.5, 4.5, sweepCurve),
+        THREE.MathUtils.lerp(1.8, -0.6, sweepCurve),
+        2.9
       );
       const envelope = Math.sin(sweep * Math.PI);
-      sweepLightRef.current.intensity = envelope * 8.5;
+      sweepLightRef.current.intensity = envelope * 9.5;
     }
   });
 
@@ -453,28 +527,34 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       {/* Sculpted Reference Lighting: Left Spine Champagne Hot-spot, Key Shadow, Rim & Deep Midnight Fill */}
       <ambientLight intensity={0.14} color="#8BA4C7" />
       <directionalLight
+        ref={keyLightRef}
         castShadow
         position={[-3.4, 4.6, 4.2]}
         intensity={2.25}
         color="#FFF0D4"
         shadow-mapSize-width={512}
         shadow-mapSize-height={512}
-        shadow-camera-left={-2.2}
-        shadow-camera-right={2.2}
-        shadow-camera-top={2.2}
-        shadow-camera-bottom={-2.2}
+        shadow-camera-left={-2.4}
+        shadow-camera-right={2.4}
+        shadow-camera-top={2.4}
+        shadow-camera-bottom={-2.4}
         shadow-camera-near={1}
         shadow-camera-far={15}
         shadow-bias={-0.0002}
         shadow-radius={3}
       />
       <directionalLight position={[4.8, -1.4, 2.8]} intensity={0.9} color="#7697C2" />
-      <directionalLight position={[0.2, 2.2, -4.0]} intensity={1.75} color="#E6BD7D" />
-      {/* Focused warm gold catchlights grazing both D (left) and K (right) evenly from frame 1 */}
-      <pointLight position={[-1.6, 0.25, 2.3]} intensity={2.1} distance={6.0} decay={1.8} color="#FFE5B8" />
-      <pointLight position={[2.45, 0.35, 2.8]} intensity={2.35} distance={7.5} decay={1.65} color="#FFE5B8" />
+      <directionalLight ref={rimLightRef} position={[0.2, 2.2, -4.0]} intensity={1.85} color="#E6BD7D" />
+      {/* Focused warm gold catchlights grazing both Ribbon A (left) and Ribbon B (right) */}
+      <pointLight ref={leftCatchRef} position={[-1.6, 0.25, 2.3]} intensity={2.15} distance={6.5} decay={1.8} color="#FFE5B8" />
+      <pointLight ref={rightCatchRef} position={[2.45, 0.35, 2.8]} intensity={2.35} distance={7.5} decay={1.65} color="#FFE5B8" />
+      <pointLight ref={orbitGlowLightRef} position={[-4.5, 1.2, -2.2]} intensity={3.2} distance={10} decay={1.6} color="#E4B574" />
       <pointLight position={[0, 0.4, 3.2]} intensity={0.4} distance={9} color="#C79F69" />
-      <pointLight ref={sweepLightRef} position={[-4.2, 1.2, 2.8]} intensity={0} distance={9} color="#FFE8C2" />
+      <pointLight ref={sweepLightRef} position={[-4.5, 1.8, 2.9]} intensity={0} distance={9.5} color="#FFE8C2" />
+
+      {/* Outer Perimeter 3D Metallic Bronze Orbit Ribbons (low-contrast depth framing) */}
+      <mesh ref={orbitArcARef} geometry={orbitArcAGeo} material={orbitMat} />
+      <mesh ref={orbitArcBRef} geometry={orbitArcBGeo} material={orbitMat} />
 
       {/* Two Interwoven Geometric Ribbon Objects: Ribbon A (Left) & Ribbon B (Right) */}
       <group ref={rootGroupRef}>
@@ -520,7 +600,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
         setExiting(true);
         onComplete();
       }
-    }, 5200);
+    }, 5800);
 
     return () => {
       document.body.style.overflow = '';
@@ -531,8 +611,8 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
 
   useEffect(() => {
     if (!sceneReady) return;
-    const wordmarkTimer = window.setTimeout(() => setShowWordmark(true), 1450);
-    const completeTimer = window.setTimeout(() => finish(), 3300);
+    const wordmarkTimer = window.setTimeout(() => setShowWordmark(true), 2300);
+    const completeTimer = window.setTimeout(() => finish(), 3950);
     return () => {
       window.clearTimeout(wordmarkTimer);
       window.clearTimeout(completeTimer);
@@ -587,54 +667,6 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
             'radial-gradient(ellipse 68% 60% at 50% 44%, rgba(197,164,109,0.04) 0%, transparent 52%, rgba(2,4,8,0.72) 100%)',
         }}
       />
-      <svg
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none fixed inset-0 h-full w-full"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="dk-arc-tl" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#D8A763" stopOpacity="0" />
-            <stop offset="48%" stopColor="#ECC589" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#D8A763" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="dk-arc-br" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#D8A763" stopOpacity="0" />
-            <stop offset="52%" stopColor="#ECC589" stopOpacity="0.44" />
-            <stop offset="100%" stopColor="#D8A763" stopOpacity="0" />
-          </linearGradient>
-          <filter id="dk-arc-blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="4" />
-          </filter>
-        </defs>
-        <path
-          d="M -60 220 Q 150 135 280 -25"
-          fill="none"
-          stroke="url(#dk-arc-tl)"
-          strokeWidth="3.5"
-          filter="url(#dk-arc-blur)"
-        />
-        <path
-          d="M -60 220 Q 150 135 280 -25"
-          fill="none"
-          stroke="url(#dk-arc-tl)"
-          strokeWidth="1"
-        />
-        <path
-          d="M 960 925 Q 1210 825 1475 615"
-          fill="none"
-          stroke="url(#dk-arc-br)"
-          strokeWidth="3.5"
-          filter="url(#dk-arc-blur)"
-        />
-        <path
-          d="M 960 925 Q 1210 825 1475 615"
-          fill="none"
-          stroke="url(#dk-arc-br)"
-          strokeWidth="1"
-        />
-      </svg>
       <svg className="pointer-events-none fixed inset-0 h-full w-full opacity-[0.025] mix-blend-overlay" aria-hidden="true">
         <filter id="dk-studio-grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
