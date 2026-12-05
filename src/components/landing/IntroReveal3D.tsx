@@ -136,14 +136,19 @@ function createBrushedBronzeMaps(): {
 }
 
 /**
- * Exact 3D geometry of Component 1 (Left "D" architecture) & Component 2 (Right "K" architecture).
+ * Exact 3D geometry reconstructed from D:\duo-karma54\public\duokarma-emblem.png:
+ * - Component 1 (Left "D"): ONLY the complete outer D frame (vertical spine + upper arch + lower arch). Zero diagonal K strokes.
+ * - Component 2 (Right "K"): ALL K strokes — vertical stem connector, both center diagonals, upper hood/arm, and lower cradle/arm.
  */
 function buildMonogramShapes(): {
   dShape: THREE.Shape;
+  kStemShape: THREE.Shape;
+  kDiagUpperShape: THREE.Shape;
+  kDiagLowerShape: THREE.Shape;
   kUpperShape: THREE.Shape;
   kLowerShape: THREE.Shape;
 } {
-  // ── Component 1: Left D Architecture ──
+  // ── Component 1: Left D ONLY (Zero diagonal K strokes) ──
   const d = new THREE.Shape();
   const cxD = wx(210);
   const cy0 = wy(272);
@@ -156,16 +161,6 @@ function buildMonogramShapes(): {
   d.lineTo(cxD + rIn * Math.cos(degToRad(0.5)), cy0 + rIn * Math.sin(degToRad(0.5)));
   d.absarc(cxD, cy0, rIn, degToRad(0.5), degToRad(90), false);
   d.lineTo(wx(134), wy(160));
-  d.lineTo(wx(134), wy(172));
-  d.lineTo(wx(168), wy(172));
-  d.lineTo(wx(220), wy(234));
-  d.lineTo(wx(192), wy(258));
-  d.lineTo(wx(134), wy(189));
-  d.lineTo(wx(134), wy(349));
-  d.lineTo(wx(266), wy(193));
-  d.lineTo(wx(294), wy(217));
-  d.lineTo(wx(164), wy(372));
-  d.lineTo(wx(134), wy(372));
   d.lineTo(wx(134), wy(384));
   d.lineTo(cxD, wy(384));
   d.absarc(cxD, cy0, rIn, degToRad(-90), degToRad(-49.0), false);
@@ -174,7 +169,33 @@ function buildMonogramShapes(): {
   d.lineTo(wx(94), wy(424));
   d.closePath();
 
-  // ── Component 2A: Right K Upper Architecture ──
+  // ── Component 2A: K vertical connecting stem (tucks strictly behind D's vertical bar at final interlock) ──
+  const kStem = new THREE.Shape();
+  kStem.moveTo(wx(98), wy(172));
+  kStem.lineTo(wx(134), wy(172));
+  kStem.lineTo(wx(134), wy(372));
+  kStem.lineTo(wx(98), wy(372));
+  kStem.closePath();
+
+  // ── Component 2B: K center-left descending diagonal (\) ──
+  const kDiagUpper = new THREE.Shape();
+  kDiagUpper.moveTo(wx(133), wy(172));
+  kDiagUpper.lineTo(wx(168), wy(172));
+  kDiagUpper.lineTo(wx(220), wy(234));
+  kDiagUpper.lineTo(wx(192), wy(258));
+  kDiagUpper.lineTo(wx(133), wy(188));
+  kDiagUpper.closePath();
+
+  // ── Component 2C: K center-left ascending diagonal (/) ──
+  const kDiagLower = new THREE.Shape();
+  kDiagLower.moveTo(wx(133), wy(350));
+  kDiagLower.lineTo(wx(266), wy(193));
+  kDiagLower.lineTo(wx(294), wy(217));
+  kDiagLower.lineTo(wx(164), wy(372));
+  kDiagLower.lineTo(wx(133), wy(372));
+  kDiagLower.closePath();
+
+  // ── Component 2D: Right K Upper Hood & Arm ──
   const kUpper = new THREE.Shape();
   const cxK = wx(396);
   kUpper.moveTo(wx(453), wy(120));
@@ -191,7 +212,7 @@ function buildMonogramShapes(): {
   kUpper.quadraticCurveTo(wx(453), wy(200), wx(453), wy(152));
   kUpper.closePath();
 
-  // ── Component 2B: Right K Lower Cradle ──
+  // ── Component 2E: Right K Lower Cradle Arm ──
   const kLower = new THREE.Shape();
   kLower.moveTo(wx(258), wy(280));
   kLower.lineTo(wx(230), wy(304));
@@ -205,22 +226,39 @@ function buildMonogramShapes(): {
   kLower.bezierCurveTo(wx(344), wy(382), wx(298), wy(342), wx(258), wy(280));
   kLower.closePath();
 
-  return { dShape: d, kUpperShape: kUpper, kLowerShape: kLower };
+  return {
+    dShape: d,
+    kStemShape: kStem,
+    kDiagUpperShape: kDiagUpper,
+    kDiagLowerShape: kDiagLower,
+    kUpperShape: kUpper,
+    kLowerShape: kLower,
+  };
 }
 
 function MonogramStage({ onReady }: { onReady: () => void }) {
   const rootGroupRef = useRef<THREE.Group>(null);
   const dRef = useRef<THREE.Mesh>(null);
   const kGroupRef = useRef<THREE.Group>(null);
+  const kStemRef = useRef<THREE.Mesh>(null);
+  const kDiagUpperRef = useRef<THREE.Mesh>(null);
+  const kDiagLowerRef = useRef<THREE.Mesh>(null);
   const kUpperRef = useRef<THREE.Mesh>(null);
   const kLowerRef = useRef<THREE.Mesh>(null);
   const sweepLightRef = useRef<THREE.PointLight>(null);
   const startTimeRef = useRef<number | null>(null);
   const readySignaledRef = useRef(false);
 
-  const { dGeo, kUpperGeo, kLowerGeo, material } = useMemo(() => {
-    const { dShape, kUpperShape, kLowerShape } = buildMonogramShapes();
-    // Sculpted wide chamfer bevels catching silky champagne edge highlights
+  const { dGeo, kStemGeo, kDiagUpperGeo, kDiagLowerGeo, kUpperGeo, kLowerGeo, material } = useMemo(() => {
+    const {
+      dShape,
+      kStemShape,
+      kDiagUpperShape,
+      kDiagLowerShape,
+      kUpperShape,
+      kLowerShape,
+    } = buildMonogramShapes();
+
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
       depth: 0.145,
       bevelEnabled: true,
@@ -231,16 +269,36 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       curveSegments: 52,
     };
 
+    // Slightly slimmer stem depth so it sits seamlessly flush behind D's vertical bar without Z-fighting
+    const stemExtrudeSettings: THREE.ExtrudeGeometryOptions = {
+      depth: 0.06,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.008,
+      bevelOffset: 0,
+      bevelSegments: 4,
+      curveSegments: 16,
+    };
+
     const gD = new THREE.ExtrudeGeometry(dShape, extrudeSettings);
+    const gKS = new THREE.ExtrudeGeometry(kStemShape, stemExtrudeSettings);
+    const gKDU = new THREE.ExtrudeGeometry(kDiagUpperShape, extrudeSettings);
+    const gKDL = new THREE.ExtrudeGeometry(kDiagLowerShape, extrudeSettings);
     const gKU = new THREE.ExtrudeGeometry(kUpperShape, extrudeSettings);
     const gKL = new THREE.ExtrudeGeometry(kLowerShape, extrudeSettings);
 
     const zShift = -(extrudeSettings.depth! / 2);
     gD.translate(0, 0, zShift);
+    gKS.translate(0, 0, -(stemExtrudeSettings.depth! / 2));
+    gKDU.translate(0, 0, zShift);
+    gKDL.translate(0, 0, zShift);
     gKU.translate(0, 0, zShift);
     gKL.translate(0, 0, zShift);
 
     gD.computeVertexNormals();
+    gKS.computeVertexNormals();
+    gKDU.computeVertexNormals();
+    gKDL.computeVertexNormals();
     gKU.computeVertexNormals();
     gKL.computeVertexNormals();
 
@@ -262,6 +320,9 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
     return {
       dGeo: gD,
+      kStemGeo: gKS,
+      kDiagUpperGeo: gKDU,
+      kDiagLowerGeo: gKDL,
       kUpperGeo: gKU,
       kLowerGeo: gKL,
       material: mat,
@@ -271,13 +332,16 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     return () => {
       dGeo.dispose();
+      kStemGeo.dispose();
+      kDiagUpperGeo.dispose();
+      kDiagLowerGeo.dispose();
       kUpperGeo.dispose();
       kLowerGeo.dispose();
       material.roughnessMap?.dispose();
       material.bumpMap?.dispose();
       material.dispose();
     };
-  }, [dGeo, kUpperGeo, kLowerGeo, material]);
+  }, [dGeo, kStemGeo, kDiagUpperGeo, kDiagLowerGeo, kUpperGeo, kLowerGeo, material]);
 
   useFrame((state) => {
     if (!readySignaledRef.current) {
@@ -291,61 +355,74 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
     const elapsed = state.clock.getElapsedTime() - startTimeRef.current;
 
-    // ── Keyframe 1: Component 1 (D) begins far left, completely separate from K ──
-    const pD = easeInOutQuart(rangeProgress(elapsed, 0.28, 2.15));
+    // ── Keyframe 1: Component 1 (D ONLY) begins far left ──
+    const pD = easeInOutQuart(rangeProgress(elapsed, 0.35, 2.2));
     if (dRef.current) {
       dRef.current.position.set(
-        THREE.MathUtils.lerp(-1.62, 0, pD),
-        THREE.MathUtils.lerp(0.02, 0, pD),
+        THREE.MathUtils.lerp(-1.55, 0, pD),
+        0,
         0
       );
       dRef.current.rotation.set(
         THREE.MathUtils.lerp(0.03, 0, pD),
-        THREE.MathUtils.lerp(-0.18, 0, pD),
+        THREE.MathUtils.lerp(0.12, 0, pD),
         0
       );
     }
 
-    // ── Keyframe 2: Component 2 (K) begins far right, weaves cleanly over/under D with zero collision ──
-    const pK = easeInOutQuart(rangeProgress(elapsed, 0.28, 2.2));
+    // ── Keyframe 2: Component 2 (Complete K Group) begins far right, glides & weaves cleanly into D ──
+    const pK = easeInOutQuart(rangeProgress(elapsed, 0.35, 2.25));
     if (kGroupRef.current) {
       kGroupRef.current.position.set(
-        THREE.MathUtils.lerp(1.62, 0, pK),
-        THREE.MathUtils.lerp(-0.02, 0, pK),
+        THREE.MathUtils.lerp(1.72, 0, pK),
+        0,
         0
       );
       kGroupRef.current.rotation.set(
         THREE.MathUtils.lerp(-0.03, 0, pK),
-        THREE.MathUtils.lerp(0.18, 0, pK),
+        THREE.MathUtils.lerp(-0.12, 0, pK),
         0
       );
     }
 
-    // Precision Z-weave: K-upper arches behind D to rest at -0.05, K-lower arches forward to rest at +0.05
-    const pWeave = easeInOutQuart(rangeProgress(elapsed, 0.35, 2.22));
+    // Sub-layer over-under Z weave inside K so zero faces collide during approach or lockup:
+    // - kStem glides smoothly behind D's vertical bar (0 -> -0.105)
+    // - kDiagUpper & kDiagLower arch cleanly across D's front gap, settling coplanar at 0 inside D cavity
+    // - kUpper weaves behind D's top curve (resting at -0.05)
+    // - kLower weaves over D's bottom curve and over kUpper (resting at +0.05)
+    const pWeave = easeInOutQuart(rangeProgress(elapsed, 0.42, 2.25));
     const weaveArc = Math.sin(pWeave * Math.PI);
+    if (kStemRef.current) {
+      kStemRef.current.position.set(0, 0, THREE.MathUtils.lerp(-0.02, -0.11, pWeave));
+    }
+    if (kDiagUpperRef.current) {
+      kDiagUpperRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.012, pWeave) + weaveArc * 0.22);
+    }
+    if (kDiagLowerRef.current) {
+      kDiagLowerRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.012, pWeave) + weaveArc * 0.22);
+    }
     if (kUpperRef.current) {
-      kUpperRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.05, pWeave) - weaveArc * 0.25);
+      kUpperRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.05, pWeave) - weaveArc * 0.24);
     }
     if (kLowerRef.current) {
-      kLowerRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, 0.05, pWeave) + weaveArc * 0.27);
+      kLowerRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, 0.05, pWeave) + weaveArc * 0.26);
     }
 
     // ── Keyframe 3: Centered framing well above DUOKARMA wordmark ──
-    const pAssemble = easeOutQuint(rangeProgress(elapsed, 0.0, 2.35));
-    const pHold = rangeProgress(elapsed, 2.05, 3.65);
+    const pAssemble = easeOutQuint(rangeProgress(elapsed, 0.0, 2.4));
+    const pHold = rangeProgress(elapsed, 2.1, 3.65);
     if (rootGroupRef.current) {
       rootGroupRef.current.position.y = THREE.MathUtils.lerp(0.24, 0.38, pAssemble);
-      rootGroupRef.current.rotation.y = THREE.MathUtils.lerp(0.04, 0.0, pAssemble) - pHold * 0.03;
-      rootGroupRef.current.rotation.x = THREE.MathUtils.lerp(0.03, 0.0, pAssemble);
+      rootGroupRef.current.rotation.y = THREE.MathUtils.lerp(0.03, 0.0, pAssemble) - pHold * 0.03;
+      rootGroupRef.current.rotation.x = THREE.MathUtils.lerp(0.02, 0.0, pAssemble);
     }
 
-    // ── Keyframe 4: Symmetrical centered camera dolly-in so initial left/right separation reads clearly ──
+    // ── Keyframe 4: Camera zooms smoothly so wide separated D & K frame cleanly inside desktop & mobile ──
     const aspect = state.size.width / Math.max(1, state.size.height);
-    const responsiveZScale = aspect < 1 ? Math.min(2.15, 1.04 / aspect) : 1;
-    const pCam = easeInOutQuart(rangeProgress(elapsed, 0.1, 2.35));
-    const camSettle = rangeProgress(elapsed, 2.35, 3.7);
-    const baseZ = THREE.MathUtils.lerp(8.5, 7.15, pCam) + camSettle * 0.14;
+    const responsiveZScale = aspect < 1 ? Math.min(2.2, 1.06 / aspect) : 1;
+    const pCam = easeInOutQuart(rangeProgress(elapsed, 0.15, 2.38));
+    const camSettle = rangeProgress(elapsed, 2.38, 3.7);
+    const baseZ = THREE.MathUtils.lerp(9.1, 7.15, pCam) + camSettle * 0.14;
     const camZ = baseZ * responsiveZScale;
     state.camera.position.set(0, THREE.MathUtils.lerp(0.08, 0.0, pCam), camZ);
     state.camera.lookAt(0, aspect < 1 ? -0.1 : 0.02, 0);
@@ -437,16 +514,19 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       />
       <directionalLight position={[4.8, -1.4, 2.8]} intensity={0.9} color="#7697C2" />
       <directionalLight position={[0.2, 2.2, -4.0]} intensity={1.75} color="#E6BD7D" />
-      {/* Focused warm gold catchlights grazing both D (left) and K (right) from frame 1 */}
+      {/* Focused warm gold catchlights grazing both D (left) and K (right) evenly from frame 1 */}
       <pointLight position={[-1.6, 0.25, 2.3]} intensity={2.1} distance={6.0} decay={1.8} color="#FFE5B8" />
-      <pointLight position={[1.7, 0.25, 2.5]} intensity={1.75} distance={6.5} decay={1.8} color="#FFE5B8" />
+      <pointLight position={[2.45, 0.35, 2.8]} intensity={2.35} distance={7.5} decay={1.65} color="#FFE5B8" />
       <pointLight position={[0, 0.4, 3.2]} intensity={0.4} distance={9} color="#C79F69" />
       <pointLight ref={sweepLightRef} position={[-4.2, 1.2, 2.8]} intensity={0} distance={9} color="#FFE8C2" />
 
-      {/* Two Separate Co-Aligned 3D Monogram Components */}
+      {/* Two Completely Independent 3D Letter Objects: Left D & Right K */}
       <group ref={rootGroupRef}>
         <mesh ref={dRef} geometry={dGeo} material={material} castShadow receiveShadow />
         <group ref={kGroupRef}>
+          <mesh ref={kStemRef} geometry={kStemGeo} material={material} castShadow receiveShadow />
+          <mesh ref={kDiagUpperRef} geometry={kDiagUpperGeo} material={material} castShadow receiveShadow />
+          <mesh ref={kDiagLowerRef} geometry={kDiagLowerGeo} material={material} castShadow receiveShadow />
           <mesh ref={kUpperRef} geometry={kUpperGeo} material={material} castShadow receiveShadow />
           <mesh ref={kLowerRef} geometry={kLowerGeo} material={material} castShadow receiveShadow />
         </group>
