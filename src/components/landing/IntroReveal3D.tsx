@@ -168,9 +168,9 @@ function buildMonogramShapes(): {
   d.lineTo(wx(134), wy(372));
   d.lineTo(wx(134), wy(384));
   d.lineTo(cxD, wy(384));
-  d.absarc(cxD, cy0, rIn, degToRad(-90), degToRad(-56.5), false);
-  d.lineTo(cxD + rOut * Math.cos(degToRad(-55.0)), cy0 + rOut * Math.sin(degToRad(-55.0)));
-  d.absarc(cxD, cy0, rOut, degToRad(-55.0), degToRad(-90), true);
+  d.absarc(cxD, cy0, rIn, degToRad(-90), degToRad(-49.0), false);
+  d.lineTo(cxD + rOut * Math.cos(degToRad(-47.0)), cy0 + rOut * Math.sin(degToRad(-47.0)));
+  d.absarc(cxD, cy0, rOut, degToRad(-47.0), degToRad(-90), true);
   d.lineTo(wx(94), wy(424));
   d.closePath();
 
@@ -220,12 +220,12 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
   const { dGeo, kUpperGeo, kLowerGeo, material } = useMemo(() => {
     const { dShape, kUpperShape, kLowerShape } = buildMonogramShapes();
-    // Sculpted chamfer bevels catching sharp rim & key light without closing gaps
+    // Sculpted wide chamfer bevels catching silky champagne edge highlights
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
       depth: 0.145,
       bevelEnabled: true,
-      bevelThickness: 0.022,
-      bevelSize: 0.011,
+      bevelThickness: 0.026,
+      bevelSize: 0.015,
       bevelOffset: 0,
       bevelSegments: 8,
       curveSegments: 52,
@@ -247,17 +247,17 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     const { roughnessMap, bumpMap } = createBrushedBronzeMaps();
 
     const mat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#BA9462'),
-      metalness: 0.91,
-      roughness: 0.27,
+      color: new THREE.Color('#B8894F'),
+      metalness: 0.93,
+      roughness: 0.3,
       roughnessMap,
       bumpMap,
-      bumpScale: 0.0085,
-      anisotropy: 0.86,
-      anisotropyRotation: Math.PI / 5,
+      bumpScale: 0.007,
+      anisotropy: 0.65,
+      anisotropyRotation: Math.PI / 4,
       clearcoat: 0.14,
-      clearcoatRoughness: 0.28,
-      envMapIntensity: 1.75,
+      clearcoatRoughness: 0.26,
+      envMapIntensity: 1.8,
     });
 
     return {
@@ -291,154 +291,157 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
     const elapsed = state.clock.getElapsedTime() - startTimeRef.current;
 
-    // ── Keyframe 1: Component 1 (D) glides smoothly from left-rear without colliding with K ──
-    const pD = easeInOutQuart(rangeProgress(elapsed, 0.05, 1.85));
+    // ── Keyframe 1: Component 1 (D) begins far left, completely separate from K ──
+    const pD = easeInOutQuart(rangeProgress(elapsed, 0.28, 2.15));
     if (dRef.current) {
       dRef.current.position.set(
-        THREE.MathUtils.lerp(-0.68, 0, pD),
-        THREE.MathUtils.lerp(0.06, 0, pD),
-        THREE.MathUtils.lerp(-0.38, 0, pD)
+        THREE.MathUtils.lerp(-1.62, 0, pD),
+        THREE.MathUtils.lerp(0.02, 0, pD),
+        0
       );
       dRef.current.rotation.set(
-        THREE.MathUtils.lerp(0.08, 0, pD),
+        THREE.MathUtils.lerp(0.03, 0, pD),
         THREE.MathUtils.lerp(-0.18, 0, pD),
         0
       );
     }
 
-    // ── Keyframe 2: Component 2 (K group) approaches from right-front on clear Z-plane ──
-    const pK = easeInOutQuart(rangeProgress(elapsed, 0.15, 2.0));
+    // ── Keyframe 2: Component 2 (K) begins far right, weaves cleanly over/under D with zero collision ──
+    const pK = easeInOutQuart(rangeProgress(elapsed, 0.28, 2.2));
     if (kGroupRef.current) {
       kGroupRef.current.position.set(
-        THREE.MathUtils.lerp(0.68, 0, pK),
-        THREE.MathUtils.lerp(-0.04, 0, pK),
-        THREE.MathUtils.lerp(0.42, 0, pK)
+        THREE.MathUtils.lerp(1.62, 0, pK),
+        THREE.MathUtils.lerp(-0.02, 0, pK),
+        0
       );
       kGroupRef.current.rotation.set(
-        THREE.MathUtils.lerp(-0.08, 0, pK),
-        THREE.MathUtils.lerp(0.2, 0, pK),
+        THREE.MathUtils.lerp(-0.03, 0, pK),
+        THREE.MathUtils.lerp(0.18, 0, pK),
         0
       );
     }
 
-    // Subtle secondary Z-settle between upper and lower K blades while co-planar in XY
-    const pKL = easeOutQuint(rangeProgress(elapsed, 0.25, 2.08));
+    // Precision Z-weave: K-upper arches behind D to rest at -0.05, K-lower arches forward to rest at +0.05
+    const pWeave = easeInOutQuart(rangeProgress(elapsed, 0.35, 2.22));
+    const weaveArc = Math.sin(pWeave * Math.PI);
+    if (kUpperRef.current) {
+      kUpperRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, -0.05, pWeave) - weaveArc * 0.25);
+    }
     if (kLowerRef.current) {
-      kLowerRef.current.position.set(0, THREE.MathUtils.lerp(-0.08, 0, pKL), THREE.MathUtils.lerp(0.14, 0, pKL));
+      kLowerRef.current.position.set(0, 0, THREE.MathUtils.lerp(0, 0.05, pWeave) + weaveArc * 0.27);
     }
 
-    // ── Keyframe 3: Centered studio framing well above DUOKARMA wordmark ──
+    // ── Keyframe 3: Centered framing well above DUOKARMA wordmark ──
     const pAssemble = easeOutQuint(rangeProgress(elapsed, 0.0, 2.35));
-    const pHold = rangeProgress(elapsed, 2.0, 3.6);
+    const pHold = rangeProgress(elapsed, 2.05, 3.65);
     if (rootGroupRef.current) {
-      rootGroupRef.current.position.y = THREE.MathUtils.lerp(0.28, 0.42, pAssemble);
-      rootGroupRef.current.rotation.y = THREE.MathUtils.lerp(0.12, 0.0, pAssemble) - pHold * 0.035;
-      rootGroupRef.current.rotation.x = THREE.MathUtils.lerp(0.06, 0.0, pAssemble);
+      rootGroupRef.current.position.y = THREE.MathUtils.lerp(0.24, 0.38, pAssemble);
+      rootGroupRef.current.rotation.y = THREE.MathUtils.lerp(0.04, 0.0, pAssemble) - pHold * 0.03;
+      rootGroupRef.current.rotation.x = THREE.MathUtils.lerp(0.03, 0.0, pAssemble);
     }
 
-    // ── Keyframe 4: Aspect-aware camera distance keeping whole monogram centered with zero overlap ──
+    // ── Keyframe 4: Symmetrical centered camera dolly-in so initial left/right separation reads clearly ──
     const aspect = state.size.width / Math.max(1, state.size.height);
-    const responsiveZScale = aspect < 1 ? Math.min(2.05, 1.0 / aspect) : 1;
-    const pCam = easeInOutQuart(rangeProgress(elapsed, 0.0, 2.3));
-    const camDollyOut = rangeProgress(elapsed, 2.3, 3.7);
-    const baseZ = THREE.MathUtils.lerp(8.1, 7.35, pCam) + camDollyOut * 0.22;
+    const responsiveZScale = aspect < 1 ? Math.min(2.15, 1.04 / aspect) : 1;
+    const pCam = easeInOutQuart(rangeProgress(elapsed, 0.1, 2.35));
+    const camSettle = rangeProgress(elapsed, 2.35, 3.7);
+    const baseZ = THREE.MathUtils.lerp(8.5, 7.15, pCam) + camSettle * 0.14;
     const camZ = baseZ * responsiveZScale;
-    state.camera.position.set(
-      THREE.MathUtils.lerp(-1.25, 0, pCam),
-      THREE.MathUtils.lerp(0.32, 0.0, pCam),
-      camZ
-    );
-    state.camera.lookAt(0, aspect < 1 ? -0.12 : 0.02, 0);
+    state.camera.position.set(0, THREE.MathUtils.lerp(0.08, 0.0, pCam), camZ);
+    state.camera.lookAt(0, aspect < 1 ? -0.1 : 0.02, 0);
 
-    // ── Keyframe 5: Warm bronze highlight sweep across bevels after interlock ──
+    // ── Keyframe 5: Warm champagne-gold highlight sweep across bevels after interlock ──
     if (sweepLightRef.current) {
-      const sweep = rangeProgress(elapsed, 1.85, 2.95);
+      const sweep = rangeProgress(elapsed, 1.85, 3.05);
       const sweepCurve = easeInOutQuart(sweep);
       sweepLightRef.current.position.set(
-        THREE.MathUtils.lerp(-4.0, 4.0, sweepCurve),
-        1.4,
-        3.0
+        THREE.MathUtils.lerp(-4.2, 4.2, sweepCurve),
+        1.2,
+        2.8
       );
       const envelope = Math.sin(sweep * Math.PI);
-      sweepLightRef.current.intensity = envelope * 7.5;
+      sweepLightRef.current.intensity = envelope * 8.5;
     }
   });
 
   return (
     <>
-      {/* High-Contrast Luxury Product Studio HDR Lightformers (sculptural reflections + deep negative fill) */}
+      {/* High-Contrast Luxury Product Studio HDR Lightformers (sculptural champagne & deep bronze reflections) */}
       <Environment resolution={256} frames={1}>
         <group>
-          {/* Soft frontal champagne fill — preserves depth while keeping mid-rotation bronze legible */}
+          {/* Soft frontal warm diffuser preserving midtone metallic sheen */}
           <Lightformer
             form="circle"
-            intensity={1.05}
-            color="#F2E2C8"
-            position={[0.4, 1.0, 7.6]}
+            intensity={0.95}
+            color="#F2DFBE"
+            position={[0.2, 0.8, 7.8]}
             rotation={[0, Math.PI, 0]}
             scale={[7.5, 7.5, 1]}
           />
-          {/* Primary upper-left diffused softbox key */}
+          {/* Primary left champagne-gold softbox catching D spine & upper chamfer */}
           <Lightformer
             form="rect"
-            intensity={2.8}
-            color="#FFF2DC"
-            position={[-5.2, 4.4, 5.2]}
-            rotation={[0.35, -2.25, 0]}
-            scale={[7.5, 5.5, 1]}
+            intensity={3.6}
+            color="#FFF0D2"
+            position={[-4.8, 3.6, 5.0]}
+            rotation={[0.3, -2.25, 0]}
+            scale={[6.5, 6.5, 1]}
           />
           {/* Overhead specular crown strip */}
           <Lightformer
             form="rect"
-            intensity={3.0}
-            color="#FFEBC9"
-            position={[0, 7.0, -0.8]}
+            intensity={3.2}
+            color="#FFE8C2"
+            position={[0, 7.2, -0.5]}
             rotation={[Math.PI / 2, 0, 0]}
-            scale={[11, 1.5, 1]}
+            scale={[11, 1.4, 1]}
           />
-          {/* Right cool-slate midnight rim lightformer */}
+          {/* Right warm-bronze diagonal reflection strip (illuminates K outer sweep cleanly) */}
           <Lightformer
             form="rect"
-            intensity={1.65}
-            color="#8CAAD0"
-            position={[6.0, -0.4, 3.8]}
-            rotation={[0, 2.05, 0]}
-            scale={[6.5, 5.5, 1]}
+            intensity={2.45}
+            color="#F0CFA0"
+            position={[5.6, 1.4, 4.4]}
+            rotation={[0.15, 2.15, 0]}
+            scale={[5.5, 6.0, 1]}
           />
-          {/* Crisp rear warm-bronze silhouette edge rim */}
+          {/* Crisp rear warm-gold rim edge light */}
           <Lightformer
             form="rect"
-            intensity={2.4}
-            color="#DFBA86"
-            position={[0, 1.8, -6.2]}
+            intensity={2.8}
+            color="#E5B976"
+            position={[0, 1.6, -6.2]}
             rotation={[0, 0, 0]}
             scale={[12, 1.8, 1]}
           />
         </group>
       </Environment>
 
-      {/* Sculpted Studio Lighting: Large Soft Key, Self-Shadowing, Subtle Rim & Specular Sweep */}
-      <ambientLight intensity={0.18} color="#ACC0DB" />
+      {/* Sculpted Reference Lighting: Left Spine Champagne Hot-spot, Key Shadow, Rim & Deep Midnight Fill */}
+      <ambientLight intensity={0.14} color="#8BA4C7" />
       <directionalLight
         castShadow
-        position={[-3.8, 5.2, 4.4]}
-        intensity={1.85}
-        color="#FFF0D6"
+        position={[-3.4, 4.6, 4.2]}
+        intensity={2.25}
+        color="#FFF0D4"
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
-        shadow-camera-left={-2.8}
-        shadow-camera-right={2.8}
-        shadow-camera-top={2.8}
-        shadow-camera-bottom={-2.8}
+        shadow-camera-left={-2.2}
+        shadow-camera-right={2.2}
+        shadow-camera-top={2.2}
+        shadow-camera-bottom={-2.2}
         shadow-camera-near={1}
-        shadow-camera-far={16}
-        shadow-bias={-0.0003}
-        shadow-radius={4}
+        shadow-camera-far={15}
+        shadow-bias={-0.0002}
+        shadow-radius={3.5}
       />
-      <directionalLight position={[4.8, -1.8, 2.4]} intensity={0.75} color="#6F90BA" />
-      <directionalLight position={[0.3, 2.4, -4.0]} intensity={1.55} color="#DFB87E" />
-      <pointLight position={[0, 0.4, 3.2]} intensity={0.45} distance={9} color="#C79F69" />
-      <pointLight ref={sweepLightRef} position={[-4.0, 1.4, 3.0]} intensity={0} distance={9} color="#FFE8C2" />
+      <directionalLight position={[4.8, -1.4, 2.8]} intensity={0.9} color="#7697C2" />
+      <directionalLight position={[0.2, 2.2, -4.0]} intensity={1.75} color="#E6BD7D" />
+      {/* Focused warm gold catchlights grazing both D (left) and K (right) from frame 1 */}
+      <pointLight position={[-1.6, 0.25, 2.3]} intensity={2.1} distance={6.0} decay={1.8} color="#FFE5B8" />
+      <pointLight position={[1.7, 0.25, 2.5]} intensity={1.75} distance={6.5} decay={1.8} color="#FFE5B8" />
+      <pointLight position={[0, 0.4, 3.2]} intensity={0.4} distance={9} color="#C79F69" />
+      <pointLight ref={sweepLightRef} position={[-4.2, 1.2, 2.8]} intensity={0} distance={9} color="#FFE8C2" />
 
       {/* Two Separate Co-Aligned 3D Monogram Components */}
       <group ref={rootGroupRef}>
@@ -503,7 +506,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
 
   useEffect(() => {
     if (!sceneReady) return;
-    const wordmarkTimer = window.setTimeout(() => setShowWordmark(true), 1750);
+    const wordmarkTimer = window.setTimeout(() => setShowWordmark(true), 1450);
     const completeTimer = window.setTimeout(() => finish(), 3300);
     return () => {
       window.clearTimeout(wordmarkTimer);
@@ -520,15 +523,24 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
       }`}
       style={{
         background:
-          'radial-gradient(ellipse 76% 68% at 50% 42%, #0E1B30 0%, #091221 36%, #050912 70%, #020408 100%)',
+          'radial-gradient(ellipse 74% 66% at 50% 42%, #081222 0%, #050C17 38%, #03070F 72%, #020408 100%)',
       }}
     >
+      {/* Overhead atmospheric studio radiance + ultra-subtle reference optical gold rims */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 6%, rgba(220,175,110,0.12) 0%, rgba(220,175,110,0.03) 26%, transparent 52%)',
+        }}
+      />
+
       {/* 3D WebGL Studio Canvas */}
       <div className="absolute inset-0">
         <Canvas
           shadows
           dpr={[1, 1.75]}
-          camera={{ position: [-1.25, 0.32, 8.1], fov: 34, near: 0.1, far: 40 }}
+          camera={{ position: [0, 0.08, 8.5], fov: 34, near: 0.1, far: 40 }}
           gl={{
             alpha: true,
             antialias: true,
@@ -546,10 +558,58 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 68% 60% at 50% 42%, rgba(197,164,109,0.035) 0%, transparent 50%, rgba(2,4,8,0.68) 100%)',
+            'radial-gradient(ellipse 68% 60% at 50% 44%, rgba(197,164,109,0.04) 0%, transparent 52%, rgba(2,4,8,0.72) 100%)',
         }}
       />
-      <svg className="pointer-events-none fixed inset-0 h-full w-full opacity-[0.028] mix-blend-overlay" aria-hidden="true">
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none fixed inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="dk-arc-tl" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#D8A763" stopOpacity="0" />
+            <stop offset="48%" stopColor="#ECC589" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#D8A763" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="dk-arc-br" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#D8A763" stopOpacity="0" />
+            <stop offset="52%" stopColor="#ECC589" stopOpacity="0.44" />
+            <stop offset="100%" stopColor="#D8A763" stopOpacity="0" />
+          </linearGradient>
+          <filter id="dk-arc-blur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
+        </defs>
+        <path
+          d="M -60 220 Q 150 135 280 -25"
+          fill="none"
+          stroke="url(#dk-arc-tl)"
+          strokeWidth="3.5"
+          filter="url(#dk-arc-blur)"
+        />
+        <path
+          d="M -60 220 Q 150 135 280 -25"
+          fill="none"
+          stroke="url(#dk-arc-tl)"
+          strokeWidth="1"
+        />
+        <path
+          d="M 960 925 Q 1210 825 1475 615"
+          fill="none"
+          stroke="url(#dk-arc-br)"
+          strokeWidth="3.5"
+          filter="url(#dk-arc-blur)"
+        />
+        <path
+          d="M 960 925 Q 1210 825 1475 615"
+          fill="none"
+          stroke="url(#dk-arc-br)"
+          strokeWidth="1"
+        />
+      </svg>
+      <svg className="pointer-events-none fixed inset-0 h-full w-full opacity-[0.025] mix-blend-overlay" aria-hidden="true">
         <filter id="dk-studio-grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
         </filter>
