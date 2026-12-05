@@ -1,9 +1,38 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useMotionValue, useSpring, useMotionTemplate, motion } from 'framer-motion';
 import { Nav } from '@/components/landing/Nav';
 import { Hero } from '@/components/landing/Hero';
 import { COLORS } from '@/components/landing/ui/theme';
 import { BottomDock } from '@/components/landing/BottomDock';
+
+const IntroReveal3D = React.lazy(() =>
+  import('@/components/landing/IntroReveal3D').then((m) => ({ default: m.IntroReveal3D }))
+);
+
+let introPlayedInSession = false;
+
+function shouldShowIntro(): boolean {
+  if (introPlayedInSession || typeof window === 'undefined') return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (new URLSearchParams(window.location.search).get('skipIntro') === '1') return false;
+  return true;
+}
+
+class IntroErrorBoundary extends React.Component<
+  { onError: () => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
 
 // Detect touch/mobile devices — module-level, no re-renders
 const isTouchDevice =
@@ -41,6 +70,12 @@ function SectionSkeleton({ height = 200 }: { height?: number }) {
 export function LandingPage() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdMounted, setCmdMounted] = useState(false);
+  const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntro());
+
+  const handleIntroComplete = useCallback(() => {
+    introPlayedInSession = true;
+    setShowIntro(false);
+  }, []);
 
   // ── Mouse-light tracking — only on desktop ──────────────────────────────────
   // Using useMotionValue + useSpring instead of useState+rAF eliminates full
@@ -154,6 +189,14 @@ export function LandingPage() {
 
       <Nav />
       <BottomDock />
+
+      {showIntro && (
+        <IntroErrorBoundary onError={handleIntroComplete}>
+          <Suspense fallback={<div className="fixed inset-0 z-[9999] bg-[#05070C]" aria-hidden="true" />}>
+            <IntroReveal3D onComplete={handleIntroComplete} />
+          </Suspense>
+        </IntroErrorBoundary>
+      )}
 
       {/* CommandPalette — mounted lazily on first Ctrl+K */}
       {cmdMounted && (
