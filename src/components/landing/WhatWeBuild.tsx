@@ -553,12 +553,6 @@ export function WhatWeBuild() {
                       {m.category}
                     </span>
                   </div>
-
-                  {m.client && (
-                    <span className="text-[9px] font-mono text-[#A6A197] px-2 py-0.5 rounded bg-[#0A0A09] border border-[#292720]">
-                      {m.client.tag}
-                    </span>
-                  )}
                 </div>
 
                 {/* Card Title & Benefit Summary */}

@@ -140,6 +140,93 @@ function createBrushedBronzeMaps(): {
 }
 
 /**
+ * Generates a smoothly curved 3D metallic surface mesh for macro studio titanium waves.
+ */
+function createSculptedTitaniumShell(
+  width: number,
+  height: number,
+  segX: number,
+  segY: number,
+  zDisplacement: (x: number, y: number) => number
+): THREE.PlaneGeometry {
+  const geo = new THREE.PlaneGeometry(width, height, segX, segY);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    pos.setZ(i, zDisplacement(x, y));
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Generates a fine linear brushed black-titanium micro-texture for background shells.
+ */
+function createBrushedTitaniumMaps(): {
+  roughnessMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
+  const size = 256;
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d')!;
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  rCtx.fillStyle = 'rgb(88, 88, 88)';
+  rCtx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = 'rgb(128, 128, 128)';
+  bCtx.fillRect(0, 0, size, size);
+
+  let seed = 7919;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  for (let i = 0; i < 900; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const len = 30 + rand() * 140;
+    const alpha = 0.04 + rand() * 0.09;
+    const vr = Math.round(55 + rand() * 65);
+    const vb = Math.round(105 + rand() * 48);
+
+    rCtx.strokeStyle = `rgba(${vr}, ${vr}, ${vr}, ${alpha})`;
+    rCtx.lineWidth = 0.7;
+    rCtx.beginPath();
+    rCtx.moveTo(x - len * 0.5, y);
+    rCtx.lineTo(x + len * 0.5, y);
+    rCtx.stroke();
+
+    bCtx.strokeStyle = `rgba(${vb}, ${vb}, ${vb}, ${alpha * 0.85})`;
+    bCtx.lineWidth = 0.6;
+    bCtx.beginPath();
+    bCtx.moveTo(x - len * 0.5, y);
+    bCtx.lineTo(x + len * 0.5, y);
+    bCtx.stroke();
+  }
+
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.wrapS = THREE.RepeatWrapping;
+  roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.repeat.set(3, 2);
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(3, 2);
+
+  return { roughnessMap, bumpMap };
+}
+
+/**
  * Exact 3D geometry of the two interwoven geometric ribbon forms reconstructed
  * directly from D:\duo-karma54\public\duokarma-emblem.png:
  * - Ribbon A (Left): Left structural arch + upper/lower curves & cross-bars (`dShape`).
@@ -225,13 +312,14 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
   const kGroupRef = useRef<THREE.Group>(null);
   const kUpperRef = useRef<THREE.Mesh>(null);
   const kLowerRef = useRef<THREE.Mesh>(null);
-  const orbitArcARef = useRef<THREE.Mesh>(null);
-  const orbitArcBRef = useRef<THREE.Mesh>(null);
+  const shellMidRef = useRef<THREE.Mesh>(null);
+  const shellFrontRef = useRef<THREE.Mesh>(null);
   const keyLightRef = useRef<THREE.DirectionalLight>(null);
   const rimLightRef = useRef<THREE.DirectionalLight>(null);
   const leftCatchRef = useRef<THREE.PointLight>(null);
   const rightCatchRef = useRef<THREE.PointLight>(null);
-  const orbitGlowLightRef = useRef<THREE.PointLight>(null);
+  const titaniumSweepRef = useRef<THREE.PointLight>(null);
+  const titaniumCoolRef = useRef<THREE.PointLight>(null);
   const sweepLightRef = useRef<THREE.PointLight>(null);
   const startTimeRef = useRef<number | null>(null);
   const readySignaledRef = useRef(false);
@@ -244,7 +332,18 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     []
   );
 
-  const { dGeo, kUpperGeo, kLowerGeo, orbitArcAGeo, orbitArcBGeo, material, orbitMat } = useMemo(() => {
+  const {
+    dGeo,
+    kUpperGeo,
+    kLowerGeo,
+    shellRearGeo,
+    shellMidGeo,
+    shellFrontGeo,
+    material,
+    titaniumRearMat,
+    titaniumMidMat,
+    titaniumFrontMat,
+  } = useMemo(() => {
     const { dShape, kUpperShape, kLowerShape } = buildMonogramShapes();
 
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
@@ -270,23 +369,32 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     gKU.computeVertexNormals();
     gKL.computeVertexNormals();
 
-    // Two endless sweeping orbital perimeter bronze arcs staying cleanly off-screen at ends on all aspects
-    const curveA = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-14.0, -1.5, -6.2),
-      new THREE.Vector3(-8.5, 2.1, -5.0),
-      new THREE.Vector3(-3.0, 4.6, -4.8),
-      new THREE.Vector3(4.5, 7.2, -6.0),
-    ]);
-    const curveB = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-4.5, -7.2, -6.0),
-      new THREE.Vector3(3.0, -4.6, -4.8),
-      new THREE.Vector3(8.5, -2.1, -5.0),
-      new THREE.Vector3(14.0, 1.5, -6.2),
-    ]);
-    const gArcA = new THREE.TubeGeometry(curveA, 48, 0.028, 8, false);
-    const gArcB = new THREE.TubeGeometry(curveB, 48, 0.028, 8, false);
+    // Three layered C-infinity sculpted black-titanium & liquid-bronze curved automotive surfaces
+    // Aligned along local Y rows so specular curves render razor-smooth with zero diagonal aliasing.
+    const gShellRear = createSculptedTitaniumShell(
+      56,
+      40,
+      28,
+      20,
+      (x, y) => 0.008 * x * x + 0.007 * y * y - Math.cos(x * 0.14) * 0.2
+    );
+    const gShellMid = createSculptedTitaniumShell(
+      54,
+      36,
+      56,
+      44,
+      (x, y) => 0.24 * Math.cos(x * 0.14) - 1.85 * (0.5 + 0.5 * Math.tanh((-y - 0.55) * 0.42))
+    );
+    const gShellFront = createSculptedTitaniumShell(
+      54,
+      36,
+      56,
+      44,
+      (x, y) => 0.24 * Math.sin(x * 0.15) - 1.95 * (0.5 + 0.5 * Math.tanh((y - 0.75) * 0.42))
+    );
 
     const { roughnessMap, bumpMap } = createBrushedBronzeMaps();
+    const { roughnessMap: tiRough, bumpMap: tiBump } = createBrushedTitaniumMaps();
 
     const mat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color('#B8894F'),
@@ -302,21 +410,55 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       envMapIntensity: 1.85,
     });
 
-    const oMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#4B3720'),
-      metalness: 0.88,
-      roughness: 0.38,
-      envMapIntensity: 0.85,
+    const tiRear = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#0B1018'),
+      metalness: 0.78,
+      roughness: 0.64,
+      roughnessMap: tiRough,
+      bumpMap: tiBump,
+      bumpScale: 0.0035,
+      anisotropy: 0.68,
+      clearcoat: 0,
+      envMapIntensity: 0.14,
+    });
+
+    const tiMid = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#181E2A'),
+      metalness: 0.8,
+      roughness: 0.62,
+      roughnessMap: tiRough,
+      bumpMap: tiBump,
+      bumpScale: 0.0035,
+      anisotropy: 0.72,
+      anisotropyRotation: 0.36,
+      clearcoat: 0,
+      envMapIntensity: 0.15,
+    });
+
+    const tiFront = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#131924'),
+      metalness: 0.82,
+      roughness: 0.58,
+      roughnessMap: tiRough,
+      bumpMap: tiBump,
+      bumpScale: 0.0035,
+      anisotropy: 0.74,
+      anisotropyRotation: -0.34,
+      clearcoat: 0,
+      envMapIntensity: 0.15,
     });
 
     return {
       dGeo: gD,
       kUpperGeo: gKU,
       kLowerGeo: gKL,
-      orbitArcAGeo: gArcA,
-      orbitArcBGeo: gArcB,
+      shellRearGeo: gShellRear,
+      shellMidGeo: gShellMid,
+      shellFrontGeo: gShellFront,
       material: mat,
-      orbitMat: oMat,
+      titaniumRearMat: tiRear,
+      titaniumMidMat: tiMid,
+      titaniumFrontMat: tiFront,
     };
   }, []);
 
@@ -325,14 +467,30 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       dGeo.dispose();
       kUpperGeo.dispose();
       kLowerGeo.dispose();
-      orbitArcAGeo.dispose();
-      orbitArcBGeo.dispose();
+      shellRearGeo.dispose();
+      shellMidGeo.dispose();
+      shellFrontGeo.dispose();
       material.roughnessMap?.dispose();
       material.bumpMap?.dispose();
       material.dispose();
-      orbitMat.dispose();
+      titaniumRearMat.roughnessMap?.dispose();
+      titaniumRearMat.bumpMap?.dispose();
+      titaniumRearMat.dispose();
+      titaniumMidMat.dispose();
+      titaniumFrontMat.dispose();
     };
-  }, [dGeo, kUpperGeo, kLowerGeo, orbitArcAGeo, orbitArcBGeo, material, orbitMat]);
+  }, [
+    dGeo,
+    kUpperGeo,
+    kLowerGeo,
+    shellRearGeo,
+    shellMidGeo,
+    shellFrontGeo,
+    material,
+    titaniumRearMat,
+    titaniumMidMat,
+    titaniumFrontMat,
+  ]);
 
   useFrame((state) => {
     if (!readySignaledRef.current) {
@@ -356,24 +514,34 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     if (leftCatchRef.current) leftCatchRef.current.intensity = 2.0 * lightFade;
     if (rightCatchRef.current) rightCatchRef.current.intensity = 1.65 * lightFade;
 
-    // Subtle moving orbital rim highlight grazing outer background ribbons
-    if (orbitGlowLightRef.current) {
-      const orbitSweep = rangeProgress(elapsed, 0.0, 4.0);
-      orbitGlowLightRef.current.position.set(
-        THREE.MathUtils.lerp(-5.2, 5.2, orbitSweep),
-        Math.sin(orbitSweep * Math.PI * 1.2) * 2.2,
-        -3.2
+    // Liquid bronze & cool-graphite softbox reflections gliding across rear titanium shells
+    if (titaniumSweepRef.current) {
+      const tiSweep = validateMode ? 0.45 : rangeProgress(elapsed, 0.0, 4.0);
+      titaniumSweepRef.current.position.set(
+        THREE.MathUtils.lerp(-6.2, 6.2, tiSweep),
+        THREE.MathUtils.lerp(2.6, -1.6, tiSweep),
+        0.65
       );
-      orbitGlowLightRef.current.intensity = (0.4 + 0.6 * awaken) * 4.2;
+      titaniumSweepRef.current.intensity = (validateMode ? 1 : 0.45 + 0.55 * awaken) * 4.4;
     }
 
-    if (orbitArcARef.current) {
-      orbitArcARef.current.rotation.z = elapsed * 0.022;
-      orbitArcARef.current.position.x = Math.sin(elapsed * 0.4) * 0.14;
+    if (titaniumCoolRef.current) {
+      const tiCool = validateMode ? 0.45 : rangeProgress(elapsed, 0.0, 4.0);
+      titaniumCoolRef.current.position.set(
+        THREE.MathUtils.lerp(5.8, -5.2, tiCool),
+        THREE.MathUtils.lerp(-2.4, 1.4, tiCool),
+        0.4
+      );
+      titaniumCoolRef.current.intensity = (validateMode ? 1 : 0.5 + 0.5 * awaken) * 2.8;
     }
-    if (orbitArcBRef.current) {
-      orbitArcBRef.current.rotation.z = -elapsed * 0.02;
-      orbitArcBRef.current.position.x = -Math.sin(elapsed * 0.4) * 0.14;
+
+    if (shellMidRef.current) {
+      shellMidRef.current.position.x = validateMode ? 0 : Math.sin(elapsed * 0.42) * 0.14;
+      shellMidRef.current.rotation.y = validateMode ? 0 : Math.sin(elapsed * 0.25) * 0.012;
+    }
+    if (shellFrontRef.current) {
+      shellFrontRef.current.position.x = validateMode ? 0 : -Math.sin(elapsed * 0.38) * 0.16;
+      shellFrontRef.current.rotation.y = validateMode ? 0 : -Math.cos(elapsed * 0.24) * 0.012;
     }
 
     // ── Scene 2 & 3: Orbital choreography (0.18s -> 2.32s) ──
@@ -526,6 +694,7 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
       {/* Sculpted Reference Lighting: Left Spine Champagne Hot-spot, Key Shadow, Rim & Deep Midnight Fill */}
       <ambientLight intensity={0.14} color="#8BA4C7" />
+      <hemisphereLight args={['#2E405E', '#1C130C', 0.52]} />
       <directionalLight
         ref={keyLightRef}
         castShadow
@@ -546,15 +715,29 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       <directionalLight position={[4.8, -1.4, 2.8]} intensity={0.9} color="#7697C2" />
       <directionalLight ref={rimLightRef} position={[0.2, 2.2, -4.0]} intensity={1.85} color="#E6BD7D" />
       {/* Focused warm gold catchlights grazing both Ribbon A (left) and Ribbon B (right) */}
-      <pointLight ref={leftCatchRef} position={[-1.6, 0.25, 2.3]} intensity={2.15} distance={6.5} decay={1.8} color="#FFE5B8" />
-      <pointLight ref={rightCatchRef} position={[2.45, 0.35, 2.8]} intensity={2.35} distance={7.5} decay={1.65} color="#FFE5B8" />
-      <pointLight ref={orbitGlowLightRef} position={[-4.5, 1.2, -2.2]} intensity={3.2} distance={10} decay={1.6} color="#E4B574" />
+      <pointLight ref={leftCatchRef} position={[-1.6, 0.25, 2.3]} intensity={2.0} distance={6.5} decay={1.8} color="#FFE5B8" />
+      <pointLight ref={rightCatchRef} position={[2.45, 0.35, 2.8]} intensity={1.65} distance={7.5} decay={1.65} color="#FFE5B8" />
+      <pointLight ref={titaniumSweepRef} position={[-1.2, 1.0, 0.65]} intensity={4.4} distance={26} decay={0.85} color="#9E632B" />
+      <pointLight ref={titaniumCoolRef} position={[2.8, -1.2, 0.4]} intensity={2.8} distance={26} decay={0.85} color="#2B4D7A" />
       <pointLight position={[0, 0.4, 3.2]} intensity={0.4} distance={9} color="#C79F69" />
       <pointLight ref={sweepLightRef} position={[-4.5, 1.8, 2.9]} intensity={0} distance={9.5} color="#FFE8C2" />
 
-      {/* Outer Perimeter 3D Metallic Bronze Orbit Ribbons (low-contrast depth framing) */}
-      <mesh ref={orbitArcARef} geometry={orbitArcAGeo} material={orbitMat} />
-      <mesh ref={orbitArcBRef} geometry={orbitArcBGeo} material={orbitMat} />
+      {/* Three Layered 3D Black-Titanium & Liquid-Bronze Curved Macro Surfaces */}
+      <mesh position={[0, 0, -7.0]} geometry={shellRearGeo} material={titaniumRearMat} />
+      <mesh
+        ref={shellMidRef}
+        position={[0, 0, -5.0]}
+        rotation={[0, 0, 0.34]}
+        geometry={shellMidGeo}
+        material={titaniumMidMat}
+      />
+      <mesh
+        ref={shellFrontRef}
+        position={[0, 0, -4.5]}
+        rotation={[0, 0, 0.31]}
+        geometry={shellFrontGeo}
+        material={titaniumFrontMat}
+      />
 
       {/* Two Interwoven Geometric Ribbon Objects: Ribbon A (Left) & Ribbon B (Right) */}
       <group ref={rootGroupRef}>
@@ -631,12 +814,12 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
           'radial-gradient(ellipse 74% 66% at 50% 42%, #081222 0%, #050C17 38%, #03070F 72%, #020408 100%)',
       }}
     >
-      {/* Overhead atmospheric studio radiance + ultra-subtle reference optical gold rims */}
+      {/* Overhead atmospheric studio radiance */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 6%, rgba(220,175,110,0.12) 0%, rgba(220,175,110,0.03) 26%, transparent 52%)',
+            'radial-gradient(circle at 50% 10%, rgba(180,128,68,0.05) 0%, rgba(180,128,68,0.015) 30%, transparent 58%)',
         }}
       />
 
@@ -664,7 +847,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 68% 60% at 50% 44%, rgba(197,164,109,0.04) 0%, transparent 52%, rgba(2,4,8,0.72) 100%)',
+            'radial-gradient(ellipse 76% 68% at 50% 44%, rgba(197,164,109,0.025) 0%, transparent 58%, rgba(2,4,8,0.34) 100%)',
         }}
       />
       <svg className="pointer-events-none fixed inset-0 h-full w-full opacity-[0.025] mix-blend-overlay" aria-hidden="true">

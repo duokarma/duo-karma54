@@ -66,7 +66,7 @@ export const Hero = React.memo(function Hero() {
               className="text-[10.5px] sm:text-[11px] tracking-[0.24em] uppercase text-[#C5A46D] font-medium"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              SOFTWARE ENGINEERING / SAAS / DIGITAL PRODUCTS
+              DUOKARMA · SOFTWARE PRODUCT COMPANY
             </p>
           </div>
 
@@ -80,15 +80,15 @@ export const Hero = React.memo(function Hero() {
             }}
             className="text-[#F6F3EC] font-normal"
           >
-            We build software{' '}
+            We build products.{' '}
             <span className="block italic font-light text-[#D2B47E] mt-1">
-              that moves businesses forward.
+              We engineer possibilities.
             </span>
           </h1>
 
           {/* Supporting Copy */}
-          <p className="mt-6 sm:mt-7 text-[15.5px] sm:text-[16.5px] text-[#C8C4BA] leading-[1.7] font-normal max-w-[490px]">
-            From business operations to customer experiences, we design and engineer scalable software products that solve real problems and create lasting business value.
+          <p className="mt-6 sm:mt-7 text-[15.5px] sm:text-[16.5px] text-[#C8C4BA] leading-[1.7] font-normal max-w-[520px]">
+            From SaaS platforms to intelligent digital ecosystems, we design, develop and scale software products engineered for performance, evolution and limitless potential.
           </p>
 
           {/* Refined Editorial CTAs */}
@@ -119,6 +119,14 @@ export const Hero = React.memo(function Hero() {
               />
             </button>
           </div>
+
+          {/* Brand Tagline */}
+          <p
+            className="mt-8 pt-5 border-t border-white/[0.08] max-w-[260px] text-[10px] sm:text-[10.5px] tracking-[0.28em] uppercase text-[#C5A46D]/80"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            YOUR VISION, ENGINEERED.
+          </p>
         </div>
       </div>
     </section>

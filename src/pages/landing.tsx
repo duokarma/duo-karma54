@@ -48,7 +48,6 @@ const Cursor = !isTouchDevice
 
 // Lazy load below-the-fold sections (WhatWeBuild & MagazineSection stay eager so #work / #folio nav targets are immediate)
 const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
-const Services = React.lazy(() => import('@/components/landing/Services').then((m) => ({ default: m.Services })));
 const PraiseMarquee = React.lazy(() => import('@/components/landing/PraiseMarquee').then((m) => ({ default: m.PraiseMarquee })));
 const GlobalPresence = React.lazy(() => import('@/components/landing/GlobalPresence').then((m) => ({ default: m.GlobalPresence })));
 const Process = React.lazy(() => import('@/components/landing/Process').then((m) => ({ default: m.Process })));
@@ -252,9 +251,6 @@ export function LandingPage() {
       </Suspense>
       <WhatWeBuild />
       <MagazineSection />
-      <Suspense fallback={<SectionSkeleton height={400} />}>
-        <Services />
-      </Suspense>
       <Suspense fallback={<SectionSkeleton height={250} />}>
         <PraiseMarquee />
       </Suspense>
