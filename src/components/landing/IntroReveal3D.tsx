@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
+import { Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface IntroReveal3DProps {
@@ -136,17 +136,28 @@ function createBrushedBronzeMaps(): {
 }
 
 /**
- * Generates a fine midnight-navy tactile backdrop texture matching DuoKarma's studio aesthetic.
+ * Generates midnight-navy tactile architectural slate color & bump textures.
  */
-function createMidnightBackdropTexture(): THREE.CanvasTexture {
+function createMidnightBackdropMaps(): {
+  colorMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
   const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const ctx = colorCanvas.getContext('2d')!;
 
-  ctx.fillStyle = '#182D49';
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d')!;
+
+  ctx.fillStyle = '#152740';
   ctx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = 'rgb(128, 128, 128)';
+  bCtx.fillRect(0, 0, size, size);
 
   let seed = 4099;
   const rand = () => {
@@ -154,20 +165,63 @@ function createMidnightBackdropTexture(): THREE.CanvasTexture {
     return (seed - 1) / 2147483646;
   };
 
-  // Restrained micro-grain texture (never noisy)
-  for (let i = 0; i < 9500; i++) {
+  // Subtle architectural troweled / matte slate grain
+  for (let i = 0; i < 11000; i++) {
     const x = rand() * size;
     const y = rand() * size;
     const shade = rand() > 0.5 ? 255 : 0;
-    const alpha = 0.012 + rand() * 0.018;
+    const alpha = 0.015 + rand() * 0.024;
     ctx.fillStyle = `rgba(${shade}, ${shade}, ${shade}, ${alpha})`;
-    ctx.fillRect(x, y, 1.4, 1.4);
+    ctx.fillRect(x, y, 1.8, 1.8);
+
+    const bVal = Math.round(108 + rand() * 42);
+    bCtx.fillStyle = `rgba(${bVal}, ${bVal}, ${bVal}, 0.25)`;
+    bCtx.fillRect(x, y, 2.2, 2.2);
+  }
+
+  const colorMap = new THREE.CanvasTexture(colorCanvas);
+  colorMap.wrapS = THREE.RepeatWrapping;
+  colorMap.wrapT = THREE.RepeatWrapping;
+  colorMap.repeat.set(5, 4);
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(5, 4);
+
+  return { colorMap, bumpMap };
+}
+
+/**
+ * Soft overhead volumetric light-cone alpha texture (Gaussian falloff, zero harsh edges).
+ */
+function createVolumetricBeamTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Horizontal Gaussian-like soft cone across Y
+  for (let y = 0; y < h; y++) {
+    const ty = y / (h - 1); // 0 top -> 1 bottom
+    const vFade = Math.sin(ty * Math.PI) * Math.pow(1 - ty, 0.7);
+    const halfWidth = w * (0.14 + ty * 0.34);
+
+    const grad = ctx.createLinearGradient(w / 2 - halfWidth, y, w / 2 + halfWidth, y);
+    grad.addColorStop(0, 'rgba(235, 210, 170, 0)');
+    grad.addColorStop(0.5, `rgba(235, 210, 170, ${(vFade * 0.34).toFixed(4)})`);
+    grad.addColorStop(1, 'rgba(235, 210, 170, 0)');
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, y, w, 1);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 3);
+  tex.needsUpdate = true;
   return tex;
 }
 
@@ -251,10 +305,11 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
   const kUpperRef = useRef<THREE.Mesh>(null);
   const kLowerRef = useRef<THREE.Mesh>(null);
   const sweepLightRef = useRef<THREE.PointLight>(null);
+  const fogRef = useRef<THREE.Fog>(null);
   const startTimeRef = useRef<number | null>(null);
   const readySignaledRef = useRef(false);
 
-  const { dGeo, kUpperGeo, kLowerGeo, material, backdropTexture } = useMemo(() => {
+  const { dGeo, kUpperGeo, kLowerGeo, material, backdropColorMap, backdropBumpMap, beamTexture } = useMemo(() => {
     const { dShape, kUpperShape, kLowerShape } = buildMonogramShapes();
     // Crisp restrained chamfer bevels so clearances between D and K never fuse/collide
     const extrudeSettings: THREE.ExtrudeGeometryOptions = {
@@ -281,7 +336,8 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     gKL.computeVertexNormals();
 
     const { roughnessMap, bumpMap } = createBrushedBronzeMaps();
-    const bgTex = createMidnightBackdropTexture();
+    const { colorMap: bgColor, bumpMap: bgBump } = createMidnightBackdropMaps();
+    const beamTex = createVolumetricBeamTexture();
 
     const mat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color('#B58C5E'),
@@ -302,7 +358,9 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       kUpperGeo: gKU,
       kLowerGeo: gKL,
       material: mat,
-      backdropTexture: bgTex,
+      backdropColorMap: bgColor,
+      backdropBumpMap: bgBump,
+      beamTexture: beamTex,
     };
   }, []);
 
@@ -314,9 +372,11 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
       material.roughnessMap?.dispose();
       material.bumpMap?.dispose();
       material.dispose();
-      backdropTexture.dispose();
+      backdropColorMap.dispose();
+      backdropBumpMap.dispose();
+      beamTexture.dispose();
     };
-  }, [dGeo, kUpperGeo, kLowerGeo, material, backdropTexture]);
+  }, [dGeo, kUpperGeo, kLowerGeo, material, backdropColorMap, backdropBumpMap, beamTexture]);
 
   useFrame((state) => {
     if (!readySignaledRef.current) {
@@ -381,12 +441,19 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
     const pCam = easeInOutQuart(rangeProgress(elapsed, 0.0, 2.3));
     const camDollyOut = rangeProgress(elapsed, 2.3, 3.7);
     const baseZ = THREE.MathUtils.lerp(8.1, 7.35, pCam) + camDollyOut * 0.22;
+    const camZ = baseZ * responsiveZScale;
     state.camera.position.set(
       THREE.MathUtils.lerp(-1.25, 0, pCam),
       THREE.MathUtils.lerp(0.32, 0.0, pCam),
-      baseZ * responsiveZScale
+      camZ
     );
     state.camera.lookAt(0, aspect < 1 ? -0.12 : 0.02, 0);
+
+    // Keep monogram 100% fog-free on every aspect ratio while misting recessed studio walls
+    if (fogRef.current) {
+      fogRef.current.near = camZ + 1.2;
+      fogRef.current.far = camZ + 8.5;
+    }
 
     // ── Keyframe 5: Warm bronze highlight sweep across bevels after interlock ──
     if (sweepLightRef.current) {
@@ -404,6 +471,8 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
 
   return (
     <>
+      <fog ref={fogRef} attach="fog" args={['#040811', 8.5, 16.0]} />
+
       {/* Soft Circular Studio Lightformers (smooth metallic gradients, no harsh rectangular shadows) */}
       <Environment resolution={256} frames={1}>
         <group>
@@ -455,25 +524,29 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
         </group>
       </Environment>
 
-      {/* Studio Key, Cool Navy Fill & Subtle Bronze Rim */}
-      <ambientLight intensity={0.22} color="#C7D2E0" />
-      <directionalLight
+      {/* Calibrated Studio Key, Overhead Spotlight, Rim & Restrained Bronze Bounce */}
+      <ambientLight intensity={0.22} color="#A8BCD6" />
+      <spotLight
         castShadow
-        position={[-4.0, 4.8, 3.8]}
-        intensity={2.4}
-        color="#FFF0D8"
+        position={[0.1, 5.2, 1.5]}
+        angle={0.46}
+        penumbra={1}
+        intensity={26}
+        distance={14}
+        decay={1.65}
+        color="#EADCC4"
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
-        shadow-camera-near={0.5}
-        shadow-camera-far={16}
-        shadow-camera-left={-3.5}
-        shadow-camera-right={3.5}
-        shadow-camera-top={3.5}
-        shadow-camera-bottom={-3.5}
         shadow-bias={-0.0004}
       />
-      <directionalLight position={[4.2, -2.2, 2.4]} intensity={1.1} color="#7DA0C9" />
-      <pointLight position={[0, 0.4, 2.4]} intensity={1.1} distance={9} color="#B89463" />
+      <directionalLight
+        position={[-4.0, 4.2, 3.8]}
+        intensity={1.7}
+        color="#FFF0D8"
+      />
+      <directionalLight position={[4.5, -1.6, 2.6]} intensity={0.95} color="#789CC7" />
+      <directionalLight position={[0.4, 2.2, -3.2]} intensity={1.35} color="#DFBE8B" />
+      <pointLight position={[0, 0.5, 2.5]} intensity={0.85} distance={9} color="#B89463" />
       <pointLight ref={sweepLightRef} position={[-4.0, 1.4, 3.0]} intensity={0} distance={9} color="#FFE8C2" />
 
       {/* Two Separate Co-Aligned 3D Monogram Components */}
@@ -485,16 +558,72 @@ function MonogramStage({ onReady }: { onReady: () => void }) {
         </group>
       </group>
 
-      {/* Subtle Midnight-Navy Textured Backdrop Wall Catching Real Cast Shadow & Soft Radial Depth */}
-      <mesh position={[0, 0, -0.55]} receiveShadow>
-        <planeGeometry args={[28, 18]} />
+      {/* Restrained Volumetric Overhead Light Beam */}
+      <mesh position={[0, 1.4, -0.85]} renderOrder={1}>
+        <planeGeometry args={[5.4, 6.0]} />
+        <meshBasicMaterial
+          map={beamTexture}
+          transparent
+          opacity={0.22}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Grounded Studio Contact Shadow + Matte Architectural Floor Stage */}
+      <ContactShadows
+        position={[0, -1.16, 0]}
+        opacity={0.48}
+        scale={8.2}
+        blur={2.8}
+        far={3.2}
+        color="#02050B"
+      />
+      <mesh position={[0, -1.18, 2.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[44, 34]} />
         <meshStandardMaterial
-          map={backdropTexture}
-          color="#567EA8"
-          emissive="#071222"
-          emissiveIntensity={0.65}
+          map={backdropColorMap}
+          bumpMap={backdropBumpMap}
+          bumpScale={0.004}
+          color="#0F1B2E"
+          emissive="#040811"
+          emissiveIntensity={0.45}
+          roughness={0.86}
+          metalness={0.18}
+        />
+      </mesh>
+
+      {/* Distant Architectural Depth Piers (Recessed Out-of-Focus Midnight Slate) */}
+      {[-5.6, -3.5, 3.5, 5.6].map((xPos, idx) => (
+        <mesh
+          key={xPos}
+          position={[xPos, 0.4, idx === 0 || idx === 3 ? -4.3 : -3.7]}
+          receiveShadow
+        >
+          <boxGeometry args={[1.15, 12, 0.7]} />
+          <meshStandardMaterial
+            map={backdropColorMap}
+            bumpMap={backdropBumpMap}
+            bumpScale={0.005}
+            color="#0B1626"
+            roughness={0.96}
+            metalness={0.03}
+          />
+        </mesh>
+      ))}
+
+      {/* Midnight-Navy Architectural Studio Backdrop Wall */}
+      <mesh position={[0, 0.2, -4.6]} receiveShadow>
+        <planeGeometry args={[54, 34]} />
+        <meshStandardMaterial
+          map={backdropColorMap}
+          bumpMap={backdropBumpMap}
+          bumpScale={0.007}
+          color="#1D3657"
+          emissive="#06101F"
+          emissiveIntensity={0.62}
           roughness={0.9}
-          metalness={0.05}
+          metalness={0.06}
         />
       </mesh>
     </>

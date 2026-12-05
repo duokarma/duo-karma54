@@ -1,69 +1,71 @@
 import React from 'react';
+import { Eyebrow } from './ui/Eyebrow';
+import { Reveal } from './ui/Reveal';
 
-interface MarqueeItem {
+interface MarqueeStatement {
   text: string;
-  bold?: boolean;
+  italic?: boolean;
+  emphasis?: boolean;
 }
 
-const ROW_1: MarqueeItem[] = [
-  { text: 'Bloated Estimates & Scope Creep', bold: true },
-  { text: 'Endless Standup Meetings That Could Be an Email', bold: false },
-  { text: 'Over-Engineering Simple CRUD Apps', bold: true },
-  { text: 'Deploying Untested Code on Friday at 5 PM', bold: false },
-  { text: 'Buzzword Bingo & Shallow AI Hype', bold: true },
-  { text: 'Unindexed SQL Queries in Production', bold: false },
-  { text: 'Writing 60-Page PRDs Nobody Ever Reads', bold: true },
+const STATEMENTS_ROW_1: MarqueeStatement[] = [
+  { text: 'Built around real problems', emphasis: true },
+  { text: 'Designed for real people', italic: true },
+  { text: 'Engineered to scale', emphasis: false },
+  { text: 'Made for everyday use', emphasis: true },
+  { text: 'Simple experiences. Powerful systems.', italic: true },
 ];
 
-const ROW_2: MarqueeItem[] = [
-  { text: 'Vendor Lock-in & Obfuscated Codebases', bold: false },
-  { text: 'Copy-Pasting Fragile WordPress Templates', bold: true },
-  { text: 'Saying Yes to Bad System Architecture', bold: false },
-  { text: 'Silent Failures Without Monitored Alerts', bold: true },
-  { text: 'Manual Database Migrations & Downtime', bold: false },
-  { text: 'Vanity Metrics & Fake Telemetry Dashboards', bold: true },
-  { text: 'Reinventing Solved Wheels For No Reason', bold: false },
+const STATEMENTS_ROW_2: MarqueeStatement[] = [
+  { text: 'Simple experiences. Powerful systems.', emphasis: true },
+  { text: 'Engineered to scale', italic: true },
+  { text: 'Built around real problems', emphasis: false },
+  { text: 'Designed for real people', emphasis: true },
+  { text: 'Made for everyday use', italic: true },
 ];
 
-function MarqueeRow({
+function MarqueeTrack({
   items,
   direction = 'left',
-  speed = 40,
+  duration = 46,
 }: {
-  items: MarqueeItem[];
+  items: MarqueeStatement[];
   direction?: 'left' | 'right';
-  speed?: number;
+  duration?: number;
 }) {
-  const animationName = direction === 'left' ? 'dkMarqueeLeft' : 'dkMarqueeRight';
+  const animName = direction === 'left' ? 'dkBeliefLeft' : 'dkBeliefRight';
 
   return (
-    <div className="relative w-full overflow-hidden select-none py-1.5">
+    <div className="relative w-full overflow-hidden py-2 sm:py-2.5 select-none">
       <div
-        className="flex items-center gap-8 md:gap-12 w-max"
+        className="dk-marquee-track flex items-center w-max"
         style={{
-          animation: `${animationName} ${speed}s linear infinite`,
+          animation: `${animName} ${duration}s linear infinite`,
           willChange: 'transform',
         }}
       >
-        {/* Render twice for seamless continuous loop */}
-        {[0, 1].map((copyIndex) => (
-          <div key={copyIndex} className="flex items-center gap-8 md:gap-12 shrink-0">
+        {[0, 1].map((copyIdx) => (
+          <div key={copyIdx} className="flex items-center shrink-0">
             {items.map((item, i) => (
-              <React.Fragment key={`${copyIndex}-${i}`}>
+              <React.Fragment key={`${copyIdx}-${i}`}>
                 <span
-                  className={`text-[clamp(26px,4vw,52px)] tracking-tight whitespace-nowrap leading-none ${
-                    item.bold ? 'font-semibold text-[#0A0A09]' : 'font-light text-[#0A0A09]/80'
+                  className={`whitespace-nowrap leading-[1.15] tracking-[-0.02em] px-4 sm:px-7 text-[clamp(1.65rem,3.6vw,3.15rem)] ${
+                    item.italic
+                      ? 'font-light italic text-[#D2B47E]'
+                      : item.emphasis
+                        ? 'font-medium text-[#F5F2EB]'
+                        : 'font-light text-[#C8C3B8]'
                   }`}
-                  style={{ fontFamily: "'Inter', sans-serif" }}
+                  style={{
+                    fontFamily: item.italic ? "'Fraunces', serif" : "'Inter', sans-serif",
+                  }}
                 >
                   {item.text}
                 </span>
                 <span
-                  className="text-[clamp(14px,1.8vw,22px)] text-[#0A0A09]/25 font-light select-none px-2"
                   aria-hidden="true"
-                >
-                  —
-                </span>
+                  className="inline-block w-1.5 h-1.5 rounded-full bg-[#C5A46D]/45 mx-2 sm:mx-4 shrink-0"
+                />
               </React.Fragment>
             ))}
           </div>
@@ -76,43 +78,72 @@ function MarqueeRow({
 export function PraiseMarquee() {
   return (
     <section
-      aria-label="Capabilities and discipline"
-      className="relative w-full overflow-hidden bg-[#F2EEE6] text-[#0A0A09] py-20 sm:py-24 md:py-32"
+      aria-label="What we believe in"
+      className="relative w-full overflow-hidden border-y border-white/[0.06] py-24 sm:py-28 md:py-36"
+      style={{
+        background:
+          'linear-gradient(180deg, #0A0A09 0%, #070B13 50%, #0A0A09 100%)',
+      }}
     >
       <style>{`
-        @keyframes dkMarqueeLeft {
+        @keyframes dkBeliefLeft {
           0% { transform: translateX(0%); }
           100% { transform: translateX(-50%); }
         }
-        @keyframes dkMarqueeRight {
+        @keyframes dkBeliefRight {
           0% { transform: translateX(-50%); }
           100% { transform: translateX(0%); }
         }
         @media (prefers-reduced-motion: reduce) {
-          .w-max {
+          .dk-marquee-track {
             animation: none !important;
             transform: none !important;
           }
         }
       `}</style>
 
-      {/* Centered Heading */}
-      <div className="max-w-[1200px] mx-auto px-6 text-center mb-10 sm:mb-14 md:mb-16">
-        <span
-          className="inline-block text-[11px] sm:text-[12px] font-medium tracking-[0.22em] uppercase text-[#77736B]"
-          style={{ fontFamily: "'Inter', sans-serif" }}
-        >
-          THINGS WE ARE NOT GOOD AT...
-        </span>
+      {/* Section Header */}
+      <div className="max-w-[1240px] mx-auto px-6 sm:px-10 mb-14 sm:mb-16 md:mb-20 text-center">
+        <Reveal>
+          <div className="flex flex-col items-center">
+            <Eyebrow>What we believe in</Eyebrow>
+            <h2
+              style={{
+                fontFamily: "'Fraunces', serif",
+                fontWeight: 400,
+                fontSize: 'clamp(1.9rem, 3.6vw, 3.1rem)',
+                lineHeight: 1.15,
+                letterSpacing: '-0.02em',
+              }}
+              className="mt-4 text-[#F5F2EB] max-w-[680px]"
+            >
+              Good software is built with intention.
+            </h2>
+          </div>
+        </Reveal>
       </div>
 
-      {/* Moving Text Rows in Opposite Directions */}
-      <div className="flex flex-col gap-3 sm:gap-4 md:gap-6">
-        {/* Row 1: Right to Left */}
-        <MarqueeRow items={ROW_1} direction="left" speed={42} />
+      {/* Marquee Stage with Soft Viewport Edge Vignettes */}
+      <div className="relative w-full overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 md:w-40 z-10"
+          style={{
+            background: 'linear-gradient(to right, #080A0F 0%, rgba(8,10,15,0) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 md:w-40 z-10"
+          style={{
+            background: 'linear-gradient(to left, #080A0F 0%, rgba(8,10,15,0) 100%)',
+          }}
+        />
 
-        {/* Row 2: Left to Right */}
-        <MarqueeRow items={ROW_2} direction="right" speed={46} />
+        <div className="flex flex-col gap-3 sm:gap-5 md:gap-6">
+          <MarqueeTrack items={STATEMENTS_ROW_1} direction="left" duration={48} />
+          <MarqueeTrack items={STATEMENTS_ROW_2} direction="right" duration={54} />
+        </div>
       </div>
     </section>
   );
