@@ -74,8 +74,37 @@ export function LandingPage() {
 
   const handleIntroComplete = useCallback(() => {
     introPlayedInSession = true;
+    document.body.style.overflow = '';
     setShowIntro(false);
   }, []);
+
+  // Top-level intro safety net: guarantees Skip/Escape and slow-network max cap
+  // always unlock the page even while lazy 3D chunks are still downloading.
+  useEffect(() => {
+    if (!showIntro) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleIntroComplete();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    // If slow network stalls 3D canvas beyond 2s before mount, or total > 5.2s, unlock cleanly
+    const slowChunkTimer = window.setTimeout(() => {
+      if (!document.querySelector('#dk-intro-overlay canvas')) {
+        handleIntroComplete();
+      }
+    }, 2000);
+    const hardCapTimer = window.setTimeout(() => {
+      handleIntroComplete();
+    }, 5200);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.clearTimeout(slowChunkTimer);
+      window.clearTimeout(hardCapTimer);
+    };
+  }, [showIntro, handleIntroComplete]);
 
   // ── Mouse-light tracking — only on desktop ──────────────────────────────────
   // Using useMotionValue + useSpring instead of useState+rAF eliminates full
@@ -192,7 +221,19 @@ export function LandingPage() {
 
       {showIntro && (
         <IntroErrorBoundary onError={handleIntroComplete}>
-          <Suspense fallback={<div className="fixed inset-0 z-[9999] bg-[#05070C]" aria-hidden="true" />}>
+          <Suspense
+            fallback={
+              <div
+                id="dk-intro-overlay"
+                className="fixed inset-0 z-[9999]"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 42%, #0F2037 0%, #091322 48%, #04070D 100%)',
+                }}
+                aria-hidden="true"
+              />
+            }
+          >
             <IntroReveal3D onComplete={handleIntroComplete} />
           </Suspense>
         </IntroErrorBoundary>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { m as motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { m as motion, AnimatePresence } from 'framer-motion';
+import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 
 interface NavDropdownItem {
   label: string;
@@ -87,11 +87,15 @@ export function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const closeTimerRef = useRef<number | null>(null);
-  const { scrollY } = useScroll();
 
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    setScrolled(latest > 24);
-  });
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 28);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -137,18 +141,23 @@ export function Nav() {
     }, 120);
   };
 
+  const isSolid = scrolled || mobileOpen;
+
   return (
     <header
       ref={navRef}
-      className={`fixed top-0 left-0 right-0 z-[100] transition-colors duration-300 ${
-        scrolled || mobileOpen
-          ? 'bg-[#080B12]/90 backdrop-blur-md border-b border-white/[0.08]'
-          : 'bg-gradient-to-b from-[#070A10]/80 to-transparent border-b border-transparent'
+      className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
+        isSolid
+          ? 'backdrop-blur-md border-b border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.35)]'
+          : 'border-b border-transparent'
       }`}
-      style={{ fontFamily: "'Inter', sans-serif" }}
+      style={{
+        fontFamily: "'Inter', sans-serif",
+        backgroundColor: isSolid ? 'rgba(7, 11, 19, 0.86)' : 'transparent',
+      }}
     >
-      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 md:px-12 h-16 sm:h-[72px] flex items-center justify-between">
-        {/* Left: Actual DuoKarma Emblem & Wordmark */}
+      <div className="max-w-[1320px] mx-auto px-6 sm:px-10 md:px-14 h-[74px] sm:h-[82px] flex items-center justify-between gap-6">
+        {/* Left: Prominent Original DuoKarma Mark & Editorial Wordmark */}
         <a
           href="/"
           onClick={(e) => {
@@ -158,27 +167,31 @@ export function Nav() {
             }
           }}
           aria-label="DuoKarma Home"
-          className="flex items-center gap-2.5 select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A46D] rounded-[4px] py-1"
+          className="flex items-center gap-3.5 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A46D] rounded-sm py-1"
         >
-          <img
-            src="/duokarma-emblem.png"
-            alt="DuoKarma"
-            width={28}
-            height={28}
-            className="w-7 h-7 object-contain rounded-[3px] shrink-0"
-          />
+          <span className="relative flex items-center justify-center w-9 h-9 rounded-[5px] overflow-hidden ring-1 ring-[#C5A46D]/25 group-hover:ring-[#C5A46D]/55 transition-all duration-300 shrink-0 bg-[#0A1322]">
+            <img
+              src="/duokarma-emblem.png"
+              alt="DuoKarma"
+              width={36}
+              height={36}
+              className="w-full h-full object-cover scale-[1.12]"
+            />
+          </span>
           <span
             style={{ fontFamily: "'Fraunces', serif" }}
-            className="text-[#F4F1EA] text-[1.28rem] font-medium tracking-[-0.015em] leading-none"
+            className={`text-[#F6F3EC] text-[1.38rem] sm:text-[1.45rem] font-normal tracking-[-0.02em] leading-none ${
+              !scrolled && !mobileOpen ? 'drop-shadow-[0_1px_10px_rgba(0,0,0,0.55)]' : ''
+            }`}
           >
             DuoKarma
           </span>
         </a>
 
-        {/* Centre: Minimal Corporate Navigation */}
+        {/* Centre: Cohesive Architectural Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-8"
+          className="hidden md:flex items-center gap-9"
           onMouseLeave={handleGroupMouseLeave}
         >
           {NAV_GROUPS.map((group) => {
@@ -202,30 +215,35 @@ export function Nav() {
                   }}
                   aria-expanded={hasItems ? isOpen : undefined}
                   aria-haspopup={hasItems ? 'menu' : undefined}
-                  className="inline-flex items-center gap-1 py-2 text-[13.5px] font-medium text-[#D6D2C9] hover:text-[#F4F1EA] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#C5A46D]"
+                  className="group relative inline-flex items-center gap-1.5 py-2.5 text-[13.5px] font-normal tracking-[0.015em] text-[#CBC7BD] hover:text-[#F6F3EC] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:text-[#C5A46D]"
                 >
                   <span>{group.label}</span>
                   {hasItems && (
                     <ChevronDown
-                      size={13}
+                      size={12}
                       strokeWidth={1.75}
-                      className={`text-[#8F8B82] transition-transform duration-200 ${
+                      className={`text-[#7D7970] group-hover:text-[#C5A46D] transition-transform duration-200 ${
                         isOpen ? 'rotate-180 text-[#C5A46D]' : ''
                       }`}
                     />
                   )}
+                  <span
+                    className={`pointer-events-none absolute inset-x-0 bottom-1 h-px bg-[#C5A46D] origin-left transition-transform duration-300 ${
+                      isOpen ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                    }`}
+                  />
                 </button>
 
-                {/* Restrained Corporate Dropdown */}
+                {/* Restrained Editorial Dropdown */}
                 <AnimatePresence>
                   {hasItems && isOpen && (
                     <motion.div
-                      initial={{ opacity: 0, y: 6 }}
+                      initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 4 }}
                       transition={{ duration: 0.16, ease: 'easeOut' }}
                       role="menu"
-                      className="absolute left-0 top-full mt-1 w-[310px] rounded-[6px] bg-[#0B0E16]/95 backdrop-blur-lg border border-white/[0.1] shadow-2xl p-2"
+                      className="absolute left-0 top-full mt-2 w-[320px] rounded-[6px] bg-[#090E18] border border-white/[0.12] shadow-[0_24px_48px_rgba(0,0,0,0.78)] p-2.5"
                     >
                       {group.items!.map((item) => (
                         <button
@@ -233,12 +251,12 @@ export function Nav() {
                           type="button"
                           role="menuitem"
                           onClick={() => scrollTo(item.targetId)}
-                          className="w-full text-left px-3 py-2.5 rounded-[4px] hover:bg-white/[0.04] transition-colors group cursor-pointer block"
+                          className="w-full text-left px-3.5 py-2.5 rounded-[4px] hover:bg-white/[0.04] transition-colors group cursor-pointer block"
                         >
-                          <div className="text-[13px] font-medium text-[#F4F1EA] group-hover:text-[#C5A46D] transition-colors">
+                          <div className="text-[13px] font-medium text-[#F4F1EA] group-hover:text-[#D5B57D] transition-colors">
                             {item.label}
                           </div>
-                          <div className="text-[12px] text-[#9A968D] leading-snug mt-0.5">
+                          <div className="text-[12px] text-[#8E8A81] leading-snug mt-0.5">
                             {item.description}
                           </div>
                         </button>
@@ -251,14 +269,22 @@ export function Nav() {
           })}
         </nav>
 
-        {/* Right: Outlined Corporate CTA + Mobile Menu Toggle */}
-        <div className="flex items-center gap-3">
+        {/* Right: Understated Separator + Refined Corporate CTA */}
+        <div className="flex items-center gap-5">
+          <span className="hidden lg:block h-4 w-px bg-white/[0.12]" aria-hidden="true" />
+
           <button
             type="button"
             onClick={() => scrollTo('contact')}
-            className="hidden md:inline-flex items-center justify-center px-4 py-1.5 text-[13px] font-medium text-[#F4F1EA] border border-[#C5A46D]/60 hover:border-[#C5A46D] hover:bg-[#C5A46D]/10 rounded-[4px] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A46D]"
+            className="group hidden md:inline-flex items-center gap-2.5 pl-4 pr-3.5 py-2 rounded-full bg-white/[0.045] hover:bg-[#C5A46D] text-[#F4F1EA] hover:text-[#070B13] border border-white/[0.14] hover:border-[#C5A46D] text-[13px] font-medium tracking-[0.015em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A46D]"
           >
-            Let&apos;s Talk
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C5A46D] group-hover:bg-[#070B13] transition-colors duration-300" />
+            <span>Let&apos;s Talk</span>
+            <ArrowUpRight
+              size={14}
+              strokeWidth={1.75}
+              className="text-[#A8A399] group-hover:text-[#070B13] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"
+            />
           </button>
 
           <button
@@ -266,9 +292,9 @@ export function Nav() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-[4px] border border-white/[0.12] text-[#F4F1EA] hover:border-[#C5A46D]/60 transition-colors cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/[0.14] text-[#F4F1EA] hover:border-[#C5A46D]/60 transition-colors cursor-pointer"
           >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            {mobileOpen ? <X size={17} /> : <Menu size={17} />}
           </button>
         </div>
       </div>
@@ -280,15 +306,15 @@ export function Nav() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="md:hidden overflow-hidden border-t border-white/[0.08] bg-[#080B12]/98 backdrop-blur-xl"
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="md:hidden overflow-hidden border-t border-white/[0.08] bg-[#070B13]/98 backdrop-blur-xl"
           >
-            <div className="px-5 py-5 flex flex-col gap-4">
+            <div className="px-6 py-6 flex flex-col gap-4">
               {NAV_GROUPS.map((group) => (
-                <div key={group.id} className="border-b border-white/[0.06] pb-3 last:border-b-0 last:pb-0">
+                <div key={group.id} className="border-b border-white/[0.06] pb-3.5 last:border-b-0 last:pb-0">
                   {group.items ? (
                     <div>
-                      <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#C5A46D] mb-2">
+                      <div className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-[#C5A46D] mb-2">
                         {group.label}
                       </div>
                       <div className="flex flex-col gap-1.5">
@@ -319,9 +345,10 @@ export function Nav() {
               <button
                 type="button"
                 onClick={() => scrollTo('contact')}
-                className="mt-1 w-full py-2.5 text-center text-[13.5px] font-medium text-[#F4F1EA] border border-[#C5A46D]/70 hover:bg-[#C5A46D]/10 rounded-[4px] transition-colors cursor-pointer"
+                className="mt-2 inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-full bg-gradient-to-b from-[#D4B47C] to-[#BC985D] text-[#070B13] text-[13.5px] font-medium transition-transform active:scale-[0.98] cursor-pointer"
               >
-                Let&apos;s Talk
+                <span>Let&apos;s Talk</span>
+                <ArrowUpRight size={14} strokeWidth={1.75} />
               </button>
             </div>
           </motion.div>
