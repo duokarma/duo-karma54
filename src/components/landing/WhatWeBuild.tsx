@@ -562,7 +562,7 @@ export function WhatWeBuild() {
                 </div>
 
                 {/* Card Title & Benefit Summary */}
-                <div className="my-auto py-1">
+                <div className="flex-1 flex flex-col justify-center py-2">
                   <h3
                     style={{
                       fontFamily: "'Fraunces', serif",
@@ -570,7 +570,7 @@ export function WhatWeBuild() {
                       fontWeight: 400,
                       color: COLORS.text,
                       lineHeight: 1.2,
-                      marginBottom: 6,
+                      marginBottom: 8,
                     }}
                     className="group-hover:text-[#D7BC8C] transition-colors"
                   >
@@ -579,35 +579,14 @@ export function WhatWeBuild() {
                   <p
                     style={{
                       fontFamily: "'Inter', sans-serif",
-                      fontSize: isMobile ? 11.5 : 12.5,
+                      fontSize: isMobile ? 12 : 13,
                       color: COLORS.secondary,
-                      lineHeight: 1.45,
+                      lineHeight: 1.5,
                     }}
-                    className="line-clamp-2"
+                    className="line-clamp-3"
                   >
                     {m.summary}
                   </p>
-                </div>
-
-                {/* Card Footer: Verified Client Tag or DuoKarma System */}
-                <div className="pt-2.5 border-t border-[#292720] flex items-center justify-between text-xs">
-                  {m.client?.logo ? (
-                    <div className="flex items-center gap-2">
-                      <img
-                        src={m.client.logo}
-                        alt={m.client.name}
-                        className="w-4 h-4 rounded object-cover border border-[#292720]"
-                      />
-                      <span className="text-[10.5px] font-mono text-[#A6A197]">{m.client.name}</span>
-                    </div>
-                  ) : (
-                    <span className="text-[10px] font-mono text-[#77736B]">DuoKarma Platform</span>
-                  )}
-
-                  <span className="text-[10.5px] font-mono text-[#C5A46D] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-                    <span>Inspect</span>
-                    <span>→</span>
-                  </span>
                 </div>
               </div>
             );
