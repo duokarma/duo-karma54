@@ -14,7 +14,7 @@ export function MagazineSection() {
         overflow: 'hidden',
       }}
     >
-      <div className="max-w-[1240px] mx-auto w-full">
+      <div className="max-w-[1320px] mx-auto w-full">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
           <Reveal>

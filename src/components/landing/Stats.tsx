@@ -1,171 +1,266 @@
-import { useState, useEffect, useRef } from 'react';
-import { m as motion } from 'framer-motion';
+import { useState, useEffect, useRef, type MouseEvent } from 'react';
+import { m as motion, animate, useInView, useReducedMotion } from 'framer-motion';
 import { COLORS } from './ui/theme';
+import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
-import { TiltCard } from '@/components/premium/tilt-card';
 
-// Rolling digit component — each digit rolls independently
-function RollingDigit({ digit, delay = 0 }: { digit: string; delay?: number }) {
-  const isNum = !isNaN(Number(digit));
-  if (!isNum) {
-    return (
-      <span style={{ display: 'inline-block', color: COLORS.accent }}>
-        {digit}
-      </span>
-    );
-  }
-  const num = Number(digit);
-  const digits = Array.from({ length: 10 }, (_, i) => i);
-
-  return (
-    <span
-      style={{
-        display: 'inline-block',
-        overflow: 'hidden',
-        height: '1.1em',
-        verticalAlign: 'bottom',
-      }}
-    >
-      <motion.span
-        initial={{ y: '0%' }}
-        animate={{ y: `-${num * 10}%` }}
-        transition={{ delay, duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
-        style={{ display: 'flex', flexDirection: 'column' }}
-      >
-        {digits.map((d) => (
-          <span key={d} style={{ display: 'block', lineHeight: '1.1em' }}>
-            {d}
-          </span>
-        ))}
-      </motion.span>
-    </span>
-  );
+interface MetricItem {
+  id: string;
+  label: string;
+  description: string;
+  value?: number;
+  padLength?: number;
+  suffix?: string;
+  symbol?: string;
 }
 
-function RollingCounter({ to, suffix = '', prefix = '', delay = 0 }: { to: number; suffix?: string; prefix?: string; delay?: number }) {
-  const [started, setStarted] = useState(false);
+const METRICS: MetricItem[] = [
+  {
+    id: 'products-in-production',
+    value: 4,
+    padLength: 2,
+    label: 'Products in Production',
+    description: 'Real software running in production environments.',
+  },
+  {
+    id: 'features-engineered',
+    value: 30,
+    suffix: '+',
+    label: 'Features Engineered',
+    description: 'Functional capabilities built into our products.',
+  },
+  {
+    id: 'built-to-evolve',
+    symbol: '∞',
+    label: 'Built to Evolve',
+    description: 'Products designed for continuous development.',
+  },
+  {
+    id: 'engineering-standard',
+    value: 1,
+    padLength: 2,
+    label: 'Engineering Standard',
+    description: 'One consistent standard across every product.',
+  },
+];
+
+const GOLD_TEXT_STYLE = {
+  backgroundImage: 'linear-gradient(135deg, #EFE0BE 0%, #C5A46D 52%, #9A7B46 100%)',
+  WebkitBackgroundClip: 'text',
+  WebkitTextFillColor: 'transparent',
+  color: COLORS.accent,
+} as const;
+
+const formatMetricNumber = (val: number, padLength: number) =>
+  padLength > 0 ? String(val).padStart(padLength, '0') : String(val);
+
+function MetricNumeral({
+  metric,
+  delay = 0,
+}: {
+  metric: MetricItem;
+  delay?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const prefersReducedMotion = useReducedMotion();
+
+  const target = metric.value ?? 0;
+  const padLength = metric.padLength ?? 0;
+
+  const [displayValue, setDisplayValue] = useState<string>(() =>
+    prefersReducedMotion
+      ? formatMetricNumber(target, padLength)
+      : formatMetricNumber(0, padLength)
+  );
 
   useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting && !started) setStarted(true); },
-      { threshold: 0.5 }
-    );
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [started]);
+    if (metric.symbol !== undefined) return;
 
-  const digits = to.toString().split('');
+    if (prefersReducedMotion) {
+      setDisplayValue(formatMetricNumber(target, padLength));
+      return;
+    }
+
+    if (!inView) return;
+
+    const duration = target >= 20 ? 1.05 : target >= 4 ? 0.75 : 0.55;
+    const controls = animate(0, target, {
+      duration,
+      delay,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => {
+        setDisplayValue(formatMetricNumber(Math.round(latest), padLength));
+      },
+    });
+
+    return () => controls.stop();
+  }, [inView, prefersReducedMotion, target, padLength, delay, metric.symbol]);
+
+  if (metric.symbol !== undefined) {
+    return (
+      <div ref={ref} className="min-h-[56px] sm:min-h-[68px] flex items-center">
+        <motion.span
+          initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+          animate={inView || prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+          transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+          aria-label={metric.symbol}
+          style={{
+            fontFamily: "'Fraunces', serif",
+            fontSize: 'clamp(54px, 5.4vw, 72px)',
+            lineHeight: 0.95,
+            fontWeight: 400,
+            display: 'inline-block',
+            ...GOLD_TEXT_STYLE,
+          }}
+        >
+          {metric.symbol}
+        </motion.span>
+      </div>
+    );
+  }
 
   return (
     <div
       ref={ref}
+      className="min-h-[56px] sm:min-h-[68px] flex items-baseline"
       style={{
         fontFamily: "'Fraunces', serif",
-        fontSize: 'clamp(40px, 5vw, 64px)',
-        color: COLORS.accent,
+        fontSize: 'clamp(48px, 5vw, 68px)',
         lineHeight: 1,
-        display: 'flex',
-        alignItems: 'baseline',
-        gap: 1,
         fontWeight: 400,
+        letterSpacing: '-0.02em',
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
-      {prefix}
-      {started
-        ? digits.map((d, i) => <RollingDigit key={i} digit={d} delay={delay + i * 0.05} />)
-        : digits.map((d, i) => <span key={i} style={{ display: 'inline-block' }}>{isNaN(Number(d)) ? d : '0'}</span>)
-      }
-      {suffix && (
-        <span style={{ fontSize: '0.6em', marginLeft: 2, color: COLORS.accent }}>{suffix}</span>
+      <span style={GOLD_TEXT_STYLE}>{displayValue}</span>
+      {metric.suffix && (
+        <span
+          style={{
+            fontSize: '0.58em',
+            marginLeft: 3,
+            fontWeight: 400,
+            ...GOLD_TEXT_STYLE,
+          }}
+        >
+          {metric.suffix}
+        </span>
       )}
     </div>
   );
 }
 
-const STATS = [
-  {
-    to: 4,
-    suffix: '',
-    label: 'Projects in production',
-    description: 'Live systems running real business operations daily.',
-  },
-  {
-    to: 3,
-    suffix: '',
-    label: 'Businesses automated',
-    description: 'Teams freed from manual work through custom software.',
-  },
-  {
-    to: 30,
-    suffix: '+',
-    label: 'Features shipped',
-    description: 'From calendars to billing engines — all production-grade.',
-  },
-  {
-    to: 18,
-    suffix: '',
-    label: 'Modules built',
-    description: 'Reusable, tested, and integrated across client systems.',
-  },
-];
+function MetricCard({ metric, index }: { metric: MetricItem; index: number }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
+  return (
+    <Reveal delay={index * 0.08} className="h-full">
+      <div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        className="group relative h-full flex flex-col justify-between rounded-2xl border border-[#292720] p-7 sm:p-8 overflow-hidden transition-[border-color,transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-[#C5A46D]/45 hover:shadow-[0_14px_36px_-18px_rgba(0,0,0,0.85),0_0_24px_-12px_rgba(197,164,109,0.18)]"
+        style={{
+          background: `linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0) 100%), ${COLORS.surface}`,
+        }}
+      >
+        {/* Subtle cursor-tracked metallic lighting */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style={{
+            background:
+              'radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(197, 164, 109, 0.09), transparent 72%)',
+          }}
+        />
+
+        {/* Subtle top rim metallic sheen */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style={{
+            background:
+              'linear-gradient(90deg, transparent 8%, rgba(229, 207, 160, 0.55) 50%, transparent 92%)',
+          }}
+        />
+
+        <div className="relative z-10 pb-6">
+          <MetricNumeral metric={metric} delay={index * 0.08} />
+        </div>
+
+        <div className="relative z-10">
+          <div className="mb-5 h-px w-full bg-[#292720] transition-colors duration-300 group-hover:bg-[#C5A46D]/25" />
+          <h3
+            className="mb-2 text-[15.5px] font-semibold tracking-[-0.01em]"
+            style={{
+              fontFamily: "'Inter', sans-serif",
+              color: COLORS.text,
+              lineHeight: 1.35,
+            }}
+          >
+            {metric.label}
+          </h3>
+          <p
+            className="m-0 text-[13.5px]"
+            style={{
+              fontFamily: "'Inter', sans-serif",
+              color: COLORS.secondary,
+              lineHeight: 1.6,
+            }}
+          >
+            {metric.description}
+          </p>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
 
 export function Stats() {
   return (
     <section
+      aria-labelledby="metrics-heading"
+      className="px-[5%] py-20 sm:py-28 lg:py-32"
       style={{
-        padding: '120px 5%',
         background: COLORS.bg,
         borderTop: `1px solid ${COLORS.line}`,
         borderBottom: `1px solid ${COLORS.line}`,
       }}
     >
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '48px 40px',
-        }}
-      >
-        {STATS.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.08}>
-            <TiltCard>
-              <div 
-                className="p-8 transition-colors duration-300 hover:border-[#C5A46D]/40"
-                style={{
-                  background: COLORS.surface,
-                  border: `1px solid ${COLORS.line}`,
-                  borderRadius: 16,
-                }}
-              >
-                <RollingCounter to={s.to} suffix={s.suffix} delay={i * 0.1} />
-                <div
-                  style={{
-                    fontFamily: "'Inter', sans-serif",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    color: COLORS.text,
-                    marginTop: 12,
-                    marginBottom: 6,
-                  }}
-                >
-                  {s.label}
-                </div>
-                <div
-                  style={{
-                    fontFamily: "'Inter', sans-serif",
-                    fontSize: 13,
-                    color: COLORS.secondary,
-                    lineHeight: 1.6,
-                    maxWidth: 220,
-                  }}
-                >
-                  {s.description}
-                </div>
-              </div>
-            </TiltCard>
-          </Reveal>
-        ))}
+      <div className="mx-auto max-w-[1200px]">
+        <Reveal>
+          <div className="mb-12 sm:mb-16">
+            <Eyebrow>Engineering Metrics</Eyebrow>
+            <h2
+              id="metrics-heading"
+              style={{
+                fontFamily: "'Fraunces', serif",
+                fontWeight: 400,
+                fontSize: 'clamp(28px, 3.6vw, 46px)',
+                color: COLORS.text,
+                lineHeight: 1.15,
+                letterSpacing: '-0.015em',
+                maxWidth: 680,
+                margin: 0,
+              }}
+            >
+              Built with purpose. Engineered to scale.
+            </h2>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 items-stretch">
+          {METRICS.map((metric, index) => (
+            <MetricCard key={metric.id} metric={metric} index={index} />
+          ))}
+        </div>
       </div>
     </section>
   );

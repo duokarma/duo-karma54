@@ -1,23 +1,30 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, ExternalLink, RotateCcw } from 'lucide-react';
 import { FOLIO_PROJECTS, type FolioProject } from './folio-projects';
 import {
+  TEX_PAGE_W,
   createHardcoverFrontTexture,
   createHardcoverBackTexture,
   createHardcoverSpineTexture,
   createPageBlockEdgesTexture,
   createSpreadLeftTexture,
   createSpreadRightTexture,
+  createClosingLeftTexture,
+  createClosingRightTexture,
 } from './FolioBookTextures';
 
-const PAGE_W = 2.45;
+const PAGE_W = 2.65;
 const PAGE_H = 3.2;
-const COVER_W = 2.58;
+const COVER_W = 2.78;
 const COVER_H = 3.34;
 const BOARD_T = 0.044;
 const STACK_T = 0.088;
+
+const CLOSING_SPREAD_INDEX = FOLIO_PROJECTS.length;
+const TOTAL_SPREADS = FOLIO_PROJECTS.length + 1;
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -25,7 +32,7 @@ function easeInOutCubic(t: number): number {
 
 /**
  * Generates an arched resting book page mesh extending from x = 0 (spine)
- * along +X (right page, flipX=1) or -X (left page, flipX=-1) with subtle paper dome.
+ * along +X (right page) or -X (left page) with subtle paper dome.
  */
 function createRestingPageGeometry(isLeft: boolean): THREE.BufferGeometry {
   const segX = 24;
@@ -35,18 +42,16 @@ function createRestingPageGeometry(isLeft: boolean): THREE.BufferGeometry {
   const uv = geo.attributes.uv;
 
   for (let i = 0; i < pos.count; i++) {
-    const rawX = pos.getX(i); // -PAGE_W/2 .. +PAGE_W/2
+    const rawX = pos.getX(i);
     const rawY = pos.getY(i);
-    const u = (rawX + PAGE_W * 0.5) / PAGE_W; // 0 .. 1 from left-to-right in plane
+    const u = (rawX + PAGE_W * 0.5) / PAGE_W;
 
     if (isLeft) {
-      // Map u=0 (fore-edge -> x=-PAGE_W) .. u=1 (spine -> x=0)
-      const distFromSpine = 1 - u; // 1 at fore-edge, 0 at spine
+      const distFromSpine = 1 - u;
       const arch = Math.sin(distFromSpine * Math.PI) * 0.075 + distFromSpine * 0.012;
       pos.setXYZ(i, -distFromSpine * PAGE_W, rawY, arch);
       uv.setXY(i, u, uv.getY(i));
     } else {
-      // Map u=0 (spine -> x=0) .. u=1 (fore-edge -> x=+PAGE_W)
       const arch = Math.sin(u * Math.PI) * 0.075 + u * 0.012;
       pos.setXYZ(i, u * PAGE_W, rawY, arch);
       uv.setXY(i, u, uv.getY(i));
@@ -59,15 +64,39 @@ function createRestingPageGeometry(isLeft: boolean): THREE.BufferGeometry {
 }
 
 /**
- * Creates a pair of shared-vertex geometries for the deformable 3D turning leaf:
- * - frontGeo: UVs (0..1) for outgoing right page (FrontSide)
- * - backGeo: mirrored horizontal UVs (1..0) sharing the live vertex buffer for incoming left page (BackSide)
+ * Generates a slim curved hairline ribbon hugging the resting right page
+ * at canvas y = 640 (between headline and subheading) for the travelling gold line.
+ */
+function createClosingGoldLineGeometry(): THREE.BufferGeometry {
+  const uStart = 148 / TEX_PAGE_W;
+  const uEnd = (TEX_PAGE_W - 128) / TEX_PAGE_W;
+  const worldY = (1 - 640 / 1600 - 0.5) * PAGE_H;
+  const segX = 24;
+  const lineH = 0.012;
+
+  const geo = new THREE.PlaneGeometry(1, lineH, segX, 1);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+
+  for (let i = 0; i < pos.count; i++) {
+    const t = pos.getX(i) + 0.5; // 0 .. 1 along rule
+    const rawY = pos.getY(i);
+    const u = THREE.MathUtils.lerp(uStart, uEnd, t);
+    const arch = Math.sin(u * Math.PI) * 0.075 + u * 0.012;
+    pos.setXYZ(i, u * PAGE_W, worldY + rawY, arch + 0.008);
+    uv.setXY(i, t, uv.getY(i));
+  }
+  pos.needsUpdate = true;
+  uv.needsUpdate = true;
+  return geo;
+}
+
+/**
+ * Creates a pair of shared-vertex geometries for the deformable 3D turning leaf.
  */
 function createTurningLeafGeometries(): {
   frontGeo: THREE.BufferGeometry;
   backGeo: THREE.BufferGeometry;
-  cols: number;
-  rows: number;
   baseY: Float32Array;
   baseU: Float32Array;
 } {
@@ -84,7 +113,7 @@ function createTurningLeafGeometries(): {
   const baseU = new Float32Array(fPos.count);
 
   for (let i = 0; i < fPos.count; i++) {
-    const u = (fPos.getX(i) + PAGE_W * 0.5) / PAGE_W; // 0 at spine .. 1 at fore-edge
+    const u = (fPos.getX(i) + PAGE_W * 0.5) / PAGE_W;
     baseU[i] = u;
     baseY[i] = fPos.getY(i);
     fUv.setXY(i, u, fUv.getY(i));
@@ -93,18 +122,16 @@ function createTurningLeafGeometries(): {
   fUv.needsUpdate = true;
   bUv.needsUpdate = true;
 
-  // Share the exact same Position attribute buffer so one deformation loop updates both sides
   backGeo.setAttribute('position', frontGeo.attributes.position);
   backGeo.setAttribute('normal', frontGeo.attributes.normal);
 
-  return { frontGeo, backGeo, cols, rows, baseY, baseU };
+  return { frontGeo, backGeo, baseY, baseU };
 }
 
 interface BookSceneProps {
   isOpen: boolean;
   spreadIndex: number;
   dragTurnOffsetRef: React.MutableRefObject<number>;
-  mobileSide: 'left' | 'right';
   tiltRef: React.MutableRefObject<{ x: number; y: number }>;
   reducedMotion: boolean;
   onBookClick: () => void;
@@ -114,23 +141,25 @@ function InteractiveBookScene({
   isOpen,
   spreadIndex,
   dragTurnOffsetRef,
-  mobileSide,
   tiltRef,
   reducedMotion,
   onBookClick,
 }: BookSceneProps) {
-  const { size } = useThree();
+  const { size, camera } = useThree();
   const rootRef = useRef<THREE.Group>(null);
   const bookCenterRef = useRef<THREE.Group>(null);
   const frontCoverPivotRef = useRef<THREE.Group>(null);
   const rightPageArchRef = useRef<THREE.Mesh>(null);
   const leftStackRef = useRef<THREE.Group>(null);
   const turningLeafGroupRef = useRef<THREE.Group>(null);
+  const closingLineRef = useRef<THREE.Mesh>(null);
 
   const openValRef = useRef(isOpen ? 1 : 0);
   const animSpreadRef = useRef(spreadIndex);
+  const closingRevealRef = useRef(spreadIndex === CLOSING_SPREAD_INDEX ? 1 : 0);
+  const lastClosingPaintRef = useRef(0);
+  const closingBlankedRef = useRef(false);
 
-  // Lazy-generate high-resolution textures once and update project pages asynchronously on image load
   const {
     frontCoverTex,
     backCoverTex,
@@ -138,20 +167,26 @@ function InteractiveBookScene({
     edgesTex,
     leftTextures,
     rightTextures,
+    closingController,
   } = useMemo(() => {
     const front = createHardcoverFrontTexture();
     const back = createHardcoverBackTexture();
     const spine = createHardcoverSpineTexture();
     const edges = createPageBlockEdgesTexture();
-    const lefts = FOLIO_PROJECTS.map((p) => createSpreadLeftTexture(p, FOLIO_PROJECTS.length));
-    const rights = FOLIO_PROJECTS.map((p) => createSpreadRightTexture(p));
+    const projLefts = FOLIO_PROJECTS.map((p) =>
+      createSpreadLeftTexture(p, FOLIO_PROJECTS.length)
+    );
+    const projRights = FOLIO_PROJECTS.map((p) => createSpreadRightTexture(p));
+    const closeLeft = createClosingLeftTexture(FOLIO_PROJECTS.length);
+    const closeRight = createClosingRightTexture();
     return {
       frontCoverTex: front,
       backCoverTex: back,
       spineTex: spine,
       edgesTex: edges,
-      leftTextures: lefts,
-      rightTextures: rights,
+      leftTextures: [...projLefts, closeLeft],
+      rightTextures: [...projRights, closeRight.texture],
+      closingController: closeRight,
     };
   }, []);
 
@@ -166,7 +201,6 @@ function InteractiveBookScene({
     };
   }, [frontCoverTex, backCoverTex, spineTex, edgesTex, leftTextures, rightTextures]);
 
-  // Pre-build physical materials
   const coverBoardMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
@@ -213,12 +247,11 @@ function InteractiveBookScene({
     [edgesTex]
   );
 
-  // Page materials switched smoothly per spread
   const staticLeftMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
         map: leftTextures[0],
-        roughness: 0.82,
+        roughness: 0.84,
         metalness: 0.02,
       }),
     [leftTextures]
@@ -227,7 +260,7 @@ function InteractiveBookScene({
     () =>
       new THREE.MeshStandardMaterial({
         map: rightTextures[0],
-        roughness: 0.82,
+        roughness: 0.84,
         metalness: 0.02,
       }),
     [rightTextures]
@@ -236,7 +269,7 @@ function InteractiveBookScene({
     () =>
       new THREE.MeshStandardMaterial({
         map: rightTextures[0],
-        roughness: 0.78,
+        roughness: 0.8,
         metalness: 0.02,
         side: THREE.FrontSide,
       }),
@@ -246,15 +279,51 @@ function InteractiveBookScene({
     () =>
       new THREE.MeshStandardMaterial({
         map: leftTextures[1] ?? leftTextures[0],
-        roughness: 0.78,
+        roughness: 0.8,
         metalness: 0.02,
         side: THREE.BackSide,
       }),
     [leftTextures]
   );
 
+  const closingGoldLineMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uOpacity;
+          varying vec2 vUv;
+          void main() {
+            float cycle = fract(uTime * 0.24);
+            float head = mix(-0.18, 1.18, cycle);
+            float dist = abs(vUv.x - head);
+            float pulse = smoothstep(0.18, 0.0, dist);
+            float edgeFade = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
+            vec3 gold = mix(vec3(0.77, 0.64, 0.43), vec3(0.96, 0.88, 0.71), pulse);
+            float alpha = pulse * edgeFade * uOpacity * 0.92;
+            gl_FragColor = vec4(gold, alpha);
+          }
+        `,
+      }),
+    []
+  );
+
   const restLeftGeo = useMemo(() => createRestingPageGeometry(true), []);
   const restRightGeo = useMemo(() => createRestingPageGeometry(false), []);
+  const closingLineGeo = useMemo(() => createClosingGoldLineGeometry(), []);
   const leaf = useMemo(() => createTurningLeafGeometries(), []);
 
   useEffect(() => {
@@ -268,8 +337,10 @@ function InteractiveBookScene({
       staticRightMat.dispose();
       leafFrontMat.dispose();
       leafBackMat.dispose();
+      closingGoldLineMat.dispose();
       restLeftGeo.dispose();
       restRightGeo.dispose();
+      closingLineGeo.dispose();
       leaf.frontGeo.dispose();
       leaf.backGeo.dispose();
     };
@@ -283,8 +354,10 @@ function InteractiveBookScene({
     staticRightMat,
     leafFrontMat,
     leafBackMat,
+    closingGoldLineMat,
     restLeftGeo,
     restRightGeo,
+    closingLineGeo,
     leaf,
   ]);
 
@@ -293,25 +366,24 @@ function InteractiveBookScene({
     const t = state.clock.getElapsedTime();
     const isPortrait = size.width < 768;
     const aspect = size.width / Math.max(1, size.height);
+    const fovRad = ((camera as THREE.PerspectiveCamera).fov || 38) * (Math.PI / 180);
+    const tanHalfFov = Math.tan(fovRad * 0.5);
 
-    // 1. Smoothly animate open / close cover progress
+    // 1. Open / close cover progress
     const targetOpen = isOpen ? 1 : 0;
     const openSpeed = reducedMotion ? 18 : 3.4;
     openValRef.current += (targetOpen - openValRef.current) * Math.min(1, dt * openSpeed);
     const openEased = easeInOutCubic(Math.max(0, Math.min(1, openValRef.current)));
 
-    // Shift book center from closed spine-offset (-COVER_W/2) -> centered spine (0)
     if (bookCenterRef.current) {
       bookCenterRef.current.position.x = THREE.MathUtils.lerp(-COVER_W * 0.5, 0, openEased);
     }
 
-    // Swing front hardcover cleanly 180 deg around left spine hinge AND seat pivot behind paper stack when open
     if (frontCoverPivotRef.current) {
       frontCoverPivotRef.current.rotation.y = THREE.MathUtils.lerp(0, -Math.PI, openEased);
       frontCoverPivotRef.current.position.z = THREE.MathUtils.lerp(0.018, -STACK_T, openEased);
     }
 
-    // Left paper stack appears gracefully once front cover swings past ~35%
     const leftVisible = openEased > 0.32;
     if (leftStackRef.current) {
       leftStackRef.current.visible = leftVisible;
@@ -322,25 +394,28 @@ function InteractiveBookScene({
       rightPageArchRef.current.visible = openEased > 0.08;
     }
 
-    // 2. Camera framing & responsive single/double-page positioning
-    const closedCamZ = isPortrait ? 6.0 / Math.max(0.68, aspect * 1.45) : 5.75;
-    const openCamZ = isPortrait ? 5.85 : 6.45;
-    const openCamX = isPortrait ? (mobileSide === 'left' ? -PAGE_W * 0.5 : PAGE_W * 0.5) : 0;
-    const targetCamX = THREE.MathUtils.lerp(0, openCamX, openEased);
+    // 2. Dynamic aspect-aware camera framing so open spread fills stage crisply without clipping
+    const closedCamZ = isPortrait ? 6.0 / Math.max(0.68, aspect * 1.45) : 5.65;
+    const zForHeight = (COVER_H * 0.5) / (tanHalfFov * 0.91);
+    const zForWidth = COVER_W / (tanHalfFov * Math.max(0.8, aspect) * 0.92);
+    const openCamZ = isPortrait ? 5.25 : Math.max(zForHeight, zForWidth);
     const targetCamZ = THREE.MathUtils.lerp(closedCamZ, openCamZ, openEased);
 
-    state.camera.position.x += (targetCamX - state.camera.position.x) * Math.min(1, dt * 6);
-    state.camera.position.y += (THREE.MathUtils.lerp(-0.08, -0.02, openEased) - state.camera.position.y) * Math.min(1, dt * 6);
+    state.camera.position.x += (0 - state.camera.position.x) * Math.min(1, dt * 6);
+    state.camera.position.y +=
+      (THREE.MathUtils.lerp(-0.08, -0.01, openEased) - state.camera.position.y) *
+      Math.min(1, dt * 6);
     state.camera.position.z += (targetCamZ - state.camera.position.z) * Math.min(1, dt * 6);
-    state.camera.lookAt(state.camera.position.x, -0.03, 0);
+    state.camera.lookAt(state.camera.position.x, -0.02, 0);
 
-    // Subtle floating + hover parallax on closed cover; crisp stable angle while reading open spreads
+    // Subtle float when closed; steady flat reading plane when open
     if (rootRef.current) {
       const floatY = reducedMotion ? 0 : Math.sin(t * 1.15) * 0.055 * (1 - openEased);
-      const closedRotY = -0.34 + tiltRef.current.x * 0.28 + (reducedMotion ? 0 : Math.sin(t * 0.55) * 0.06);
+      const closedRotY =
+        -0.34 + tiltRef.current.x * 0.28 + (reducedMotion ? 0 : Math.sin(t * 0.55) * 0.06);
       const closedRotX = 0.14 - tiltRef.current.y * 0.16;
-      const openRotY = tiltRef.current.x * 0.045;
-      const openRotX = 0.1 - tiltRef.current.y * 0.035;
+      const openRotY = tiltRef.current.x * 0.028;
+      const openRotX = 0.042 - tiltRef.current.y * 0.022;
 
       rootRef.current.position.y = floatY;
       rootRef.current.rotation.y +=
@@ -353,20 +428,23 @@ function InteractiveBookScene({
 
     // 3. Physical 3D Page Turning Animation around Central Spine
     const desiredSpread = spreadIndex + dragTurnOffsetRef.current;
-    const clampedDesired = Math.max(0, Math.min(FOLIO_PROJECTS.length - 1, desiredSpread));
+    const clampedDesired = Math.max(0, Math.min(TOTAL_SPREADS - 1, desiredSpread));
     const lerpSpeed = Math.abs(dragTurnOffsetRef.current) > 0.001 ? 16 : reducedMotion ? 20 : 5.2;
-    animSpreadRef.current += (clampedDesired - animSpreadRef.current) * Math.min(1, dt * lerpSpeed);
-    if (Math.abs(clampedDesired - animSpreadRef.current) < 0.0015 && Math.abs(dragTurnOffsetRef.current) < 0.001) {
+    animSpreadRef.current +=
+      (clampedDesired - animSpreadRef.current) * Math.min(1, dt * lerpSpeed);
+    if (
+      Math.abs(clampedDesired - animSpreadRef.current) < 0.0015 &&
+      Math.abs(dragTurnOffsetRef.current) < 0.001
+    ) {
       animSpreadRef.current = spreadIndex;
     }
 
-    const lowIdx = Math.max(0, Math.min(FOLIO_PROJECTS.length - 1, Math.floor(animSpreadRef.current)));
-    const highIdx = Math.min(FOLIO_PROJECTS.length - 1, lowIdx + 1);
+    const lowIdx = Math.max(0, Math.min(TOTAL_SPREADS - 1, Math.floor(animSpreadRef.current)));
+    const highIdx = Math.min(TOTAL_SPREADS - 1, lowIdx + 1);
     const rawFrac = animSpreadRef.current - lowIdx;
     const isTurning = openEased > 0.82 && rawFrac > 0.003 && rawFrac < 0.997 && lowIdx !== highIdx;
 
     if (isTurning) {
-      // Static Left underneath stays at lowIdx; Static Right underneath already previews highIdx
       if (staticLeftMat.map !== leftTextures[lowIdx]) {
         staticLeftMat.map = leftTextures[lowIdx];
         staticLeftMat.needsUpdate = true;
@@ -388,18 +466,23 @@ function InteractiveBookScene({
         turningLeafGroupRef.current.visible = true;
       }
 
-      // Deform curved turning sheet vertex-by-vertex cleanly around spine x=0
+      // Reset closing reveal while turning onto the closing spread
+      if (highIdx === CLOSING_SPREAD_INDEX && !reducedMotion && !closingBlankedRef.current) {
+        closingBlankedRef.current = true;
+        closingRevealRef.current = 0;
+        closingController.drawWithProgress(0);
+      }
+
       const p = rawFrac;
       const baseAngle = p * Math.PI;
       const sinP = Math.sin(baseAngle);
       const posAttr = leaf.frontGeo.attributes.position as THREE.BufferAttribute;
 
       for (let i = 0; i < posAttr.count; i++) {
-        const u = leaf.baseU[i]; // 0 at spine .. 1 at outer fore-edge
+        const u = leaf.baseU[i];
         const y0 = leaf.baseY[i];
-        const vNorm = y0 / (PAGE_H * 0.5); // -1..+1 top/bottom corner peel
+        const vNorm = y0 / (PAGE_H * 0.5);
 
-        // Progressive lag bends the outer half of the paper gracefully during flip
         const lag = sinP * (0.44 * u * u + 0.08 * u * Math.max(0, -vNorm));
         const theta = Math.max(0, Math.min(Math.PI, baseAngle - lag));
         const r = u * PAGE_W;
@@ -428,6 +511,44 @@ function InteractiveBookScene({
       if (turningLeafGroupRef.current) {
         turningLeafGroupRef.current.visible = false;
       }
+
+      // Leaving closing spread resets blank flag for next visit
+      if (settledIdx !== CLOSING_SPREAD_INDEX) {
+        closingBlankedRef.current = false;
+      }
+    }
+
+    // 4. Staggered reveal + travelling gold line on closing page
+    const onClosingSettled =
+      openEased > 0.85 &&
+      !isTurning &&
+      Math.round(animSpreadRef.current) === CLOSING_SPREAD_INDEX;
+
+    if (onClosingSettled) {
+      if (reducedMotion) {
+        if (closingRevealRef.current < 1) {
+          closingRevealRef.current = 1;
+          closingController.drawWithProgress(1);
+        }
+      } else if (closingRevealRef.current < 1) {
+        closingRevealRef.current = Math.min(1, closingRevealRef.current + dt / 1.55);
+        if (t - lastClosingPaintRef.current > 0.032 || closingRevealRef.current >= 1) {
+          lastClosingPaintRef.current = t;
+          closingController.drawWithProgress(closingRevealRef.current);
+        }
+      }
+    }
+
+    const showClosingLine =
+      openEased > 0.85 &&
+      ((isTurning && highIdx === CLOSING_SPREAD_INDEX && rawFrac > 0.6) || onClosingSettled);
+
+    if (closingLineRef.current) {
+      closingLineRef.current.visible = showClosingLine && !reducedMotion;
+      closingGoldLineMat.uniforms.uTime.value = t;
+      closingGoldLineMat.uniforms.uOpacity.value = onClosingSettled
+        ? Math.min(1, Math.max(0, (closingRevealRef.current - 0.18) / 0.35))
+        : 0;
     }
   });
 
@@ -447,28 +568,60 @@ function InteractiveBookScene({
           <boxGeometry args={[BOARD_T * 1.4, COVER_H, STACK_T + BOARD_T * 2.1]} />
         </mesh>
 
-        {/* Back hardcover board (Right half cradle) */}
-        <mesh position={[COVER_W * 0.5, 0, -(STACK_T + BOARD_T * 0.5)]} material={[coverBoardMat, spineMat, coverBoardMat, coverBoardMat, coverBoardMat, backCoverMat]} castShadow receiveShadow>
+        {/* Back hardcover board */}
+        <mesh
+          position={[COVER_W * 0.5, 0, -(STACK_T + BOARD_T * 0.5)]}
+          material={[coverBoardMat, spineMat, coverBoardMat, coverBoardMat, coverBoardMat, backCoverMat]}
+          castShadow
+          receiveShadow
+        >
           <boxGeometry args={[COVER_W, COVER_H, BOARD_T]} />
         </mesh>
 
-        {/* Right static paper block (always visible for closed fore-edge) + curved top right page (open only) */}
+        {/* Right static paper block + curved top right page */}
         <group>
-          <mesh position={[PAGE_W * 0.5, 0, -STACK_T * 0.5]} material={[edgesMat, edgesMat, edgesMat, edgesMat, edgesMat, edgesMat]} receiveShadow>
+          <mesh
+            position={[PAGE_W * 0.5, 0, -STACK_T * 0.5]}
+            material={[edgesMat, edgesMat, edgesMat, edgesMat, edgesMat, edgesMat]}
+            receiveShadow
+          >
             <boxGeometry args={[PAGE_W, PAGE_H, STACK_T]} />
           </mesh>
-          <mesh ref={rightPageArchRef} visible={false} position={[0, 0, 0.003]} geometry={restRightGeo} material={staticRightMat} receiveShadow />
+          <mesh
+            ref={rightPageArchRef}
+            visible={false}
+            position={[0, 0, 0.003]}
+            geometry={restRightGeo}
+            material={staticRightMat}
+            receiveShadow
+          />
+          <mesh
+            ref={closingLineRef}
+            visible={false}
+            position={[0, 0, 0.003]}
+            geometry={closingLineGeo}
+            material={closingGoldLineMat}
+          />
         </group>
 
-        {/* Left static paper block + curved top left page (revealed when cover opens) */}
+        {/* Left static paper block + curved top left page */}
         <group ref={leftStackRef} visible={false}>
-          <mesh position={[-PAGE_W * 0.5, 0, -STACK_T * 0.5]} material={[edgesMat, edgesMat, edgesMat, edgesMat, edgesMat, edgesMat]} receiveShadow>
+          <mesh
+            position={[-PAGE_W * 0.5, 0, -STACK_T * 0.5]}
+            material={[edgesMat, edgesMat, edgesMat, edgesMat, edgesMat, edgesMat]}
+            receiveShadow
+          >
             <boxGeometry args={[PAGE_W, PAGE_H, STACK_T]} />
           </mesh>
-          <mesh position={[0, 0, 0.003]} geometry={restLeftGeo} material={staticLeftMat} receiveShadow />
+          <mesh
+            position={[0, 0, 0.003]}
+            geometry={restLeftGeo}
+            material={staticLeftMat}
+            receiveShadow
+          />
         </group>
 
-        {/* Front hardcover hinged cleanly around central spine x = 0 */}
+        {/* Front hardcover hinged around spine x = 0 */}
         <group ref={frontCoverPivotRef} position={[0, 0, 0.018]}>
           <mesh
             position={[COVER_W * 0.5, 0, BOARD_T * 0.5]}
@@ -480,16 +633,16 @@ function InteractiveBookScene({
           </mesh>
         </group>
 
-        {/* Deformable 3D curved turning leaf anchored at central spine x = 0 */}
+        {/* Deformable 3D curved turning leaf */}
         <group ref={turningLeafGroupRef} position={[0, 0, 0.012]} visible={false}>
           <mesh geometry={leaf.frontGeo} material={leafFrontMat} castShadow />
           <mesh geometry={leaf.backGeo} material={leafBackMat} castShadow />
         </group>
       </group>
 
-      {/* Soft grounded shadow plane */}
+      {/* Grounded shadow */}
       <mesh position={[0, -2.02, -0.3]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[7.4, 3.6]} />
+        <planeGeometry args={[7.8, 3.6]} />
         <meshBasicMaterial color="#020307" transparent opacity={0.45} depthWrite={false} />
       </mesh>
     </group>
@@ -497,7 +650,359 @@ function InteractiveBookScene({
 }
 
 /**
- * Clean 2D/CSS 3D fallback if WebGL is disabled or fails to initialize.
+ * Readable single-page mobile folio reader (< 768px when open) so mobile
+ * visitors get crisp typography and aspect-preserved screenshots without
+ * squinting at WebGL textures.
+ */
+function MobileFolioReader({
+  spreadIndex,
+  mobileSide,
+  reducedMotion,
+  onSelectSide,
+  onPrev,
+  onNext,
+  onSelectSpread,
+  onClose,
+}: {
+  spreadIndex: number;
+  mobileSide: 'left' | 'right';
+  reducedMotion: boolean;
+  onSelectSide: (side: 'left' | 'right') => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onSelectSpread: (idx: number) => void;
+  onClose: () => void;
+}) {
+  const isClosing = spreadIndex === CLOSING_SPREAD_INDEX;
+  const project: FolioProject | null = isClosing ? null : FOLIO_PROJECTS[spreadIndex];
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartRef.current) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (dx < 0) onNext();
+      else onPrev();
+    }
+  };
+
+  return (
+    <div
+      className="w-full px-3.5 py-4 sm:px-5 flex flex-col gap-3.5"
+      style={{
+        background:
+          'radial-gradient(ellipse 85% 70% at 50% 40%, #0B1220 0%, #060911 58%, #030408 100%)',
+      }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Top Bar */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-mono tracking-[0.18em] uppercase text-[#C5A46D]">
+          {isClosing
+            ? 'EPILOGUE · CLOSING PAGE'
+            : `PROJECT ${project!.number} / ${String(FOLIO_PROJECTS.length).padStart(2, '0')}`}
+        </span>
+        <div className="flex items-center gap-2">
+          {project?.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target={project.liveUrl.startsWith('/') ? '_self' : '_blank'}
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#F2EEE6] px-2.5 py-1.5 rounded-full border border-[#292720] bg-[#0B101A]"
+            >
+              <span>Live</span>
+              <ExternalLink size={11} />
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#070B13] bg-[#C5A46D] font-semibold px-3 py-1.5 rounded-full cursor-pointer"
+          >
+            <X size={12} />
+            <span>Close</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Single-Page Switcher for Project Spreads */}
+      {!isClosing && (
+        <div className="grid grid-cols-2 p-1 rounded-full bg-[#0C121E] border border-[#292720]">
+          <button
+            type="button"
+            onClick={() => onSelectSide('left')}
+            className={`py-2 rounded-full text-[11px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              mobileSide === 'left'
+                ? 'bg-[#C5A46D] text-[#070B13] font-semibold'
+                : 'text-[#C8C2B6]'
+            }`}
+          >
+            Project Info
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectSide('right')}
+            className={`py-2 rounded-full text-[11px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              mobileSide === 'right'
+                ? 'bg-[#C5A46D] text-[#070B13] font-semibold'
+                : 'text-[#C8C2B6]'
+            }`}
+          >
+            Visual Showcase
+          </button>
+        </div>
+      )}
+
+      {/* Active Single Page Card */}
+      <AnimatePresence mode="wait">
+        {isClosing ? (
+          <motion.div
+            key="mobile-closing"
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-xl border border-[#C5A46D]/30 px-6 py-9 flex flex-col justify-between min-h-[470px]"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 25%, rgba(197,164,109,0.09), transparent 62%), linear-gradient(180deg, #091223 0%, #060B15 100%)',
+            }}
+          >
+            <div>
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.05 }}
+                className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#C5A46D] mb-4"
+              >
+                Epilogue // Continuous Engineering
+              </motion.div>
+
+              <motion.h3
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                style={{ fontFamily: "'Fraunces', serif" }}
+                className="text-[30px] leading-[1.15] font-normal text-[#F4EFE4] mb-6"
+              >
+                The next chapter is being engineered.
+              </motion.h3>
+
+              {/* Subtle animated gold line */}
+              <div className="relative h-px w-full bg-[#C5A46D]/25 overflow-hidden mb-6">
+                {!reducedMotion && (
+                  <motion.div
+                    initial={{ x: '-35%' }}
+                    animate={{ x: '135%' }}
+                    transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute inset-y-0 w-1/3"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, transparent, rgba(240,218,176,0.95), transparent)',
+                    }}
+                  />
+                )}
+              </div>
+
+              <motion.p
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.28 }}
+                style={{ fontFamily: "'Fraunces', serif" }}
+                className="text-[19px] italic text-[#DFC695] mb-4"
+              >
+                And we&apos;re just getting started.
+              </motion.p>
+
+              <motion.p
+                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.42 }}
+                className="text-[15px] leading-[1.65] text-[#D5CFC2]"
+              >
+                New ideas. New platforms. New possibilities. Our work continues beyond these pages.
+              </motion.p>
+            </div>
+
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.56 }}
+              className="pt-6 mt-8 border-t border-[#C5A46D]/25 space-y-1.5"
+            >
+              <div className="text-xs font-mono font-semibold tracking-[0.2em] text-[#F4EFE4]">
+                DUOKARMA
+              </div>
+              <div className="text-[11px] font-mono tracking-[0.16em] text-[#C5A46D]">
+                YOUR VISION, ENGINEERED.
+              </div>
+              <div className="text-[10.5px] font-mono tracking-[0.14em] text-[#9F988B] pt-1">
+                END OF FOLIO · MORE IN DEVELOPMENT
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : mobileSide === 'left' ? (
+          <motion.div
+            key={`mobile-left-${project!.id}`}
+            initial={reducedMotion ? false : { opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, x: 10 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-xl border border-[#D4C9B3] bg-[#F7F2E7] text-[#111215] p-6 shadow-xl"
+          >
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#7D5720] pb-3 border-b border-[#141311]/15">
+              PROJECT {project!.number} / {String(FOLIO_PROJECTS.length).padStart(2, '0')} ·{' '}
+              {project!.category}
+            </div>
+            <div className="h-[3px] w-14 bg-[#8C6226] mb-5" />
+
+            <h3
+              style={{ fontFamily: "'Fraunces', serif" }}
+              className="text-[32px] leading-[1.1] font-medium text-[#111215] mb-5"
+            >
+              {project!.name}
+            </h3>
+
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-1.5">
+              Overview
+            </div>
+            <p className="text-[15px] leading-[1.65] text-[#1D1C18] mb-5">
+              {project!.overview}
+            </p>
+
+            <div className="border-t border-[#141311]/15 pt-4 mb-5">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-2.5">
+                Verified Capabilities
+              </div>
+              <ul className="space-y-2.5">
+                {project!.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-[1.5] font-medium text-[#141311]">
+                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#8C6226]" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="border-t border-[#141311]/15 pt-4">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-2.5">
+                Key Technologies
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {project!.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-[#EAE1CE] border border-[#B7A78B] text-[#141311]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key={`mobile-right-${project!.id}`}
+            initial={reducedMotion ? false : { opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={reducedMotion ? undefined : { opacity: 0, x: -10 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-xl border border-[#D4C9B3] bg-[#F7F2E7] text-[#111215] p-5 shadow-xl"
+          >
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#141311]/15">
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#7D5720]">
+                Visual Showcase
+              </span>
+              <span className="text-[11px] font-mono font-semibold text-[#2B2823]">
+                {project!.name}
+              </span>
+            </div>
+
+            <div className="rounded-xl border border-[#141311]/20 bg-[#EFE9DA] p-3 shadow-sm space-y-3">
+              {project!.screenshots.map((src, i) => (
+                <div
+                  key={src}
+                  className="rounded-lg overflow-hidden border border-[#141311]/15 bg-[#F7F2E7]"
+                >
+                  <img
+                    src={src}
+                    alt={`${project!.name} screenshot ${i + 1}`}
+                    className="w-full h-auto block object-contain"
+                  />
+                </div>
+              ))}
+
+              <div className="pt-2 border-t border-[#141311]/15">
+                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.16em] text-[#7D5720] mb-1">
+                  FIG. {project!.number} · {project!.category}
+                </div>
+                <p className="text-[13.5px] leading-[1.55] text-[#181714]">
+                  {project!.name} production interface — engineered with{' '}
+                  {project!.stack.slice(0, 3).join(', ')}.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Bottom Controls */}
+      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-[#0B101A]/95 border border-[#292720]">
+        <button
+          type="button"
+          onClick={onPrev}
+          disabled={spreadIndex === 0 && mobileSide === 'left'}
+          aria-label="Previous Page"
+          className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DC] disabled:opacity-25 px-2 py-1 cursor-pointer"
+        >
+          <ChevronLeft size={15} />
+          <span>Prev</span>
+        </button>
+
+        <div className="flex items-center gap-1.5">
+          {Array.from({ length: TOTAL_SPREADS }).map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => onSelectSpread(idx)}
+              aria-label={
+                idx === CLOSING_SPREAD_INDEX
+                  ? 'Closing Page'
+                  : `Jump to ${FOLIO_PROJECTS[idx].name}`
+              }
+              className={`h-2 rounded-full transition-all cursor-pointer ${
+                idx === spreadIndex ? 'w-6 bg-[#C5A46D]' : 'w-2 bg-[#2B3345]'
+              }`}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={spreadIndex === CLOSING_SPREAD_INDEX}
+          aria-label="Next Page"
+          className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DC] disabled:opacity-25 px-2 py-1 cursor-pointer"
+        >
+          <span>Next</span>
+          <ChevronRight size={15} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Clean 2D fallback if WebGL is disabled or fails to initialize.
  */
 function Folio2DFallback({
   isOpen,
@@ -512,7 +1017,8 @@ function Folio2DFallback({
   onClose: () => void;
   onChangeSpread: (i: number) => void;
 }) {
-  const project = FOLIO_PROJECTS[spreadIndex];
+  const isClosing = spreadIndex === CLOSING_SPREAD_INDEX;
+  const project = isClosing ? null : FOLIO_PROJECTS[spreadIndex];
 
   if (!isOpen) {
     return (
@@ -526,8 +1032,15 @@ function Folio2DFallback({
             Archival Monograph
           </span>
           <div>
-            <img src="/duokarma-emblem.png" alt="DuoKarma Emblem" className="w-16 h-16 mx-auto mb-4 object-contain" />
-            <div style={{ fontFamily: "'Fraunces', serif" }} className="text-3xl tracking-wider text-[#F4EFE4]">
+            <img
+              src="/duokarma-emblem.png"
+              alt="DuoKarma Emblem"
+              className="w-16 h-16 mx-auto mb-4 object-contain"
+            />
+            <div
+              style={{ fontFamily: "'Fraunces', serif" }}
+              className="text-3xl tracking-wider text-[#F4EFE4]"
+            >
               DUOKARMA
             </div>
             <div className="mt-1.5 text-[11px] font-mono tracking-[0.22em] uppercase text-[#C5A46D]">
@@ -543,10 +1056,12 @@ function Folio2DFallback({
   }
 
   return (
-    <div className="w-full max-w-[1120px] mx-auto px-3 sm:px-6 py-4">
+    <div className="w-full max-w-[1180px] mx-auto px-3 sm:px-6 py-5">
       <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#292720]">
         <span className="text-xs font-mono tracking-widest uppercase text-[#C5A46D]">
-          PROJECT {project.number} / {String(FOLIO_PROJECTS.length).padStart(2, '0')}
+          {isClosing
+            ? 'EPILOGUE · CLOSING PAGE'
+            : `PROJECT ${project!.number} / ${String(FOLIO_PROJECTS.length).padStart(2, '0')}`}
         </span>
         <button
           type="button"
@@ -558,68 +1073,131 @@ function Folio2DFallback({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden border border-[#292720] bg-[#F5F0E6] text-[#141519] shadow-2xl">
-        <div className="p-6 sm:p-9 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#D8CEBB]">
-          <div>
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#8F6A34]">
-              {project.category}
+      {isClosing ? (
+        <div
+          className="rounded-xl overflow-hidden border border-[#C5A46D]/30 p-8 sm:p-14 min-h-[480px] flex flex-col justify-between"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 25%, rgba(197,164,109,0.09), transparent 60%), linear-gradient(180deg, #091223 0%, #060B15 100%)',
+          }}
+        >
+          <div className="max-w-2xl">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-[#C5A46D] mb-5">
+              Epilogue // Continuous Engineering
             </div>
-            <h3 style={{ fontFamily: "'Fraunces', serif" }} className="text-3xl sm:text-4xl mt-2 mb-4 text-[#121316]">
-              {project.name}
-            </h3>
-            <p className="text-sm leading-relaxed text-[#38352E] mb-6">{project.overview}</p>
-            <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8F6A34] mb-2">
-              Verified Capabilities
-            </div>
-            <ul className="space-y-2 mb-6">
-              {project.features.map((f) => (
-                <li key={f} className="flex items-start gap-2.5 text-sm text-[#1E1D19]">
-                  <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0" style={{ background: project.accentColor }} />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#8F6A34] mb-2">
-              Key Technologies
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <span key={tech} className="text-xs font-mono px-3 py-1 rounded-full bg-[#EBE4D5] border border-[#D4C9B3] text-[#1D1B17]">
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="p-6 sm:p-9 bg-[#EFE9DC] flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            {project.screenshots.map((src, i) => (
-              <div key={src} className="rounded-xl overflow-hidden bg-[#0D1017] p-2 shadow-lg">
-                <img
-                  src={src}
-                  alt={`${project.name} screenshot ${i + 1}`}
-                  loading="lazy"
-                  className="w-full h-auto rounded-lg object-cover"
-                />
-              </div>
-            ))}
-          </div>
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target={project.liveUrl.startsWith('/') ? '_self' : '_blank'}
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#8F6A34] hover:text-[#121316]"
+            <h3
+              style={{ fontFamily: "'Fraunces', serif" }}
+              className="text-3xl sm:text-5xl font-normal text-[#F4EFE4] leading-[1.15] mb-6"
             >
-              <span>Inspect Live System</span>
-              <ExternalLink size={12} />
-            </a>
-          )}
+              The next chapter is being engineered.
+            </h3>
+            <div className="h-px w-full bg-[#C5A46D]/35 mb-6" />
+            <p
+              style={{ fontFamily: "'Fraunces', serif" }}
+              className="text-xl sm:text-2xl italic text-[#DFC695] mb-4"
+            >
+              And we&apos;re just getting started.
+            </p>
+            <p className="text-base leading-relaxed text-[#D5CFC2]">
+              New ideas. New platforms. New possibilities. Our work continues beyond these pages.
+            </p>
+          </div>
+          <div className="pt-6 mt-10 border-t border-[#C5A46D]/25 space-y-1">
+            <div className="text-sm font-mono font-semibold tracking-[0.2em] text-[#F4EFE4]">
+              DUOKARMA
+            </div>
+            <div className="text-xs font-mono tracking-[0.16em] text-[#C5A46D]">
+              YOUR VISION, ENGINEERED.
+            </div>
+            <div className="text-[11px] font-mono tracking-[0.14em] text-[#9F988B] pt-1">
+              END OF FOLIO · MORE IN DEVELOPMENT
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden border border-[#292720] bg-[#F7F2E7] text-[#111215] shadow-2xl">
+          <div className="p-7 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#D8CEBB]">
+            <div>
+              <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720]">
+                {project!.category}
+              </div>
+              <h3
+                style={{ fontFamily: "'Fraunces', serif" }}
+                className="text-3xl sm:text-5xl mt-2.5 mb-5 text-[#111215]"
+              >
+                {project!.name}
+              </h3>
+              <p className="text-[15.5px] leading-[1.65] text-[#1D1C18] mb-6">
+                {project!.overview}
+              </p>
+              <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-3">
+                Verified Capabilities
+              </div>
+              <ul className="space-y-2.5 mb-6">
+                {project!.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2.5 text-[15px] font-medium text-[#141311]">
+                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#8C6226]" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-2.5">
+                Key Technologies
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {project!.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-[#EAE1CE] border border-[#B7A78B] text-[#141311]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-7 sm:p-10 bg-[#F3EDE0] flex flex-col justify-between gap-4">
+            <div className="rounded-xl border border-[#141311]/20 bg-[#EFE9DA] p-3.5 shadow-sm space-y-3">
+              {project!.screenshots.map((src, i) => (
+                <div
+                  key={src}
+                  className="rounded-lg overflow-hidden border border-[#141311]/15 bg-[#F7F2E7]"
+                >
+                  <img
+                    src={src}
+                    alt={`${project!.name} screenshot ${i + 1}`}
+                    loading="lazy"
+                    className="w-full h-auto block object-contain"
+                  />
+                </div>
+              ))}
+              <div className="pt-2 border-t border-[#141311]/15">
+                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.16em] text-[#7D5720] mb-1">
+                  FIG. {project!.number} · {project!.category}
+                </div>
+                <p className="text-[13.5px] text-[#181714]">
+                  {project!.name} production interface — engineered with{' '}
+                  {project!.stack.slice(0, 3).join(', ')}.
+                </p>
+              </div>
+            </div>
+            {project!.liveUrl && (
+              <a
+                href={project!.liveUrl}
+                target={project!.liveUrl.startsWith('/') ? '_self' : '_blank'}
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#7D5720] hover:text-[#111215]"
+              >
+                <span>Inspect Live System</span>
+                <ExternalLink size={12} />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center justify-between mt-5">
         <button
@@ -631,12 +1209,16 @@ function Folio2DFallback({
           <ChevronLeft size={14} /> Previous
         </button>
         <div className="flex gap-2">
-          {FOLIO_PROJECTS.map((p, idx) => (
+          {Array.from({ length: TOTAL_SPREADS }).map((_, idx) => (
             <button
-              key={p.id}
+              key={idx}
               type="button"
               onClick={() => onChangeSpread(idx)}
-              aria-label={`Project ${p.number}`}
+              aria-label={
+                idx === CLOSING_SPREAD_INDEX
+                  ? 'Closing Page'
+                  : `Project ${FOLIO_PROJECTS[idx].number}`
+              }
               className={`h-2 rounded-full transition-all cursor-pointer ${
                 idx === spreadIndex ? 'w-7 bg-[#C5A46D]' : 'w-2 bg-[#292720]'
               }`}
@@ -645,8 +1227,8 @@ function Folio2DFallback({
         </div>
         <button
           type="button"
-          disabled={spreadIndex === FOLIO_PROJECTS.length - 1}
-          onClick={() => onChangeSpread(Math.min(FOLIO_PROJECTS.length - 1, spreadIndex + 1))}
+          disabled={spreadIndex === TOTAL_SPREADS - 1}
+          onClick={() => onChangeSpread(Math.min(TOTAL_SPREADS - 1, spreadIndex + 1))}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#292720] bg-[#11110F] text-xs font-mono uppercase text-[#EAE6DC] disabled:opacity-30 cursor-pointer"
         >
           Next <ChevronRight size={14} />
@@ -660,6 +1242,7 @@ export function FolioBook3D() {
   const [isOpen, setIsOpen] = useState(false);
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [mobileSide, setMobileSide] = useState<'left' | 'right'>('left');
+  const [isMobile, setIsMobile] = useState(false);
   const [webglSupported, setWebglSupported] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -681,14 +1264,24 @@ export function FolioBook3D() {
       setWebglSupported(false);
     }
 
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mqReduced.matches);
+    const onReducedChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mqReduced.addEventListener('change', onReducedChange);
+
+    const mqMobile = window.matchMedia('(max-width: 767px)');
+    setIsMobile(mqMobile.matches);
+    const onMobileChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mqMobile.addEventListener('change', onMobileChange);
+
+    return () => {
+      mqReduced.removeEventListener('change', onReducedChange);
+      mqMobile.removeEventListener('change', onMobileChange);
+    };
   }, []);
 
-  const currentProject: FolioProject = FOLIO_PROJECTS[spreadIndex];
+  const isClosing = spreadIndex === CLOSING_SPREAD_INDEX;
+  const currentProject: FolioProject | null = isClosing ? null : FOLIO_PROJECTS[spreadIndex];
   const totalProjects = FOLIO_PROJECTS.length;
 
   const handleOpen = useCallback(() => {
@@ -702,20 +1295,18 @@ export function FolioBook3D() {
   }, []);
 
   const handleNext = useCallback(() => {
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    if (isMobile && mobileSide === 'left') {
+    if (isMobile && !isClosing && mobileSide === 'left') {
       setMobileSide('right');
       return;
     }
-    if (spreadIndex < totalProjects - 1) {
+    if (spreadIndex < TOTAL_SPREADS - 1) {
       setSpreadIndex((s) => s + 1);
       if (isMobile) setMobileSide('left');
     }
-  }, [mobileSide, spreadIndex, totalProjects]);
+  }, [isMobile, isClosing, mobileSide, spreadIndex]);
 
   const handlePrev = useCallback(() => {
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    if (isMobile && mobileSide === 'right') {
+    if (isMobile && !isClosing && mobileSide === 'right') {
       setMobileSide('left');
       return;
     }
@@ -723,7 +1314,7 @@ export function FolioBook3D() {
       setSpreadIndex((s) => s - 1);
       if (isMobile) setMobileSide('right');
     }
-  }, [mobileSide, spreadIndex]);
+  }, [isMobile, isClosing, mobileSide, spreadIndex]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -754,10 +1345,9 @@ export function FolioBook3D() {
       dragStartRef.current.lockedHorizontal = true;
     }
     if (dragStartRef.current.lockedHorizontal) {
-      // Swiping left (dx < 0) advances page forward (+offset)
       const norm = -dx / Math.max(180, rect.width * 0.42);
       const clamped = Math.max(-1, Math.min(1, norm));
-      if ((spreadIndex === 0 && clamped < 0) || (spreadIndex === totalProjects - 1 && clamped > 0)) {
+      if ((spreadIndex === 0 && clamped < 0) || (spreadIndex === TOTAL_SPREADS - 1 && clamped > 0)) {
         dragTurnOffsetRef.current = clamped * 0.15;
       } else {
         dragTurnOffsetRef.current = clamped;
@@ -769,7 +1359,7 @@ export function FolioBook3D() {
     if (isOpen && dragStartRef.current.lockedHorizontal) {
       const offset = dragTurnOffsetRef.current;
       dragTurnOffsetRef.current = 0;
-      if (offset > 0.22 && spreadIndex < totalProjects - 1) {
+      if (offset > 0.22 && spreadIndex < TOTAL_SPREADS - 1) {
         setSpreadIndex((s) => s + 1);
         setMobileSide('left');
       } else if (offset < -0.22 && spreadIndex > 0) {
@@ -795,9 +1385,28 @@ export function FolioBook3D() {
     );
   }
 
+  // On mobile when open, render the crisp single-page archival reader
+  if (isOpen && isMobile) {
+    return (
+      <MobileFolioReader
+        spreadIndex={spreadIndex}
+        mobileSide={mobileSide}
+        reducedMotion={reducedMotion}
+        onSelectSide={setMobileSide}
+        onPrev={handlePrev}
+        onNext={handleNext}
+        onSelectSpread={(idx) => {
+          setSpreadIndex(idx);
+          setMobileSide('left');
+        }}
+        onClose={handleClose}
+      />
+    );
+  }
+
   return (
     <div
-      className="relative w-full h-[500px] sm:h-[560px] md:h-[600px] flex flex-col justify-between select-none overflow-hidden"
+      className="relative w-full h-[500px] sm:h-[580px] md:h-[680px] lg:h-[740px] flex flex-col justify-between select-none overflow-hidden"
       style={{
         background:
           'radial-gradient(ellipse 78% 68% at 50% 46%, #0B1220 0%, #060911 52%, #030408 100%)',
@@ -809,20 +1418,24 @@ export function FolioBook3D() {
       onPointerLeave={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      {/* Top Bar when Open: Spread Index, Live Project Link & Close Folio */}
+      {/* Top Bar when Open */}
       {isOpen && (
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-7 pt-4 sm:pt-5">
+        <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-7 pt-3.5 sm:pt-4">
           <div className="flex items-center gap-3">
             <span className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#C5A46D]">
-              PROJECT {currentProject.number} / {String(totalProjects).padStart(2, '0')}
+              {isClosing
+                ? 'EPILOGUE · CLOSING PAGE'
+                : `PROJECT ${currentProject!.number} / ${String(totalProjects).padStart(2, '0')}`}
             </span>
             <span className="hidden sm:inline text-xs font-mono text-[#A6A197]">
-              {currentProject.name} — {currentProject.category}
+              {isClosing
+                ? 'DUOKARMA — The Next Chapter'
+                : `${currentProject!.name} — ${currentProject!.category}`}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            {currentProject.liveUrl && (
+            {!isClosing && currentProject?.liveUrl && (
               <a
                 href={currentProject.liveUrl}
                 target={currentProject.liveUrl.startsWith('/') ? '_self' : '_blank'}
@@ -861,21 +1474,20 @@ export function FolioBook3D() {
       <div className="relative flex-1 min-h-0 w-full">
         <Canvas
           shadows
-          dpr={[1, 1.5]}
-          camera={{ position: [0, -0.05, 6.2], fov: 38 }}
+          dpr={[1, 2]}
+          camera={{ position: [0, -0.04, 5.65], fov: 38 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           className={`w-full h-full ${isOpen ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
         >
-          <ambientLight intensity={0.95} color="#FAF4E8" />
-          <directionalLight position={[2.4, 4.5, 7.2]} intensity={1.95} color="#FFF8EC" castShadow />
-          <directionalLight position={[-4.2, 2.8, 4.5]} intensity={1.25} color="#D4AE72" />
-          <directionalLight position={[0, -3.2, 3.8]} intensity={0.55} color="#8BA7D1" />
+          <ambientLight intensity={1.25} color="#FAF4E8" />
+          <directionalLight position={[2.4, 4.5, 7.2]} intensity={1.85} color="#FFF8EC" castShadow />
+          <directionalLight position={[-4.2, 2.8, 4.5]} intensity={1.15} color="#D4AE72" />
+          <directionalLight position={[0, -3.2, 3.8]} intensity={0.5} color="#8BA7D1" />
 
           <InteractiveBookScene
             isOpen={isOpen}
             spreadIndex={spreadIndex}
             dragTurnOffsetRef={dragTurnOffsetRef}
-            mobileSide={mobileSide}
             tiltRef={tiltRef}
             reducedMotion={reducedMotion}
             onBookClick={handleOpen}
@@ -884,7 +1496,7 @@ export function FolioBook3D() {
       </div>
 
       {/* Bottom Controls Overlay */}
-      <div className="relative z-20 flex items-center justify-center pb-5 px-4">
+      <div className="relative z-20 flex items-center justify-center pb-4 px-4">
         {!isOpen ? (
           <button
             type="button"
@@ -899,7 +1511,7 @@ export function FolioBook3D() {
             <button
               type="button"
               onClick={handlePrev}
-              disabled={spreadIndex === 0 && mobileSide === 'left'}
+              disabled={spreadIndex === 0}
               aria-label="Previous Page"
               className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DC] hover:text-[#C5A46D] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
             >
@@ -908,15 +1520,19 @@ export function FolioBook3D() {
             </button>
 
             <div className="flex items-center gap-1.5">
-              {FOLIO_PROJECTS.map((p, idx) => (
+              {Array.from({ length: TOTAL_SPREADS }).map((_, idx) => (
                 <button
-                  key={p.id}
+                  key={idx}
                   type="button"
                   onClick={() => {
                     setSpreadIndex(idx);
                     setMobileSide('left');
                   }}
-                  aria-label={`Jump to ${p.name}`}
+                  aria-label={
+                    idx === CLOSING_SPREAD_INDEX
+                      ? 'Closing Page'
+                      : `Jump to ${FOLIO_PROJECTS[idx].name}`
+                  }
                   className={`h-2 rounded-full transition-all cursor-pointer ${
                     idx === spreadIndex ? 'w-7 bg-[#C5A46D]' : 'w-2 bg-[#2B3345] hover:bg-[#6E788C]'
                   }`}
@@ -927,38 +1543,13 @@ export function FolioBook3D() {
             <button
               type="button"
               onClick={handleNext}
-              disabled={
-                spreadIndex === totalProjects - 1 &&
-                (typeof window === 'undefined' || window.innerWidth >= 768 || mobileSide === 'right')
-              }
+              disabled={spreadIndex === TOTAL_SPREADS - 1}
               aria-label="Next Page"
               className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DC] hover:text-[#C5A46D] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
             >
               <span>Next</span>
               <ChevronRight size={15} />
             </button>
-
-            {/* Mobile Page Side Toggle (Info vs Interface Screenshot) */}
-            <div className="flex md:hidden items-center border-l border-[#292720] pl-2.5 gap-1">
-              <button
-                type="button"
-                onClick={() => setMobileSide('left')}
-                className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-full cursor-pointer ${
-                  mobileSide === 'left' ? 'bg-[#C5A46D] text-[#070B13] font-semibold' : 'text-[#A6A197]'
-                }`}
-              >
-                Info
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileSide('right')}
-                className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-full cursor-pointer ${
-                  mobileSide === 'right' ? 'bg-[#C5A46D] text-[#070B13] font-semibold' : 'text-[#A6A197]'
-                }`}
-              >
-                Visuals
-              </button>
-            </div>
           </div>
         )}
       </div>
