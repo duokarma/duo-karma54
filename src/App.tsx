@@ -4,9 +4,23 @@ import { MotionConfig, LazyMotion, domAnimation } from "framer-motion";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { PageLoader } from "@/components/shared/page-loader";
 import { AuthProvider } from "@/hooks/use-auth";
+import { ConsentProvider } from "@/hooks/use-consent";
+import { CookieConsentManager } from "@/components/privacy/cookie-consent";
 
 // ── Marketing pages (marketing chunk — no dashboard deps) ──────────────────
 import { LandingPage } from "@/pages/landing";
+
+const PrivacyPolicyPage = lazy(() =>
+  import("@/pages/privacy-policy").then((m) => ({
+    default: m.PrivacyPolicyPage,
+  }))
+);
+
+const CookiePolicyPage = lazy(() =>
+  import("@/pages/cookie-policy").then((m) => ({
+    default: m.CookiePolicyPage,
+  }))
+);
 
 // ── Interactive Dubai Real Estate Demo (Public Demo) ───────────────────────
 const DubaiRealEstateDemoPage = lazy(() =>
@@ -32,23 +46,28 @@ function App() {
       <AuthProvider>
         <ThemeProvider>
           <MotionConfig reducedMotion="user">
-            <BrowserRouter>
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
-                  {/* ── Public marketing route ── */}
-                  <Route path="/" element={<LandingPage />} />
+            <ConsentProvider>
+              <BrowserRouter>
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
+                    {/* ── Public marketing route ── */}
+                    <Route path="/" element={<LandingPage />} />
+                    <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+                    <Route path="/cookie-policy" element={<CookiePolicyPage />} />
 
-                  {/* ── Public Dubai Real Estate Demos ── */}
-                  <Route path="/demo/dubai-real-estate" element={<DubaiRealEstateDemoPage />} />
-                  <Route path="/demo/al-sayab" element={<DubaiRealEstateDemoPage />} />
+                    {/* ── Public Dubai Real Estate Demos ── */}
+                    <Route path="/demo/dubai-real-estate" element={<DubaiRealEstateDemoPage />} />
+                    <Route path="/demo/al-sayab" element={<DubaiRealEstateDemoPage />} />
 
-                  {/* ── Dashboard shell (lazy chunk) ── */}
-                  {/* We use a wildcard route so all other paths delegate to the shell,
-                      which contains its own routing logic for /login, /admin, and 404s */}
-                  <Route path="/*" element={<DashboardShell />} />
-                </Routes>
-              </Suspense>
-            </BrowserRouter>
+                    {/* ── Dashboard shell (lazy chunk) ── */}
+                    {/* We use a wildcard route so all other paths delegate to the shell,
+                        which contains its own routing logic for /login, /admin, and 404s */}
+                    <Route path="/*" element={<DashboardShell />} />
+                  </Routes>
+                </Suspense>
+                <CookieConsentManager />
+              </BrowserRouter>
+            </ConsentProvider>
           </MotionConfig>
         </ThemeProvider>
       </AuthProvider>

@@ -5,6 +5,7 @@ import { Hero } from '@/components/landing/Hero';
 import { WhatWeBuild } from '@/components/landing/WhatWeBuild';
 import { MagazineSection } from '@/components/landing/MagazineSection';
 import { COLORS } from '@/components/landing/ui/theme';
+import { useConsent } from '@/hooks/use-consent';
 
 const IntroReveal3D = React.lazy(() =>
   import('@/components/landing/IntroReveal3D').then((m) => ({ default: m.IntroReveal3D }))
@@ -69,6 +70,12 @@ export function LandingPage() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdMounted, setCmdMounted] = useState(false);
   const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntro());
+  const { setLoadingBlocked } = useConsent();
+
+  useEffect(() => {
+    setLoadingBlocked(showIntro);
+    return () => setLoadingBlocked(false);
+  }, [showIntro, setLoadingBlocked]);
 
   const handleIntroComplete = useCallback(() => {
     introPlayedInSession = true;
