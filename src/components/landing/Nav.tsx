@@ -85,9 +85,9 @@ export function Nav() {
     }
   };
 
-  const scrollToContact = () => {
+  const scrollToFooter = () => {
     setMobileOpen(false);
-    window.setTimeout(() => scrollToTarget('contact'), 40);
+    window.setTimeout(() => scrollToTarget('footer'), 40);
   };
 
   const isSolid = scrolled || mobileOpen;
@@ -175,7 +175,7 @@ export function Nav() {
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <button
             type="button"
-            onClick={scrollToContact}
+            onClick={scrollToFooter}
             style={{ touchAction: 'manipulation' }}
             className="group inline-flex items-center gap-1.5 sm:gap-2.5 pl-3 pr-2.5 sm:pl-4 sm:pr-3.5 py-1.5 sm:py-2 rounded-full bg-[#191C22]/85 hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-[#292D35] hover:border-[#B9A078] text-[12px] sm:text-[13px] font-medium tracking-[0.015em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078]"
           >
@@ -268,7 +268,7 @@ export function Nav() {
 
               <button
                 type="button"
-                onClick={scrollToContact}
+                onClick={scrollToFooter}
                 style={{ touchAction: 'manipulation' }}
                 className="mt-2 inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-full bg-[#B9A078] hover:bg-[#CBB591] text-[#111318] text-[13.5px] font-semibold transition-colors active:scale-[0.98] cursor-pointer"
               >

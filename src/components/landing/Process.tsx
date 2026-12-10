@@ -219,18 +219,7 @@ export function Process() {
         ))}
       </div>
 
-      <div style={{ padding: '0 5%', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div
-          style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 12,
-            color: COLORS.secondary,
-            letterSpacing: '0.08em',
-          }}
-        >
-          Use mouse wheel, drag, or arrows to progress →
-        </div>
-
+      <div style={{ padding: '0 5%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
         {/* Arrow Navigation Controls */}
         <div style={{ display: 'flex', gap: 10 }}>
           <button

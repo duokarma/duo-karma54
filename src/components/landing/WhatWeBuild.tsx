@@ -698,7 +698,7 @@ export function WhatWeBuild() {
                   {/* CTA & Close */}
                   <div className="flex items-center justify-between pt-2">
                     <a
-                      href="#contact"
+                      href="#footer"
                       onClick={closeModal}
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-mono text-xs uppercase tracking-wider text-[#111318] bg-[#B9A078] hover:bg-[#CBB591] font-semibold transition-colors"
                     >

@@ -108,7 +108,7 @@ export const Hero = React.memo(function Hero() {
 
             <button
               type="button"
-              onClick={() => scrollToSection('contact')}
+              onClick={() => scrollToSection('footer')}
               className="group inline-flex items-center gap-2 py-2.5 text-[13.5px] font-medium tracking-[0.015em] text-[#F1F1EF] hover:text-[#F1F1EF] border-b border-[#292D35] hover:border-[#B9A078] transition-all duration-300 active:translate-y-px cursor-pointer focus-visible:outline-none focus-visible:border-[#B9A078]"
             >
               <span>Start a Conversation</span>

@@ -246,7 +246,7 @@ export function CaseStudySheet({ project, onClose }: CaseStudySheetProps) {
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             onClick={() => {
               onClose();
-              setTimeout(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }), 300);
+              setTimeout(() => document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' }), 300);
             }}
             style={{
               marginTop: 32,

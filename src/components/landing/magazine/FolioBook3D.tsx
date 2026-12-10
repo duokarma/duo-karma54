@@ -847,56 +847,61 @@ function MobileFolioReader({
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: 10 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-xl border border-[#DFD6C6] bg-[#FAF7F0] text-[#1E1D1B] p-6 shadow-sm"
+            className="rounded-xl border border-[#DFD6C6] bg-[#FAF7F0] text-[#1A1917] p-6 shadow-sm"
           >
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8A734D] pb-3 border-b border-[#111318]/15">
+            <div className="pb-3 border-b border-[#1A1917]/15 text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340]">
               PROJECT {project!.number} / {String(FOLIO_PROJECTS.length).padStart(2, '0')} ·{' '}
-              {project!.category}
+              <span className="text-[#4A4640]">{project!.category}</span>
             </div>
-            <div className="h-[3px] w-14 bg-[#8A734D] mb-5" />
+            <div className="h-[3px] w-12 bg-[#7D6340] mb-5" />
 
             <h3
               style={{ fontFamily: "'Fraunces', serif" }}
-              className="text-[32px] leading-[1.1] font-medium text-[#111318] mb-5"
+              className="text-[30px] leading-[1.12] font-medium text-[#1A1917] mb-5"
             >
               {project!.name}
             </h3>
 
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-1.5">
+            <div className="text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-[#7D6340] mb-1.5">
               Overview
             </div>
-            <p className="text-[15px] leading-[1.65] text-[#191C22] mb-5">
+            <p className="text-[15px] leading-[1.68] text-[#24221F] mb-5">
               {project!.overview}
             </p>
 
-            <div className="border-t border-[#111318]/15 pt-4 mb-5">
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-2.5">
-                Verified Capabilities
+            <div className="border-t border-[#1A1917]/12 pt-4 mb-5">
+              <div className="text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-[#7D6340] mb-2.5">
+                Capabilities
               </div>
               <ul className="space-y-2.5">
                 {project!.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-[1.5] font-medium text-[#111318]">
-                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#8A734D]" />
+                  <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-[1.55] font-medium text-[#1A1917]">
+                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#7D6340]" />
                     <span>{f}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="border-t border-[#111318]/15 pt-4">
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-2.5">
+            <div className="border-t border-[#1A1917]/12 pt-4 mb-5">
+              <div className="text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-[#7D6340] mb-2.5">
                 Key Technologies
               </div>
               <div className="flex flex-wrap gap-2">
                 {project!.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-[#E2E5EC] border border-[#B9A078] text-[#111318]"
+                    className="text-xs font-mono font-medium px-3 py-1 rounded-full bg-[#EFE9DC] border border-[#7D6340]/45 text-[#1A1917]"
                   >
                     {tech}
                   </span>
                 ))}
               </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#1A1917]/12 flex items-center justify-between text-[11px] font-mono text-[#2C2A26]">
+              <span>{project!.liveUrl ? project!.liveUrl.replace(/^https?:\/\//, '') : 'DUOKARMA ARCHIVE'}</span>
+              <span>PAGE {String((parseInt(project!.number, 10) || 1) * 2 - 1).padStart(2, '0')}</span>
             </div>
           </motion.div>
         ) : (
@@ -906,22 +911,23 @@ function MobileFolioReader({
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: -10 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-xl border border-[#DFD6C6] bg-[#FAF7F0] text-[#1E1D1B] p-5 shadow-sm"
+            className="rounded-xl border border-[#DFD6C6] bg-[#FAF7F0] text-[#1A1917] p-5 shadow-sm"
           >
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#1E1D1B]/12">
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8C7250]">
-                Visual Showcase
+            <div className="flex items-center justify-between pb-3 border-b border-[#1A1917]/15">
+              <span className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340]">
+                Interface &amp; Visual Showcase
               </span>
-              <span className="text-[11px] font-mono font-semibold text-[#5A564E]">
-                {project!.name}
+              <span className="text-[11px] font-mono font-medium text-[#1A1917]">
+                {project!.number} · {project!.name}
               </span>
             </div>
+            <div className="h-[3px] w-12 bg-[#7D6340] mb-4" />
 
-            <div className="rounded-xl border border-[#DFD6C6] bg-[#F5F1E8] p-3 space-y-3">
+            <div className="rounded-xl border border-[#1A1917]/15 bg-[#F3EDE0] p-3 space-y-3">
               {project!.screenshots.map((src, i) => (
                 <div
                   key={src}
-                  className="rounded-lg overflow-hidden border border-[#1E1D1B]/12 bg-[#FAF7F0]"
+                  className="rounded-lg overflow-hidden border border-[#1A1917]/15 bg-[#FAF7F0]"
                 >
                   <img
                     src={src}
@@ -931,15 +937,20 @@ function MobileFolioReader({
                 </div>
               ))}
 
-              <div className="pt-2 border-t border-[#1E1D1B]/12">
-                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8C7250] mb-1">
+              <div className="pt-2.5 border-t border-[#1A1917]/12">
+                <div className="text-[10.5px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340] mb-1">
                   FIG. {project!.number} · {project!.category}
                 </div>
-                <p className="text-[13.5px] leading-[1.55] text-[#5A564E]">
+                <p className="text-[13.5px] leading-[1.55] text-[#24221F]">
                   {project!.name} production interface — engineered with{' '}
                   {project!.stack.slice(0, 3).join(', ')}.
                 </p>
               </div>
+            </div>
+
+            <div className="mt-5 pt-3 border-t border-[#1A1917]/12 flex items-center justify-between text-[11px] font-mono text-[#2C2A26]">
+              <span>DUOKARMA ENGINEERING FOLIO</span>
+              <span>PAGE {String((parseInt(project!.number, 10) || 1) * 2).padStart(2, '0')}</span>
             </div>
           </motion.div>
         )}
@@ -1105,85 +1116,121 @@ function Folio2DFallback({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden border border-[#DFD6C6] bg-[#FAF7F0] text-[#1E1D1B] shadow-[0_18px_45px_-18px_rgba(30,29,27,0.18)]">
-          <div className="p-7 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#D9DCE3]">
+          <div className="p-7 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#1A1917]/12">
             <div>
-              <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D]">
-                {project!.category}
+              <div className="pb-3 border-b border-[#1A1917]/15 text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340]">
+                PROJECT {project!.number} / {String(FOLIO_PROJECTS.length).padStart(2, '0')} ·{' '}
+                <span className="text-[#4A4640]">{project!.category}</span>
               </div>
+              <div className="h-[3px] w-12 bg-[#7D6340] mb-5" />
+
               <h3
                 style={{ fontFamily: "'Fraunces', serif" }}
-                className="text-3xl sm:text-5xl mt-2.5 mb-5 text-[#111318]"
+                className="text-3xl sm:text-[40px] leading-[1.12] font-medium mb-5 text-[#1A1917]"
               >
                 {project!.name}
               </h3>
-              <p className="text-[15.5px] leading-[1.65] text-[#191C22] mb-6">
+
+              <div className="text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-[#7D6340] mb-1.5">
+                Overview
+              </div>
+              <p className="text-[15.5px] leading-[1.68] text-[#24221F] mb-6">
                 {project!.overview}
               </p>
-              <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-3">
-                Verified Capabilities
+              <div className="border-t border-[#1A1917]/12 pt-4 mb-6">
+                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-[#7D6340] mb-3">
+                  Capabilities
+                </div>
+                <ul className="space-y-2.5">
+                  {project!.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-[1.55] font-medium text-[#1A1917]">
+                      <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#7D6340]" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="space-y-2.5 mb-6">
-                {project!.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-[15px] font-medium text-[#111318]">
-                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#8A734D]" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
             <div>
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-2.5">
-                Key Technologies
+              <div className="border-t border-[#1A1917]/12 pt-4 mb-6">
+                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-[#7D6340] mb-2.5">
+                  Key Technologies
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {project!.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="text-xs font-mono font-medium px-3 py-1 rounded-full bg-[#EFE9DC] border border-[#7D6340]/45 text-[#1A1917]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {project!.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-[#E2E5EC] border border-[#B9A078] text-[#111318]"
-                  >
-                    {tech}
-                  </span>
-                ))}
+
+              <div className="pt-3 border-t border-[#1A1917]/12 flex items-center justify-between text-[11px] font-mono text-[#2C2A26]">
+                <span>{project!.liveUrl ? project!.liveUrl.replace(/^https?:\/\//, '') : 'DUOKARMA ARCHIVE'}</span>
+                <span>PAGE {String((parseInt(project!.number, 10) || 1) * 2 - 1).padStart(2, '0')}</span>
               </div>
             </div>
           </div>
 
-          <div className="p-7 sm:p-10 bg-[#F1F2F5] flex flex-col justify-between gap-4">
-            <div className="rounded-xl border border-[#111318]/20 bg-[#ECEEF2] p-3.5 shadow-sm space-y-3">
-              {project!.screenshots.map((src, i) => (
-                <div
-                  key={src}
-                  className="rounded-lg overflow-hidden border border-[#111318]/15 bg-[#F4F4F2]"
-                >
-                  <img
-                    src={src}
-                    alt={`${project!.name} screenshot ${i + 1}`}
-                    loading="lazy"
-                    className="w-full h-auto block object-contain"
-                  />
+          <div className="p-7 sm:p-10 bg-[#FAF7F0] flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between pb-3 border-b border-[#1A1917]/15">
+                <span className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340]">
+                  Interface &amp; Visual Showcase
+                </span>
+                <span className="text-[11px] font-mono font-medium text-[#1A1917]">
+                  {project!.number} · {project!.name}
+                </span>
+              </div>
+              <div className="h-[3px] w-12 bg-[#7D6340] mb-5" />
+
+              <div className="rounded-xl border border-[#1A1917]/15 bg-[#F3EDE0] p-3.5 space-y-3">
+                {project!.screenshots.map((src, i) => (
+                  <div
+                    key={src}
+                    className="rounded-lg overflow-hidden border border-[#1A1917]/15 bg-[#FAF7F0]"
+                  >
+                    <img
+                      src={src}
+                      alt={`${project!.name} screenshot ${i + 1}`}
+                      loading="lazy"
+                      className="w-full h-auto block object-contain"
+                    />
+                  </div>
+                ))}
+                <div className="pt-2.5 border-t border-[#1A1917]/12">
+                  <div className="text-[10.5px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340] mb-1">
+                    FIG. {project!.number} · {project!.category}
+                  </div>
+                  <p className="text-[13.5px] leading-[1.55] text-[#24221F]">
+                    {project!.name} production interface — engineered with{' '}
+                    {project!.stack.slice(0, 3).join(', ')}.
+                  </p>
                 </div>
-              ))}
-              <div className="pt-2 border-t border-[#111318]/15">
-                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8A734D] mb-1">
-                  FIG. {project!.number} · {project!.category}
-                </div>
-                <p className="text-[13.5px] text-[#191C22]">
-                  {project!.name} production interface — engineered with{' '}
-                  {project!.stack.slice(0, 3).join(', ')}.
-                </p>
               </div>
             </div>
-            {project!.liveUrl && (
-              <a
-                href={project!.liveUrl}
-                target={project!.liveUrl.startsWith('/') ? '_self' : '_blank'}
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#8A734D] hover:text-[#111318]"
-              >
-                <span>Inspect Live System</span>
-                <ExternalLink size={12} />
-              </a>
-            )}
+
+            <div className="pt-3 border-t border-[#1A1917]/12 flex items-center justify-between gap-4">
+              {project!.liveUrl ? (
+                <a
+                  href={project!.liveUrl}
+                  target={project!.liveUrl.startsWith('/') ? '_self' : '_blank'}
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#7D6340] hover:text-[#1A1917]"
+                >
+                  <span>Inspect Live System</span>
+                  <ExternalLink size={12} />
+                </a>
+              ) : (
+                <span className="text-[11px] font-mono text-[#2C2A26]">DUOKARMA ENGINEERING FOLIO</span>
+              )}
+              <span className="text-[11px] font-mono text-[#2C2A26]">
+                PAGE {String((parseInt(project!.number, 10) || 1) * 2).padStart(2, '0')}
+              </span>
+            </div>
           </div>
         </div>
       )}

@@ -51,11 +51,11 @@ function makeItems(onClose: () => void): CommandItem[] {
       icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>,
     },
     {
-      id: 'contact',
-      label: 'Book a consultation',
-      description: 'Get in touch with the team',
+      id: 'footer',
+      label: 'Get in touch',
+      description: 'Phone, email & studio details',
       category: 'Actions',
-      action: () => scrollTo('contact'),
+      action: () => scrollTo('footer'),
       icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" /></svg>,
     },
     {

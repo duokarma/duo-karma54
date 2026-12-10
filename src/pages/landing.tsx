@@ -46,7 +46,6 @@ const PraiseMarquee = React.lazy(() => import('@/components/landing/PraiseMarque
 const GlobalPresence = React.lazy(() => import('@/components/landing/GlobalPresence').then((m) => ({ default: m.GlobalPresence })));
 const Process = React.lazy(() => import('@/components/landing/Process').then((m) => ({ default: m.Process })));
 const Stats = React.lazy(() => import('@/components/landing/Stats').then((m) => ({ default: m.Stats })));
-const Contact = React.lazy(() => import('@/components/landing/Contact').then((m) => ({ default: m.Contact })));
 const Footer = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.Footer })));
 
 // CommandPalette is keyboard-only — defer mount until first Ctrl+K
@@ -255,10 +254,7 @@ export function LandingPage() {
       <Suspense fallback={<SectionSkeleton height={300} />}>
         <Stats />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton height={500} />}>
-        <Contact />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton height={100} />}>
+      <Suspense fallback={<SectionSkeleton height={260} />}>
         <Footer />
       </Suspense>
     </main>

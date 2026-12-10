@@ -135,8 +135,8 @@ export function Services() {
     return () => window.removeEventListener('resize', syncPanelOffset);
   }, [selectedIndex]);
 
-  const scrollToContact = () => {
-    const el = document.getElementById('contact');
+  const scrollToFooter = () => {
+    const el = document.getElementById('footer');
     if (!el) return;
     const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 84;
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (headerHeight + 8));
@@ -327,7 +327,7 @@ export function Services() {
                             <div style={{ marginTop: 22, paddingTop: 16, borderTop: `1px solid ${COLORS.line}` }}>
                               <button
                                 type="button"
-                                onClick={scrollToContact}
+                                onClick={scrollToFooter}
                                 style={{
                                   background: 'transparent',
                                   border: 'none',
@@ -494,7 +494,7 @@ export function Services() {
               <div style={{ marginTop: 32, paddingTop: 20, borderTop: `1px solid ${COLORS.line}` }}>
                 <button
                   type="button"
-                  onClick={scrollToContact}
+                  onClick={scrollToFooter}
                   style={{
                     background: 'transparent',
                     border: 'none',
