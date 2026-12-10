@@ -103,8 +103,8 @@ export const Hero = React.memo(function Hero() {
 
           {/* Right Column: Curated Architectural Showreel Frame */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-[#DDD4C3] bg-[#EDE6D7] p-3 sm:p-3.5 shadow-[0_24px_54px_-24px_rgba(32,27,18,0.20)]">
-              <div className="relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-[5/6] rounded-xl overflow-hidden bg-[#181714]">
+            <div className="rounded-2xl border border-[#DDD4C3] bg-[#EDE6D7] p-1.5 sm:p-2 shadow-[0_24px_54px_-24px_rgba(32,27,18,0.20)]">
+              <div className="relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-[6/5] rounded-xl overflow-hidden bg-[#181714]">
                 <video
                   ref={videoRef}
                   src="/homepage.mp4"
@@ -114,7 +114,7 @@ export const Hero = React.memo(function Hero() {
                   muted
                   playsInline
                   disablePictureInPicture
-                  className="w-full h-full object-cover object-center opacity-95 pointer-events-none"
+                  className="w-full h-full object-cover object-center lg:object-[50%_52%] scale-[1.16] sm:scale-[1.18] lg:scale-[1.2] origin-center opacity-95 pointer-events-none"
                 />
                 <div
                   aria-hidden="true"
@@ -126,7 +126,7 @@ export const Hero = React.memo(function Hero() {
                 />
               </div>
               <div
-                className="pt-3 px-1 flex items-center justify-between text-[10.5px] uppercase tracking-[0.16em] text-[#5F584D]"
+                className="pt-2 sm:pt-2.5 pb-0.5 px-1.5 flex items-center justify-between text-[10.5px] uppercase tracking-[0.16em] text-[#5F584D]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 <span className="flex items-center gap-2">
