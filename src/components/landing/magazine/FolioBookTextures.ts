@@ -312,15 +312,15 @@ function wrapText(
 function drawArchivalPaperBase(ctx: CanvasRenderingContext2D, isLeft: boolean) {
   const grad = ctx.createLinearGradient(0, 0, TEX_PAGE_W, 0);
   if (isLeft) {
-    grad.addColorStop(0, '#FAF7F0');
-    grad.addColorStop(0.88, '#F6F1E6');
-    grad.addColorStop(0.96, '#EDE4D3');
-    grad.addColorStop(1, '#DFD4BF');
+    grad.addColorStop(0, '#FFFFFF');
+    grad.addColorStop(0.88, '#FBFBF9');
+    grad.addColorStop(0.96, '#F2F0EC');
+    grad.addColorStop(1, '#E6E3DC');
   } else {
-    grad.addColorStop(0, '#DFD4BF');
-    grad.addColorStop(0.04, '#EDE4D3');
-    grad.addColorStop(0.12, '#F6F1E6');
-    grad.addColorStop(1, '#FAF7F0');
+    grad.addColorStop(0, '#E6E3DC');
+    grad.addColorStop(0.04, '#F2F0EC');
+    grad.addColorStop(0.12, '#FBFBF9');
+    grad.addColorStop(1, '#FFFFFF');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, TEX_PAGE_W, TEX_PAGE_H);
@@ -741,6 +741,8 @@ export function createClosingLeftTexture(totalProjects: number): THREE.CanvasTex
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 16;
 
+  let loadedLogo: HTMLImageElement | null = null;
+
   const draw = () => {
     drawNavyEndpaperBase(ctx, true);
 
@@ -756,24 +758,45 @@ export function createClosingLeftTexture(totalProjects: number): THREE.CanvasTex
     const midX = (TEX_PAGE_W - 22) * 0.5;
     const midY = TEX_PAGE_H * 0.46;
 
-    // Quiet geometric diamond emblem
-    ctx.save();
-    ctx.translate(midX, midY);
-    ctx.strokeStyle = 'rgba(185, 160, 120, 0.45)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, -68);
-    ctx.lineTo(68, 0);
-    ctx.lineTo(0, 68);
-    ctx.lineTo(-68, 0);
-    ctx.closePath();
-    ctx.stroke();
+    if (loadedLogo) {
+      const boxSize = 148;
+      const boxX = midX - boxSize / 2;
+      const boxY = midY - boxSize / 2 - 4;
+      const zoom = 1.12;
+      const drawSize = boxSize * zoom;
+      const offset = (drawSize - boxSize) / 2;
 
-    ctx.fillStyle = '#B9A078';
-    ctx.font = 'italic 500 40px "Fraunces", Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('DK', 0, 14);
-    ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxSize, boxSize, 18);
+      ctx.clip();
+      ctx.drawImage(loadedLogo, boxX - offset, boxY - offset, drawSize, drawSize);
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(185, 160, 120, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxSize, boxSize, 18);
+      ctx.stroke();
+    } else {
+      ctx.save();
+      ctx.translate(midX, midY);
+      ctx.strokeStyle = 'rgba(185, 160, 120, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -68);
+      ctx.lineTo(68, 0);
+      ctx.lineTo(0, 68);
+      ctx.lineTo(-68, 0);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.fillStyle = '#B9A078';
+      ctx.font = 'italic 500 40px "Fraunces", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('DK', 0, 14);
+      ctx.restore();
+    }
 
     ctx.fillStyle = 'rgba(215, 188, 140, 0.85)';
     ctx.font = '500 21px "IBM Plex Mono", monospace';
@@ -791,6 +814,15 @@ export function createClosingLeftTexture(totalProjects: number): THREE.CanvasTex
 
   draw();
   repaintWhenFontsReady(draw, tex);
+
+  const logoImg = new Image();
+  logoImg.onload = () => {
+    loadedLogo = logoImg;
+    draw();
+    tex.needsUpdate = true;
+  };
+  logoImg.src = '/duokarma-emblem.png';
+
   return tex;
 }
 

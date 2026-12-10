@@ -3,16 +3,20 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
 interface NavLinkItem {
-  id: 'home' | 'services' | 'portfolio';
+  id: 'home' | 'services' | 'work' | 'portfolio' | 'process';
   label: string;
   targetId: string | null;
 }
 
 const NAV_LINKS: NavLinkItem[] = [
   { id: 'home', label: 'Home', targetId: null },
-  { id: 'services', label: 'Services', targetId: 'work' },
+  { id: 'services', label: 'Services', targetId: 'services' },
+  { id: 'work', label: 'Systems', targetId: 'work' },
   { id: 'portfolio', label: 'Portfolio', targetId: 'folio' },
+  { id: 'process', label: 'Process', targetId: 'process' },
 ];
+
+const MOBILE_PILL_LINKS = NAV_LINKS.filter((item) => item.id !== 'process');
 
 export function Nav() {
   const headerRef = useRef<HTMLElement>(null);
@@ -25,14 +29,20 @@ export function Nav() {
       const y = window.scrollY;
       setScrolled(y > 28);
 
+      const processEl = document.getElementById('process');
       const folioEl = document.getElementById('folio');
       const workEl = document.getElementById('work');
+      const servicesEl = document.getElementById('services');
       const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 84;
       const threshold = headerHeight + window.innerHeight * 0.28;
 
-      if (folioEl && folioEl.getBoundingClientRect().top <= threshold) {
+      if (processEl && processEl.getBoundingClientRect().top <= threshold) {
+        setActiveId('process');
+      } else if (folioEl && folioEl.getBoundingClientRect().top <= threshold) {
         setActiveId('portfolio');
       } else if (workEl && workEl.getBoundingClientRect().top <= threshold) {
+        setActiveId('work');
+      } else if (servicesEl && servicesEl.getBoundingClientRect().top <= threshold) {
         setActiveId('services');
       } else {
         setActiveId('home');
@@ -131,8 +141,8 @@ export function Nav() {
           </span>
           <span
             style={{ fontFamily: "'Fraunces', serif" }}
-            className={`text-[#F1F1EF] text-[1.22rem] sm:text-[1.45rem] font-normal tracking-[-0.02em] leading-none ${
-              !isSolid ? 'drop-shadow-[0_1px_10px_rgba(0,0,0,0.45)]' : ''
+            className={`text-[1.22rem] sm:text-[1.45rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 ${
+              isSolid ? 'text-[#F1F1EF]' : 'text-[#181714]'
             }`}
           >
             DuoKarma
@@ -152,7 +162,7 @@ export function Nav() {
                 type="button"
                 onClick={() => navigateTo(item.id, item.targetId)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative px-6 py-1.5 rounded-full text-[13.5px] font-medium tracking-[0.015em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+                className={`relative px-4 py-1.5 rounded-full text-[13px] font-medium tracking-[0.015em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
                   isActive
                     ? 'text-[#F1F1EF]'
                     : 'text-[#AAB4C2] hover:text-[#F1F1EF]'
@@ -201,13 +211,13 @@ export function Nav() {
         </div>
       </div>
 
-      {/* Mobile Quick Navigation Pill (Only Home / Services / Portfolio, matching desktop aesthetic) */}
+      {/* Mobile Quick Navigation Pill */}
       <div className="md:hidden px-3 pb-2.5 flex justify-center">
         <nav
           aria-label="Mobile Quick Navigation"
-          className="inline-flex items-center justify-center gap-1 px-1.5 py-1 rounded-full bg-[#191C22]/90 backdrop-blur-md border border-[#292D35] shadow-[0_6px_20px_rgba(0,0,0,0.28)] max-w-full"
+          className="inline-flex items-center justify-center gap-0.5 px-1.5 py-1 rounded-full bg-[#191C22]/90 backdrop-blur-md border border-[#292D35] shadow-[0_6px_20px_rgba(0,0,0,0.28)] max-w-full"
         >
-          {NAV_LINKS.map((item) => {
+          {MOBILE_PILL_LINKS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <button
@@ -216,7 +226,7 @@ export function Nav() {
                 onClick={() => navigateTo(item.id, item.targetId)}
                 aria-current={isActive ? 'page' : undefined}
                 style={{ touchAction: 'manipulation' }}
-                className={`relative px-4 py-1.5 min-h-[34px] rounded-full text-[12.5px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+                className={`relative px-3 py-1.5 min-h-[34px] rounded-full text-[12px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
                   isActive
                     ? 'text-[#F1F1EF]'
                     : 'text-[#AAB4C2] active:text-[#F1F1EF]'

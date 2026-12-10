@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useMotionValue, useSpring, useMotionTemplate, motion } from 'framer-motion';
 import { Nav } from '@/components/landing/Nav';
 import { Hero } from '@/components/landing/Hero';
+import { Stats } from '@/components/landing/Stats';
 import { WhatWeBuild } from '@/components/landing/WhatWeBuild';
 import { MagazineSection } from '@/components/landing/MagazineSection';
 import { COLORS } from '@/components/landing/ui/theme';
@@ -40,12 +41,10 @@ class IntroErrorBoundary extends React.Component<
 const isTouchDevice =
   typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
 
-// Lazy load below-the-fold sections (WhatWeBuild & MagazineSection stay eager so #work / #folio nav targets are immediate)
-const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
+// Lazy load below-the-fold sections (Stats, WhatWeBuild & MagazineSection stay eager so #services / #work / #folio targets are immediate)
 const PraiseMarquee = React.lazy(() => import('@/components/landing/PraiseMarquee').then((m) => ({ default: m.PraiseMarquee })));
-const GlobalPresence = React.lazy(() => import('@/components/landing/GlobalPresence').then((m) => ({ default: m.GlobalPresence })));
 const Process = React.lazy(() => import('@/components/landing/Process').then((m) => ({ default: m.Process })));
-const Stats = React.lazy(() => import('@/components/landing/Stats').then((m) => ({ default: m.Stats })));
+const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
 const Footer = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.Footer })));
 
 // CommandPalette is keyboard-only — defer mount until first Ctrl+K
@@ -148,7 +147,7 @@ export function LandingPage() {
   return (
     <main
       style={{
-        background: COLORS.bg,
+        background: '#F6F2E9',
         minHeight: '100vh',
         position: 'relative',
         overflowX: 'clip',
@@ -236,23 +235,17 @@ export function LandingPage() {
 
       <Hero />
 
-      {/* Each section in its own Suspense so one slow section never blocks the rest */}
-      <Suspense fallback={<SectionSkeleton height={300} />}>
-        <About />
-      </Suspense>
+      <Stats />
       <WhatWeBuild />
       <MagazineSection />
-      <Suspense fallback={<SectionSkeleton height={250} />}>
+      <Suspense fallback={<SectionSkeleton height={280} />}>
         <PraiseMarquee />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton height={500} />}>
-        <GlobalPresence />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton height={400} />}>
+      <Suspense fallback={<SectionSkeleton height={520} />}>
         <Process />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton height={300} />}>
-        <Stats />
+      <Suspense fallback={<SectionSkeleton height={480} />}>
+        <About />
       </Suspense>
       <Suspense fallback={<SectionSkeleton height={260} />}>
         <Footer />

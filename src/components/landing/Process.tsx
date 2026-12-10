@@ -1,312 +1,152 @@
-import { useRef, useState, useEffect } from 'react';
-import { m as motion, useScroll, useTransform } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { COLORS } from './ui/theme';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
-const PROCESS = [
+const PROCESS_STAGES = [
   {
     step: '01',
-    title: 'Discover',
-    description: 'We map your current workflow, pain points, and business goals before writing a single line of code.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-    ),
+    phase: 'DISCOVERY',
+    title: 'Understanding Business Requirements',
+    description:
+      'We map your current workflows, operational bottlenecks, and business objectives before writing a single line of code.',
   },
   {
     step: '02',
-    title: 'Research',
-    description: 'We study your industry, competitors, and users to ground every decision in real data.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
-        <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
-      </svg>
-    ),
+    phase: 'ARCHITECTURE',
+    title: 'Planning Architecture & Workflows',
+    description:
+      'We structure the data models, role permissions, system boundaries, and integrations cleanly for dependable scale.',
   },
   {
     step: '03',
-    title: 'UI Design',
-    description: 'Interactive prototypes that look and feel like the final product — reviewed and refined with you.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M9 9h6M9 12h6M9 15h4" />
-      </svg>
-    ),
+    phase: 'INTERFACE',
+    title: 'UI/UX Design',
+    description:
+      'Clear, responsive interfaces tailored both for customer-facing websites and daily operational dashboards.',
   },
   {
     step: '04',
-    title: 'Development',
-    description: 'Clean, typed, documented code shipped in stages. You see progress every week, not just at the end.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="16 18 22 12 16 6" />
-        <polyline points="8 6 2 12 8 18" />
-      </svg>
-    ),
+    phase: 'ENGINEERING',
+    title: 'Development & Integration',
+    description:
+      'Clean, typed, modular software shipped in visible stages—connecting databases, APIs, and business tools seamlessly.',
   },
   {
     step: '05',
-    title: 'Testing',
-    description: 'Every flow is tested across devices and edge cases before it touches your users.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12" />
-      </svg>
-    ),
+    phase: 'VERIFICATION',
+    title: 'Testing & Quality Assurance',
+    description:
+      'Every flow, permission boundary, and responsive layout is verified across devices before production launch.',
   },
   {
     step: '06',
-    title: 'Deployment',
-    description: 'Zero-downtime releases to production. SSL, CDN, monitoring — all set up from day one.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-      </svg>
-    ),
-  },
-  {
-    step: '07',
-    title: 'Support',
-    description: 'We stay on after launch. Bug fixes, feature additions, and performance audits are part of the deal.',
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-      </svg>
-    ),
+    phase: 'EVOLUTION',
+    title: 'Deployment & Ongoing Improvements',
+    description:
+      'Production deployment, monitoring, and continuous refinements as business workflows expand and evolve.',
   },
 ];
 
 export function Process() {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  // Sync scroll progress to the progress bar
-  const { scrollXProgress } = useScroll({ container: scrollRef });
-  const progressWidth = useTransform(scrollXProgress, [0, 1], ['0%', '100%']);
-
-  // PC Mouse Wheel horizontal scroll support
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-
-    const onWheel = (e: WheelEvent) => {
-      // If user scrolls vertically over horizontal container, convert to smooth horizontal scroll
-      if (Math.abs(e.deltaY) > 0) {
-        e.preventDefault();
-        el.scrollBy({
-          left: e.deltaY * 2.2,
-          behavior: 'smooth',
-        });
-      }
-    };
-
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, []);
-
-  // PC Mouse Drag-to-scroll support
-  const [isMouseDown, setIsMouseDown] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeftState, setScrollLeftState] = useState(0);
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (!scrollRef.current) return;
-    setIsMouseDown(true);
-    setStartX(e.pageX - scrollRef.current.offsetLeft);
-    setScrollLeftState(scrollRef.current.scrollLeft);
-  };
-
-  const handleMouseLeaveOrUp = () => {
-    setIsMouseDown(false);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isMouseDown || !scrollRef.current) return;
-    e.preventDefault();
-    const x = e.pageX - scrollRef.current.offsetLeft;
-    const walk = (x - startX) * 2;
-    scrollRef.current.scrollLeft = scrollLeftState - walk;
-  };
-
-  const scrollByAmount = (amount: number) => {
-    scrollRef.current?.scrollBy({ left: amount, behavior: 'smooth' });
-  };
-
   return (
     <section
       id="process"
+      className="px-[5%] py-20 sm:py-28 lg:py-32 border-b border-[#C6D5CA]"
       style={{
-        background: COLORS.bg,
-        position: 'relative',
-        padding: '120px 0',
+        background: 'linear-gradient(180deg, #EAF1EC 0%, #E3ECE5 100%)',
       }}
     >
-      <div style={{ padding: '0 5%' }}>
+      <div className="max-w-[1200px] mx-auto">
         <Reveal>
-          <Eyebrow>Development process</Eyebrow>
-          <h2
-            style={{
-              fontFamily: "'Fraunces', serif",
-              fontWeight: 400,
-              fontSize: 'clamp(26px, 3.2vw, 42px)',
-              color: COLORS.text,
-              marginBottom: 48,
-              maxWidth: 520,
-            }}
-          >
-            The same seven stages, every project.
-          </h2>
+          <div className="mb-14 sm:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <Eyebrow accentColor="#2D5A40">OUR PROCESS</Eyebrow>
+              <h2
+                className="m-0 font-normal tracking-[-0.02em] text-[#17261D]"
+                style={{
+                  fontFamily: "'Fraunces', serif",
+                  fontSize: 'clamp(28px, 3.6vw, 46px)',
+                  lineHeight: 1.14,
+                }}
+              >
+                How we work.
+              </h2>
+            </div>
+
+            <div
+              className="flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-[#3B5947]"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              <span className="inline-block w-2 h-2 rounded-full bg-[#2D5A40]" />
+              <span>06 STRUCTURED STAGES · END-TO-END DELIVERY</span>
+            </div>
+          </div>
         </Reveal>
 
-        {/* Progress bar */}
-        <div
-          style={{
-            height: 1,
-            background: COLORS.line,
-            marginBottom: 40,
-            maxWidth: 600,
-            position: 'relative',
-          }}
-        >
-          <motion.div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: COLORS.accent,
-              width: progressWidth,
-              transformOrigin: 'left',
-            }}
+        {/* Connected Structured Process Grid (Desktop 3x2 connected timeline, Mobile vertical spine) */}
+        <div className="relative">
+          {/* Mobile vertical connecting spine */}
+          <div
+            aria-hidden="true"
+            className="md:hidden absolute left-[15px] top-6 bottom-6 w-px bg-[#B7CBBF]"
           />
-        </div>
-      </div>
 
-      {/* Horizontal Scroll Container with Mouse Wheel & Drag Support */}
-      <div
-        ref={scrollRef}
-        className="hide-scrollbar"
-        onMouseDown={handleMouseDown}
-        onMouseLeave={handleMouseLeaveOrUp}
-        onMouseUp={handleMouseLeaveOrUp}
-        onMouseMove={handleMouseMove}
-        style={{
-          display: 'flex',
-          gap: 32,
-          overflowX: 'auto',
-          padding: '0 5%',
-          paddingBottom: 40,
-          WebkitOverflowScrolling: 'touch',
-          scrollSnapType: isMouseDown ? 'none' : 'x mandatory',
-          scrollbarWidth: 'none',
-          msOverflowStyle: 'none',
-          cursor: isMouseDown ? 'grabbing' : 'grab',
-          userSelect: 'none',
-        }}
-      >
-        <style>
-          {`
-            .hide-scrollbar::-webkit-scrollbar {
-              display: none;
-            }
-          `}
-        </style>
-        {PROCESS.map((step) => (
-          <ProcessCard key={step.step} step={step} />
-        ))}
-      </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-7">
+            {PROCESS_STAGES.map((stage, idx) => (
+              <Reveal key={stage.step} delay={idx * 0.06} className="h-full">
+                <div className="relative pl-10 md:pl-0 h-full flex flex-col">
+                  {/* Mobile timeline node marker */}
+                  <div
+                    aria-hidden="true"
+                    className="md:hidden absolute left-2 top-6 w-3.5 h-3.5 rounded-full bg-[#F7FAF8] border-2 border-[#2D5A40]"
+                  />
 
-      <div style={{ padding: '0 5%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-        {/* Arrow Navigation Controls */}
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button
-            onClick={() => scrollByAmount(-320)}
-            aria-label="Scroll left"
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: '50%',
-              border: `1px solid ${COLORS.line}`,
-              background: COLORS.surface,
-              color: COLORS.text,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseOver={(e) => { e.currentTarget.style.borderColor = COLORS.accent; }}
-            onMouseOut={(e) => { e.currentTarget.style.borderColor = COLORS.line; }}
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            onClick={() => scrollByAmount(320)}
-            aria-label="Scroll right"
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: '50%',
-              border: `1px solid ${COLORS.line}`,
-              background: COLORS.surface,
-              color: COLORS.text,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseOver={(e) => { e.currentTarget.style.borderColor = COLORS.accent; }}
-            onMouseOut={(e) => { e.currentTarget.style.borderColor = COLORS.line; }}
-          >
-            <ChevronRight size={20} />
-          </button>
+                  {/* Desktop horizontal connector track row bar above card */}
+                  <div className="hidden md:flex items-center gap-3 mb-3.5">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#2D5A40] text-[#F7FAF8] text-[11px] font-mono font-semibold shrink-0">
+                      {stage.step}
+                    </span>
+                    <div className="relative flex-1 h-px bg-[#BED0C4]">
+                      <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rotate-45 border-t border-r border-[#2D5A40]/60" />
+                    </div>
+                  </div>
+
+                  {/* Off-white Sage Stage Container */}
+                  <div className="flex-1 rounded-2xl border border-[#C6D6CB] bg-[#F8FAF8] p-6 sm:p-7 flex flex-col justify-between transition-[border-color,box-shadow] duration-250 hover:border-[#2D5A40]/55 hover:shadow-[0_14px_30px_-16px_rgba(23,38,29,0.16)]">
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <span
+                          className="text-[10.5px] uppercase tracking-[0.16em] text-[#2D5A40] font-semibold"
+                          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                        >
+                          <span className="md:hidden mr-1.5">{stage.step} ·</span>
+                          STAGE // {stage.phase}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="w-2 h-2 rounded-[2px] border border-[#2D5A40]/45 bg-[#E3EDE6]"
+                        />
+                      </div>
+
+                      <h3
+                        className="mb-2.5 text-[20px] sm:text-[21px] font-normal text-[#17261D] leading-[1.25]"
+                        style={{ fontFamily: "'Fraunces', serif" }}
+                      >
+                        {stage.title}
+                      </h3>
+                      <p
+                        className="m-0 text-[14px] sm:text-[14.5px] leading-[1.65] text-[#44594C]"
+                        style={{ fontFamily: "'Inter', sans-serif" }}
+                      >
+                        {stage.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function ProcessCard({ step }: { step: typeof PROCESS[0] }) {
-  const [hovered, setHovered] = useState(false);
-  return (
-    <motion.div
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      whileHover={{ y: -4 }}
-      transition={{ type: 'spring', stiffness: 250, damping: 30 }}
-      style={{
-        width: 300,
-        flexShrink: 0,
-        background: hovered ? COLORS.surface2 : COLORS.surface,
-        border: `1px solid ${hovered ? 'rgba(185, 160, 120, 0.45)' : COLORS.line}`,
-        borderRadius: 16,
-        padding: '36px 32px',
-        scrollSnapAlign: 'start',
-        transition: 'background 0.25s ease, border-color 0.25s ease',
-        boxShadow: hovered ? '0 10px 26px rgba(0,0,0,0.32)' : 'none',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
-        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: COLORS.accent, letterSpacing: '0.1em' }}>
-          {step.step}
-        </span>
-        <div style={{ color: COLORS.accent, opacity: 0.7 }}>
-          {step.icon}
-        </div>
-      </div>
-      <div style={{ width: 8, height: 8, borderRadius: '50%', background: COLORS.accent, marginBottom: 14 }} />
-      <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: 22, color: COLORS.text, fontWeight: 400, marginBottom: 10 }}>
-        {step.title}
-      </h3>
-      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13.5, color: COLORS.secondary, lineHeight: 1.65 }}>
-        {step.description}
-      </p>
-    </motion.div>
   );
 }

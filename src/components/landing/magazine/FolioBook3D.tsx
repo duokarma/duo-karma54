@@ -847,7 +847,7 @@ function MobileFolioReader({
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: 10 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-xl border border-[#DFD6C6] bg-[#FAF7F0] text-[#1A1917] p-6 shadow-sm"
+            className="rounded-xl border border-[#E5E3DD] bg-[#FFFFFF] text-[#1A1917] p-6 shadow-sm"
           >
             <div className="pb-3 border-b border-[#1A1917]/15 text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340]">
               PROJECT {project!.number} / {String(FOLIO_PROJECTS.length).padStart(2, '0')} ·{' '}
@@ -911,7 +911,7 @@ function MobileFolioReader({
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: -10 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-xl border border-[#DFD6C6] bg-[#FAF7F0] text-[#1A1917] p-5 shadow-sm"
+            className="rounded-xl border border-[#E5E3DD] bg-[#FFFFFF] text-[#1A1917] p-5 shadow-sm"
           >
             <div className="flex items-center justify-between pb-3 border-b border-[#1A1917]/15">
               <span className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340]">
@@ -923,7 +923,7 @@ function MobileFolioReader({
             </div>
             <div className="h-[3px] w-12 bg-[#7D6340] mb-4" />
 
-            <div className="rounded-xl border border-[#1A1917]/15 bg-[#F3EDE0] p-3 space-y-3">
+            <div className="rounded-xl border border-[#E5E3DD] bg-[#F5F4F0] p-3 space-y-3">
               {project!.screenshots.map((src, i) => (
                 <div
                   key={src}
@@ -1115,7 +1115,7 @@ function Folio2DFallback({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden border border-[#DFD6C6] bg-[#FAF7F0] text-[#1E1D1B] shadow-[0_18px_45px_-18px_rgba(30,29,27,0.18)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden border border-[#E5E3DD] bg-[#FFFFFF] text-[#1A1917] shadow-[0_18px_45px_-18px_rgba(20,20,19,0.12)]">
           <div className="p-7 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#1A1917]/12">
             <div>
               <div className="pb-3 border-b border-[#1A1917]/15 text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340]">
@@ -1175,7 +1175,7 @@ function Folio2DFallback({
             </div>
           </div>
 
-          <div className="p-7 sm:p-10 bg-[#FAF7F0] flex flex-col justify-between gap-4">
+          <div className="p-7 sm:p-10 bg-[#FFFFFF] flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-[#1A1917]/15">
                 <span className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-[#7D6340]">
@@ -1187,7 +1187,7 @@ function Folio2DFallback({
               </div>
               <div className="h-[3px] w-12 bg-[#7D6340] mb-5" />
 
-              <div className="rounded-xl border border-[#1A1917]/15 bg-[#F3EDE0] p-3.5 space-y-3">
+              <div className="rounded-xl border border-[#E5E3DD] bg-[#F5F4F0] p-3.5 space-y-3">
                 {project!.screenshots.map((src, i) => (
                   <div
                     key={src}
@@ -1479,7 +1479,7 @@ export function FolioBook3D() {
                 href={currentProject.liveUrl}
                 target={currentProject.liveUrl.startsWith('/') ? '_self' : '_blank'}
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#1E1D1B] hover:text-[#8C7250] px-3 py-1.5 rounded-full border border-[#D4CBB8] bg-[#FAF7F0] transition-colors"
+                className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#141413] hover:text-[#6E6B64] px-3 py-1.5 rounded-full border border-[#E2E0DA] bg-[#F6F5F2] transition-colors"
               >
                 <span className="hidden sm:inline">Live App</span>
                 <ExternalLink size={12} />
@@ -1492,7 +1492,7 @@ export function FolioBook3D() {
                 setMobileSide('left');
               }}
               aria-label="First project"
-              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#5A564E] hover:text-[#1E1D1B] px-3 py-1.5 rounded-full border border-[#D4CBB8] bg-[#FAF7F0] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#595751] hover:text-[#141413] px-3 py-1.5 rounded-full border border-[#E2E0DA] bg-[#F6F5F2] transition-colors cursor-pointer"
             >
               <RotateCcw size={11} />
               <span>01</span>
@@ -1546,7 +1546,7 @@ export function FolioBook3D() {
             <span>Explore Our Work</span>
           </button>
         ) : (
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-2 rounded-full bg-[#FAF7F0]/95 border border-[#DFD6C6] shadow-sm backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-2 rounded-full bg-[#F6F5F2]/95 border border-[#E2E0DA] shadow-sm backdrop-blur-md">
             <button
               type="button"
               onClick={handlePrev}
