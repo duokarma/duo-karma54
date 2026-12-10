@@ -116,7 +116,7 @@ export function Nav() {
       }}
     >
       {/* Top Row: Logo | Desktop Rounded Pill | Let's Talk + Mobile Menu Toggle */}
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-10 md:px-14 h-[64px] sm:h-[82px] flex items-center justify-between gap-3 sm:gap-6">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-10 md:px-14 h-[68px] sm:h-[88px] flex items-center justify-between gap-3 sm:gap-6">
         {/* Left: Original DuoKarma Logo & Wordmark */}
         <a
           href="/"
@@ -127,21 +127,21 @@ export function Nav() {
             }
           }}
           aria-label="DuoKarma Home"
-          className="flex items-center gap-2.5 sm:gap-3.5 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0"
+          className="flex items-center gap-2.5 sm:gap-4 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0"
           style={{ touchAction: 'manipulation' }}
         >
-          <span className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-[5px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
+          <span className="relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-[6px] sm:rounded-[8px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
             <img
               src="/duokarma-emblem.png"
               alt="DuoKarma"
-              width={36}
-              height={36}
+              width={48}
+              height={48}
               className="w-full h-full object-cover scale-[1.12]"
             />
           </span>
           <span
             style={{ fontFamily: "'Fraunces', serif" }}
-            className={`text-[1.22rem] sm:text-[1.45rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 ${
+            className={`text-[1.4rem] sm:text-[1.85rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 ${
               isSolid ? 'text-[#F1F1EF]' : 'text-[#181714]'
             }`}
           >
