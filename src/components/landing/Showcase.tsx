@@ -187,8 +187,8 @@ function BentoCard({
       transition={{ type: 'spring', stiffness: 280, damping: 30 }}
       style={{
         ...style,
-        background: COLORS.card,
-        border: `1px solid ${hovered ? '#3A372E' : COLORS.line}`,
+        background: hovered ? COLORS.card : COLORS.card,
+        border: `1px solid ${hovered ? '#383E4A' : COLORS.line}`,
         borderRadius: 20,
         padding: '36px 32px',
         cursor: 'pointer',

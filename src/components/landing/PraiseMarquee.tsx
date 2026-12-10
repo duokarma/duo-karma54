@@ -51,10 +51,10 @@ function MarqueeTrack({
                 <span
                   className={`whitespace-nowrap leading-[1.15] tracking-[-0.02em] px-4 sm:px-7 text-[clamp(1.65rem,3.6vw,3.15rem)] ${
                     item.italic
-                      ? 'font-light italic text-[#D2B47E]'
+                      ? 'font-light italic text-[#B9A078]'
                       : item.emphasis
-                        ? 'font-medium text-[#F5F2EB]'
-                        : 'font-light text-[#C8C3B8]'
+                        ? 'font-medium text-[#F1F1EF]'
+                        : 'font-light text-[#AAB4C2]'
                   }`}
                   style={{
                     fontFamily: item.italic ? "'Fraunces', serif" : "'Inter', sans-serif",
@@ -64,7 +64,7 @@ function MarqueeTrack({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="inline-block w-1.5 h-1.5 rounded-full bg-[#C5A46D]/45 mx-2 sm:mx-4 shrink-0"
+                  className="inline-block w-1.5 h-1.5 rounded-full bg-[#B9A078]/50 mx-2 sm:mx-4 shrink-0"
                 />
               </React.Fragment>
             ))}
@@ -79,10 +79,10 @@ export function PraiseMarquee() {
   return (
     <section
       aria-label="What we believe in"
-      className="relative w-full overflow-hidden border-y border-white/[0.06] py-24 sm:py-28 md:py-36"
+      className="relative w-full overflow-hidden border-y border-[#292D35] py-24 sm:py-28 md:py-36"
       style={{
         background:
-          'linear-gradient(180deg, #0A0A09 0%, #070B13 50%, #0A0A09 100%)',
+          'linear-gradient(180deg, #111318 0%, #161920 50%, #111318 100%)',
       }}
     >
       <style>{`
@@ -115,7 +115,7 @@ export function PraiseMarquee() {
                 lineHeight: 1.15,
                 letterSpacing: '-0.02em',
               }}
-              className="mt-4 text-[#F5F2EB] max-w-[680px]"
+              className="mt-4 text-[#F1F1EF] max-w-[680px]"
             >
               Good software is built with intention.
             </h2>
@@ -129,14 +129,14 @@ export function PraiseMarquee() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 md:w-40 z-10"
           style={{
-            background: 'linear-gradient(to right, #080A0F 0%, rgba(8,10,15,0) 100%)',
+            background: 'linear-gradient(to right, #111318 0%, rgba(17,19,24,0) 100%)',
           }}
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 md:w-40 z-10"
           style={{
-            background: 'linear-gradient(to left, #080A0F 0%, rgba(8,10,15,0) 100%)',
+            background: 'linear-gradient(to left, #111318 0%, rgba(17,19,24,0) 100%)',
           }}
         />
 

@@ -114,8 +114,8 @@ export function CaseStudySheet({ project, onClose }: CaseStudySheetProps) {
               onClick={onClose}
               aria-label="Close"
               style={{
-                background: 'rgba(243,238,227,0.06)',
-                border: '1px solid rgba(243,238,227,0.1)',
+                background: 'rgba(241,241,239,0.06)',
+                border: '1px solid #292D35',
                 borderRadius: '50%',
                 width: 32,
                 height: 32,
@@ -255,7 +255,7 @@ export function CaseStudySheet({ project, onClose }: CaseStudySheetProps) {
               borderRadius: 14,
               background: COLORS.accent,
               border: 'none',
-              color: '#0A0A09',
+              color: '#111318',
               fontFamily: "'Inter', sans-serif",
               fontSize: 15,
               fontWeight: 600,

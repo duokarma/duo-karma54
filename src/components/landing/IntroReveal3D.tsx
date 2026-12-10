@@ -811,7 +811,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
       }`}
       style={{
         background:
-          'radial-gradient(ellipse 74% 66% at 50% 42%, #081222 0%, #050C17 38%, #03070F 72%, #020408 100%)',
+          'radial-gradient(ellipse 74% 66% at 50% 42%, #191C22 0%, #14171D 48%, #111318 100%)',
       }}
     >
       {/* Overhead atmospheric studio radiance */}
@@ -819,7 +819,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 10%, rgba(180,128,68,0.05) 0%, rgba(180,128,68,0.015) 30%, transparent 58%)',
+            'radial-gradient(circle at 50% 10%, rgba(185,160,120,0.04) 0%, rgba(185,160,120,0.01) 30%, transparent 58%)',
         }}
       />
 
@@ -847,7 +847,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 76% 68% at 50% 44%, rgba(197,164,109,0.025) 0%, transparent 58%, rgba(2,4,8,0.34) 100%)',
+            'radial-gradient(ellipse 76% 68% at 50% 44%, rgba(185,160,120,0.02) 0%, transparent 58%, rgba(17,19,24,0.34) 100%)',
         }}
       />
       <svg className="pointer-events-none fixed inset-0 h-full w-full opacity-[0.025] mix-blend-overlay" aria-hidden="true">
@@ -865,13 +865,13 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
       >
         <div
           style={{ fontFamily: "'Fraunces', serif" }}
-          className="text-[#F4EFE4] text-2xl sm:text-[2.1rem] tracking-[0.26em] uppercase font-normal"
+          className="text-[#F1F1EF] text-2xl sm:text-[2.1rem] tracking-[0.26em] uppercase font-normal"
         >
           DuoKarma
         </div>
         <div
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          className="mt-2.5 text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#C5A46D]/90"
+          className="mt-2.5 text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#B9A078]/90"
         >
           Your Vision, Engineered.
         </div>

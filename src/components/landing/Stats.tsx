@@ -45,7 +45,7 @@ const METRICS: MetricItem[] = [
 ];
 
 const GOLD_TEXT_STYLE = {
-  backgroundImage: 'linear-gradient(135deg, #EFE0BE 0%, #C5A46D 52%, #9A7B46 100%)',
+  backgroundImage: 'linear-gradient(135deg, #D8C7A8 0%, #B9A078 60%, #98815B 100%)',
   WebkitBackgroundClip: 'text',
   WebkitTextFillColor: 'transparent',
   color: COLORS.accent,
@@ -166,28 +166,28 @@ function MetricCard({ metric, index }: { metric: MetricItem; index: number }) {
       <div
         ref={cardRef}
         onMouseMove={handleMouseMove}
-        className="group relative h-full flex flex-col justify-between rounded-2xl border border-[#292720] p-7 sm:p-8 overflow-hidden transition-[border-color,transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-[#C5A46D]/45 hover:shadow-[0_14px_36px_-18px_rgba(0,0,0,0.85),0_0_24px_-12px_rgba(197,164,109,0.18)]"
+        className="group relative h-full flex flex-col justify-between rounded-2xl border border-[#292D35] p-7 sm:p-8 overflow-hidden transition-[border-color,transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-[#B9A078]/45 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)]"
         style={{
-          background: `linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0) 100%), ${COLORS.surface}`,
+          background: COLORS.surface,
         }}
       >
-        {/* Subtle cursor-tracked metallic lighting */}
+        {/* Subtle cursor-tracked studio highlight */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           style={{
             background:
-              'radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(197, 164, 109, 0.09), transparent 72%)',
+              'radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(185, 160, 120, 0.06), transparent 72%)',
           }}
         />
 
-        {/* Subtle top rim metallic sheen */}
+        {/* Subtle top rim accent */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           style={{
             background:
-              'linear-gradient(90deg, transparent 8%, rgba(229, 207, 160, 0.55) 50%, transparent 92%)',
+              'linear-gradient(90deg, transparent 8%, rgba(185, 160, 120, 0.45) 50%, transparent 92%)',
           }}
         />
 
@@ -196,7 +196,7 @@ function MetricCard({ metric, index }: { metric: MetricItem; index: number }) {
         </div>
 
         <div className="relative z-10">
-          <div className="mb-5 h-px w-full bg-[#292720] transition-colors duration-300 group-hover:bg-[#C5A46D]/25" />
+          <div className="mb-5 h-px w-full bg-[#292D35] transition-colors duration-300 group-hover:bg-[#B9A078]/30" />
           <h3
             className="mb-2 text-[15.5px] font-semibold tracking-[-0.01em]"
             style={{

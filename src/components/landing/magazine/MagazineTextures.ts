@@ -11,20 +11,20 @@ export function createCoverTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
 
   // Background - Deep Obsidian Black
-  ctx.fillStyle = '#0A0A09';
+  ctx.fillStyle = '#111318';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Subtle luxury border frame
-  ctx.strokeStyle = '#292720';
+  ctx.strokeStyle = '#292D35';
   ctx.lineWidth = 3;
   ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
 
-  ctx.strokeStyle = '#C5A46D';
+  ctx.strokeStyle = '#B9A078';
   ctx.lineWidth = 1;
   ctx.strokeRect(65, 65, canvas.width - 130, canvas.height - 130);
 
   // Top header label
-  ctx.fillStyle = '#C5A46D';
+  ctx.fillStyle = '#B9A078';
   ctx.font = '600 24px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
   ctx.letterSpacing = '0.3em';
@@ -35,7 +35,7 @@ export function createCoverTexture(): THREE.CanvasTexture {
   const centerY = 480;
 
   ctx.save();
-  ctx.strokeStyle = '#C5A46D';
+  ctx.strokeStyle = '#B9A078';
   ctx.lineWidth = 2.5;
 
   // Diamond geometric mark
@@ -62,20 +62,20 @@ export function createCoverTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   // Letter D & K initials
-  ctx.fillStyle = '#F2EEE6';
+  ctx.fillStyle = '#F1F1EF';
   ctx.font = 'italic 500 36px "Fraunces", "Playfair Display", serif';
   ctx.fillText('DK', centerX, centerY + 13);
   ctx.restore();
 
   // Main Title: DUOKARMA
-  ctx.fillStyle = '#F2EEE6';
+  ctx.fillStyle = '#F1F1EF';
   ctx.font = '700 96px "Inter", sans-serif';
   ctx.textAlign = 'center';
   ctx.letterSpacing = '0.12em';
   ctx.fillText('DUOKARMA', centerX, 730);
 
   // Divider line
-  ctx.strokeStyle = '#C5A46D';
+  ctx.strokeStyle = '#B9A078';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(centerX - 120, 770);
@@ -83,29 +83,29 @@ export function createCoverTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   // Supporting Headline
-  ctx.fillStyle = '#C5A46D';
+  ctx.fillStyle = '#B9A078';
   ctx.font = '400 32px "Fraunces", "Playfair Display", serif';
   ctx.fillText('Two Founders. One Standard. Exceptional Software.', centerX, 840);
 
   // Subtitle
-  ctx.fillStyle = '#A6A197';
+  ctx.fillStyle = '#AAB4C2';
   ctx.font = '300 24px "Inter", sans-serif';
   ctx.letterSpacing = '0.04em';
   ctx.fillText('A curated collection of bespoke systems, architecture, and production engineering.', centerX, 895);
 
   // Founders Featured Prominently
-  ctx.fillStyle = '#F2EEE6';
+  ctx.fillStyle = '#F1F1EF';
   ctx.font = '600 36px "Inter", sans-serif';
   ctx.letterSpacing = '0.08em';
   ctx.fillText('MOIZ DHEELA & HATIM', centerX, 1140);
 
-  ctx.fillStyle = '#C5A46D';
+  ctx.fillStyle = '#B9A078';
   ctx.font = '500 20px "IBM Plex Mono", monospace';
   ctx.letterSpacing = '0.2em';
   ctx.fillText('FOUNDERS & PRINCIPAL SOFTWARE ENGINEERS', centerX, 1190);
 
   // Footer metadata
-  ctx.fillStyle = '#77736B';
+  ctx.fillStyle = '#7A8594';
   ctx.font = '400 18px "IBM Plex Mono", monospace';
   ctx.textAlign = 'left';
   ctx.fillText('EDITION: STUDIO FOLIO', 85, 1480);
@@ -125,10 +125,10 @@ export function createSpineTexture(): THREE.CanvasTexture {
   canvas.height = 1600;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#0F0E0C';
+  ctx.fillStyle = '#191C22';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.strokeStyle = '#292720';
+  ctx.strokeStyle = '#292D35';
   ctx.lineWidth = 2;
   ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
 
@@ -136,7 +136,7 @@ export function createSpineTexture(): THREE.CanvasTexture {
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.rotate(Math.PI / 2);
 
-  ctx.fillStyle = '#C5A46D';
+  ctx.fillStyle = '#B9A078';
   ctx.font = '600 24px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
   ctx.letterSpacing = '0.2em';
@@ -153,22 +153,22 @@ export function createBackCoverTexture(): THREE.CanvasTexture {
   canvas.height = 1600;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#0A0A09';
+  ctx.fillStyle = '#111318';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.strokeStyle = '#292720';
+  ctx.strokeStyle = '#292D35';
   ctx.lineWidth = 3;
   ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
 
   const centerX = canvas.width / 2;
 
   // Header Motto
-  ctx.fillStyle = '#F2EEE6';
+  ctx.fillStyle = '#F1F1EF';
   ctx.font = '400 36px "Fraunces", "Playfair Display", serif';
   ctx.textAlign = 'center';
   ctx.fillText('"Build the software a business will still run in five years."', centerX, 400);
 
-  ctx.fillStyle = '#C5A46D';
+  ctx.fillStyle = '#B9A078';
   ctx.font = '500 20px "IBM Plex Mono", monospace';
   ctx.letterSpacing = '0.15em';
   ctx.fillText('— DUOKARMA ENGINEERING PRACTICE', centerX, 460);
@@ -184,9 +184,9 @@ export function createBackCoverTexture(): THREE.CanvasTexture {
   ctx.font = '600 22px "IBM Plex Mono", monospace';
   ctx.letterSpacing = '0.18em';
   principles.forEach((p, i) => {
-    ctx.fillStyle = '#C5A46D';
+    ctx.fillStyle = '#B9A078';
     ctx.fillText(`0${i + 1} //`, centerX - 140, 640 + i * 80);
-    ctx.fillStyle = '#F2EEE6';
+    ctx.fillStyle = '#F1F1EF';
     ctx.textAlign = 'left';
     ctx.fillText(p, centerX - 80, 640 + i * 80);
     ctx.textAlign = 'center';
@@ -207,7 +207,7 @@ export function createBackCoverTexture(): THREE.CanvasTexture {
   ctx.textAlign = 'center';
   ctx.fillText('ISBN 978-0-998877-01-2', centerX, barcodeY + 92);
 
-  ctx.fillStyle = '#77736B';
+  ctx.fillStyle = '#7A8594';
   ctx.font = '400 18px "Inter", sans-serif';
   ctx.fillText('duokarma54@gmail.com • Mumbai, India', centerX, 1420);
 

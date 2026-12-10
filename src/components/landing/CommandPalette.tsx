@@ -219,7 +219,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                   fontSize: 10,
                   padding: '3px 6px',
                   borderRadius: 5,
-                  background: 'rgba(243,238,227,0.06)',
+                  background: 'rgba(241,241,239,0.06)',
                   border: `1px solid ${COLORS.line}`,
                   color: COLORS.secondary,
                   letterSpacing: '0.05em',
@@ -266,7 +266,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                         return (
                           <motion.button
                             key={item.id}
-                            whileHover={{ backgroundColor: 'rgba(197, 164, 109, 0.08)' }}
+                            whileHover={{ backgroundColor: 'rgba(185, 160, 120, 0.08)' }}
                             onClick={item.action}
                             onMouseEnter={() => setSelectedIndex(currentIndex)}
                             style={{
@@ -277,10 +277,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                               padding: '10px 14px',
                               borderRadius: 10,
                               border: 'none',
-                              background: isSelected ? 'rgba(197, 164, 109, 0.12)' : 'transparent',
+                              background: isSelected ? 'rgba(185, 160, 120, 0.12)' : 'transparent',
                               cursor: 'pointer',
                               textAlign: 'left',
-                              outline: isSelected ? '1px solid rgba(197, 164, 109, 0.3)' : 'none',
+                              outline: isSelected ? '1px solid rgba(185, 160, 120, 0.3)' : 'none',
                               transition: 'background 0.15s ease',
                             }}
                           >

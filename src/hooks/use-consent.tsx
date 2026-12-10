@@ -30,26 +30,43 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
   const [dismissedForView, setDismissedForView] = useState(false);
   const [loadingBlocked, setLoadingBlocked] = useState(false);
   const [suppressAutoPrompt, setSuppressAutoPrompt] = useState(false);
+  const [pageLoaded, setPageLoaded] = useState<boolean>(() =>
+    typeof document === 'undefined' ? true : document.readyState === 'complete'
+  );
   const [readyToPrompt, setReadyToPrompt] = useState(false);
+
+  // Ensure initial page resources finish loading before showing the banner
+  useEffect(() => {
+    if (pageLoaded) return;
+    const onLoad = () => setPageLoaded(true);
+    window.addEventListener('load', onLoad, { once: true });
+    return () => window.removeEventListener('load', onLoad);
+  }, [pageLoaded]);
 
   // Sync integration gate immediately on mount and whenever saved consent changes
   useEffect(() => {
     syncConsentIntegrations(consent);
   }, [consent]);
 
-  // Wait for any initial loading experience (e.g. IntroReveal3D) before showing banner
+  // Wait for initial page load and any intro loading experience (e.g. IntroReveal3D)
   useEffect(() => {
-    if (consent !== null || dismissedForView || loadingBlocked || suppressAutoPrompt) {
+    if (
+      consent !== null ||
+      dismissedForView ||
+      loadingBlocked ||
+      suppressAutoPrompt ||
+      !pageLoaded
+    ) {
       setReadyToPrompt(false);
       return;
     }
 
     const timer = window.setTimeout(() => {
       setReadyToPrompt(true);
-    }, 450);
+    }, 350);
 
     return () => window.clearTimeout(timer);
-  }, [consent, dismissedForView, loadingBlocked, suppressAutoPrompt]);
+  }, [consent, dismissedForView, loadingBlocked, suppressAutoPrompt, pageLoaded]);
 
   const acceptAll = useCallback(() => {
     const saved = saveStoredConsent({ analytics: true, marketing: true });

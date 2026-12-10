@@ -50,7 +50,7 @@ export function MagazineSection() {
         </div>
 
         {/* Interactive 3D Hardcover Folio Book */}
-        <div className="w-full relative rounded-2xl bg-[#070B13] border border-[#292720] overflow-hidden shadow-2xl">
+        <div className="w-full relative rounded-2xl bg-[#191C22] border border-[#292D35] overflow-hidden shadow-xl">
           <FolioBook3D />
         </div>
       </div>

@@ -15,7 +15,7 @@ function drawBuckramLinen(
 ) {
   const grad = ctx.createLinearGradient(0, 0, w, h);
   grad.addColorStop(0, baseTop);
-  grad.addColorStop(0.5, '#070B13');
+  grad.addColorStop(0.5, '#111318');
   grad.addColorStop(1, baseBottom);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
@@ -28,7 +28,7 @@ function drawBuckramLinen(
     ctx.lineTo(w, y);
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(197,164,109,0.015)';
+  ctx.strokeStyle = 'rgba(185,160,120,0.015)';
   for (let x = 0; x < w; x += 6) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
@@ -40,15 +40,15 @@ function drawBuckramLinen(
 function drawNavyEndpaperBase(ctx: CanvasRenderingContext2D, isLeft: boolean) {
   const grad = ctx.createLinearGradient(0, 0, TEX_PAGE_W, 0);
   if (isLeft) {
-    grad.addColorStop(0, '#091223');
-    grad.addColorStop(0.84, '#081020');
-    grad.addColorStop(0.95, '#050A14');
-    grad.addColorStop(1, '#03060C');
+    grad.addColorStop(0, '#191C22');
+    grad.addColorStop(0.84, '#14171D');
+    grad.addColorStop(0.95, '#111318');
+    grad.addColorStop(1, '#0D0F14');
   } else {
-    grad.addColorStop(0, '#03060C');
-    grad.addColorStop(0.05, '#050A14');
-    grad.addColorStop(0.16, '#081020');
-    grad.addColorStop(1, '#0A1426');
+    grad.addColorStop(0, '#0D0F14');
+    grad.addColorStop(0.05, '#111318');
+    grad.addColorStop(0.16, '#14171D');
+    grad.addColorStop(1, '#191C22');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, TEX_PAGE_W, TEX_PAGE_H);
@@ -62,8 +62,8 @@ function drawNavyEndpaperBase(ctx: CanvasRenderingContext2D, isLeft: boolean) {
     TEX_PAGE_H * 0.36,
     TEX_PAGE_W * 0.65
   );
-  glow.addColorStop(0, 'rgba(197, 164, 109, 0.075)');
-  glow.addColorStop(1, 'rgba(197, 164, 109, 0)');
+  glow.addColorStop(0, 'rgba(185, 160, 120, 0.075)');
+  glow.addColorStop(1, 'rgba(185, 160, 120, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, TEX_PAGE_W, TEX_PAGE_H);
 
@@ -99,21 +99,21 @@ export function createHardcoverFrontTexture(): THREE.CanvasTexture {
   let loadedLogo: HTMLImageElement | null = null;
 
   const draw = () => {
-    drawBuckramLinen(ctx, COVER_W, COVER_H, '#0C1423', '#04060B');
+    drawBuckramLinen(ctx, COVER_W, COVER_H, '#191C22', '#111318');
 
     const spineGrad = ctx.createLinearGradient(0, 0, 56, 0);
     spineGrad.addColorStop(0, 'rgba(0,0,0,0.65)');
-    spineGrad.addColorStop(0.42, 'rgba(197,164,109,0.16)');
+    spineGrad.addColorStop(0.42, 'rgba(185,160,120,0.16)');
     spineGrad.addColorStop(0.7, 'rgba(0,0,0,0.45)');
     spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = spineGrad;
     ctx.fillRect(0, 0, 56, COVER_H);
 
-    ctx.strokeStyle = 'rgba(197,164,109,0.28)';
+    ctx.strokeStyle = 'rgba(185,160,120,0.28)';
     ctx.lineWidth = 2;
     ctx.strokeRect(58, 46, COVER_W - 96, COVER_H - 92);
 
-    ctx.strokeStyle = 'rgba(197,164,109,0.65)';
+    ctx.strokeStyle = 'rgba(185,160,120,0.65)';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(72, 60, COVER_W - 124, COVER_H - 120);
 
@@ -123,7 +123,7 @@ export function createHardcoverFrontTexture(): THREE.CanvasTexture {
       [58, COVER_H - 46, 1, -1],
       [COVER_W - 38, COVER_H - 46, -1, -1],
     ];
-    ctx.strokeStyle = '#C5A46D';
+    ctx.strokeStyle = '#B9A078';
     ctx.lineWidth = 2.5;
     for (const [cx, cy, sx, sy] of corners) {
       ctx.beginPath();
@@ -135,7 +135,7 @@ export function createHardcoverFrontTexture(): THREE.CanvasTexture {
 
     const midX = COVER_W * 0.52;
 
-    ctx.fillStyle = '#C5A46D';
+    ctx.fillStyle = '#B9A078';
     ctx.font = '600 18px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillText('ARCHIVAL MONOGRAPH  //  SELECTED SYSTEMS', midX, 138);
@@ -143,9 +143,9 @@ export function createHardcoverFrontTexture(): THREE.CanvasTexture {
     ctx.save();
     ctx.translate(midX, 396);
     const foilGrad = ctx.createLinearGradient(-90, -90, 90, 90);
-    foilGrad.addColorStop(0, '#E8CA94');
-    foilGrad.addColorStop(0.5, '#C5A46D');
-    foilGrad.addColorStop(1, '#8E6937');
+    foilGrad.addColorStop(0, '#CBB591');
+    foilGrad.addColorStop(0.5, '#B9A078');
+    foilGrad.addColorStop(1, '#8A734D');
     ctx.strokeStyle = foilGrad;
     ctx.lineWidth = 3;
 
@@ -161,7 +161,7 @@ export function createHardcoverFrontTexture(): THREE.CanvasTexture {
     ctx.strokeRect(-62, -62, 124, 124);
 
     if (loadedLogo) {
-      ctx.fillStyle = '#070B13';
+      ctx.fillStyle = '#111318';
       ctx.fillRect(-58, -58, 116, 116);
       ctx.drawImage(loadedLogo, -52, -52, 104, 104);
     } else {
@@ -171,26 +171,26 @@ export function createHardcoverFrontTexture(): THREE.CanvasTexture {
     }
     ctx.restore();
 
-    ctx.fillStyle = '#F3EEE3';
+    ctx.fillStyle = '#F1F1EF';
     ctx.font = '400 74px "Fraunces", Georgia, serif';
     ctx.fillText('DUOKARMA', midX, 622);
 
-    ctx.strokeStyle = 'rgba(197,164,109,0.75)';
+    ctx.strokeStyle = 'rgba(185,160,120,0.75)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(midX - 110, 658);
     ctx.lineTo(midX + 110, 658);
     ctx.stroke();
 
-    ctx.fillStyle = '#C5A46D';
+    ctx.fillStyle = '#B9A078';
     ctx.font = '500 20px "IBM Plex Mono", monospace';
     ctx.fillText('PROJECT FOLIO', midX, 700);
 
-    ctx.fillStyle = '#A8A296';
+    ctx.fillStyle = '#AAB4C2';
     ctx.font = '400 22px "Inter", sans-serif';
     ctx.fillText('Your Vision, Engineered.', midX, 748);
 
-    ctx.fillStyle = 'rgba(197,164,109,0.78)';
+    ctx.fillStyle = 'rgba(185,160,120,0.78)';
     ctx.font = '500 16px "IBM Plex Mono", monospace';
     ctx.fillText('PRODUCTION SYSTEMS  •  SOFTWARE STUDIO', midX, 1030);
   };
@@ -219,18 +219,18 @@ export function createHardcoverBackTexture(): THREE.CanvasTexture {
   tex.anisotropy = 4;
 
   const draw = () => {
-    drawBuckramLinen(ctx, COVER_W, COVER_H, '#0A101D', '#04060B');
+    drawBuckramLinen(ctx, COVER_W, COVER_H, '#191C22', '#111318');
 
-    ctx.strokeStyle = 'rgba(197,164,109,0.28)';
+    ctx.strokeStyle = 'rgba(185,160,120,0.28)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(52, 52, COVER_W - 104, COVER_H - 104);
 
-    ctx.fillStyle = '#C5A46D';
+    ctx.fillStyle = '#B9A078';
     ctx.font = '500 19px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillText('DUOKARMA  //  YOUR VISION, ENGINEERED.', COVER_W / 2, COVER_H / 2 - 12);
 
-    ctx.fillStyle = '#9E998E';
+    ctx.fillStyle = '#AAB4C2';
     ctx.font = '400 17px "IBM Plex Mono", monospace';
     ctx.fillText('SOFTWARE ENGINEERING STUDIO', COVER_W / 2, COVER_H / 2 + 24);
   };
@@ -246,9 +246,9 @@ export function createHardcoverSpineTexture(): THREE.CanvasTexture {
   canvas.height = COVER_H;
   const ctx = canvas.getContext('2d')!;
 
-  drawBuckramLinen(ctx, 128, COVER_H, '#0B1220', '#05080F');
+  drawBuckramLinen(ctx, 128, COVER_H, '#191C22', '#111318');
 
-  ctx.fillStyle = 'rgba(197,164,109,0.55)';
+  ctx.fillStyle = 'rgba(185,160,120,0.55)';
   [140, 152, COVER_H - 152, COVER_H - 140].forEach((y) => {
     ctx.fillRect(10, y, 108, 3);
   });
@@ -256,7 +256,7 @@ export function createHardcoverSpineTexture(): THREE.CanvasTexture {
   ctx.save();
   ctx.translate(64, COVER_H / 2);
   ctx.rotate(Math.PI / 2);
-  ctx.fillStyle = '#C5A46D';
+  ctx.fillStyle = '#B9A078';
   ctx.font = '600 19px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText('DUOKARMA  •  PROJECT FOLIO', 0, 7);
@@ -273,7 +273,7 @@ export function createPageBlockEdgesTexture(): THREE.CanvasTexture {
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#E6E0D3';
+  ctx.fillStyle = '#F1F1EF';
   ctx.fillRect(0, 0, 256, 512);
 
   for (let x = 0; x < 256; x += 3) {
@@ -321,15 +321,15 @@ function wrapText(
 function drawArchivalPaperBase(ctx: CanvasRenderingContext2D, isLeft: boolean) {
   const grad = ctx.createLinearGradient(0, 0, TEX_PAGE_W, 0);
   if (isLeft) {
-    grad.addColorStop(0, '#FAF6EC');
-    grad.addColorStop(0.88, '#F8F4E9');
-    grad.addColorStop(0.96, '#EDE5D3');
-    grad.addColorStop(1, '#DFD5BF');
+    grad.addColorStop(0, '#F4F4F2');
+    grad.addColorStop(0.88, '#F1F2F4');
+    grad.addColorStop(0.96, '#E6E8EE');
+    grad.addColorStop(1, '#D9DCE3');
   } else {
-    grad.addColorStop(0, '#DFD5BF');
-    grad.addColorStop(0.04, '#EDE5D3');
-    grad.addColorStop(0.12, '#F8F4E9');
-    grad.addColorStop(1, '#FAF6EC');
+    grad.addColorStop(0, '#D9DCE3');
+    grad.addColorStop(0.04, '#E6E8EE');
+    grad.addColorStop(0.12, '#F1F2F4');
+    grad.addColorStop(1, '#F4F4F2');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, TEX_PAGE_W, TEX_PAGE_H);
@@ -364,7 +364,7 @@ export function createSpreadLeftTexture(
 
     // 1. Project number & category — crisp uppercase muted gold label (never collides)
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#7D5720';
+    ctx.fillStyle = '#8A734D';
     ctx.font = '600 25px "IBM Plex Mono", monospace';
     const headerLabel = `PROJECT ${project.number} / ${String(totalCount).padStart(2, '0')}  ·  ${project.category.toUpperCase()}`;
     let curY = wrapText(ctx, headerLabel, padLeft, 92, contentW, 34);
@@ -378,12 +378,12 @@ export function createSpreadLeftTexture(
     ctx.lineTo(padLeft + contentW, curY);
     ctx.stroke();
 
-    ctx.fillStyle = '#8C6226';
+    ctx.fillStyle = '#8A734D';
     ctx.fillRect(padLeft, curY - 2, 96, 5);
 
     // 2. Large editorial serif heading (auto-fit width or wrap cleanly without clipping)
     curY += 96;
-    ctx.fillStyle = '#111215';
+    ctx.fillStyle = '#111318';
     let headingSize = 94;
     ctx.font = `500 ${headingSize}px "Fraunces", Georgia, serif`;
     if (ctx.measureText(project.name).width > contentW) {
@@ -397,12 +397,12 @@ export function createSpreadLeftTexture(
 
     // 3. Overview section
     curY += 34;
-    ctx.fillStyle = '#7D5720';
+    ctx.fillStyle = '#8A734D';
     ctx.font = '600 25px "IBM Plex Mono", monospace';
     ctx.fillText('OVERVIEW', padLeft, curY);
 
     curY += 50;
-    ctx.fillStyle = '#181714';
+    ctx.fillStyle = '#191C22';
     ctx.font = '400 39px "Inter", sans-serif';
     curY = wrapText(ctx, project.overview, padLeft, curY, contentW, 57);
 
@@ -416,18 +416,18 @@ export function createSpreadLeftTexture(
     ctx.stroke();
 
     curY += 56;
-    ctx.fillStyle = '#7D5720';
+    ctx.fillStyle = '#8A734D';
     ctx.font = '600 25px "IBM Plex Mono", monospace';
     ctx.fillText('VERIFIED CAPABILITIES', padLeft, curY);
     curY += 54;
 
     for (const feat of project.features) {
-      ctx.fillStyle = '#8C6226';
+      ctx.fillStyle = '#8A734D';
       ctx.beginPath();
       ctx.arc(padLeft + 9, curY - 12, 6, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#12110F';
+      ctx.fillStyle = '#111318';
       ctx.font = '500 36px "Inter", sans-serif';
       curY = wrapText(ctx, feat, padLeft + 34, curY, contentW - 34, 51);
       curY += 20;
@@ -443,7 +443,7 @@ export function createSpreadLeftTexture(
     ctx.stroke();
 
     curY += 54;
-    ctx.fillStyle = '#7D5720';
+    ctx.fillStyle = '#8A734D';
     ctx.font = '600 25px "IBM Plex Mono", monospace';
     ctx.fillText('KEY TECHNOLOGIES', padLeft, curY);
 
@@ -456,15 +456,15 @@ export function createSpreadLeftTexture(
         pillX = padLeft;
         pillY += 72;
       }
-      ctx.fillStyle = '#EDE4D2';
-      ctx.strokeStyle = '#B7A78B';
+      ctx.fillStyle = '#ECEEF2';
+      ctx.strokeStyle = '#B9A078';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.roundRect(pillX, pillY, tw, 58, 29);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#12110F';
+      ctx.fillStyle = '#111318';
       ctx.fillText(tech, pillX + 24, pillY + 38);
       pillX += tw + 14;
     }
@@ -514,7 +514,7 @@ export function createSpreadRightTexture(project: FolioProject): THREE.CanvasTex
     const contentW = TEX_PAGE_W - padLeft - padRight;
 
     // Header
-    ctx.fillStyle = '#7D5720';
+    ctx.fillStyle = '#8A734D';
     ctx.font = '600 24px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
     ctx.fillText('INTERFACE & VISUAL SHOWCASE', padLeft, 92);
@@ -589,7 +589,7 @@ export function createSpreadRightTexture(project: FolioProject): THREE.CanvasTex
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#7D5720';
+      ctx.fillStyle = '#8A734D';
       ctx.font = '600 20px "IBM Plex Mono", monospace';
       ctx.fillText('LIVE PRODUCT CAPTURE', frameX + 24, frameY + 31);
 
@@ -637,11 +637,11 @@ export function createSpreadRightTexture(project: FolioProject): THREE.CanvasTex
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#7D5720';
+      ctx.fillStyle = '#8A734D';
       ctx.font = '600 20px "IBM Plex Mono", monospace';
       ctx.fillText(`FIG. ${project.number}  ·  ${project.category.toUpperCase()}`, frameX + 24, capY + 42);
 
-      ctx.fillStyle = '#181714';
+      ctx.fillStyle = '#191C22';
       ctx.font = '400 28px "Inter", sans-serif';
       wrapText(
         ctx,
@@ -719,11 +719,11 @@ export function createSpreadRightTexture(project: FolioProject): THREE.CanvasTex
 
       // Small caption below stacked images
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#7D5720';
+      ctx.fillStyle = '#8A734D';
       ctx.font = '600 20px "IBM Plex Mono", monospace';
       ctx.fillText(`FIG. ${project.number}  ·  PRIMARY & COMPANION VIEWS`, frameX, curY + 26);
 
-      ctx.fillStyle = '#181714';
+      ctx.fillStyle = '#191C22';
       ctx.font = '400 27px "Inter", sans-serif';
       wrapText(
         ctx,
@@ -781,11 +781,11 @@ export function createClosingLeftTexture(totalProjects: number): THREE.CanvasTex
     drawNavyEndpaperBase(ctx, true);
 
     // Restrained double gold archival border
-    ctx.strokeStyle = 'rgba(197, 164, 109, 0.24)';
+    ctx.strokeStyle = 'rgba(185, 160, 120, 0.24)';
     ctx.lineWidth = 2;
     ctx.strokeRect(78, 78, TEX_PAGE_W - 178, TEX_PAGE_H - 156);
 
-    ctx.strokeStyle = 'rgba(197, 164, 109, 0.11)';
+    ctx.strokeStyle = 'rgba(185, 160, 120, 0.11)';
     ctx.lineWidth = 1;
     ctx.strokeRect(94, 94, TEX_PAGE_W - 210, TEX_PAGE_H - 188);
 
@@ -795,7 +795,7 @@ export function createClosingLeftTexture(totalProjects: number): THREE.CanvasTex
     // Quiet geometric diamond emblem
     ctx.save();
     ctx.translate(midX, midY);
-    ctx.strokeStyle = 'rgba(197, 164, 109, 0.45)';
+    ctx.strokeStyle = 'rgba(185, 160, 120, 0.45)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, -68);
@@ -805,7 +805,7 @@ export function createClosingLeftTexture(totalProjects: number): THREE.CanvasTex
     ctx.closePath();
     ctx.stroke();
 
-    ctx.fillStyle = '#C5A46D';
+    ctx.fillStyle = '#B9A078';
     ctx.font = 'italic 500 40px "Fraunces", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText('DK', 0, 14);
@@ -860,7 +860,7 @@ export function createClosingRightTexture(): {
     drawNavyEndpaperBase(ctx, false);
 
     // Subtle dark navy inset frame
-    ctx.strokeStyle = 'rgba(197, 164, 109, 0.24)';
+    ctx.strokeStyle = 'rgba(185, 160, 120, 0.24)';
     ctx.lineWidth = 2;
     ctx.strokeRect(100, 78, TEX_PAGE_W - 178, TEX_PAGE_H - 156);
 
@@ -876,11 +876,11 @@ export function createClosingRightTexture(): {
       const offsetY = (1 - s1) * 26;
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#C5A46D';
+      ctx.fillStyle = '#B9A078';
       ctx.font = '600 22px "IBM Plex Mono", monospace';
       ctx.fillText('EPILOGUE  //  CONTINUOUS ENGINEERING', padLeft, 236 + offsetY);
 
-      ctx.fillStyle = '#F4EFE4';
+      ctx.fillStyle = '#F1F1EF';
       ctx.font = '400 84px "Fraunces", Georgia, serif';
       wrapText(
         ctx,
@@ -898,7 +898,7 @@ export function createClosingRightTexture(): {
     if (s2 > 0.01) {
       ctx.save();
       ctx.globalAlpha = s2;
-      ctx.strokeStyle = 'rgba(197, 164, 109, 0.34)';
+      ctx.strokeStyle = 'rgba(185, 160, 120, 0.34)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(padLeft, 640);
@@ -914,7 +914,7 @@ export function createClosingRightTexture(): {
       ctx.globalAlpha = s3;
       const offsetY = (1 - s3) * 22;
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#DFC695';
+      ctx.fillStyle = '#CBB591';
       ctx.font = 'italic 400 44px "Fraunces", Georgia, serif';
       wrapText(ctx, "And we're just getting started.", padLeft, 742 + offsetY, contentW, 58);
       ctx.restore();
@@ -947,7 +947,7 @@ export function createClosingRightTexture(): {
       ctx.globalAlpha = s5;
       const offsetY = (1 - s5) * 14;
 
-      ctx.strokeStyle = 'rgba(197, 164, 109, 0.28)';
+      ctx.strokeStyle = 'rgba(185, 160, 120, 0.28)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(padLeft, 1280 + offsetY);
@@ -955,15 +955,15 @@ export function createClosingRightTexture(): {
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#F4EFE4';
+      ctx.fillStyle = '#F1F1EF';
       ctx.font = '600 28px "IBM Plex Mono", monospace';
       ctx.fillText('DUOKARMA', padLeft, 1344 + offsetY);
 
-      ctx.fillStyle = '#DFC695';
+      ctx.fillStyle = '#CBB591';
       ctx.font = '500 23px "IBM Plex Mono", monospace';
       ctx.fillText('YOUR VISION, ENGINEERED.', padLeft, 1390 + offsetY);
 
-      ctx.fillStyle = '#C9C2B5';
+      ctx.fillStyle = '#AAB4C2';
       ctx.font = '500 21px "IBM Plex Mono", monospace';
       ctx.fillText('END OF FOLIO · MORE IN DEVELOPMENT', padLeft, 1458 + offsetY);
       ctx.restore();

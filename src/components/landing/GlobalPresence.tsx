@@ -59,7 +59,7 @@ export function GlobalPresence() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.1 }}
-      className="relative w-full bg-[#0A0A09] min-h-screen flex items-center justify-center overflow-hidden font-sans py-16 md:py-0"
+      className="relative w-full bg-[#111318] min-h-screen flex items-center justify-center overflow-hidden font-sans py-16 md:py-0"
     >
       {/* Background Environment - Clean dark texture, zero blue glow */}
       <div className="absolute inset-0 pointer-events-none z-0">
@@ -87,39 +87,39 @@ function DesktopAnimation() {
     <>
       {/* Final Story Text positioned at the TOP */}
       <motion.div variants={fadeUp(TIMINGS.finalText)} className="absolute left-[50%] top-[12%] -translate-x-1/2 flex flex-col items-center whitespace-nowrap">
-        <p className="text-[20px] font-light tracking-[0.12em] text-[#F2EEE6] opacity-90 uppercase" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+        <p className="text-[20px] font-light tracking-[0.12em] text-[#F1F1EF] opacity-90 uppercase" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
           Building software beyond borders.
         </p>
       </motion.div>
 
       <svg viewBox="0 0 1200 800" className="absolute inset-0 w-full h-full pointer-events-none">
         {/* Animated Lines - Restrained Champagne Gold / Subtle warm charcoal */}
-        <motion.path d="M 600,400 C 450,400 350,250 250,250" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line1, TIMINGS.shimmer)} />
-        <motion.path d="M 600,400 C 750,400 850,250 950,250" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line2, TIMINGS.shimmer)} />
-        <motion.path d="M 600,400 C 450,400 300,550 200,550" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line3, TIMINGS.shimmer)} />
-        <motion.path d="M 600,400 C 750,400 900,550 1000,550" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line4, TIMINGS.shimmer)} />
-        <motion.path d="M 600,400 C 600,500 600,600 600,700" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line5, TIMINGS.shimmer)} />
+        <motion.path d="M 600,400 C 450,400 350,250 250,250" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line1, TIMINGS.shimmer)} />
+        <motion.path d="M 600,400 C 750,400 850,250 950,250" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line2, TIMINGS.shimmer)} />
+        <motion.path d="M 600,400 C 450,400 300,550 200,550" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line3, TIMINGS.shimmer)} />
+        <motion.path d="M 600,400 C 750,400 900,550 1000,550" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line4, TIMINGS.shimmer)} />
+        <motion.path d="M 600,400 C 600,500 600,600 600,700" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line5, TIMINGS.shimmer)} />
 
         {/* Small, refined connection points */}
         <g>
-          <motion.circle cx="250" cy="250" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node1)} />
-          <motion.circle cx="250" cy="250" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node1)} />
+          <motion.circle cx="250" cy="250" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node1)} />
+          <motion.circle cx="250" cy="250" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node1)} />
         </g>
         <g>
-          <motion.circle cx="950" cy="250" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node2)} />
-          <motion.circle cx="950" cy="250" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node2)} />
+          <motion.circle cx="950" cy="250" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node2)} />
+          <motion.circle cx="950" cy="250" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node2)} />
         </g>
         <g>
-          <motion.circle cx="200" cy="550" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node3)} />
-          <motion.circle cx="200" cy="550" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node3)} />
+          <motion.circle cx="200" cy="550" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node3)} />
+          <motion.circle cx="200" cy="550" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node3)} />
         </g>
         <g>
-          <motion.circle cx="1000" cy="550" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node4)} />
-          <motion.circle cx="1000" cy="550" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node4)} />
+          <motion.circle cx="1000" cy="550" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node4)} />
+          <motion.circle cx="1000" cy="550" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node4)} />
         </g>
         <g>
-          <motion.circle cx="600" cy="700" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node5)} />
-          <motion.circle cx="600" cy="700" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node5)} />
+          <motion.circle cx="600" cy="700" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node5)} />
+          <motion.circle cx="600" cy="700" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node5)} />
         </g>
       </svg>
 
@@ -128,47 +128,47 @@ function DesktopAnimation() {
       
       {/* 1. India */}
       <motion.div variants={fadeUp(TIMINGS.node1)} className="absolute left-[20.8%] top-[31.25%] -translate-x-1/2 -translate-y-[135%] flex flex-col items-center whitespace-nowrap">
-        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/in.svg" alt="India" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">INDIA</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">INDIA</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[13.5px] tracking-normal">Engineering Digital Products</p>
+        <p className="text-[#AAB4C2] font-light text-[13.5px] tracking-normal">Engineering Digital Products</p>
       </motion.div>
 
       {/* 2. Kuwait */}
       <motion.div variants={fadeUp(TIMINGS.node2)} className="absolute left-[79.1%] top-[31.25%] -translate-x-1/2 -translate-y-[135%] flex flex-col items-center whitespace-nowrap">
-        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/kw.svg" alt="Kuwait" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">KUWAIT</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">KUWAIT</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[13.5px] tracking-normal">Business Automation</p>
+        <p className="text-[#AAB4C2] font-light text-[13.5px] tracking-normal">Business Automation</p>
       </motion.div>
 
       {/* 3. Australia */}
       <motion.div variants={fadeUp(TIMINGS.node3)} className="absolute left-[16.6%] top-[68.75%] -translate-x-1/2 pt-6 flex flex-col items-center whitespace-nowrap">
-        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/au.svg" alt="Australia" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">AUSTRALIA</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">AUSTRALIA</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[13.5px] tracking-normal">Scalable SaaS Solutions</p>
+        <p className="text-[#AAB4C2] font-light text-[13.5px] tracking-normal">Scalable SaaS Solutions</p>
       </motion.div>
 
       {/* 4. Dubai */}
       <motion.div variants={fadeUp(TIMINGS.node4)} className="absolute left-[83.3%] top-[68.75%] -translate-x-1/2 pt-6 flex flex-col items-center whitespace-nowrap">
-        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/ae.svg" alt="Dubai" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">DUBAI</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">DUBAI</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[13.5px] tracking-normal">Digital Transformation</p>
+        <p className="text-[#AAB4C2] font-light text-[13.5px] tracking-normal">Digital Transformation</p>
       </motion.div>
 
       {/* 5. USA */}
       <motion.div variants={fadeUp(TIMINGS.node5)} className="absolute left-[50%] top-[87.5%] -translate-x-1/2 pt-8 flex flex-col items-center whitespace-nowrap">
-        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2.5 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/us.svg" alt="USA" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">USA</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">USA</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[13.5px] tracking-normal">Enterprise Innovation</p>
+        <p className="text-[#AAB4C2] font-light text-[13.5px] tracking-normal">Enterprise Innovation</p>
       </motion.div>
     </>
   );
@@ -178,31 +178,31 @@ function MobileAnimation() {
   return (
     <>
       <svg viewBox="0 0 400 1250" className="absolute inset-0 w-full h-full pointer-events-none">
-        <motion.path d="M 200,100 C 250,150 150,200 200,250" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line1, TIMINGS.shimmer)} />
-        <motion.path d="M 200,350 C 150,380 250,420 200,450" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line2, TIMINGS.shimmer)} />
-        <motion.path d="M 200,550 C 250,580 150,620 200,650" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line3, TIMINGS.shimmer)} />
-        <motion.path d="M 200,750 C 150,780 250,820 200,850" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line4, TIMINGS.shimmer)} />
-        <motion.path d="M 200,950 C 250,980 150,1020 200,1050" fill="none" stroke="#C5A46D" className="opacity-50" variants={drawLine(TIMINGS.line5, TIMINGS.shimmer)} />
+        <motion.path d="M 200,100 C 250,150 150,200 200,250" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line1, TIMINGS.shimmer)} />
+        <motion.path d="M 200,350 C 150,380 250,420 200,450" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line2, TIMINGS.shimmer)} />
+        <motion.path d="M 200,550 C 250,580 150,620 200,650" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line3, TIMINGS.shimmer)} />
+        <motion.path d="M 200,750 C 150,780 250,820 200,850" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line4, TIMINGS.shimmer)} />
+        <motion.path d="M 200,950 C 250,980 150,1020 200,1050" fill="none" stroke="#B9A078" className="opacity-50" variants={drawLine(TIMINGS.line5, TIMINGS.shimmer)} />
 
         <g>
-          <motion.circle cx="200" cy="250" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node1)} />
-          <motion.circle cx="200" cy="250" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node1)} />
+          <motion.circle cx="200" cy="250" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node1)} />
+          <motion.circle cx="200" cy="250" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node1)} />
         </g>
         <g>
-          <motion.circle cx="200" cy="450" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node2)} />
-          <motion.circle cx="200" cy="450" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node2)} />
+          <motion.circle cx="200" cy="450" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node2)} />
+          <motion.circle cx="200" cy="450" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node2)} />
         </g>
         <g>
-          <motion.circle cx="200" cy="650" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node3)} />
-          <motion.circle cx="200" cy="650" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node3)} />
+          <motion.circle cx="200" cy="650" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node3)} />
+          <motion.circle cx="200" cy="650" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node3)} />
         </g>
         <g>
-          <motion.circle cx="200" cy="850" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node4)} />
-          <motion.circle cx="200" cy="850" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node4)} />
+          <motion.circle cx="200" cy="850" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node4)} />
+          <motion.circle cx="200" cy="850" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node4)} />
         </g>
         <g>
-          <motion.circle cx="200" cy="1050" r="2.5" fill="#C5A46D" variants={nodeVariants(TIMINGS.node5)} />
-          <motion.circle cx="200" cy="1050" r="2.5" fill="none" stroke="#C5A46D" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node5)} />
+          <motion.circle cx="200" cy="1050" r="2.5" fill="#B9A078" variants={nodeVariants(TIMINGS.node5)} />
+          <motion.circle cx="200" cy="1050" r="2.5" fill="none" stroke="#B9A078" strokeWidth="0.75" variants={pulseVariants(TIMINGS.node5)} />
         </g>
       </svg>
 
@@ -210,52 +210,52 @@ function MobileAnimation() {
 
       {/* 1. India */}
       <motion.div variants={fadeUp(TIMINGS.node1)} className="absolute left-[50%] top-[22.4%] -translate-x-1/2 flex flex-col items-center whitespace-nowrap text-center pt-1">
-        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/in.svg" alt="India" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">INDIA</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">INDIA</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[12.5px] tracking-normal">Engineering Digital Products</p>
+        <p className="text-[#AAB4C2] font-light text-[12.5px] tracking-normal">Engineering Digital Products</p>
       </motion.div>
 
       {/* 2. Kuwait */}
       <motion.div variants={fadeUp(TIMINGS.node2)} className="absolute left-[50%] top-[38.4%] -translate-x-1/2 flex flex-col items-center whitespace-nowrap text-center pt-1">
-        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/kw.svg" alt="Kuwait" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">KUWAIT</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">KUWAIT</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[12.5px] tracking-normal">Business Automation</p>
+        <p className="text-[#AAB4C2] font-light text-[12.5px] tracking-normal">Business Automation</p>
       </motion.div>
 
       {/* 3. Australia */}
       <motion.div variants={fadeUp(TIMINGS.node3)} className="absolute left-[50%] top-[54.4%] -translate-x-1/2 flex flex-col items-center whitespace-nowrap text-center pt-1">
-        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/au.svg" alt="Australia" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">AUSTRALIA</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">AUSTRALIA</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[12.5px] tracking-normal">Scalable SaaS Solutions</p>
+        <p className="text-[#AAB4C2] font-light text-[12.5px] tracking-normal">Scalable SaaS Solutions</p>
       </motion.div>
 
       {/* 4. Dubai */}
       <motion.div variants={fadeUp(TIMINGS.node4)} className="absolute left-[50%] top-[70.4%] -translate-x-1/2 flex flex-col items-center whitespace-nowrap text-center pt-1">
-        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/ae.svg" alt="Dubai" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">DUBAI</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">DUBAI</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[12.5px] tracking-normal">Digital Transformation</p>
+        <p className="text-[#AAB4C2] font-light text-[12.5px] tracking-normal">Digital Transformation</p>
       </motion.div>
 
       {/* 5. USA */}
       <motion.div variants={fadeUp(TIMINGS.node5)} className="absolute left-[50%] top-[86.4%] -translate-x-1/2 flex flex-col items-center whitespace-nowrap text-center pt-1">
-        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292720] bg-[#11110F]/90">
+        <div className="flex items-center gap-2 mb-1 px-3 py-1 rounded-full border border-[#292D35] bg-[#191C22]/95">
           <img src="https://flagcdn.com/us.svg" alt="USA" className="w-4 object-contain rounded-[2px]" />
-          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F2EEE6]">USA</span>
+          <span className="text-[15px] font-medium tracking-[0.14em] text-[#F1F1EF]">USA</span>
         </div>
-        <p className="text-[#A6A197] font-light text-[12.5px] tracking-normal">Enterprise Innovation</p>
+        <p className="text-[#AAB4C2] font-light text-[12.5px] tracking-normal">Enterprise Innovation</p>
       </motion.div>
 
       {/* Final Story Text */}
       <motion.div variants={fadeUp(TIMINGS.finalText)} className="absolute left-[50%] top-[94.4%] -translate-x-1/2 flex flex-col items-center whitespace-nowrap w-full">
-        <p className="text-[14px] font-light tracking-[0.1em] text-[#F2EEE6] opacity-90 text-center" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+        <p className="text-[14px] font-light tracking-[0.1em] text-[#F1F1EF] opacity-90 text-center" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
           Building software beyond borders.
         </p>
       </motion.div>
@@ -274,7 +274,7 @@ function LogoOverlay({ className = "" }: { className?: string }) {
     >
       <div className="relative flex items-center justify-center">
         {/* Authentic logo container with fine subtle border, zero neon glow */}
-        <div className="relative z-10 w-[90px] h-[90px] rounded-full border border-[#292720] overflow-hidden bg-[#11110F] shadow-md flex items-center justify-center">
+        <div className="relative z-10 w-[90px] h-[90px] rounded-full border border-[#292D35] overflow-hidden bg-[#191C22] shadow-md flex items-center justify-center">
           <img src="/logo.jpeg" alt="DuoKarma" className="w-full h-full object-cover scale-[1.05]" />
         </div>
       </div>

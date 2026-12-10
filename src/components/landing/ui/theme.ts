@@ -1,16 +1,16 @@
 export const COLORS = {
-  bg: "#0A0A09",             // Obsidian Black
-  surface: "#11110F",        // Charcoal
-  card: "#151512",           // Elevated card background
-  surface2: "#151512",       // Elevated card background
-  text: "#F2EEE6",           // Warm Ivory
-  secondary: "#A6A197",      // Muted Stone
-  tertiary: "#77736B",       // Tertiary text
-  accent: "#C5A46D",         // Champagne Gold
-  accentHover: "#D7BC8C",    // Hover accent
-  accent2: "#D7BC8C",        // Secondary Gold
-  line: "#292720",           // Subtle Warm Charcoal border
-  border: "#292720",         // Subtle Warm Charcoal border
+  bg: "#111318",             // Deep Graphite
+  surface: "#191C22",        // Dark Charcoal
+  card: "#191C22",           // Dark Charcoal Card
+  surface2: "#1E222A",       // Elevated Charcoal
+  text: "#F1F1EF",           // Soft White
+  secondary: "#AAB4C2",      // Steel Grey
+  tertiary: "#7A8594",       // Muted Steel Grey
+  accent: "#B9A078",         // Muted Champagne Gold
+  accentHover: "#CBB591",    // Hover Champagne Gold
+  accent2: "#CBB591",        // Secondary Gold
+  line: "#292D35",           // Subtle Charcoal Grey border
+  border: "#292D35",         // Subtle Charcoal Grey border
   emerald: "#6E8F76",
 };
 

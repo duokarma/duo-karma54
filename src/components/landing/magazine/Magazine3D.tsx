@@ -176,8 +176,8 @@ export function Magazine3D({ onOpen }: { onOpen: () => void }) {
         {/* Soft Directional Studio Lighting */}
         <ambientLight intensity={0.9} color="#FFFBF0" />
         <directionalLight position={[4, 5, 5]} intensity={2.2} color="#FFFFFF" />
-        <directionalLight position={[-4, 3, -3]} intensity={1.4} color="#C5A46D" />
-        <directionalLight position={[0, -3, 3]} intensity={0.7} color="#F2EEE6" />
+        <directionalLight position={[-4, 3, -3]} intensity={1.4} color="#B9A078" />
+        <directionalLight position={[0, -3, 3]} intensity={0.7} color="#F1F1EF" />
 
         <MagazineModel
           onOpenSpread={() => {
@@ -193,29 +193,29 @@ export function Magazine3D({ onOpen }: { onOpen: () => void }) {
 
       {/* Floating 3D Interaction Control HUD */}
       <div className="absolute bottom-6 inset-x-0 flex items-center justify-center gap-3 pointer-events-none px-4 z-20">
-        <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#11110F]/90 border border-[#292720] shadow-xl backdrop-blur-md pointer-events-auto">
+        <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#191C22]/90 border border-[#292D35] shadow-xl backdrop-blur-md pointer-events-auto">
           <span
-            className="text-[11px] font-mono tracking-wider uppercase text-[#C5A46D] flex items-center gap-2"
+            className="text-[11px] font-mono tracking-wider uppercase text-[#B9A078] flex items-center gap-2"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C5A46D] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#B9A078] animate-pulse" />
             Drag to Rotate 360°
           </span>
 
-          <span className="w-px h-3.5 bg-[#292720]" />
+          <span className="w-px h-3.5 bg-[#292D35]" />
 
           <button
             onClick={handleReset}
-            className="text-[11px] font-mono tracking-wider uppercase text-[#A6A197] hover:text-[#F2EEE6] transition-colors cursor-pointer px-2 py-0.5"
+            className="text-[11px] font-mono tracking-wider uppercase text-[#AAB4C2] hover:text-[#F1F1EF] transition-colors cursor-pointer px-2 py-0.5"
             title="Reset to 3/4 front view"
           >
             Reset
           </button>
 
-          <span className="w-px h-3.5 bg-[#292720]" />
+          <span className="w-px h-3.5 bg-[#292D35]" />
 
           <button
             onClick={onOpen}
-            className="text-[11px] font-mono tracking-wider uppercase bg-[#C5A46D] hover:bg-[#D7BC8C] text-[#0A0A09] font-semibold px-3 py-1 rounded-full transition-colors cursor-pointer"
+            className="text-[11px] font-mono tracking-wider uppercase bg-[#B9A078] hover:bg-[#CBB591] text-[#111318] font-semibold px-3 py-1 rounded-full transition-colors cursor-pointer"
           >
             Open Folio ↗
           </button>

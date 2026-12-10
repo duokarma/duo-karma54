@@ -3,15 +3,15 @@
 
 
 @theme {
-  /* ─── Surface tokens — Luxury neutral dark palette ─── */
-  --color-void: #0A0A09;
-  --color-graphite: #11110F;         /* Sidebar / secondary background */
-  --color-card: #151512;             /* Card backgrounds */
-  --color-graphite-soft: #181815;
-  --color-charcoal: #11110F;         /* Hover states */
-  --color-charcoal-soft: #1D1C18;
-  --color-edge: #292720;             /* Subtle Warm Charcoal borders */
-  --color-edge-hover: #3D3930;       /* Hovered borders */
+  /* ─── Surface tokens — Engineering Studio palette ─── */
+  --color-void: #111318;
+  --color-graphite: #191C22;         /* Secondary surfaces / sidebar */
+  --color-card: #191C22;             /* Card backgrounds */
+  --color-graphite-soft: #1E222A;
+  --color-charcoal: #191C22;         /* Hover / control states */
+  --color-charcoal-soft: #22262F;
+  --color-edge: #292D35;             /* Subtle Charcoal Grey borders */
+  --color-edge-hover: #383E4A;       /* Hovered borders */
 
   /* ─── Light mode surfaces ─── */
   --color-pearl: #F8FAFC;
@@ -19,34 +19,34 @@
   --color-mist: #F1F5F9;
   --color-fog: #E2E8F0;
 
-  /* ─── Accent — Champagne Gold ─── */
-  --color-accent: #C5A46D;
-  --color-accent-hover: #D7BC8C;
-  --color-accent-subtle: rgba(197, 164, 109, 0.12);
+  /* ─── Accent — Muted Champagne Gold ─── */
+  --color-accent: #B9A078;
+  --color-accent-hover: #CBB591;
+  --color-accent-subtle: rgba(185, 160, 120, 0.12);
 
   /* Legacy compat: electric maps to accent */
-  --color-electric: #C5A46D;
-  --color-electric-deep: #B08F56;
+  --color-electric: #B9A078;
+  --color-electric-deep: #A18963;
 
   /* ─── Semantic palette — muted, professional ─── */
   --color-emerald: #10B981;
   --color-success: #10B981;
   --color-success-subtle: rgba(16, 185, 129, 0.12);
 
-  --color-amber: #C5A46D;
-  --color-warning: #C5A46D;
-  --color-warning-subtle: rgba(197, 164, 109, 0.12);
+  --color-amber: #B9A078;
+  --color-warning: #B9A078;
+  --color-warning-subtle: rgba(185, 160, 120, 0.12);
 
   --color-rose: #EF4444;
   --color-danger: #EF4444;
   --color-danger-subtle: rgba(239, 68, 68, 0.12);
 
   /* ─── Text tokens ─── */
-  --color-ink: #F2EEE6;
-  --color-ink-dim: #A6A197;
-  --color-ink-faint: #77736B;
-  --color-ink-dark: #0A0A09;
-  --color-ink-dark-dim: #77736B;
+  --color-ink: #F1F1EF;
+  --color-ink-dim: #AAB4C2;
+  --color-ink-faint: #7A8594;
+  --color-ink-dark: #111318;
+  --color-ink-dark-dim: #687382;
 
   /* ─── Typography ─── */
   --font-display: "Playfair Display", "Fraunces", serif;
@@ -59,9 +59,9 @@
   --radius-control: 0.375rem;
 
   /* ─── Shadows — elevation without glow ─── */
-  --shadow-panel: 0 1px 3px 0 rgba(0, 0, 0, 0.5), 0 0 0 1px #292720 inset;
-  --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --shadow-dropdown: 0 8px 24px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px #292720 inset;
+  --shadow-panel: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 0 0 1px #292D35 inset;
+  --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-dropdown: 0 8px 24px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px #292D35 inset;
 }
 
 @layer base {
@@ -106,8 +106,8 @@
   }
 
   ::selection {
-    background-color: rgba(197, 164, 109, 0.25);
-    color: #F2EEE6;
+    background-color: rgba(185, 160, 120, 0.25);
+    color: #F1F1EF;
   }
 
   ::-webkit-scrollbar {
@@ -234,14 +234,14 @@
   [data-state="open"].popover-content-anim { animation: popover-in 0.15s ease-out forwards; }
   [data-state="closed"].popover-content-anim { animation: popover-out 0.1s ease-in forwards; }
 
-  /* ─── Surface utilities — Architectural neutral luxury surfaces ─── */
+  /* ─── Surface utilities — Engineering Studio graphite surfaces ─── */
   .glass-panel {
-    background-color: #11110F;
+    background-color: #191C22;
     border: 1px solid var(--color-edge);
   }
 
   .glass-panel-strong {
-    background-color: #0A0A09;
+    background-color: #111318;
     border: 1px solid var(--color-edge);
   }
 
@@ -270,7 +270,7 @@
 
   /* Subtle muted text gradient (brand label only) */
   .text-gradient-brand {
-    background: linear-gradient(120deg, #F2EEE6 0%, #C5A46D 100%);
+    background: linear-gradient(120deg, #F1F1EF 0%, #B9A078 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

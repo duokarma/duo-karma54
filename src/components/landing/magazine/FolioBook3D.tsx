@@ -204,7 +204,7 @@ function InteractiveBookScene({
   const coverBoardMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#0A101C',
+        color: '#111318',
         roughness: 0.62,
         metalness: 0.22,
       }),
@@ -699,14 +699,14 @@ function MobileFolioReader({
       className="w-full px-3.5 py-4 sm:px-5 flex flex-col gap-3.5"
       style={{
         background:
-          'radial-gradient(ellipse 85% 70% at 50% 40%, #0B1220 0%, #060911 58%, #030408 100%)',
+          'radial-gradient(ellipse 85% 70% at 50% 40%, #191C22 0%, #111318 58%, #111318 100%)',
       }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-mono tracking-[0.18em] uppercase text-[#C5A46D]">
+        <span className="text-[11px] font-mono tracking-[0.18em] uppercase text-[#B9A078]">
           {isClosing
             ? 'EPILOGUE · CLOSING PAGE'
             : `PROJECT ${project!.number} / ${String(FOLIO_PROJECTS.length).padStart(2, '0')}`}
@@ -717,7 +717,7 @@ function MobileFolioReader({
               href={project.liveUrl}
               target={project.liveUrl.startsWith('/') ? '_self' : '_blank'}
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#F2EEE6] px-2.5 py-1.5 rounded-full border border-[#292720] bg-[#0B101A]"
+              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#F1F1EF] px-2.5 py-1.5 rounded-full border border-[#292D35] bg-[#111318]"
             >
               <span>Live</span>
               <ExternalLink size={11} />
@@ -726,7 +726,7 @@ function MobileFolioReader({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#070B13] bg-[#C5A46D] font-semibold px-3 py-1.5 rounded-full cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#111318] bg-[#B9A078] font-semibold px-3 py-1.5 rounded-full cursor-pointer"
           >
             <X size={12} />
             <span>Close</span>
@@ -736,14 +736,14 @@ function MobileFolioReader({
 
       {/* Single-Page Switcher for Project Spreads */}
       {!isClosing && (
-        <div className="grid grid-cols-2 p-1 rounded-full bg-[#0C121E] border border-[#292720]">
+        <div className="grid grid-cols-2 p-1 rounded-full bg-[#191C22] border border-[#292D35]">
           <button
             type="button"
             onClick={() => onSelectSide('left')}
             className={`py-2 rounded-full text-[11px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
               mobileSide === 'left'
-                ? 'bg-[#C5A46D] text-[#070B13] font-semibold'
-                : 'text-[#C8C2B6]'
+                ? 'bg-[#B9A078] text-[#111318] font-semibold'
+                : 'text-[#AAB4C2]'
             }`}
           >
             Project Info
@@ -753,8 +753,8 @@ function MobileFolioReader({
             onClick={() => onSelectSide('right')}
             className={`py-2 rounded-full text-[11px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
               mobileSide === 'right'
-                ? 'bg-[#C5A46D] text-[#070B13] font-semibold'
-                : 'text-[#C8C2B6]'
+                ? 'bg-[#B9A078] text-[#111318] font-semibold'
+                : 'text-[#AAB4C2]'
             }`}
           >
             Visual Showcase
@@ -771,10 +771,10 @@ function MobileFolioReader({
             animate={{ opacity: 1, y: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative overflow-hidden rounded-xl border border-[#C5A46D]/30 px-6 py-9 flex flex-col justify-between min-h-[470px]"
+            className="relative overflow-hidden rounded-xl border border-[#B9A078]/30 px-6 py-9 flex flex-col justify-between min-h-[470px]"
             style={{
               background:
-                'radial-gradient(circle at 50% 25%, rgba(197,164,109,0.09), transparent 62%), linear-gradient(180deg, #091223 0%, #060B15 100%)',
+                'radial-gradient(circle at 50% 25%, rgba(185,160,120,0.09), transparent 62%), linear-gradient(180deg, #191C22 0%, #111318 100%)',
             }}
           >
             <div>
@@ -782,7 +782,7 @@ function MobileFolioReader({
                 initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.05 }}
-                className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#C5A46D] mb-4"
+                className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B9A078] mb-4"
               >
                 Epilogue // Continuous Engineering
               </motion.div>
@@ -792,13 +792,13 @@ function MobileFolioReader({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
                 style={{ fontFamily: "'Fraunces', serif" }}
-                className="text-[30px] leading-[1.15] font-normal text-[#F4EFE4] mb-6"
+                className="text-[30px] leading-[1.15] font-normal text-[#F1F1EF] mb-6"
               >
                 The next chapter is being engineered.
               </motion.h3>
 
               {/* Subtle animated gold line */}
-              <div className="relative h-px w-full bg-[#C5A46D]/25 overflow-hidden mb-6">
+              <div className="relative h-px w-full bg-[#B9A078]/25 overflow-hidden mb-6">
                 {!reducedMotion && (
                   <motion.div
                     initial={{ x: '-35%' }}
@@ -818,7 +818,7 @@ function MobileFolioReader({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.28 }}
                 style={{ fontFamily: "'Fraunces', serif" }}
-                className="text-[19px] italic text-[#DFC695] mb-4"
+                className="text-[19px] italic text-[#CBB591] mb-4"
               >
                 And we&apos;re just getting started.
               </motion.p>
@@ -827,7 +827,7 @@ function MobileFolioReader({
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.42 }}
-                className="text-[15px] leading-[1.65] text-[#D5CFC2]"
+                className="text-[15px] leading-[1.65] text-[#AAB4C2]"
               >
                 New ideas. New platforms. New possibilities. Our work continues beyond these pages.
               </motion.p>
@@ -837,15 +837,15 @@ function MobileFolioReader({
               initial={reducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.56 }}
-              className="pt-6 mt-8 border-t border-[#C5A46D]/25 space-y-1.5"
+              className="pt-6 mt-8 border-t border-[#B9A078]/25 space-y-1.5"
             >
-              <div className="text-xs font-mono font-semibold tracking-[0.2em] text-[#F4EFE4]">
+              <div className="text-xs font-mono font-semibold tracking-[0.2em] text-[#F1F1EF]">
                 DUOKARMA
               </div>
-              <div className="text-[11px] font-mono tracking-[0.16em] text-[#C5A46D]">
+              <div className="text-[11px] font-mono tracking-[0.16em] text-[#B9A078]">
                 YOUR VISION, ENGINEERED.
               </div>
-              <div className="text-[10.5px] font-mono tracking-[0.14em] text-[#9F988B] pt-1">
+              <div className="text-[10.5px] font-mono tracking-[0.14em] text-[#AAB4C2] pt-1">
                 END OF FOLIO · MORE IN DEVELOPMENT
               </div>
             </motion.div>
@@ -857,51 +857,51 @@ function MobileFolioReader({
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: 10 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-xl border border-[#D4C9B3] bg-[#F7F2E7] text-[#111215] p-6 shadow-xl"
+            className="rounded-xl border border-[#D9DCE3] bg-[#F4F4F2] text-[#111318] p-6 shadow-xl"
           >
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#7D5720] pb-3 border-b border-[#141311]/15">
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8A734D] pb-3 border-b border-[#111318]/15">
               PROJECT {project!.number} / {String(FOLIO_PROJECTS.length).padStart(2, '0')} ·{' '}
               {project!.category}
             </div>
-            <div className="h-[3px] w-14 bg-[#8C6226] mb-5" />
+            <div className="h-[3px] w-14 bg-[#8A734D] mb-5" />
 
             <h3
               style={{ fontFamily: "'Fraunces', serif" }}
-              className="text-[32px] leading-[1.1] font-medium text-[#111215] mb-5"
+              className="text-[32px] leading-[1.1] font-medium text-[#111318] mb-5"
             >
               {project!.name}
             </h3>
 
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-1.5">
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-1.5">
               Overview
             </div>
-            <p className="text-[15px] leading-[1.65] text-[#1D1C18] mb-5">
+            <p className="text-[15px] leading-[1.65] text-[#191C22] mb-5">
               {project!.overview}
             </p>
 
-            <div className="border-t border-[#141311]/15 pt-4 mb-5">
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-2.5">
+            <div className="border-t border-[#111318]/15 pt-4 mb-5">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-2.5">
                 Verified Capabilities
               </div>
               <ul className="space-y-2.5">
                 {project!.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-[1.5] font-medium text-[#141311]">
-                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#8C6226]" />
+                  <li key={f} className="flex items-start gap-2.5 text-[14.5px] leading-[1.5] font-medium text-[#111318]">
+                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#8A734D]" />
                     <span>{f}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="border-t border-[#141311]/15 pt-4">
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-2.5">
+            <div className="border-t border-[#111318]/15 pt-4">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-2.5">
                 Key Technologies
               </div>
               <div className="flex flex-wrap gap-2">
                 {project!.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-[#EAE1CE] border border-[#B7A78B] text-[#141311]"
+                    className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-[#E2E5EC] border border-[#B9A078] text-[#111318]"
                   >
                     {tech}
                   </span>
@@ -916,22 +916,22 @@ function MobileFolioReader({
             animate={{ opacity: 1, x: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, x: -10 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-xl border border-[#D4C9B3] bg-[#F7F2E7] text-[#111215] p-5 shadow-xl"
+            className="rounded-xl border border-[#D9DCE3] bg-[#F4F4F2] text-[#111318] p-5 shadow-xl"
           >
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#141311]/15">
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#7D5720]">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#111318]/15">
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8A734D]">
                 Visual Showcase
               </span>
-              <span className="text-[11px] font-mono font-semibold text-[#2B2823]">
+              <span className="text-[11px] font-mono font-semibold text-[#292D35]">
                 {project!.name}
               </span>
             </div>
 
-            <div className="rounded-xl border border-[#141311]/20 bg-[#EFE9DA] p-3 shadow-sm space-y-3">
+            <div className="rounded-xl border border-[#111318]/20 bg-[#ECEEF2] p-3 shadow-sm space-y-3">
               {project!.screenshots.map((src, i) => (
                 <div
                   key={src}
-                  className="rounded-lg overflow-hidden border border-[#141311]/15 bg-[#F7F2E7]"
+                  className="rounded-lg overflow-hidden border border-[#111318]/15 bg-[#F4F4F2]"
                 >
                   <img
                     src={src}
@@ -941,11 +941,11 @@ function MobileFolioReader({
                 </div>
               ))}
 
-              <div className="pt-2 border-t border-[#141311]/15">
-                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.16em] text-[#7D5720] mb-1">
+              <div className="pt-2 border-t border-[#111318]/15">
+                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8A734D] mb-1">
                   FIG. {project!.number} · {project!.category}
                 </div>
-                <p className="text-[13.5px] leading-[1.55] text-[#181714]">
+                <p className="text-[13.5px] leading-[1.55] text-[#191C22]">
                   {project!.name} production interface — engineered with{' '}
                   {project!.stack.slice(0, 3).join(', ')}.
                 </p>
@@ -956,13 +956,13 @@ function MobileFolioReader({
       </AnimatePresence>
 
       {/* Bottom Controls */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-[#0B101A]/95 border border-[#292720]">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-[#111318]/95 border border-[#292D35]">
         <button
           type="button"
           onClick={onPrev}
           disabled={spreadIndex === 0 && mobileSide === 'left'}
           aria-label="Previous Page"
-          className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DC] disabled:opacity-25 px-2 py-1 cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#F1F1EF] disabled:opacity-25 px-2 py-1 cursor-pointer"
         >
           <ChevronLeft size={15} />
           <span>Prev</span>
@@ -980,7 +980,7 @@ function MobileFolioReader({
                   : `Jump to ${FOLIO_PROJECTS[idx].name}`
               }
               className={`h-2 rounded-full transition-all cursor-pointer ${
-                idx === spreadIndex ? 'w-6 bg-[#C5A46D]' : 'w-2 bg-[#2B3345]'
+                idx === spreadIndex ? 'w-6 bg-[#B9A078]' : 'w-2 bg-[#292D35]'
               }`}
             />
           ))}
@@ -991,7 +991,7 @@ function MobileFolioReader({
           onClick={onNext}
           disabled={spreadIndex === CLOSING_SPREAD_INDEX}
           aria-label="Next Page"
-          className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DC] disabled:opacity-25 px-2 py-1 cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#F1F1EF] disabled:opacity-25 px-2 py-1 cursor-pointer"
         >
           <span>Next</span>
           <ChevronRight size={15} />
@@ -1026,9 +1026,9 @@ function Folio2DFallback({
         <button
           type="button"
           onClick={onOpen}
-          className="group relative w-[260px] sm:w-[300px] h-[350px] sm:h-[400px] rounded-r-xl rounded-l-sm bg-gradient-to-br from-[#0D1525] via-[#070C16] to-[#04060B] border border-[#C5A46D]/45 shadow-2xl p-6 flex flex-col items-center justify-between text-center transition-transform duration-300 hover:-translate-y-2 cursor-pointer"
+          className="group relative w-[260px] sm:w-[300px] h-[350px] sm:h-[400px] rounded-r-xl rounded-l-sm bg-gradient-to-br from-[#191C22] via-[#111318] to-[#111318] border border-[#B9A078]/45 shadow-2xl p-6 flex flex-col items-center justify-between text-center transition-transform duration-300 hover:-translate-y-2 cursor-pointer"
         >
-          <span className="text-[10px] font-mono tracking-[0.26em] uppercase text-[#C5A46D]">
+          <span className="text-[10px] font-mono tracking-[0.26em] uppercase text-[#B9A078]">
             Archival Monograph
           </span>
           <div>
@@ -1039,15 +1039,15 @@ function Folio2DFallback({
             />
             <div
               style={{ fontFamily: "'Fraunces', serif" }}
-              className="text-3xl tracking-wider text-[#F4EFE4]"
+              className="text-3xl tracking-wider text-[#F1F1EF]"
             >
               DUOKARMA
             </div>
-            <div className="mt-1.5 text-[11px] font-mono tracking-[0.22em] uppercase text-[#C5A46D]">
+            <div className="mt-1.5 text-[11px] font-mono tracking-[0.22em] uppercase text-[#B9A078]">
               Project Folio
             </div>
           </div>
-          <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#C5A46D] border-t border-[#C5A46D]/25 pt-3 w-full">
+          <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#B9A078] border-t border-[#B9A078]/25 pt-3 w-full">
             Explore Our Work →
           </span>
         </button>
@@ -1057,8 +1057,8 @@ function Folio2DFallback({
 
   return (
     <div className="w-full max-w-[1180px] mx-auto px-3 sm:px-6 py-5">
-      <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#292720]">
-        <span className="text-xs font-mono tracking-widest uppercase text-[#C5A46D]">
+      <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#292D35]">
+        <span className="text-xs font-mono tracking-widest uppercase text-[#B9A078]">
           {isClosing
             ? 'EPILOGUE · CLOSING PAGE'
             : `PROJECT ${project!.number} / ${String(FOLIO_PROJECTS.length).padStart(2, '0')}`}
@@ -1066,7 +1066,7 @@ function Folio2DFallback({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#070B13] bg-[#C5A46D] px-4 py-1.5 rounded-full font-semibold cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#111318] bg-[#B9A078] px-4 py-1.5 rounded-full font-semibold cursor-pointer"
         >
           <X size={13} />
           <span>Close Folio</span>
@@ -1075,82 +1075,82 @@ function Folio2DFallback({
 
       {isClosing ? (
         <div
-          className="rounded-xl overflow-hidden border border-[#C5A46D]/30 p-8 sm:p-14 min-h-[480px] flex flex-col justify-between"
+          className="rounded-xl overflow-hidden border border-[#B9A078]/30 p-8 sm:p-14 min-h-[480px] flex flex-col justify-between"
           style={{
             background:
-              'radial-gradient(circle at 50% 25%, rgba(197,164,109,0.09), transparent 60%), linear-gradient(180deg, #091223 0%, #060B15 100%)',
+              'radial-gradient(circle at 50% 25%, rgba(185,160,120,0.09), transparent 60%), linear-gradient(180deg, #191C22 0%, #111318 100%)',
           }}
         >
           <div className="max-w-2xl">
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-[#C5A46D] mb-5">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-[#B9A078] mb-5">
               Epilogue // Continuous Engineering
             </div>
             <h3
               style={{ fontFamily: "'Fraunces', serif" }}
-              className="text-3xl sm:text-5xl font-normal text-[#F4EFE4] leading-[1.15] mb-6"
+              className="text-3xl sm:text-5xl font-normal text-[#F1F1EF] leading-[1.15] mb-6"
             >
               The next chapter is being engineered.
             </h3>
-            <div className="h-px w-full bg-[#C5A46D]/35 mb-6" />
+            <div className="h-px w-full bg-[#B9A078]/35 mb-6" />
             <p
               style={{ fontFamily: "'Fraunces', serif" }}
-              className="text-xl sm:text-2xl italic text-[#DFC695] mb-4"
+              className="text-xl sm:text-2xl italic text-[#CBB591] mb-4"
             >
               And we&apos;re just getting started.
             </p>
-            <p className="text-base leading-relaxed text-[#D5CFC2]">
+            <p className="text-base leading-relaxed text-[#AAB4C2]">
               New ideas. New platforms. New possibilities. Our work continues beyond these pages.
             </p>
           </div>
-          <div className="pt-6 mt-10 border-t border-[#C5A46D]/25 space-y-1">
-            <div className="text-sm font-mono font-semibold tracking-[0.2em] text-[#F4EFE4]">
+          <div className="pt-6 mt-10 border-t border-[#B9A078]/25 space-y-1">
+            <div className="text-sm font-mono font-semibold tracking-[0.2em] text-[#F1F1EF]">
               DUOKARMA
             </div>
-            <div className="text-xs font-mono tracking-[0.16em] text-[#C5A46D]">
+            <div className="text-xs font-mono tracking-[0.16em] text-[#B9A078]">
               YOUR VISION, ENGINEERED.
             </div>
-            <div className="text-[11px] font-mono tracking-[0.14em] text-[#9F988B] pt-1">
+            <div className="text-[11px] font-mono tracking-[0.14em] text-[#AAB4C2] pt-1">
               END OF FOLIO · MORE IN DEVELOPMENT
             </div>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden border border-[#292720] bg-[#F7F2E7] text-[#111215] shadow-2xl">
-          <div className="p-7 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#D8CEBB]">
+        <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden border border-[#292D35] bg-[#F4F4F2] text-[#111318] shadow-2xl">
+          <div className="p-7 sm:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#D9DCE3]">
             <div>
-              <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720]">
+              <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D]">
                 {project!.category}
               </div>
               <h3
                 style={{ fontFamily: "'Fraunces', serif" }}
-                className="text-3xl sm:text-5xl mt-2.5 mb-5 text-[#111215]"
+                className="text-3xl sm:text-5xl mt-2.5 mb-5 text-[#111318]"
               >
                 {project!.name}
               </h3>
-              <p className="text-[15.5px] leading-[1.65] text-[#1D1C18] mb-6">
+              <p className="text-[15.5px] leading-[1.65] text-[#191C22] mb-6">
                 {project!.overview}
               </p>
-              <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-3">
+              <div className="text-[11.5px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-3">
                 Verified Capabilities
               </div>
               <ul className="space-y-2.5 mb-6">
                 {project!.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-[15px] font-medium text-[#141311]">
-                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#8C6226]" />
+                  <li key={f} className="flex items-start gap-2.5 text-[15px] font-medium text-[#111318]">
+                    <span className="w-1.5 h-1.5 rounded-full mt-2 shrink-0 bg-[#8A734D]" />
                     <span>{f}</span>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#7D5720] mb-2.5">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#8A734D] mb-2.5">
                 Key Technologies
               </div>
               <div className="flex flex-wrap gap-2">
                 {project!.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-[#EAE1CE] border border-[#B7A78B] text-[#141311]"
+                    className="text-xs font-mono font-semibold px-3 py-1.5 rounded-full bg-[#E2E5EC] border border-[#B9A078] text-[#111318]"
                   >
                     {tech}
                   </span>
@@ -1159,12 +1159,12 @@ function Folio2DFallback({
             </div>
           </div>
 
-          <div className="p-7 sm:p-10 bg-[#F3EDE0] flex flex-col justify-between gap-4">
-            <div className="rounded-xl border border-[#141311]/20 bg-[#EFE9DA] p-3.5 shadow-sm space-y-3">
+          <div className="p-7 sm:p-10 bg-[#F1F2F5] flex flex-col justify-between gap-4">
+            <div className="rounded-xl border border-[#111318]/20 bg-[#ECEEF2] p-3.5 shadow-sm space-y-3">
               {project!.screenshots.map((src, i) => (
                 <div
                   key={src}
-                  className="rounded-lg overflow-hidden border border-[#141311]/15 bg-[#F7F2E7]"
+                  className="rounded-lg overflow-hidden border border-[#111318]/15 bg-[#F4F4F2]"
                 >
                   <img
                     src={src}
@@ -1174,11 +1174,11 @@ function Folio2DFallback({
                   />
                 </div>
               ))}
-              <div className="pt-2 border-t border-[#141311]/15">
-                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.16em] text-[#7D5720] mb-1">
+              <div className="pt-2 border-t border-[#111318]/15">
+                <div className="text-[10.5px] font-mono font-semibold uppercase tracking-[0.16em] text-[#8A734D] mb-1">
                   FIG. {project!.number} · {project!.category}
                 </div>
-                <p className="text-[13.5px] text-[#181714]">
+                <p className="text-[13.5px] text-[#191C22]">
                   {project!.name} production interface — engineered with{' '}
                   {project!.stack.slice(0, 3).join(', ')}.
                 </p>
@@ -1189,7 +1189,7 @@ function Folio2DFallback({
                 href={project!.liveUrl}
                 target={project!.liveUrl.startsWith('/') ? '_self' : '_blank'}
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#7D5720] hover:text-[#111215]"
+                className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#8A734D] hover:text-[#111318]"
               >
                 <span>Inspect Live System</span>
                 <ExternalLink size={12} />
@@ -1204,7 +1204,7 @@ function Folio2DFallback({
           type="button"
           disabled={spreadIndex === 0}
           onClick={() => onChangeSpread(Math.max(0, spreadIndex - 1))}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#292720] bg-[#11110F] text-xs font-mono uppercase text-[#EAE6DC] disabled:opacity-30 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#292D35] bg-[#191C22] text-xs font-mono uppercase text-[#F1F1EF] disabled:opacity-30 cursor-pointer"
         >
           <ChevronLeft size={14} /> Previous
         </button>
@@ -1220,7 +1220,7 @@ function Folio2DFallback({
                   : `Project ${FOLIO_PROJECTS[idx].number}`
               }
               className={`h-2 rounded-full transition-all cursor-pointer ${
-                idx === spreadIndex ? 'w-7 bg-[#C5A46D]' : 'w-2 bg-[#292720]'
+                idx === spreadIndex ? 'w-7 bg-[#B9A078]' : 'w-2 bg-[#292D35]'
               }`}
             />
           ))}
@@ -1229,7 +1229,7 @@ function Folio2DFallback({
           type="button"
           disabled={spreadIndex === TOTAL_SPREADS - 1}
           onClick={() => onChangeSpread(Math.min(TOTAL_SPREADS - 1, spreadIndex + 1))}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#292720] bg-[#11110F] text-xs font-mono uppercase text-[#EAE6DC] disabled:opacity-30 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#292D35] bg-[#191C22] text-xs font-mono uppercase text-[#F1F1EF] disabled:opacity-30 cursor-pointer"
         >
           Next <ChevronRight size={14} />
         </button>
@@ -1409,7 +1409,7 @@ export function FolioBook3D() {
       className="relative w-full h-[500px] sm:h-[580px] md:h-[680px] lg:h-[740px] flex flex-col justify-between select-none overflow-hidden"
       style={{
         background:
-          'radial-gradient(ellipse 78% 68% at 50% 46%, #0B1220 0%, #060911 52%, #030408 100%)',
+          'radial-gradient(ellipse 78% 68% at 50% 46%, #191C22 0%, #111318 52%, #111318 100%)',
         touchAction: isOpen ? 'pan-y' : 'manipulation',
       }}
       onPointerDown={onPointerDown}
@@ -1422,12 +1422,12 @@ export function FolioBook3D() {
       {isOpen && (
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-7 pt-3.5 sm:pt-4">
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#C5A46D]">
+            <span className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#B9A078]">
               {isClosing
                 ? 'EPILOGUE · CLOSING PAGE'
                 : `PROJECT ${currentProject!.number} / ${String(totalProjects).padStart(2, '0')}`}
             </span>
-            <span className="hidden sm:inline text-xs font-mono text-[#A6A197]">
+            <span className="hidden sm:inline text-xs font-mono text-[#AAB4C2]">
               {isClosing
                 ? 'DUOKARMA — The Next Chapter'
                 : `${currentProject!.name} — ${currentProject!.category}`}
@@ -1440,7 +1440,7 @@ export function FolioBook3D() {
                 href={currentProject.liveUrl}
                 target={currentProject.liveUrl.startsWith('/') ? '_self' : '_blank'}
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#F2EEE6] hover:text-[#C5A46D] px-3 py-1.5 rounded-full border border-[#292720] bg-[#0B101A]/90 transition-colors"
+                className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#F1F1EF] hover:text-[#B9A078] px-3 py-1.5 rounded-full border border-[#292D35] bg-[#111318]/90 transition-colors"
               >
                 <span className="hidden sm:inline">Live App</span>
                 <ExternalLink size={12} />
@@ -1453,7 +1453,7 @@ export function FolioBook3D() {
                 setMobileSide('left');
               }}
               aria-label="First project"
-              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#A6A197] hover:text-[#F2EEE6] px-3 py-1.5 rounded-full border border-[#292720] bg-[#0B101A]/90 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#AAB4C2] hover:text-[#F1F1EF] px-3 py-1.5 rounded-full border border-[#292D35] bg-[#111318]/90 transition-colors cursor-pointer"
             >
               <RotateCcw size={11} />
               <span>01</span>
@@ -1461,7 +1461,7 @@ export function FolioBook3D() {
             <button
               type="button"
               onClick={handleClose}
-              className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#070B13] bg-[#C5A46D] hover:bg-[#D7BC8C] font-semibold px-3.5 py-1.5 rounded-full transition-colors cursor-pointer shadow-md"
+              className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#111318] bg-[#B9A078] hover:bg-[#CBB591] font-semibold px-3.5 py-1.5 rounded-full transition-colors cursor-pointer shadow-md"
             >
               <X size={13} />
               <span>Close Folio</span>
@@ -1501,19 +1501,19 @@ export function FolioBook3D() {
           <button
             type="button"
             onClick={handleOpen}
-            className="group inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-[#0C121E]/90 hover:bg-[#141D30] border border-[#C5A46D]/45 text-[11.5px] font-mono tracking-[0.22em] uppercase text-[#C5A46D] hover:text-[#F4EFE4] shadow-xl backdrop-blur-md transition-all cursor-pointer"
+            className="group inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-[#191C22]/90 hover:bg-[#1E222A] border border-[#B9A078]/45 text-[11.5px] font-mono tracking-[0.22em] uppercase text-[#B9A078] hover:text-[#F1F1EF] shadow-xl backdrop-blur-md transition-all cursor-pointer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C5A46D] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#B9A078] animate-pulse" />
             <span>Explore Our Work</span>
           </button>
         ) : (
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-2 rounded-full bg-[#0B101A]/92 border border-[#292720] shadow-xl backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-2 rounded-full bg-[#111318]/92 border border-[#292D35] shadow-xl backdrop-blur-md">
             <button
               type="button"
               onClick={handlePrev}
               disabled={spreadIndex === 0}
               aria-label="Previous Page"
-              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DC] hover:text-[#C5A46D] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
+              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#F1F1EF] hover:text-[#B9A078] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
             >
               <ChevronLeft size={15} />
               <span>Prev</span>
@@ -1534,7 +1534,7 @@ export function FolioBook3D() {
                       : `Jump to ${FOLIO_PROJECTS[idx].name}`
                   }
                   className={`h-2 rounded-full transition-all cursor-pointer ${
-                    idx === spreadIndex ? 'w-7 bg-[#C5A46D]' : 'w-2 bg-[#2B3345] hover:bg-[#6E788C]'
+                    idx === spreadIndex ? 'w-7 bg-[#B9A078]' : 'w-2 bg-[#292D35] hover:bg-[#7A8594]'
                   }`}
                 />
               ))}
@@ -1545,7 +1545,7 @@ export function FolioBook3D() {
               onClick={handleNext}
               disabled={spreadIndex === TOTAL_SPREADS - 1}
               aria-label="Next Page"
-              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DC] hover:text-[#C5A46D] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
+              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#F1F1EF] hover:text-[#B9A078] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
             >
               <span>Next</span>
               <ChevronRight size={15} />

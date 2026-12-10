@@ -28,20 +28,20 @@ export function Footer() {
       >
         <Link
           to="/privacy-policy"
-          className="text-[#A6A197] transition-colors hover:text-[#C5A46D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] rounded"
+          className="text-[#AAB4C2] transition-colors hover:text-[#B9A078] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A078] rounded"
         >
           Privacy Policy
         </Link>
         <Link
           to="/cookie-policy"
-          className="text-[#A6A197] transition-colors hover:text-[#C5A46D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] rounded"
+          className="text-[#AAB4C2] transition-colors hover:text-[#B9A078] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A078] rounded"
         >
           Cookie Policy
         </Link>
         <button
           type="button"
           onClick={openPreferences}
-          className="text-[#A6A197] transition-colors hover:text-[#C5A46D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] rounded cursor-pointer"
+          className="text-[#AAB4C2] transition-colors hover:text-[#B9A078] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A078] rounded cursor-pointer"
         >
           Cookie Preferences
         </button>

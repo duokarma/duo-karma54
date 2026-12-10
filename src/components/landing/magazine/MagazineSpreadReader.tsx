@@ -11,10 +11,10 @@ interface MagazineSpreadReaderProps {
 
 function PageContent({ page }: { page: MagazinePage }) {
   const isDark = page.theme === 'dark';
-  const bgColor = isDark ? '#11110F' : '#F7F4EE';
-  const textColor = isDark ? '#F2EEE6' : '#11110F';
-  const secondaryColor = isDark ? '#A6A197' : '#5A564F';
-  const borderColor = isDark ? '#292720' : '#E2DDD4';
+  const bgColor = isDark ? '#191C22' : '#F5F5F3';
+  const textColor = isDark ? '#F1F1EF' : '#191C22';
+  const secondaryColor = isDark ? '#AAB4C2' : '#4A5568';
+  const borderColor = isDark ? '#292D35' : '#E2E4E9';
 
   return (
     <div
@@ -31,7 +31,7 @@ function PageContent({ page }: { page: MagazinePage }) {
         <div className="flex items-center justify-between pb-4 mb-8 border-b" style={{ borderColor }}>
           <span
             className="text-[11px] font-mono tracking-[0.18em] uppercase"
-            style={{ color: '#C5A46D' }}
+            style={{ color: '#B9A078' }}
           >
             {page.category}
           </span>
@@ -54,7 +54,7 @@ function PageContent({ page }: { page: MagazinePage }) {
         {page.subtitle && (
           <p
             className="text-sm sm:text-base font-normal mb-6 italic"
-            style={{ fontFamily: "'Fraunces', serif", color: '#C5A46D' }}
+            style={{ fontFamily: "'Fraunces', serif", color: '#B9A078' }}
           >
             {page.subtitle}
           </p>
@@ -73,7 +73,7 @@ function PageContent({ page }: { page: MagazinePage }) {
           <div className="space-y-3 pt-4 border-t" style={{ borderColor }}>
             <div
               className="text-[10.5px] font-mono uppercase tracking-[0.16em] mb-3"
-              style={{ color: '#C5A46D' }}
+              style={{ color: '#B9A078' }}
             >
               Key Highlights
             </div>
@@ -86,7 +86,7 @@ function PageContent({ page }: { page: MagazinePage }) {
                 >
                   <span
                     className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
-                    style={{ background: '#C5A46D' }}
+                    style={{ background: '#B9A078' }}
                   />
                   <span>{h}</span>
                 </li>
@@ -104,7 +104,7 @@ function PageContent({ page }: { page: MagazinePage }) {
         >
           {page.metadata.map((m) => (
             <div key={m.label} className="flex flex-col">
-              <span className="text-[9.5px] text-[#C5A46D]">{m.label}</span>
+              <span className="text-[9.5px] text-[#B9A078]">{m.label}</span>
               <span className="font-medium text-[11.5px] mt-0.5" style={{ color: textColor }}>
                 {m.value}
               </span>
@@ -149,12 +149,12 @@ export function MagazineSpreadReader({
   return (
     <div className="relative w-full max-w-[1240px] mx-auto flex flex-col items-center">
       {/* Top Controls Bar */}
-      <div className="w-full flex items-center justify-between pb-4 mb-6 border-b border-[#292720] px-2 sm:px-4">
+      <div className="w-full flex items-center justify-between pb-4 mb-6 border-b border-[#292D35] px-2 sm:px-4">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono tracking-widest uppercase text-[#C5A46D]">
+          <span className="text-xs font-mono tracking-widest uppercase text-[#B9A078]">
             FOLIO SPREAD {String(currentSpread + 1).padStart(2, '0')} / {String(totalSpreads).padStart(2, '0')}
           </span>
-          <span className="hidden sm:inline-block text-xs font-mono text-[#77736B]">
+          <span className="hidden sm:inline-block text-xs font-mono text-[#AAB4C2]">
             • Pages {spread.leftPage.pageNumber} — {spread.rightPage.pageNumber}
           </span>
         </div>
@@ -162,7 +162,7 @@ export function MagazineSpreadReader({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onSpreadChange(0)}
-            className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#A6A197] hover:text-[#F2EEE6] px-3 py-1.5 rounded-full border border-[#292720] bg-[#11110F] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#AAB4C2] hover:text-[#F1F1EF] px-3 py-1.5 rounded-full border border-[#292D35] bg-[#191C22] transition-colors cursor-pointer"
             title="Return to Cover"
           >
             <RotateCcw size={12} />
@@ -171,7 +171,7 @@ export function MagazineSpreadReader({
 
           <button
             onClick={onClose}
-            className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#0A0A09] bg-[#C5A46D] hover:bg-[#D7BC8C] font-semibold px-4 py-1.5 rounded-full transition-colors cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#111318] bg-[#B9A078] hover:bg-[#CBB591] font-semibold px-4 py-1.5 rounded-full transition-colors cursor-pointer shadow-sm"
           >
             <X size={13} />
             <span>Close Folio</span>
@@ -180,7 +180,7 @@ export function MagazineSpreadReader({
       </div>
 
       {/* Open Book Spread Container */}
-      <div className="relative w-full shadow-2xl rounded-xl overflow-hidden bg-[#0A0A09] border border-[#292720]/80">
+      <div className="relative w-full shadow-2xl rounded-xl overflow-hidden bg-[#111318] border border-[#292D35]/80">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentSpread}
@@ -204,7 +204,7 @@ export function MagazineSpreadReader({
             </div>
 
             {/* Right Page */}
-            <div className="flex w-full h-full p-2 sm:p-4 border-t md:border-t-0 md:border-l border-[#292720]">
+            <div className="flex w-full h-full p-2 sm:p-4 border-t md:border-t-0 md:border-l border-[#292D35]">
               <PageContent page={spread.rightPage} />
             </div>
           </motion.div>
@@ -215,7 +215,7 @@ export function MagazineSpreadReader({
           onClick={handlePrev}
           disabled={currentSpread === 0}
           aria-label="Previous Spread"
-          className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#11110F]/90 border border-[#292720] text-[#F2EEE6] flex items-center justify-center hover:border-[#C5A46D] hover:text-[#C5A46D] disabled:opacity-20 disabled:cursor-not-allowed transition-all cursor-pointer shadow-lg backdrop-blur-sm"
+          className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#191C22]/90 border border-[#292D35] text-[#F1F1EF] flex items-center justify-center hover:border-[#B9A078] hover:text-[#B9A078] disabled:opacity-20 disabled:cursor-not-allowed transition-all cursor-pointer shadow-lg backdrop-blur-sm"
         >
           <ChevronLeft size={20} />
         </button>
@@ -224,7 +224,7 @@ export function MagazineSpreadReader({
           onClick={handleNext}
           disabled={currentSpread === totalSpreads - 1}
           aria-label="Next Spread"
-          className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#11110F]/90 border border-[#292720] text-[#F2EEE6] flex items-center justify-center hover:border-[#C5A46D] hover:text-[#C5A46D] disabled:opacity-20 disabled:cursor-not-allowed transition-all cursor-pointer shadow-lg backdrop-blur-sm"
+          className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#191C22]/90 border border-[#292D35] text-[#F1F1EF] flex items-center justify-center hover:border-[#B9A078] hover:text-[#B9A078] disabled:opacity-20 disabled:cursor-not-allowed transition-all cursor-pointer shadow-lg backdrop-blur-sm"
         >
           <ChevronRight size={20} />
         </button>
@@ -242,8 +242,8 @@ export function MagazineSpreadReader({
             <span
               className={`block rounded-full transition-all duration-300 ${
                 currentSpread === i
-                  ? 'w-8 h-2 bg-[#C5A46D]'
-                  : 'w-2 h-2 bg-[#292720] group-hover:bg-[#A6A197]'
+                  ? 'w-8 h-2 bg-[#B9A078]'
+                  : 'w-2 h-2 bg-[#292D35] group-hover:bg-[#AAB4C2]'
               }`}
             />
           </button>

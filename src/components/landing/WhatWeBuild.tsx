@@ -463,13 +463,13 @@ export function WhatWeBuild() {
         <div
           className="absolute left-0 top-0 bottom-0 w-16 md:w-36 z-20 pointer-events-none"
           style={{
-            background: 'linear-gradient(to right, #0A0A09 0%, rgba(10,10,9,0) 100%)',
+            background: 'linear-gradient(to right, #111318 0%, rgba(17,19,24,0) 100%)',
           }}
         />
         <div
           className="absolute right-0 top-0 bottom-0 w-16 md:w-36 z-20 pointer-events-none"
           style={{
-            background: 'linear-gradient(to left, #0A0A09 0%, rgba(10,10,9,0) 100%)',
+            background: 'linear-gradient(to left, #111318 0%, rgba(17,19,24,0) 100%)',
           }}
         />
 
@@ -517,9 +517,9 @@ export function WhatWeBuild() {
                 style={{
                   width: `${cardWidth}px`,
                   height: `${cardHeight}px`,
-                  background: '#11110F',
+                  background: '#191C22',
                   border: `1px solid ${COLORS.line}`,
-                  boxShadow: '0 20px 48px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04)',
+                  boxShadow: '0 16px 36px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.03)',
                   transform: `rotateY(${angle}deg) translateZ(${cylinderRadius}px)`,
                   transformStyle: 'preserve-3d',
                   backfaceVisibility: 'hidden',
@@ -527,7 +527,7 @@ export function WhatWeBuild() {
                 }}
               >
                 {/* Card Top Row: Sequence + Category */}
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#292720]">
+                <div className="flex items-center justify-between pb-2.5 border-b border-[#292D35]">
                   <div className="flex items-center gap-2">
                     <span
                       style={{
@@ -540,7 +540,7 @@ export function WhatWeBuild() {
                     >
                       {m.index}
                     </span>
-                    <span className="text-[#292720]">/</span>
+                    <span className="text-[#292D35]">/</span>
                     <span
                       style={{
                         fontFamily: "'IBM Plex Mono', monospace",
@@ -566,7 +566,7 @@ export function WhatWeBuild() {
                       lineHeight: 1.2,
                       marginBottom: 8,
                     }}
-                    className="group-hover:text-[#D7BC8C] transition-colors"
+                    className="group-hover:text-[#B9A078] transition-colors"
                   >
                     {m.name}
                   </h3>
@@ -594,7 +594,7 @@ export function WhatWeBuild() {
           type="button"
           onClick={handlePrev}
           aria-label="Rotate Previous System"
-          className="w-10 h-10 rounded-full flex items-center justify-center bg-[#151512] border border-[#292720] text-[#F2EEE6] hover:border-[#C5A46D] hover:text-[#C5A46D] transition-colors cursor-pointer"
+          className="w-10 h-10 rounded-full flex items-center justify-center bg-[#191C22] border border-[#292D35] text-[#F1F1EF] hover:border-[#B9A078] hover:text-[#B9A078] transition-colors cursor-pointer"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
             <polyline points="15 18 9 12 15 6" />
@@ -605,7 +605,7 @@ export function WhatWeBuild() {
           type="button"
           onClick={handleNext}
           aria-label="Rotate Next System"
-          className="w-10 h-10 rounded-full flex items-center justify-center bg-[#151512] border border-[#292720] text-[#F2EEE6] hover:border-[#C5A46D] hover:text-[#C5A46D] transition-colors cursor-pointer"
+          className="w-10 h-10 rounded-full flex items-center justify-center bg-[#191C22] border border-[#292D35] text-[#F1F1EF] hover:border-[#B9A078] hover:text-[#B9A078] transition-colors cursor-pointer"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
             <polyline points="9 18 15 12 9 6" />
@@ -634,14 +634,14 @@ export function WhatWeBuild() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96, y: 14 }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full max-w-[580px] rounded-2xl bg-[#11110F] border border-[#292720] p-7 md:p-8 shadow-2xl z-10 max-h-[88vh] overflow-y-auto"
+                  className="relative w-full max-w-[580px] rounded-2xl bg-[#191C22] border border-[#292D35] p-7 md:p-8 shadow-2xl z-10 max-h-[88vh] overflow-y-auto"
                 >
                   {/* Close Button */}
                   <button
                     type="button"
                     onClick={closeModal}
                     aria-label="Close modal"
-                    className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center bg-[#151512] border border-[#292720] text-[#A6A197] hover:text-[#F2EEE6] hover:border-[#C5A46D] transition-colors cursor-pointer"
+                    className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center bg-[#111318] border border-[#292D35] text-[#AAB4C2] hover:text-[#F1F1EF] hover:border-[#B9A078] transition-colors cursor-pointer"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <line x1="18" y1="6" x2="6" y2="18" />
@@ -650,12 +650,12 @@ export function WhatWeBuild() {
                   </button>
 
                   {/* Header Meta */}
-                  <div className="flex items-center gap-2 mb-3 pb-3 border-b border-[#292720]">
-                    <span className="font-mono text-xs uppercase tracking-wider text-[#C5A46D] font-semibold">
+                  <div className="flex items-center gap-2 mb-3 pb-3 border-b border-[#292D35]">
+                    <span className="font-mono text-xs uppercase tracking-wider text-[#B9A078] font-semibold">
                       SYS-{activeModule.index} // {activeModule.category}
                     </span>
                     {activeModule.client && (
-                      <span className="text-[10px] font-mono text-[#A6A197] px-2 py-0.5 rounded bg-[#0A0A09] border border-[#292720]">
+                      <span className="text-[10px] font-mono text-[#AAB4C2] px-2 py-0.5 rounded bg-[#111318] border border-[#292D35]">
                         {activeModule.client.tag}
                       </span>
                     )}
@@ -677,15 +677,15 @@ export function WhatWeBuild() {
 
                   {/* Verified Client Badge */}
                   {activeModule.client?.logo && (
-                    <div className="flex items-center gap-3 p-3 rounded-lg bg-[#0A0A09] border border-[#292720] mb-5">
+                    <div className="flex items-center gap-3 p-3 rounded-lg bg-[#111318] border border-[#292D35] mb-5">
                       <img
                         src={activeModule.client.logo}
                         alt={activeModule.client.name}
-                        className="w-10 h-10 rounded object-cover border border-[#292720]"
+                        className="w-10 h-10 rounded object-cover border border-[#292D35]"
                       />
                       <div>
-                        <div className="text-xs text-[#F2EEE6] font-medium">{activeModule.client.name}</div>
-                        <div className="text-[10.5px] font-mono text-[#A6A197]">
+                        <div className="text-xs text-[#F1F1EF] font-medium">{activeModule.client.name}</div>
+                        <div className="text-[10.5px] font-mono text-[#AAB4C2]">
                           Verified Production Client
                         </div>
                       </div>
@@ -693,19 +693,19 @@ export function WhatWeBuild() {
                   )}
 
                   {/* Outcome narrative */}
-                  <p className="text-sm font-sans text-[#A6A197] leading-relaxed mb-5">
+                  <p className="text-sm font-sans text-[#AAB4C2] leading-relaxed mb-5">
                     {activeModule.outcome}
                   </p>
 
                   {/* Deliverables */}
-                  <div className="pt-4 border-t border-[#292720] mb-5">
-                    <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#C5A46D] mb-3">
+                  <div className="pt-4 border-t border-[#292D35] mb-5">
+                    <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#B9A078] mb-3">
                       Production Architecture
                     </div>
                     <ul className="space-y-2">
                       {activeModule.deliverables.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs text-[#F2EEE6] font-sans">
-                          <span className="text-[#C5A46D] text-[10px] mt-0.5">✦</span>
+                        <li key={item} className="flex items-start gap-2 text-xs text-[#F1F1EF] font-sans">
+                          <span className="text-[#B9A078] text-[10px] mt-0.5">✦</span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -715,17 +715,17 @@ export function WhatWeBuild() {
                   {/* Outcome Result */}
                   <div
                     style={{
-                      background: 'rgba(197, 164, 109, 0.05)',
-                      border: '1px solid rgba(197, 164, 109, 0.25)',
+                      background: 'rgba(185, 160, 120, 0.06)',
+                      border: '1px solid rgba(185, 160, 120, 0.25)',
                       borderRadius: 8,
                       padding: '12px 14px',
                       marginBottom: 22,
                     }}
                   >
-                    <div className="text-[10px] font-mono text-[#C5A46D] uppercase tracking-wider mb-1">
+                    <div className="text-[10px] font-mono text-[#B9A078] uppercase tracking-wider mb-1">
                       Production Result
                     </div>
-                    <div className="text-xs font-mono text-[#F2EEE6] leading-relaxed">
+                    <div className="text-xs font-mono text-[#F1F1EF] leading-relaxed">
                       {activeModule.impact}
                     </div>
                   </div>
@@ -735,7 +735,7 @@ export function WhatWeBuild() {
                     <a
                       href="#contact"
                       onClick={closeModal}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-mono text-xs uppercase tracking-wider text-[#0A0A09] bg-[#C5A46D] hover:bg-[#D7BC8C] font-semibold transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-mono text-xs uppercase tracking-wider text-[#111318] bg-[#B9A078] hover:bg-[#CBB591] font-semibold transition-colors"
                     >
                       <span>Inquire about this architecture</span>
                       <span>→</span>
@@ -743,7 +743,7 @@ export function WhatWeBuild() {
                     <button
                       type="button"
                       onClick={closeModal}
-                      className="text-xs font-mono text-[#77736B] hover:text-[#A6A197] transition-colors cursor-pointer"
+                      className="text-xs font-mono text-[#7A8594] hover:text-[#AAB4C2] transition-colors cursor-pointer"
                     >
                       Close [Esc]
                     </button>

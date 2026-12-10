@@ -121,7 +121,7 @@ export function LandingPage() {
   const smoothY = useSpring(rawY, { stiffness: 60, damping: 20, mass: 0.5 });
 
   // Builds the gradient string reactively from motion values — no setState needed
-  const background = useMotionTemplate`radial-gradient(500px circle at ${smoothX}px ${smoothY}px, rgba(175,221,255,0.055) 0%, transparent 70%)`;
+  const background = useMotionTemplate`radial-gradient(500px circle at ${smoothX}px ${smoothY}px, rgba(170,180,194,0.04) 0%, transparent 70%)`;
 
   useEffect(() => {
     if (isTouchDevice) return; // Skip on mobile — no mouse to track
@@ -196,7 +196,7 @@ export function LandingPage() {
           inset: 0,
           pointerEvents: 'none',
           zIndex: 1,
-          background: 'radial-gradient(ellipse 80% 60% at 50% 0%, transparent 50%, rgba(0,0,0,0.35) 100%)',
+          background: 'radial-gradient(ellipse 80% 60% at 50% 0%, transparent 55%, rgba(17,19,24,0.28) 100%)',
         }}
       />
 
@@ -232,7 +232,7 @@ export function LandingPage() {
                 className="fixed inset-0 z-[9999]"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 42%, #0F2037 0%, #091322 48%, #04070D 100%)',
+                    'radial-gradient(circle at 50% 42%, #191C22 0%, #14171D 52%, #111318 100%)',
                 }}
                 aria-hidden="true"
               />

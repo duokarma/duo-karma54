@@ -20,7 +20,7 @@ export function CookiePolicyPage() {
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#C5A46D] transition-colors hover:text-[#D7BC8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] rounded"
+            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#B9A078] transition-colors hover:text-[#CBB591] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A078] rounded"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             <ArrowLeft size={14} />
@@ -30,7 +30,7 @@ export function CookiePolicyPage() {
           <button
             type="button"
             onClick={openPreferences}
-            className="inline-flex items-center gap-2 rounded-full bg-[#C5A46D] px-4 py-2 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#070B13] transition-colors hover:bg-[#D7BC8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#B9A078] px-4 py-2 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#111318] transition-colors hover:bg-[#CBB591] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A078] cursor-pointer"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             <SlidersHorizontal size={12} />
@@ -39,33 +39,33 @@ export function CookiePolicyPage() {
         </div>
 
         <div
-          className="text-[11px] uppercase tracking-[0.18em] text-[#C5A46D]"
+          className="text-[11px] uppercase tracking-[0.18em] text-[#B9A078]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           Transparency &amp; Storage
         </div>
         <h1
-          className="mt-3 text-4xl sm:text-5xl font-normal tracking-tight text-[#F2EEE6]"
+          className="mt-3 text-4xl sm:text-5xl font-normal tracking-tight text-[#F1F1EF]"
           style={{ fontFamily: "'Fraunces', serif" }}
         >
           Cookie Policy
         </h1>
         <p
-          className="mt-4 text-sm text-[#A6A197]"
+          className="mt-4 text-sm text-[#AAB4C2]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           Current preference status:{' '}
-          <span className="text-[#D7BC8C]">
+          <span className="text-[#CBB591]">
             {consent
               ? `Saved (Necessary: Active, Analytics: ${consent.analytics ? 'On' : 'Off'}, Marketing: ${consent.marketing ? 'On' : 'Off'})`
               : 'No preference saved yet (Optional categories disabled)'}
           </span>
         </p>
 
-        <div className="mt-10 space-y-8 border-t border-[#292720] pt-8 text-[15px] leading-[1.75] text-[#C9C3B8]">
+        <div className="mt-10 space-y-8 border-t border-[#292D35] pt-8 text-[15px] leading-[1.75] text-[#AAB4C2]">
           <section className="space-y-3">
             <h2
-              className="text-xl font-normal text-[#F2EEE6]"
+              className="text-xl font-normal text-[#F1F1EF]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               1. Strictly Necessary Storage (Always Enabled)
@@ -74,33 +74,33 @@ export function CookiePolicyPage() {
               These items are required for core site behaviour, saving your consent decisions, and
               supporting authenticated internal routes. They cannot be turned off.
             </p>
-            <div className="overflow-hidden rounded-xl border border-[#292720] bg-[#11110F]">
+            <div className="overflow-hidden rounded-xl border border-[#292D35] bg-[#191C22]">
               <table className="w-full text-left text-[13px]">
-                <thead className="border-b border-[#292720] bg-[#151512] text-[11px] uppercase tracking-[0.12em] text-[#C5A46D]">
+                <thead className="border-b border-[#292D35] bg-[#1E222A] text-[11px] uppercase tracking-[0.12em] text-[#B9A078]">
                   <tr>
                     <th className="px-4 py-3 font-medium">Name</th>
                     <th className="px-4 py-3 font-medium">Mechanism</th>
                     <th className="px-4 py-3 font-medium">Purpose</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#292720] text-[#A6A197]">
+                <tbody className="divide-y divide-[#292D35] text-[#AAB4C2]">
                   <tr>
-                    <td className="px-4 py-3 font-mono text-[#F2EEE6]">dk_consent</td>
+                    <td className="px-4 py-3 font-mono text-[#F1F1EF]">dk_consent</td>
                     <td className="px-4 py-3">First-party cookie (180 days)</td>
                     <td className="px-4 py-3">Records your saved consent categories.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-mono text-[#F2EEE6]">duokarma_cookie_consent_v1</td>
+                    <td className="px-4 py-3 font-mono text-[#F1F1EF]">duokarma_cookie_consent_v1</td>
                     <td className="px-4 py-3">localStorage</td>
                     <td className="px-4 py-3">Persists versioned consent preferences locally.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-mono text-[#F2EEE6]">duokarrma-theme</td>
+                    <td className="px-4 py-3 font-mono text-[#F1F1EF]">duokarrma-theme</td>
                     <td className="px-4 py-3">localStorage</td>
                     <td className="px-4 py-3">Preserves visual theme state across sessions.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-mono text-[#F2EEE6]">dk_partner_session</td>
+                    <td className="px-4 py-3 font-mono text-[#F1F1EF]">dk_partner_session</td>
                     <td className="px-4 py-3">localStorage (auth routes only)</td>
                     <td className="px-4 py-3">Maintains signed-in studio workspace sessions.</td>
                   </tr>
@@ -111,7 +111,7 @@ export function CookiePolicyPage() {
 
           <section className="space-y-3">
             <h2
-              className="text-xl font-normal text-[#F2EEE6]"
+              className="text-xl font-normal text-[#F1F1EF]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               2. Analytics (Optional)
@@ -124,7 +124,7 @@ export function CookiePolicyPage() {
 
           <section className="space-y-3">
             <h2
-              className="text-xl font-normal text-[#F2EEE6]"
+              className="text-xl font-normal text-[#F1F1EF]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               3. Marketing (Optional)
@@ -137,7 +137,7 @@ export function CookiePolicyPage() {
 
           <section className="space-y-3">
             <h2
-              className="text-xl font-normal text-[#F2EEE6]"
+              className="text-xl font-normal text-[#F1F1EF]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               4. Updating or Withdrawing Consent
@@ -147,14 +147,14 @@ export function CookiePolicyPage() {
               <button
                 type="button"
                 onClick={openPreferences}
-                className="text-[#C5A46D] underline underline-offset-4 hover:text-[#D7BC8C] cursor-pointer"
+                className="text-[#B9A078] underline underline-offset-4 hover:text-[#CBB591] cursor-pointer"
               >
                 Manage Cookie Preferences
               </button>{' '}
               or read our{' '}
               <Link
                 to="/privacy-policy"
-                className="text-[#C5A46D] underline underline-offset-4 hover:text-[#D7BC8C]"
+                className="text-[#B9A078] underline underline-offset-4 hover:text-[#CBB591]"
               >
                 Privacy Policy
               </Link>

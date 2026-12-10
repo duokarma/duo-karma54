@@ -20,7 +20,7 @@ export function PrivacyPolicyPage() {
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#C5A46D] transition-colors hover:text-[#D7BC8C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] rounded"
+            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#B9A078] transition-colors hover:text-[#CBB591] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A078] rounded"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             <ArrowLeft size={14} />
@@ -30,7 +30,7 @@ export function PrivacyPolicyPage() {
           <button
             type="button"
             onClick={openPreferences}
-            className="inline-flex items-center gap-2 rounded-full border border-[#292720] bg-[#11110F] px-4 py-2 text-[11.5px] uppercase tracking-[0.12em] text-[#F2EEE6] transition-colors hover:border-[#C5A46D]/45 hover:text-[#C5A46D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A46D] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#292D35] bg-[#191C22] px-4 py-2 text-[11.5px] uppercase tracking-[0.12em] text-[#F1F1EF] transition-colors hover:border-[#B9A078]/45 hover:text-[#B9A078] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9A078] cursor-pointer"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             <SlidersHorizontal size={12} />
@@ -39,28 +39,28 @@ export function PrivacyPolicyPage() {
         </div>
 
         <div
-          className="text-[11px] uppercase tracking-[0.18em] text-[#C5A46D]"
+          className="text-[11px] uppercase tracking-[0.18em] text-[#B9A078]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           Legal &amp; Privacy
         </div>
         <h1
-          className="mt-3 text-4xl sm:text-5xl font-normal tracking-tight text-[#F2EEE6]"
+          className="mt-3 text-4xl sm:text-5xl font-normal tracking-tight text-[#F1F1EF]"
           style={{ fontFamily: "'Fraunces', serif" }}
         >
           Privacy Policy
         </h1>
         <p
-          className="mt-4 text-sm text-[#A6A197]"
+          className="mt-4 text-sm text-[#AAB4C2]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           DuoKarma Software Engineering Studio · Updated 2026
         </p>
 
-        <div className="mt-10 space-y-8 border-t border-[#292720] pt-8 text-[15px] leading-[1.75] text-[#C9C3B8]">
+        <div className="mt-10 space-y-8 border-t border-[#292D35] pt-8 text-[15px] leading-[1.75] text-[#AAB4C2]">
           <section className="space-y-3">
             <h2
-              className="text-xl font-normal text-[#F2EEE6]"
+              className="text-xl font-normal text-[#F1F1EF]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               1. Scope &amp; Approach
@@ -74,7 +74,7 @@ export function PrivacyPolicyPage() {
 
           <section className="space-y-3">
             <h2
-              className="text-xl font-normal text-[#F2EEE6]"
+              className="text-xl font-normal text-[#F1F1EF]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               2. Information You Voluntarily Provide
@@ -89,20 +89,20 @@ export function PrivacyPolicyPage() {
 
           <section className="space-y-3">
             <h2
-              className="text-xl font-normal text-[#F2EEE6]"
+              className="text-xl font-normal text-[#F1F1EF]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               3. Browser Storage &amp; Cookies
             </h2>
             <p>
               By default, this website uses strictly necessary first-party browser storage and a
-              preference cookie (<code className="text-[#D7BC8C]">dk_consent</code>) solely to
+              preference cookie (<code className="text-[#CBB591]">dk_consent</code>) solely to
               remember your privacy choices and core interface state. Optional analytics and
               marketing categories remain disabled until you explicitly opt in. Full technical
               details are listed in our{' '}
               <Link
                 to="/cookie-policy"
-                className="text-[#C5A46D] underline underline-offset-4 hover:text-[#D7BC8C]"
+                className="text-[#B9A078] underline underline-offset-4 hover:text-[#CBB591]"
               >
                 Cookie Policy
               </Link>
@@ -112,7 +112,7 @@ export function PrivacyPolicyPage() {
 
           <section className="space-y-3">
             <h2
-              className="text-xl font-normal text-[#F2EEE6]"
+              className="text-xl font-normal text-[#F1F1EF]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               4. Managing Your Choices
@@ -122,7 +122,7 @@ export function PrivacyPolicyPage() {
               <button
                 type="button"
                 onClick={openPreferences}
-                className="text-[#C5A46D] underline underline-offset-4 hover:text-[#D7BC8C] cursor-pointer"
+                className="text-[#B9A078] underline underline-offset-4 hover:text-[#CBB591] cursor-pointer"
               >
                 Cookie Preferences
               </button>{' '}

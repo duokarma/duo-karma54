@@ -223,7 +223,7 @@ export function Services() {
                     tabIndex={0}
                     onClick={() => setSelectedServiceId(service.id)}
                     onKeyDown={(e) => handleKeyDown(e, index)}
-                    className="group w-full flex items-center justify-between text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C5A46D] rounded-sm"
+                    className="group w-full flex items-center justify-between text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm"
                     style={{
                       padding: '26px 8px',
                       background: 'transparent',
@@ -240,7 +240,7 @@ export function Services() {
                         color: isActive ? COLORS.accent : COLORS.text,
                         transition: 'color 0.2s ease',
                       }}
-                      className="group-hover:text-[#D7BC8C]"
+                      className="group-hover:text-[#CBB591]"
                     >
                       {service.name}
                     </span>
@@ -253,7 +253,7 @@ export function Services() {
                         color: isActive ? COLORS.accent : COLORS.secondary,
                         transition: 'color 0.2s ease',
                       }}
-                      className="group-hover:text-[#D7BC8C]"
+                      className="group-hover:text-[#CBB591]"
                     >
                       {formattedNumber}
                     </span>
@@ -376,7 +376,7 @@ export function Services() {
                   border: `1px solid ${COLORS.line}`,
                   borderRadius: 18,
                   padding: '36px 32px',
-                  boxShadow: '0 20px 48px rgba(0,0,0,0.5)',
+                  boxShadow: '0 16px 36px rgba(0,0,0,0.35)',
                 }}
               >
               {/* Header label */}
@@ -510,7 +510,7 @@ export function Services() {
                     gap: 8,
                     transition: 'color 0.2s ease',
                   }}
-                  className="hover:text-[#D7BC8C]"
+                  className="hover:text-[#CBB591]"
                 >
                   <span>Inquire about {selectedService.name}</span>
                   <span>→</span>
