@@ -4,6 +4,9 @@ import {
   m as motion,
   AnimatePresence,
   useMotionValue,
+  useScroll,
+  useTransform,
+  useSpring,
   animate,
 } from 'framer-motion';
 import { COLORS } from './ui/theme';
@@ -28,204 +31,198 @@ interface SystemModule {
 
 const MODULES: SystemModule[] = [
   {
-    id: 'salon',
+    id: 'erp',
     index: '01',
-    name: 'Salon Management',
-    category: 'Admin Platform',
+    name: 'ERP & Business Management',
+    category: 'Operations & ERP',
     client: {
-      name: 'WOW Salons',
-      logo: '/apps/wow-salon-logo.webp',
-      tag: 'Multi-Branch Deployment',
+      name: 'Unified Business Suite',
+      tag: 'Internal Operations System',
     },
-    summary: 'Appointments, staff schedules, and billing synchronized across branches.',
+    summary: 'Business operations, inventory, finance, employees, sales and reporting.',
     outcome:
-      'Replaced three separate paper registers and WhatsApp booking threads with a single live management console across all branch locations.',
+      'A complete internal business management platform unifying daily operations, inventory control, financial records, employee workflows, sales tracking, and executive reporting in one secure dashboard.',
     deliverables: [
-      'Live multi-stylist appointment calendar',
-      'Automated commission calculation & GST invoicing',
-      'Client digital formula ledger & visit history',
-      'Instant WhatsApp confirmation & reminder triggers',
+      'Secure role-based admin dashboard for owners and authorized staff',
+      'Inventory, supplier, and stock movement management modules',
+      'Finance, invoicing, expense tracking, and sales reporting',
+      'Employee management with custom operational workflows and automation',
     ],
-    impact: 'Paperless daily scheduling across 3 branches with zero booking overlaps.',
-  },
-  {
-    id: 'farmhouse',
-    index: '02',
-    name: 'Farmhouse Booking',
-    category: 'Booking Engine',
-    client: {
-      name: 'Ten11 Farmhouse Retreat',
-      logo: '/apps/ten11-logo.jpg',
-      tag: 'Direct Guest Booking',
-    },
-    summary: 'Direct availability calendars, dynamic pricing, and automated passes.',
-    outcome:
-      'Direct guest reservation pipeline eliminating third-party commission fees, double-booking risks, and manual coordination phone-tag.',
-    deliverables: [
-      'Real-time date availability matrix & blackout locks',
-      'Dynamic seasonal & weekend pricing calculation',
-      'Integrated payment gateway with automated digital receipts',
-      'Automated gate pass & arrival details dispatch',
-    ],
-    impact: 'Automated direct booking pipeline with zero calendar conflicts.',
-  },
-  {
-    id: 'dashboards',
-    index: '03',
-    name: 'Business Dashboards',
-    category: 'Executive Analytics',
-    client: {
-      name: 'Executive Operations',
-      tag: 'Real-Time Visibility',
-    },
-    summary: 'Consolidated revenue, bookings, and cash flow built for company leadership.',
-    outcome:
-      'Consolidated daily revenue, customer bookings, and branch performance into one clear screen, built around how owners actually check numbers.',
-    deliverables: [
-      'Gross bookings & net revenue reconciliation',
-      'Direct banking transaction & accounting feed sync',
-      'Cross-branch comparative performance matrices',
-      'Automated morning operational brief via messaging',
-    ],
-    impact: 'Instant operational clarity every morning without manual spreadsheet assembly.',
+    impact: 'Centralized operations and real-time business reporting across every department.',
   },
   {
     id: 'crm',
-    index: '04',
-    name: 'CRM Systems',
-    category: 'Client Pipelines',
+    index: '02',
+    name: 'CRM & Customer Management',
+    category: 'Sales & Pipelines',
     client: {
-      name: 'Sales Operations',
-      tag: 'Pipeline Velocity',
+      name: 'Client Relationship Suite',
+      tag: 'Pipeline & Follow-Ups',
     },
-    summary: 'Visual sales pipelines, follow-ups, and direct 1-click WhatsApp customer chats.',
+    summary: 'Leads, customers, sales pipelines, follow-ups and customer relationships.',
     outcome:
-      'Tracks inquiries, client conversations, and pipeline stages with 1-click WhatsApp messaging instead of disconnected spreadsheets.',
+      'Connects your public inquiry touchpoints to an internal CRM dashboard where teams track leads, manage customer profiles, run structured sales pipelines, and stay on top of every follow-up.',
     deliverables: [
-      'Visual deal stage pipeline customized to business sales flows',
-      'Direct 1-click WhatsApp customer messaging templates',
-      'Stale-deal escalation alerts & automatic follow-up reminders',
-      'Centralized client communication history & proposal ledger',
+      'Public-facing website lead capture synced directly to your CRM',
+      'Visual sales pipelines customized to your business stages',
+      'Customer profiles, interaction logs, and enquiry history',
+      'Automated follow-up reminders and team assignment workflows',
     ],
-    impact: 'Accelerated conversion cycles and zero qualified inquiries lost.',
+    impact: 'Organized lead pipelines and consistent customer follow-ups from one system.',
   },
   {
-    id: 'inventory',
-    index: '05',
-    name: 'Inventory & Billing',
-    category: 'Commerce & POS',
+    id: 'farmhouse',
+    index: '03',
+    name: 'Farmhouse & Property Booking',
+    category: 'Website & Reservations',
     client: {
-      name: 'Retail & Warehouse',
-      tag: 'Stock Reconciliation',
+      name: 'Direct Booking Platform',
+      tag: 'Website + Admin System',
     },
-    summary: 'Point-of-sale checkout, GST invoices, and live warehouse inventory counts.',
+    summary: 'Property websites, availability calendars, reservations and payment management.',
     outcome:
-      'Real-time stock tracking, point-of-sale checkout, and GST billing that stays perfectly synchronized with actual shelf count.',
+      'Combines a high-converting property showcase website with a secure admin dashboard for managing live availability calendars, guest reservations, seasonal pricing, and payments.',
     deliverables: [
-      'Instant inventory depletion upon point-of-sale settlement',
-      'GST-compliant electronic tax invoice generation',
-      'Automated low-inventory alerts and reorder buffers',
-      'Multi-location stock transfers and supplier purchase ledgers',
+      'Public-facing property website with photo galleries and instant enquiry',
+      'Live availability calendar with date-blocking and reservation rules',
+      'Internal admin dashboard for bookings, guest records, and check-ins',
+      'Payment management, booking confirmations, and automated notifications',
     ],
-    impact: 'Eliminated discrepancies between counter checkout and warehouse count.',
-  },
-  {
-    id: 'automation',
-    index: '06',
-    name: 'Business Automation',
-    category: 'Workflow Daemons',
-    client: {
-      name: 'Process Engineering',
-      tag: 'Zero Middle Steps',
-    },
-    summary: 'Background daemons, webhook queues, and alerts that eliminate manual data copy-pasting.',
-    outcome:
-      'Background daemons, webhook queues, and automated alerts that remove repetitive manual copy-pasting across your tech stack.',
-    deliverables: [
-      'Background cron workers and fault-tolerant job queues',
-      'Bi-directional webhook sync between payment gateways and CRM',
-      'Automated customer transaction receipts & delivery updates',
-      'Self-healing error retry pipelines with admin notifications',
-    ],
-    impact: 'Eliminates repetitive manual copy-paste workflows across operations.',
+    impact: 'Direct guest reservations and streamlined property management without calendar overlaps.',
   },
   {
     id: 'gym',
-    index: '07',
-    name: 'Gym Management',
-    category: 'Fitness Operations',
+    index: '04',
+    name: 'Gym & Fitness Management',
+    category: 'Website & Operations',
     client: {
-      name: 'Fitness Clubs',
-      tag: 'Access & Memberships',
+      name: 'Fitness Operations Suite',
+      tag: 'Website + Admin System',
     },
-    summary: 'Member subscriptions, class reservation limits, and turnstile hardware integration.',
+    summary: 'Gym websites, memberships, subscriptions, attendance, trainers and payments.',
     outcome:
-      'Member subscriptions, class scheduling, turnstile hardware access, and automated recurring billing for high-volume fitness clubs.',
+      'Pairs a public gym website for plan discovery and enquiries with an internal operations dashboard built to manage memberships, recurring subscriptions, attendance, trainers, and payments.',
     deliverables: [
-      'RFID & biometric turnstile entry integration',
-      'Trainer schedule & personal training commission tracking',
-      'Recurring automated subscription debit & renewal reminders',
-      'Real-time class capacity limits & waiting list engine',
+      'Public-facing gym website showcasing plans, programs, and enquiries',
+      'Membership and subscription lifecycle management in the admin dashboard',
+      'Daily member attendance tracking and renewal alerts',
+      'Trainer management, payment tracking, and revenue reporting',
     ],
-    impact: 'Friction-free turnstile check-ins and automated subscription renewals.',
+    impact: 'Connected member acquisition and full internal gym operations under one roof.',
   },
   {
-    id: 'clinic',
-    index: '08',
-    name: 'Clinic Management',
-    category: 'Healthcare Suite',
+    id: 'salon',
+    index: '05',
+    name: 'Salon & Beauty Management',
+    category: 'Website & Booking',
     client: {
-      name: 'Medical Practice',
-      tag: 'Confidential Records',
+      name: 'WOW Salons',
+      logo: '/apps/wow-salon-logo.webp',
+      tag: 'Web & Branch Portal',
     },
-    summary: 'Encrypted patient records, digital prescriptions, and live consultation waiting queues.',
+    summary: 'Salon websites, service listings, appointments, staff, customers and billing.',
     outcome:
-      'Patient records, appointment scheduling, digital prescriptions, and queue management engineered with strict data confidentiality.',
+      'A complete salon solution combining a customer-facing website and service catalog with an internal management dashboard for appointments, staff coordination, client history, and billing.',
     deliverables: [
-      'Encrypted patient records vault with strict role access',
-      'Live consultation queue and token display system',
-      'Digital prescription generator with instant print & PDF export',
-      'Diagnostic lab result webhook and billing integration',
+      'Public salon website with curated service listings and appointment requests',
+      'Internal admin dashboard for scheduling and multi-staff coordination',
+      'Customer profiles, visit records, and automated appointment reminders',
+      'Integrated billing, invoicing, and daily sales reporting',
     ],
-    impact: 'Shortened waiting room times and secure digital consultation records.',
+    impact: 'Seamless client booking experience backed by structured salon administration.',
+  },
+  {
+    id: 'industrial',
+    index: '06',
+    name: 'Industrial & Manufacturing Systems',
+    category: 'Production & Tracking',
+    client: {
+      name: 'Industrial Operations',
+      tag: 'Website + Admin System',
+    },
+    summary: 'Industrial websites, production management, inventory, orders, workforce and operational tracking.',
+    outcome:
+      'Pairs a credible industrial company website with an internal operational dashboard engineered to coordinate production runs, raw material inventory, orders, workforce schedules, and reporting.',
+    deliverables: [
+      'Public-facing industrial website for capabilities and buyer enquiries',
+      'Production workflow and batch/order status management dashboard',
+      'Raw material and finished goods inventory tracking modules',
+      'Workforce coordination, operational logs, and management reporting',
+    ],
+    impact: 'End-to-end operational visibility from factory floor tracking to order delivery.',
+  },
+  {
+    id: 'education',
+    index: '07',
+    name: 'Education Consultancy Systems',
+    category: 'Admissions & CRM',
+    client: {
+      name: 'Pathway Consultancy',
+      logo: '/apps/pathway-logo.png',
+      tag: 'Web & Admin Portal',
+    },
+    summary: 'Consultancy websites, student enquiries, applications, admissions, documentation and follow-ups.',
+    outcome:
+      'Combines a public consultancy website for student discovery with a dedicated internal portal to manage student enquiries, university applications, admissions stages, documentation, and counsellor follow-ups.',
+    deliverables: [
+      'Public consultancy website for programs, guidance, and student enquiries',
+      'Internal admin dashboard for tracking applications and admissions pipelines',
+      'Structured student documentation checklists and status tracking',
+      'Automated follow-up workflows and counsellor task management',
+    ],
+    impact: 'Structured student journey management from initial enquiry through admission.',
+  },
+  {
+    id: 'retail',
+    index: '08',
+    name: 'Retail & Local Shop Systems',
+    category: 'Storefront & Inventory',
+    client: {
+      name: 'Commerce Operations',
+      tag: 'Storefront + Admin System',
+    },
+    summary: 'Local business websites, online storefronts, products, orders, inventory and sales dashboards.',
+    outcome:
+      'Gives retail and local businesses a fast online storefront paired with a secure internal admin dashboard for managing products, customer orders, live inventory, and daily sales analytics.',
+    deliverables: [
+      'Public local business website and responsive online storefront',
+      'Product catalog, pricing, and category management console',
+      'Order fulfillment workflows synchronized with inventory counts',
+      'Sales dashboard with customer records, payments, and reporting',
+    ],
+    impact: 'Unified online storefront and back-office inventory and sales control.',
   },
   {
     id: 'restaurant',
     index: '09',
-    name: 'Restaurant Systems',
-    category: 'Hospitality POS',
+    name: 'Restaurant & Hospitality Systems',
+    category: 'Website & POS',
     client: {
-      name: 'Dining & Kitchen',
-      tag: 'Peak Rush Reliability',
+      name: 'Hospitality Suite',
+      tag: 'Website + POS Console',
     },
-    summary: 'Interactive floor maps, kitchen display order routing, and split-payment checkout.',
+    summary: 'Restaurant websites, POS, orders, tables, menus and business reporting.',
     outcome:
-      'Floor map table management, kitchen order ticketing (KOT) routing, and split-payment checkout built to withstand dinner rushes.',
+      'Unites a public restaurant website and digital menu with an internal hospitality console covering POS billing, order workflows, table management, menu control, and daily business reporting.',
     deliverables: [
-      'Interactive visual table floor map with occupancy status',
-      'Direct kitchen order ticketing (KOT) routing to prep stations',
-      'Split-bill, card, and UPI payment checkout engine',
-      'Real-time ingredient recipe inventory deduction',
+      'Public restaurant website with digital menus and table reservation enquiries',
+      'Internal POS and order management dashboard for floor and counter staff',
+      'Table status tracking and centralized menu/pricing management',
+      'Daily sales, payment summaries, and operational business reporting',
     ],
-    impact: 'Faster table turnover and synchronized floor-to-kitchen communications.',
+    impact: 'Connected guest-facing presence and streamlined restaurant floor operations.',
   },
 ];
 
 export function WhatWeBuild() {
   const [activeModule, setActiveModule] = useState<SystemModule | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
   const [screenWidth, setScreenWidth] = useState(1200);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  const rotation = useMotionValue(0);
-  const isAnimatingRef = useRef(false);
+  const manualRotation = useMotionValue(0);
   const activeAnimationRef = useRef<{ stop: () => void } | null>(null);
-
   const sectionRef = useRef<HTMLElement>(null);
-  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const wheelTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const lastScrollYRef = useRef<number>(typeof window !== 'undefined' ? window.scrollY : 0);
 
   // Responsive breakpoint and reduced-motion detection
   useEffect(() => {
@@ -246,9 +243,11 @@ export function WhatWeBuild() {
 
   const isMobile = screenWidth < 768;
   const isTablet = screenWidth >= 768 && screenWidth < 1024;
+  const usePinnedScroll = !isMobile && !prefersReducedMotion;
 
   const faceCount = MODULES.length; // 9 cards
   const stepAngle = 360 / faceCount; // 40 degrees
+  const totalRotationAngle = -(faceCount - 1) * stepAngle; // 0deg (card 1) -> -320deg (card 9)
   const cardWidth = isMobile ? 260 : isTablet ? 320 : 360;
   const cardHeight = isMobile ? 185 : isTablet ? 215 : 230;
 
@@ -260,114 +259,71 @@ export function WhatWeBuild() {
     return Math.round(baseRadius + clearance);
   }, [cardWidth, faceCount, isMobile, isTablet]);
 
-  const rotateTo = useCallback((targetAngle: number) => {
-    if (activeAnimationRef.current) {
-      activeAnimationRef.current.stop();
-    }
-    isAnimatingRef.current = true;
-    activeAnimationRef.current = animate(rotation, targetAngle, {
-      type: 'spring',
-      stiffness: 100,
-      damping: 22,
-      mass: 0.5,
-      onComplete: () => {
-        isAnimatingRef.current = false;
-      },
-    });
-  }, [rotation]);
+  // Desktop sticky scroll-driven rotation: maps vertical page scroll through [0..1] to cards 1..9
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end'],
+  });
+  const mappedScrollAngle = useTransform(scrollYProgress, [0, 1], [0, totalRotationAngle]);
+  const smoothScrollAngle = useSpring(mappedScrollAngle, {
+    stiffness: 220,
+    damping: 32,
+    mass: 0.45,
+  });
+
+  const rotateManualTo = useCallback(
+    (targetAngle: number) => {
+      if (activeAnimationRef.current) {
+        activeAnimationRef.current.stop();
+      }
+      if (prefersReducedMotion) {
+        manualRotation.set(targetAngle);
+        return;
+      }
+      activeAnimationRef.current = animate(manualRotation, targetAngle, {
+        type: 'spring',
+        stiffness: 140,
+        damping: 24,
+        mass: 0.5,
+      });
+    },
+    [manualRotation, prefersReducedMotion]
+  );
+
+  const scrollToCardIndex = useCallback(
+    (targetIndex: number) => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const clamped = Math.max(0, Math.min(faceCount - 1, targetIndex));
+      const sectionTop = el.getBoundingClientRect().top + window.scrollY;
+      const scrollableDistance = Math.max(1, el.offsetHeight - window.innerHeight);
+      const targetY = sectionTop + (clamped / (faceCount - 1)) * scrollableDistance;
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    },
+    [faceCount]
+  );
 
   const handleNext = useCallback(() => {
-    const current = rotation.get();
+    if (usePinnedScroll) {
+      const currentIndex = Math.round(scrollYProgress.get() * (faceCount - 1));
+      scrollToCardIndex(currentIndex + 1);
+      return;
+    }
+    const current = manualRotation.get();
     const currentSnapped = Math.round(current / stepAngle) * stepAngle;
-    rotateTo(currentSnapped - stepAngle);
-  }, [rotation, stepAngle, rotateTo]);
+    rotateManualTo(currentSnapped - stepAngle);
+  }, [usePinnedScroll, scrollYProgress, faceCount, scrollToCardIndex, manualRotation, stepAngle, rotateManualTo]);
 
   const handlePrev = useCallback(() => {
-    const current = rotation.get();
+    if (usePinnedScroll) {
+      const currentIndex = Math.round(scrollYProgress.get() * (faceCount - 1));
+      scrollToCardIndex(currentIndex - 1);
+      return;
+    }
+    const current = manualRotation.get();
     const currentSnapped = Math.round(current / stepAngle) * stepAngle;
-    rotateTo(currentSnapped + stepAngle);
-  }, [rotation, stepAngle, rotateTo]);
-
-  // Direct mouse wheel / trackpad scroll over the 3D cylinder
-  const handleWheel = useCallback((e: React.WheelEvent) => {
-    if (activeModule || isDragging) return;
-
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(delta) < 1) return;
-
-    setIsHovered(true);
-    if (activeAnimationRef.current) activeAnimationRef.current.stop();
-
-    const wheelSensitivity = isMobile ? 0.32 : 0.22;
-    rotation.set(rotation.get() - delta * wheelSensitivity);
-
-    if (wheelTimeoutRef.current) clearTimeout(wheelTimeoutRef.current);
-    wheelTimeoutRef.current = setTimeout(() => {
-      if (!isDragging && !activeModule) {
-        const current = rotation.get();
-        const target = Math.round(current / stepAngle) * stepAngle;
-        rotateTo(target);
-      }
-    }, 180);
-  }, [activeModule, isDragging, isMobile, rotation, stepAngle, rotateTo]);
-
-  // Window scroll-driven rotation: as user scrolls down/up the page, the cylinder rotates
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-
-    let ticking = false;
-
-    const handleWindowScroll = () => {
-      const currentScrollY = window.scrollY;
-      const delta = currentScrollY - lastScrollYRef.current;
-      lastScrollYRef.current = currentScrollY;
-
-      if (!sectionRef.current) return;
-      const rect = sectionRef.current.getBoundingClientRect();
-      const inView = rect.top < window.innerHeight && rect.bottom > 0;
-
-      if (inView && !isDragging && !activeModule) {
-        if (!ticking) {
-          requestAnimationFrame(() => {
-            if (activeAnimationRef.current) activeAnimationRef.current.stop();
-            const scrollFactor = isMobile ? 0.18 : 0.12;
-            rotation.set(rotation.get() - delta * scrollFactor);
-            ticking = false;
-          });
-          ticking = true;
-        }
-
-        if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
-        scrollTimeoutRef.current = setTimeout(() => {
-          if (!isDragging && !activeModule) {
-            const current = rotation.get();
-            const target = Math.round(current / stepAngle) * stepAngle;
-            rotateTo(target);
-          }
-        }, 220);
-      }
-    };
-
-    window.addEventListener('scroll', handleWindowScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleWindowScroll);
-      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
-      if (wheelTimeoutRef.current) clearTimeout(wheelTimeoutRef.current);
-    };
-  }, [prefersReducedMotion, isDragging, activeModule, isMobile, rotation, stepAngle, rotateTo]);
-
-  // Automatic idle rotation: advances to next card every 4.2s, pausing on hover, drag, modal, or reduced motion
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-
-    const timer = setInterval(() => {
-      if (!isDragging && !isHovered && !activeModule && !isAnimatingRef.current) {
-        handleNext();
-      }
-    }, 4200);
-
-    return () => clearInterval(timer);
-  }, [isDragging, isHovered, activeModule, prefersReducedMotion, handleNext]);
+    rotateManualTo(currentSnapped + stepAngle);
+  }, [usePinnedScroll, scrollYProgress, faceCount, scrollToCardIndex, manualRotation, stepAngle, rotateManualTo]);
 
   const handleCardClick = (m: SystemModule) => {
     if (!isDragging) {
@@ -405,13 +361,21 @@ export function WhatWeBuild() {
       id="work"
       style={{
         background: COLORS.bg,
-        padding: isMobile ? '90px 0 70px' : '130px 0 100px',
+        padding: usePinnedScroll ? 0 : isMobile ? '90px 0 70px' : '130px 0 100px',
+        height: usePinnedScroll ? 'calc(100vh + 2200px)' : undefined,
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'clip',
         userSelect: 'none',
       }}
     >
-      <div className="max-w-[1240px] mx-auto px-6 mb-8 text-center">
+      <div
+        className={
+          usePinnedScroll
+            ? 'sticky top-0 h-screen w-full flex flex-col justify-center overflow-hidden pt-20 pb-6'
+            : 'w-full'
+        }
+      >
+      <div className={`max-w-[1240px] mx-auto px-6 text-center ${usePinnedScroll ? 'mb-4' : 'mb-8'}`}>
         <Reveal>
           <div className="flex flex-col items-center">
             <Eyebrow>What we build</Eyebrow>
@@ -448,16 +412,10 @@ export function WhatWeBuild() {
       <div
         className="relative w-full overflow-hidden flex items-center justify-center"
         style={{
-          height: isMobile ? 360 : isTablet ? 420 : 470,
+          height: isMobile ? 350 : isTablet ? 380 : 'clamp(330px, 46vh, 440px)',
           perspective: isMobile ? '1000px' : '1300px',
+          touchAction: isMobile ? 'pan-y' : 'auto',
         }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onTouchStart={() => setIsHovered(true)}
-        onTouchEnd={() => {
-          setTimeout(() => setIsHovered(false), 2500);
-        }}
-        onWheel={handleWheel}
       >
         {/* Edge Vignettes to blend side cards into background */}
         <div
@@ -475,32 +433,38 @@ export function WhatWeBuild() {
 
         {/* 3D Rotating Cylinder */}
         <motion.div
-          drag="x"
-          dragElastic={0.06}
+          drag={isMobile ? 'x' : false}
+          dragConstraints={isMobile ? { left: 0, right: 0 } : undefined}
+          dragElastic={0.04}
+          dragDirectionLock
           onDragStart={() => {
+            if (!isMobile) return;
             if (activeAnimationRef.current) activeAnimationRef.current.stop();
             setIsDragging(true);
           }}
           onDrag={(_, info) => {
-            const dragFactor = isMobile ? 0.08 : 0.045;
-            rotation.set(rotation.get() + info.delta.x * dragFactor);
+            if (!isMobile) return;
+            manualRotation.set(manualRotation.get() + info.delta.x * 0.24);
           }}
           onDragEnd={(_, info) => {
-            setTimeout(() => setIsDragging(false), 50);
-            const current = rotation.get();
-            const velocityFactor = isMobile ? 0.045 : 0.035;
-            const projected = current + info.velocity.x * velocityFactor;
+            if (!isMobile) return;
+            setTimeout(() => setIsDragging(false), 60);
+            const current = manualRotation.get();
+            const projected = current + info.velocity.x * 0.08;
             const target = Math.round(projected / stepAngle) * stepAngle;
-            rotateTo(target);
+            rotateManualTo(target);
           }}
-          className="relative flex items-center justify-center cursor-grab active:cursor-grabbing"
+          className={`relative flex items-center justify-center ${
+            isMobile ? 'cursor-grab active:cursor-grabbing' : ''
+          }`}
           style={{
             z: -cylinderRadius,
-            rotateY: rotation,
+            rotateY: usePinnedScroll ? smoothScrollAngle : manualRotation,
             width: cardWidth,
             height: cardHeight,
             transformStyle: 'preserve-3d',
             willChange: 'transform',
+            touchAction: isMobile ? 'pan-y' : 'auto',
           }}
         >
           {MODULES.map((m, i) => {
@@ -611,6 +575,7 @@ export function WhatWeBuild() {
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </button>
+      </div>
       </div>
 
       {/* Click-to-Inspect Modal Portaled directly to body */}

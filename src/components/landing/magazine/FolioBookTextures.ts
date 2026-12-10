@@ -15,12 +15,12 @@ function drawBuckramLinen(
 ) {
   const grad = ctx.createLinearGradient(0, 0, w, h);
   grad.addColorStop(0, baseTop);
-  grad.addColorStop(0.5, '#111318');
+  grad.addColorStop(0.55, '#1D1B18');
   grad.addColorStop(1, baseBottom);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.018)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.016)';
   ctx.lineWidth = 1;
   for (let y = 0; y < h; y += 6) {
     ctx.beginPath();
@@ -28,7 +28,7 @@ function drawBuckramLinen(
     ctx.lineTo(w, y);
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(185,160,120,0.015)';
+  ctx.strokeStyle = 'rgba(181,155,116,0.014)';
   for (let x = 0; x < w; x += 6) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
@@ -40,20 +40,20 @@ function drawBuckramLinen(
 function drawNavyEndpaperBase(ctx: CanvasRenderingContext2D, isLeft: boolean) {
   const grad = ctx.createLinearGradient(0, 0, TEX_PAGE_W, 0);
   if (isLeft) {
-    grad.addColorStop(0, '#191C22');
-    grad.addColorStop(0.84, '#14171D');
-    grad.addColorStop(0.95, '#111318');
-    grad.addColorStop(1, '#0D0F14');
+    grad.addColorStop(0, '#25221E');
+    grad.addColorStop(0.84, '#201D1A');
+    grad.addColorStop(0.95, '#181613');
+    grad.addColorStop(1, '#12100E');
   } else {
-    grad.addColorStop(0, '#0D0F14');
-    grad.addColorStop(0.05, '#111318');
-    grad.addColorStop(0.16, '#14171D');
-    grad.addColorStop(1, '#191C22');
+    grad.addColorStop(0, '#12100E');
+    grad.addColorStop(0.05, '#181613');
+    grad.addColorStop(0.16, '#201D1A');
+    grad.addColorStop(1, '#25221E');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, TEX_PAGE_W, TEX_PAGE_H);
 
-  // Subtle ambient gold radial glow in center-top
+  // Subtle warm ambient radial tone
   const glow = ctx.createRadialGradient(
     TEX_PAGE_W * 0.5,
     TEX_PAGE_H * 0.36,
@@ -62,13 +62,13 @@ function drawNavyEndpaperBase(ctx: CanvasRenderingContext2D, isLeft: boolean) {
     TEX_PAGE_H * 0.36,
     TEX_PAGE_W * 0.65
   );
-  glow.addColorStop(0, 'rgba(185, 160, 120, 0.075)');
-  glow.addColorStop(1, 'rgba(185, 160, 120, 0)');
+  glow.addColorStop(0, 'rgba(181, 155, 116, 0.065)');
+  glow.addColorStop(1, 'rgba(181, 155, 116, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, TEX_PAGE_W, TEX_PAGE_H);
 
   // Fine subtle linen grain
-  ctx.strokeStyle = 'rgba(255,255,255,0.014)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.012)';
   ctx.lineWidth = 1;
   for (let y = 0; y < TEX_PAGE_H; y += 8) {
     ctx.beginPath();
@@ -76,6 +76,22 @@ function drawNavyEndpaperBase(ctx: CanvasRenderingContext2D, isLeft: boolean) {
     ctx.lineTo(TEX_PAGE_W, y);
     ctx.stroke();
   }
+}
+
+export function createSoftBookShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(256, 128, 24, 256, 128, 240);
+  grad.addColorStop(0, 'rgba(42, 36, 28, 0.42)');
+  grad.addColorStop(0.5, 'rgba(42, 36, 28, 0.18)');
+  grad.addColorStop(1, 'rgba(42, 36, 28, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 256);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 function repaintWhenFontsReady(draw: () => void, tex: THREE.CanvasTexture) {
@@ -99,100 +115,61 @@ export function createHardcoverFrontTexture(): THREE.CanvasTexture {
   let loadedLogo: HTMLImageElement | null = null;
 
   const draw = () => {
-    drawBuckramLinen(ctx, COVER_W, COVER_H, '#191C22', '#111318');
+    drawBuckramLinen(ctx, COVER_W, COVER_H, '#25231F', '#181614');
 
-    const spineGrad = ctx.createLinearGradient(0, 0, 56, 0);
-    spineGrad.addColorStop(0, 'rgba(0,0,0,0.65)');
-    spineGrad.addColorStop(0.42, 'rgba(185,160,120,0.16)');
-    spineGrad.addColorStop(0.7, 'rgba(0,0,0,0.45)');
+    // Realistic spine crease indentation shadow
+    const spineGrad = ctx.createLinearGradient(0, 0, 52, 0);
+    spineGrad.addColorStop(0, 'rgba(0,0,0,0.55)');
+    spineGrad.addColorStop(0.38, 'rgba(181,155,116,0.12)');
+    spineGrad.addColorStop(0.66, 'rgba(0,0,0,0.35)');
     spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = spineGrad;
-    ctx.fillRect(0, 0, 56, COVER_H);
+    ctx.fillRect(0, 0, 52, COVER_H);
 
-    ctx.strokeStyle = 'rgba(185,160,120,0.28)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(58, 46, COVER_W - 96, COVER_H - 92);
-
-    ctx.strokeStyle = 'rgba(185,160,120,0.65)';
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(72, 60, COVER_W - 124, COVER_H - 120);
-
-    const corners: [number, number, number, number][] = [
-      [58, 46, 1, 1],
-      [COVER_W - 38, 46, -1, 1],
-      [58, COVER_H - 46, 1, -1],
-      [COVER_W - 38, COVER_H - 46, -1, -1],
-    ];
-    ctx.strokeStyle = '#B9A078';
-    ctx.lineWidth = 2.5;
-    for (const [cx, cy, sx, sy] of corners) {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy + sy * 22);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx + sx * 22, cy);
-      ctx.stroke();
-    }
+    // Single restrained debossed inset rule
+    ctx.strokeStyle = 'rgba(181,155,116,0.26)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(76, 68, COVER_W - 134, COVER_H - 136);
 
     const midX = COVER_W * 0.52;
 
-    ctx.fillStyle = '#B9A078';
-    ctx.font = '600 18px "IBM Plex Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('ARCHIVAL MONOGRAPH  //  SELECTED SYSTEMS', midX, 138);
-
-    ctx.save();
-    ctx.translate(midX, 396);
-    const foilGrad = ctx.createLinearGradient(-90, -90, 90, 90);
-    foilGrad.addColorStop(0, '#CBB591');
-    foilGrad.addColorStop(0.5, '#B9A078');
-    foilGrad.addColorStop(1, '#8A734D');
-    ctx.strokeStyle = foilGrad;
-    ctx.lineWidth = 3;
-
-    ctx.beginPath();
-    ctx.moveTo(0, -108);
-    ctx.lineTo(108, 0);
-    ctx.lineTo(0, 108);
-    ctx.lineTo(-108, 0);
-    ctx.closePath();
-    ctx.stroke();
-
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(-62, -62, 124, 124);
-
-    if (loadedLogo) {
-      ctx.fillStyle = '#111318';
-      ctx.fillRect(-58, -58, 116, 116);
-      ctx.drawImage(loadedLogo, -52, -52, 104, 104);
-    } else {
-      ctx.fillStyle = foilGrad;
-      ctx.font = 'italic 500 54px "Fraunces", Georgia, serif';
-      ctx.fillText('DK', 0, 18);
-    }
-    ctx.restore();
-
-    ctx.fillStyle = '#F1F1EF';
-    ctx.font = '400 74px "Fraunces", Georgia, serif';
-    ctx.fillText('DUOKARMA', midX, 622);
-
-    ctx.strokeStyle = 'rgba(185,160,120,0.75)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(midX - 110, 658);
-    ctx.lineTo(midX + 110, 658);
-    ctx.stroke();
-
-    ctx.fillStyle = '#B9A078';
-    ctx.font = '500 20px "IBM Plex Mono", monospace';
-    ctx.fillText('PROJECT FOLIO', midX, 700);
-
-    ctx.fillStyle = '#AAB4C2';
-    ctx.font = '400 22px "Inter", sans-serif';
-    ctx.fillText('Your Vision, Engineered.', midX, 748);
-
-    ctx.fillStyle = 'rgba(185,160,120,0.78)';
+    ctx.fillStyle = 'rgba(181,155,116,0.85)';
     ctx.font = '500 16px "IBM Plex Mono", monospace';
-    ctx.fillText('PRODUCTION SYSTEMS  •  SOFTWARE STUDIO', midX, 1030);
+    ctx.textAlign = 'center';
+    ctx.fillText('SELECTED WORK', midX, 178);
+
+    // Clean centered emblem without oversized ornamental frames
+    if (loadedLogo) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(midX - 44, 340, 88, 88, 12);
+      ctx.clip();
+      ctx.drawImage(loadedLogo, midX - 44, 340, 88, 88);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#B59B74';
+      ctx.font = 'italic 500 46px "Fraunces", Georgia, serif';
+      ctx.fillText('DK', midX, 400);
+    }
+
+    ctx.fillStyle = '#F5F1E8';
+    ctx.font = '400 66px "Fraunces", Georgia, serif';
+    ctx.fillText('DuoKarma', midX, 558);
+
+    ctx.strokeStyle = 'rgba(181,155,116,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(midX - 56, 600);
+    ctx.lineTo(midX + 56, 600);
+    ctx.stroke();
+
+    ctx.fillStyle = '#C6BEB0';
+    ctx.font = '400 22px "Inter", sans-serif';
+    ctx.fillText('Engineering Folio', midX, 652);
+
+    ctx.fillStyle = 'rgba(181,155,116,0.68)';
+    ctx.font = '500 15px "IBM Plex Mono", monospace';
+    ctx.fillText('DUOKARMA STUDIO', midX, 992);
   };
 
   draw();
@@ -219,19 +196,19 @@ export function createHardcoverBackTexture(): THREE.CanvasTexture {
   tex.anisotropy = 4;
 
   const draw = () => {
-    drawBuckramLinen(ctx, COVER_W, COVER_H, '#191C22', '#111318');
+    drawBuckramLinen(ctx, COVER_W, COVER_H, '#25231F', '#181614');
 
-    ctx.strokeStyle = 'rgba(185,160,120,0.28)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(52, 52, COVER_W - 104, COVER_H - 104);
+    ctx.strokeStyle = 'rgba(181,155,116,0.24)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(56, 56, COVER_W - 112, COVER_H - 112);
 
-    ctx.fillStyle = '#B9A078';
-    ctx.font = '500 19px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#B59B74';
+    ctx.font = '500 18px "IBM Plex Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('DUOKARMA  //  YOUR VISION, ENGINEERED.', COVER_W / 2, COVER_H / 2 - 12);
+    ctx.fillText('DUOKARMA  ·  YOUR VISION, ENGINEERED.', COVER_W / 2, COVER_H / 2 - 12);
 
-    ctx.fillStyle = '#AAB4C2';
-    ctx.font = '400 17px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#C6BEB0';
+    ctx.font = '400 16px "IBM Plex Mono", monospace';
     ctx.fillText('SOFTWARE ENGINEERING STUDIO', COVER_W / 2, COVER_H / 2 + 24);
   };
 
@@ -246,9 +223,9 @@ export function createHardcoverSpineTexture(): THREE.CanvasTexture {
   canvas.height = COVER_H;
   const ctx = canvas.getContext('2d')!;
 
-  drawBuckramLinen(ctx, 128, COVER_H, '#191C22', '#111318');
+  drawBuckramLinen(ctx, 128, COVER_H, '#25231F', '#181614');
 
-  ctx.fillStyle = 'rgba(185,160,120,0.55)';
+  ctx.fillStyle = 'rgba(181,155,116,0.5)';
   [140, 152, COVER_H - 152, COVER_H - 140].forEach((y) => {
     ctx.fillRect(10, y, 108, 3);
   });
@@ -321,15 +298,15 @@ function wrapText(
 function drawArchivalPaperBase(ctx: CanvasRenderingContext2D, isLeft: boolean) {
   const grad = ctx.createLinearGradient(0, 0, TEX_PAGE_W, 0);
   if (isLeft) {
-    grad.addColorStop(0, '#F4F4F2');
-    grad.addColorStop(0.88, '#F1F2F4');
-    grad.addColorStop(0.96, '#E6E8EE');
-    grad.addColorStop(1, '#D9DCE3');
+    grad.addColorStop(0, '#FAF7F0');
+    grad.addColorStop(0.88, '#F6F1E6');
+    grad.addColorStop(0.96, '#EDE4D3');
+    grad.addColorStop(1, '#DFD4BF');
   } else {
-    grad.addColorStop(0, '#D9DCE3');
-    grad.addColorStop(0.04, '#E6E8EE');
-    grad.addColorStop(0.12, '#F1F2F4');
-    grad.addColorStop(1, '#F4F4F2');
+    grad.addColorStop(0, '#DFD4BF');
+    grad.addColorStop(0.04, '#EDE4D3');
+    grad.addColorStop(0.12, '#F6F1E6');
+    grad.addColorStop(1, '#FAF7F0');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, TEX_PAGE_W, TEX_PAGE_H);
@@ -456,8 +433,8 @@ export function createSpreadLeftTexture(
         pillX = padLeft;
         pillY += 72;
       }
-      ctx.fillStyle = '#ECEEF2';
-      ctx.strokeStyle = '#B9A078';
+      ctx.fillStyle = '#EFE8DA';
+      ctx.strokeStyle = '#B59B74';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.roundRect(pillX, pillY, tw, 58, 29);

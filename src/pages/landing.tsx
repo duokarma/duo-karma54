@@ -40,13 +40,6 @@ class IntroErrorBoundary extends React.Component<
 const isTouchDevice =
   typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
 
-// Lazy-load the cursor (desktop-only premium effect)
-const Cursor = !isTouchDevice
-  ? React.lazy(() =>
-      import('@/components/landing/ui/Cursor').then((m) => ({ default: m.Cursor }))
-    )
-  : null;
-
 // Lazy load below-the-fold sections (WhatWeBuild & MagazineSection stay eager so #work / #folio nav targets are immediate)
 const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
 const PraiseMarquee = React.lazy(() => import('@/components/landing/PraiseMarquee').then((m) => ({ default: m.PraiseMarquee })));
@@ -159,14 +152,13 @@ export function LandingPage() {
         background: COLORS.bg,
         minHeight: '100vh',
         position: 'relative',
-        overflowX: 'hidden',
+        overflowX: 'clip',
       }}
     >
       <style>{`
         * { box-sizing: border-box; }
         body { margin: 0; }
         ::selection { background: ${COLORS.accent}; color: ${COLORS.bg}; }
-        @media (hover: none) { .dk-cursor { display: none; } }
         @media (prefers-reduced-motion: reduce) {
           * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
@@ -212,13 +204,6 @@ export function LandingPage() {
             background,
           }}
         />
-      )}
-
-      {/* Cursor — desktop only, lazy-loaded */}
-      {Cursor && (
-        <Suspense fallback={null}>
-          <Cursor />
-        </Suspense>
       )}
 
       <Nav />
