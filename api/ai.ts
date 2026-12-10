@@ -1,4 +1,20 @@
-import { createClient } from '@supabase/supabase-js';
+import {
+  applyCors,
+  checkRateLimit,
+  getClientIp,
+  isPayloadTooLarge,
+  verifySupabaseAuth,
+} from './_security';
+
+const ALLOWED_NATIVE_TABLES = new Set([
+  'clients',
+  'leads',
+  'projects',
+  'tasks',
+  'expenses',
+  'documents',
+  'financial_metrics',
+]);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONSTANTS
@@ -160,52 +176,6 @@ const CRUD_TOOLS = [
       },
     },
   },
-  // ─────────────────────────────────────────────────────────────────────────────
-  // SCHEMA MANAGEMENT TOOLS — create tables and add fields dynamically
-  // ─────────────────────────────────────────────────────────────────────────────
-  {
-    type: 'function',
-    function: {
-      name: 'create_schema',
-      description: 'Create a new database schema (table) with optional fields.',
-      parameters: {
-        type: 'object',
-        properties: {
-          schema_name: { type: 'string', description: 'Name of the new schema/table.' },
-          fields: {
-            type: 'array',
-            description: 'Optional array of field definitions.',
-            items: {
-              type: 'object',
-              properties: {
-                name: { type: 'string', description: 'Field name.' },
-                type: { type: 'string', description: 'SQL type, e.g., text, integer, boolean.' }
-              },
-              required: ['name', 'type']
-            }
-          }
-        },
-        required: ['schema_name']
-      }
-    }
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'add_schema_field',
-      description: 'Add a new field/column to an existing schema/table.',
-      parameters: {
-        type: 'object',
-        properties: {
-          schema_name: { type: 'string', description: 'Existing schema/table name.' },
-          field_name: { type: 'string', description: 'Name of the new field.' },
-          field_type: { type: 'string', description: 'SQL type for the field.' }
-        },
-        required: ['schema_name', 'field_name', 'field_type']
-      }
-    }
-  },
-
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -631,7 +601,10 @@ async function executeToolCall(toolCall: any, supabase: any, log: Logger, agentS
 
         if (schema_id.startsWith('native_')) {
           const tableName = schema_id.replace('native_', '');
-          const fields    = NATIVE_FIELDS[tableName];
+          if (!ALLOWED_NATIVE_TABLES.has(tableName)) {
+            return { error: 'Access to requested table is not permitted.' };
+          }
+          const fields = NATIVE_FIELDS[tableName];
           return fields
             ? fields
             : { message: `No explicit field map for "${tableName}". Infer columns from the table name.` };
@@ -659,6 +632,9 @@ async function executeToolCall(toolCall: any, supabase: any, log: Logger, agentS
 
         if (schema_id.startsWith('native_')) {
           const tableName = schema_id.replace('native_', '');
+          if (!ALLOWED_NATIVE_TABLES.has(tableName)) {
+            return { error: 'Access to requested table is not permitted.' };
+          }
           const { data, error } = await supabase
             .from(tableName)
             .select('*')
@@ -667,16 +643,18 @@ async function executeToolCall(toolCall: any, supabase: any, log: Logger, agentS
           return data ?? [];
         }
 
-        // Dynamic collections — use ilike for basic text search
-        // (avoids the broken textSearch/tsvector path)
+        // Dynamic collections — use sanitized ilike for basic text search
         let query = supabase
           .from('dynamic_records')
           .select('*')
           .eq('schema_id', schema_id)
           .limit(limit);
 
-        if (search_term && typeof search_term === 'string' && search_term.trim()) {
-          query = query.ilike('data::text', `%${search_term.trim()}%`);
+        if (search_term && typeof search_term === 'string') {
+          const safeTerm = search_term.replace(/[(),.%*\\]/g, ' ').trim().slice(0, 100);
+          if (safeTerm) {
+            query = query.ilike('data::text', `%${safeTerm}%`);
+          }
         }
 
         const { data, error } = await query;
@@ -702,6 +680,9 @@ async function executeToolCall(toolCall: any, supabase: any, log: Logger, agentS
 
         if (schema_id.startsWith('native_')) {
           const tableName = schema_id.replace('native_', '');
+          if (!ALLOWED_NATIVE_TABLES.has(tableName)) {
+            return { error: 'Insert into requested table is not permitted.' };
+          }
           const { data, error } = await supabase
             .from(tableName)
             .insert([recordToInsert])
@@ -729,6 +710,9 @@ async function executeToolCall(toolCall: any, supabase: any, log: Logger, agentS
 
         if (schema_id.startsWith('native_')) {
           const tableName = schema_id.replace('native_', '');
+          if (!ALLOWED_NATIVE_TABLES.has(tableName)) {
+            return { error: 'Update on requested table is not permitted.' };
+          }
           const { data, error } = await supabase
             .from(tableName)
             .update(updates)
@@ -755,6 +739,9 @@ async function executeToolCall(toolCall: any, supabase: any, log: Logger, agentS
 
         if (schema_id.startsWith('native_')) {
           const tableName = schema_id.replace('native_', '');
+          if (!ALLOWED_NATIVE_TABLES.has(tableName)) {
+            return { error: 'Delete on requested table is not permitted.' };
+          }
           const { error } = await supabase
             .from(tableName)
             .delete()
@@ -1427,59 +1414,75 @@ If the user wants to create, modify, or delete something:
 - Be concise. Executives want the insight, not the raw numbers dump.`;
 
 export default async function handler(req: any, res: any) {
-  // ── CORS pre-flight ──────────────────────────────────────────────────────
+  res.setHeader('Cache-Control', 'no-store');
+  const corsOk = applyCors(req, res, 'POST, OPTIONS');
+
   if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Origin',  '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    return res.status(200).end();
+    return res.status(corsOk ? 200 : 403).end();
+  }
+  if (!corsOk) {
+    return res.status(403).json({ error: 'Origin not allowed.' });
   }
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // ── Per-request logger ────────────────────────────────────────────────────
+  const ipRate = checkRateLimit(`ai-ip:${getClientIp(req)}`, 30, 60_000);
+  if (!ipRate.allowed) {
+    res.setHeader('Retry-After', String(ipRate.retryAfterSec));
+    return res.status(429).json({ error: 'Too many requests. Please slow down.' });
+  }
+
+  if (isPayloadTooLarge(req, 128 * 1024)) {
+    return res.status(413).json({ error: 'Request payload too large.' });
+  }
+
+  // Require verified Supabase JWT before accessing AI providers or DB tools
+  const auth = await verifySupabaseAuth(req);
+  if (!auth) {
+    return res.status(401).json({ error: 'Authentication required.' });
+  }
+
+  const userRate = checkRateLimit(`ai-user:${auth.user.id}`, 20, 60_000);
+  if (!userRate.allowed) {
+    res.setHeader('Retry-After', String(userRate.retryAfterSec));
+    return res.status(429).json({ error: 'AI rate limit exceeded. Try again shortly.' });
+  }
+
   const requestId = Math.random().toString(36).slice(2, 9);
-  const log       = createLogger(requestId);
+  const log = createLogger(requestId);
   log.info('Request received', { action: req.body?.action });
 
   try {
-    // ── API keys ─────────────────────────────────────────────────────────
+    // Server-only API keys (never fall back to VITE_ client prefixes)
     const keys = {
-      groq:       process.env.GROQ_API_KEY       || process.env.VITE_GROQ_API_KEY || '',
-      gemini:     process.env.GEMINI_API_KEY     ?? '',
+      groq: process.env.GROQ_API_KEY ?? '',
+      gemini: process.env.GEMINI_API_KEY ?? '',
       openrouter: process.env.OPENROUTER_API_KEY ?? '',
     };
 
     if (!keys.gemini && !keys.groq && !keys.openrouter) {
       log.error('No API keys configured');
-      return res.status(500).json({ error: 'Server configuration error: no AI provider keys are set.' });
+      return res.status(500).json({ error: 'Server configuration error.' });
     }
 
-    // ── Supabase client (forwards user JWT when present) ──────────────────
-    const authHeader  = req.headers.authorization as string | undefined;
-    const supabaseUrl = process.env.VITE_SUPABASE_URL     ?? '';
-    const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY ?? '';
-
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      global: { headers: authHeader ? { Authorization: authHeader } : {} },
-    });
+    const { supabase } = auth;
 
     // ── Request body ──────────────────────────────────────────────────────
     const { action, prompt, messages, systemPrompt } = req.body ?? {};
 
     // ── schema action (used by schema-builder page) ───────────────────────
     if (action === 'schema') {
-      if (!prompt || typeof prompt !== 'string') {
-        return res.status(400).json({ error: 'prompt is required for action "schema".' });
+      if (!prompt || typeof prompt !== 'string' || prompt.length > 8000) {
+        return res.status(400).json({ error: 'Valid prompt is required for action "schema".' });
       }
 
       const payload = {
         temperature:     0.7,
         response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: systemPrompt || 'You are a database architect. Return JSON only.' },
+          { role: 'system', content: typeof systemPrompt === 'string' ? systemPrompt.slice(0, 4000) : 'You are a database architect. Return JSON only.' },
           { role: 'user',   content: prompt },
         ],
       };
@@ -1490,11 +1493,11 @@ export default async function handler(req: any, res: any) {
 
     // ── chat action ───────────────────────────────────────────────────────
     if (action !== 'chat') {
-      return res.status(400).json({ error: `Invalid action "${action}". Supported actions: chat, schema.` });
+      return res.status(400).json({ error: 'Invalid action. Supported actions: chat, schema.' });
     }
 
-    if (!Array.isArray(messages) || messages.length === 0) {
-      return res.status(400).json({ error: 'messages must be a non-empty array for action "chat".' });
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 40) {
+      return res.status(400).json({ error: 'messages must be a non-empty array (max 40) for action "chat".' });
     }
 
     // Build sanitized message history.

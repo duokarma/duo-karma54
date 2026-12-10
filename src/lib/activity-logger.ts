@@ -11,11 +11,14 @@ export async function logActivity({ type, message, actor }: LogActivityParams): 
     let currentActor = actor;
     if (!currentActor) {
       try {
-        const partnerRaw = localStorage.getItem("dk_partner_session");
-        if (partnerRaw) {
-          currentActor = JSON.parse(partnerRaw)?.displayName;
-        }
-      } catch {}
+        const { data } = await supabase.auth.getUser();
+        const email = data.user?.email?.toLowerCase() ?? "";
+        if (email === "moizdhilawala99@gmail.com") currentActor = "Moiz";
+        else if (email === "hatimsuttar@gmail.com") currentActor = "Hatim";
+        else if (email) currentActor = email.split("@")[0];
+      } catch {
+        // Fallback below
+      }
     }
     if (!currentActor) {
       const preferred = localStorage.getItem("duokarma_preferred_partner");

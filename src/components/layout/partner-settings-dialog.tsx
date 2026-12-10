@@ -11,9 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/components/ui/toast";
-import { supabase } from "@/lib/supabase";
 import { checkStorageStatus, uploadToStorage, type StorageStatus } from "@/lib/storage";
-import { setPartnerPassword, type PartnerId } from "@/lib/partner-auth";
+import { updatePartnerPassword } from "@/lib/partner-auth";
 import {
   Eye,
   EyeOff,
@@ -53,7 +52,7 @@ export function PartnerSettingsDialog({
   open,
   onOpenChange,
 }: PartnerSettingsDialogProps) {
-  const { user, displayName, avatarUrl, updateAvatarUrl, partnerId } = useAuth();
+  const { user, displayName, avatarUrl, updateAvatarUrl } = useAuth();
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState("account");
@@ -174,8 +173,8 @@ export function PartnerSettingsDialog({
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    if (newPassword.length < 4) {
-      setErrorMessage("Password must be at least 4 characters long.");
+    if (newPassword.length < 8) {
+      setErrorMessage("Password must be at least 8 characters long.");
       return;
     }
 
@@ -186,21 +185,9 @@ export function PartnerSettingsDialog({
 
     setIsLoading(true);
     try {
-      const pid: PartnerId = (partnerId === "moiz" || displayName === "Moiz") ? "moiz" : "hatim";
-      
-      // 1. Save directly to partner credential store & Supabase
-      const saved = await setPartnerPassword(pid, newPassword);
-      if (!saved) {
-        throw new Error("Could not save password. Please try again.");
-      }
-
-      // 2. Also try Supabase Auth updateUser if active session
-      try {
-        await supabase.auth.updateUser({
-          password: newPassword,
-        });
-      } catch {
-        // Silently handled by partner password store
+      const result = await updatePartnerPassword(newPassword);
+      if (!result.success) {
+        throw new Error(result.error || "Could not update password. Please try again.");
       }
 
       setSuccessMessage("Password updated successfully! Next time you log in, use your new password.");
@@ -208,7 +195,7 @@ export function PartnerSettingsDialog({
       setConfirmPassword("");
       toast({
         title: "Password Changed",
-        description: "Your login password has been saved and is active immediately.",
+        description: "Your login password has been updated securely.",
       });
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to update password. Please try again.");

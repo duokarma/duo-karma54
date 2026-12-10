@@ -75,7 +75,8 @@ function ProjectShowcaseFrame({ preview }: { preview: ProjectPreviewConfig }) {
           src={preview.src}
           alt={preview.alt}
           loading="lazy"
-          className="w-full h-full object-cover"
+          draggable={false}
+          className="w-full h-full object-cover select-none"
           style={{ objectPosition: preview.objectPosition ?? 'center top' }}
         />
       </div>
@@ -191,7 +192,7 @@ function CapabilityCard({
       <div
         ref={cardRef}
         onMouseMove={handleMouseMove}
-        className={`dk-glass-card ${variantClass} group relative h-full rounded-[24px] p-7 sm:p-9 overflow-hidden`}
+        className={`dk-glass-card ${variantClass} group relative h-full rounded-[24px] p-5 sm:p-7 lg:p-9 overflow-hidden`}
       >
         {/* Specular top rim highlight for featured glass card */}
         {capability.glassVariant === 'featured' && (
@@ -456,7 +457,7 @@ export function Stats() {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-6 sm:gap-7 md:grid-cols-12 items-stretch">
+        <div className="grid grid-cols-1 gap-5 md:gap-6 lg:gap-7 md:grid-cols-12 items-stretch">
           {CAPABILITIES.map((capability, index) => (
             <CapabilityCard
               key={capability.id}

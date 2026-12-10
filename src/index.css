@@ -74,6 +74,7 @@
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   html.light {
@@ -103,6 +104,17 @@
 
   button, input, select, textarea, a {
     touch-action: manipulation;
+  }
+
+  img {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button, [role="button"], nav, svg, video {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   ::selection {

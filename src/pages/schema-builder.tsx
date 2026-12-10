@@ -524,9 +524,14 @@ export function SchemaBuilderPage() {
     
     setIsGeneratingAi(true);
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
       const response = await fetch("/api/ai", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
         body: JSON.stringify({
           action: "schema",
           prompt: `Generate a list of EXACTLY 4 to 6 of the most critical and useful database fields for a schema named: "${newName}". The user also provided this description for context: "${newDesc || "None"}". DO NOT add unnecessary or bloat fields. Only include the absolutely essential fields that are most important for this use-case.`,

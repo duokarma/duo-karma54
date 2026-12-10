@@ -7,7 +7,7 @@ export function Footer() {
   return (
     <footer
       id="footer"
-      className="px-[5%] pt-16 sm:pt-20 pb-[100px] border-t border-[#DED6C5]"
+      className="px-[5%] pt-16 sm:pt-20 pb-24 md:pb-20 border-t border-[#DED6C5]"
       style={{
         background: '#F6F2E9',
         color: '#191815',
@@ -63,7 +63,7 @@ export function Footer() {
                 </div>
                 <a
                   href="mailto:duokarma54@gmail.com"
-                  className="inline-block text-lg sm:text-xl text-[#191815] hover:text-[#8C6F47] transition-colors border-b border-[#8C6F47]/40 hover:border-[#8C6F47] pb-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded-sm"
+                  className="inline-block text-base sm:text-xl break-all sm:break-normal text-[#191815] hover:text-[#8C6F47] transition-colors border-b border-[#8C6F47]/40 hover:border-[#8C6F47] pb-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded-sm"
                   style={{ fontFamily: "'Fraunces', serif" }}
                 >
                   duokarma54@gmail.com

@@ -2,98 +2,43 @@ import { supabase } from "./supabase";
 
 export type PartnerId = "hatim" | "moiz";
 
-const PWD_PREFIX = "dk_pwd_";
+const LEGACY_PWD_KEYS = ["dk_pwd_hatim", "dk_pwd_moiz", "dk_partner_session"];
 
 /**
- * Helper to fetch stored password for a partner from Supabase partner_profiles table.
- * Falls back to local storage cache if network is offline.
+ * Scrubs any legacy plaintext credential keys from localStorage so
+ * passwords and forged session objects never persist in browser storage.
  */
-export async function getPartnerPassword(partnerId: PartnerId): Promise<string | null> {
-  const local = localStorage.getItem(`${PWD_PREFIX}${partnerId}`);
-
+export function purgeLegacyCredentialCache(): void {
+  if (typeof window === "undefined") return;
   try {
-    const credId = `cred_${partnerId}`;
-    const { data, error } = await supabase
-      .from("partner_profiles")
-      .select("display_name")
-      .eq("id", credId)
-      .maybeSingle();
-
-    if (!error && data && data.display_name) {
-      localStorage.setItem(`${PWD_PREFIX}${partnerId}`, data.display_name);
-      return data.display_name;
+    for (const key of LEGACY_PWD_KEYS) {
+      localStorage.removeItem(key);
     }
-  } catch (err) {
-    console.warn("Could not fetch partner password from Supabase:", err);
+  } catch {
+    // Ignore storage access restrictions
   }
-
-  return local || null;
 }
 
 /**
- * Saves partner password both in Supabase partner_profiles and local cache.
+ * Updates the currently authenticated partner's password via Supabase Auth
+ * (salted Argon2/bcrypt server-side hashing — never stored in plaintext).
  */
-export async function setPartnerPassword(partnerId: PartnerId, newPassword: string): Promise<boolean> {
+export async function updatePartnerPassword(
+  newPassword: string
+): Promise<{ success: boolean; error?: string }> {
   const trimmed = newPassword.trim();
-  if (!trimmed) return false;
+  if (trimmed.length < 8) {
+    return { success: false, error: "Password must be at least 8 characters long." };
+  }
 
-  // 1. Save to local storage for instant availability
-  localStorage.setItem(`${PWD_PREFIX}${partnerId}`, trimmed);
-
-  // 2. Persist to Supabase partner_profiles table so it syncs across all devices (phone, desktop)
   try {
-    const credId = `cred_${partnerId}`;
-    const email = `cred_${partnerId}@duokarma.internal`;
-
-    const { error } = await supabase
-      .from("partner_profiles")
-      .upsert({
-        id: credId,
-        email,
-        display_name: trimmed,
-        avatar_url: "",
-        updated_at: new Date().toISOString(),
-      });
-
+    const { error } = await supabase.auth.updateUser({ password: trimmed });
     if (error) {
-      console.warn("Error upserting partner credential to Supabase:", error);
+      return { success: false, error: error.message || "Failed to update password." };
     }
-  } catch (err) {
-    console.warn("Could not save partner password to Supabase:", err);
+    purgeLegacyCredentialCache();
+    return { success: true };
+  } catch {
+    return { success: false, error: "Unable to reach authentication server." };
   }
-
-  return true;
-}
-
-/**
- * Validates the password or sets it on first time login.
- * If no password exists yet, whatever password entered becomes the partner's password.
- */
-export async function verifyOrSetPartnerPassword(
-  partnerId: PartnerId,
-  enteredPassword: string
-): Promise<{ success: boolean; isFirstTime: boolean; error?: string }> {
-  const trimmed = enteredPassword.trim();
-  if (!trimmed) {
-    return { success: false, isFirstTime: false, error: "Password cannot be empty" };
-  }
-
-  const stored = await getPartnerPassword(partnerId);
-
-  // First time login: no password set yet
-  if (!stored) {
-    await setPartnerPassword(partnerId, trimmed);
-    return { success: true, isFirstTime: true };
-  }
-
-  // Password already exists: must match
-  if (stored === trimmed) {
-    return { success: true, isFirstTime: false };
-  }
-
-  return {
-    success: false,
-    isFirstTime: false,
-    error: "Incorrect password. If you changed it in Settings, please use your new password.",
-  };
 }

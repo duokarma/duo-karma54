@@ -7,7 +7,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/components/ui/toast";
-import { verifyOrSetPartnerPassword, type PartnerId } from "@/lib/partner-auth";
+import { type PartnerId } from "@/lib/partner-auth";
 
 // ── Partner definitions ──────────────────────────────────────────────────────
 const PARTNERS = [
@@ -35,8 +35,14 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
-  const { loginAsPartner } = useAuth();
+  const { isAuthenticated } = useAuth();
   const from = (location.state as any)?.from?.pathname || "/admin";
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, navigate, from]);
 
   const [step, setStep] = useState<"select" | "password">("select");
   const [selectedId, setSelectedId] = useState<PartnerId | null>(null);
@@ -45,8 +51,8 @@ export function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Partner avatars loaded from cache + Supabase partner_profiles
-  const [avatars, setAvatars] = useState<Record<string, string>>(() => {
+  // Partner avatars loaded from local cache (partner_profiles requires auth)
+  const [avatars] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     PARTNERS.forEach((p) => {
       const cached = localStorage.getItem(`dk_avatar_${p.id}`);
@@ -62,29 +68,6 @@ export function LoginPage() {
       setSelectedId(saved);
       setStep("password");
     }
-
-    // Fetch latest partner avatars from Supabase
-    const loadAvatars = async () => {
-      try {
-        const { data } = await supabase
-          .from("partner_profiles")
-          .select("id, avatar_url");
-
-        if (data && Array.isArray(data)) {
-          const updated: Record<string, string> = {};
-          data.forEach((row: any) => {
-            if (row.id && row.avatar_url) {
-              updated[row.id] = row.avatar_url;
-              localStorage.setItem(`dk_avatar_${row.id}`, row.avatar_url);
-            }
-          });
-          setAvatars((prev) => ({ ...prev, ...updated }));
-        }
-      } catch {
-        // Silently use cached avatars
-      }
-    };
-    loadAvatars();
   }, []);
 
   const selectedPartner = PARTNERS.find((p) => p.id === selectedId);
@@ -102,56 +85,41 @@ export function LoginPage() {
     setPassword("");
   };
 
-  // Direct login handler: zero email links!
+  // Server-verified Supabase Auth login (never bypasses password verification locally)
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPartner) return;
+    if (!password.trim()) {
+      setError("Password is required.");
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
     try {
-      // 1. Verify or set partner password directly
-      const result = await verifyOrSetPartnerPassword(selectedPartner.id, password);
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: selectedPartner.email,
+        password,
+      });
 
-      if (!result.success) {
-        setError(result.error || "Incorrect password. Please try again.");
+      if (authError || !data.session) {
+        setError("Invalid email or password.");
         setIsLoading(false);
         return;
       }
 
-      // 2. Remember choice on this device
+      // Remember only non-sensitive partner selector preference
       localStorage.setItem(STORAGE_KEY, selectedPartner.id);
 
-      // 3. Authenticate locally in AuthContext
-      loginAsPartner({
-        id: selectedPartner.id,
-        email: selectedPartner.email,
-        displayName: selectedPartner.name,
+      toast({
+        title: `Welcome back, ${selectedPartner.name}!`,
+        description: "Entering DuoKarma Business Hub...",
       });
-
-      // 4. Also attempt Supabase Auth in background (optional, doesn't block)
-      supabase.auth.signInWithPassword({
-        email: selectedPartner.email,
-        password,
-      }).catch(() => {
-        // Silent fallback — direct partner session handles auth!
-      });
-
-      if (result.isFirstTime) {
-        toast({
-          title: `Welcome, ${selectedPartner.name}!`,
-          description: "Your login password has been saved. You can change it anytime in Settings.",
-        });
-      } else {
-        toast({
-          title: `Welcome back, ${selectedPartner.name}!`,
-          description: "Entering DuoKarma Business Hub...",
-        });
-      }
 
       navigate(from, { replace: true });
-    } catch (err: any) {
-      setError(err.message || "Failed to log in. Please try again.");
+    } catch {
+      setError("Failed to sign in. Please try again.");
     } finally {
       setIsLoading(false);
     }

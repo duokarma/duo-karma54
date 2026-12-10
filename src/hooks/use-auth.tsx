@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { purgeLegacyCredentialCache } from "@/lib/partner-auth";
 
-// Map known partner emails → display names
 const PARTNER_MAP: Record<string, string> = {
   "hatimsuttar@gmail.com": "Hatim",
   "moizdhilawala99@gmail.com": "Moiz",
@@ -12,14 +12,6 @@ export const PARTNER_ID_MAP: Record<string, string> = {
   "hatimsuttar@gmail.com": "hatim",
   "moizdhilawala99@gmail.com": "moiz",
 };
-
-export interface PartnerSessionData {
-  id: "hatim" | "moiz";
-  email: string;
-  displayName: string;
-}
-
-const PARTNER_SESSION_KEY = "dk_partner_session";
 
 function getDisplayName(email: string | undefined): string {
   if (!email) return "Partner";
@@ -41,21 +33,6 @@ export function getInitials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-function createSyntheticUser(session: PartnerSessionData, avatarUrl?: string | null): User {
-  return {
-    id: session.id,
-    app_metadata: { provider: "partner" },
-    user_metadata: {
-      name: session.displayName,
-      avatar_url: avatarUrl || undefined,
-    },
-    aud: "authenticated",
-    created_at: new Date().toISOString(),
-    email: session.email,
-    role: "authenticated",
-  } as User;
-}
-
 type AuthContextType = {
   user: User | null;
   displayName: string;
@@ -63,7 +40,6 @@ type AuthContextType = {
   partnerId: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  loginAsPartner: (partner: PartnerSessionData) => void;
   signOut: () => Promise<void>;
   updateAvatarUrl: (url: string | null) => Promise<void>;
 };
@@ -75,21 +51,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Read saved partner session from storage
-  const getStoredPartnerSession = (): PartnerSessionData | null => {
-    try {
-      const raw = localStorage.getItem(PARTNER_SESSION_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch {
-      // Ignored
-    }
-    return null;
-  };
-
   const partnerId = getPartnerId(user?.email);
   const displayName = getDisplayName(user?.email);
 
-  // Sync avatar from local cache + Supabase
   const syncAvatar = useCallback(async (email: string | undefined) => {
     if (!email) {
       setAvatarUrl(null);
@@ -118,54 +82,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // 1. First inspect Supabase Auth session
+    // Scrub any legacy plaintext/synthetic localStorage credentials
+    purgeLegacyCredentialCache();
+
+    // Trust only verified Supabase Auth JWT sessions
     supabase.auth.getSession().then(({ data: { session } }) => {
       const currentUser = session?.user ?? null;
+      setUser(currentUser);
       if (currentUser) {
-        setUser(currentUser);
         syncAvatar(currentUser.email);
-        setIsLoading(false);
       } else {
-        // 2. Check direct partner session fallback
-        const partnerSession = getStoredPartnerSession();
-        if (partnerSession) {
-          const pid = partnerSession.id;
-          const cachedAvatar = pid ? localStorage.getItem(`dk_avatar_${pid}`) : null;
-          setUser(createSyntheticUser(partnerSession, cachedAvatar));
-          syncAvatar(partnerSession.email);
-        }
-        setIsLoading(false);
+        setAvatarUrl(null);
       }
+      setIsLoading(false);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       const currentUser = session?.user ?? null;
+      setUser(currentUser);
       if (currentUser) {
-        setUser(currentUser);
         syncAvatar(currentUser.email);
       } else {
-        const partnerSession = getStoredPartnerSession();
-        if (partnerSession) {
-          const pid = partnerSession.id;
-          const cachedAvatar = pid ? localStorage.getItem(`dk_avatar_${pid}`) : null;
-          setUser(createSyntheticUser(partnerSession, cachedAvatar));
-          syncAvatar(partnerSession.email);
-        } else {
-          setUser(null);
-          setAvatarUrl(null);
-        }
+        setAvatarUrl(null);
       }
       setIsLoading(false);
     });
 
     return () => subscription.unsubscribe();
-  }, [syncAvatar]);
-
-  const loginAsPartner = useCallback((partner: PartnerSessionData) => {
-    localStorage.setItem(PARTNER_SESSION_KEY, JSON.stringify(partner));
-    const cachedAvatar = localStorage.getItem(`dk_avatar_${partner.id}`);
-    setUser(createSyntheticUser(partner, cachedAvatar));
-    syncAvatar(partner.email);
   }, [syncAvatar]);
 
   const updateAvatarUrl = async (url: string | null) => {
@@ -178,7 +121,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    // 1. Update Supabase Auth user_metadata if active
     try {
       await supabase.auth.updateUser({
         data: { avatar_url: url || null },
@@ -187,7 +129,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.warn("Could not update auth metadata avatar:", err);
     }
 
-    // 2. Update partner_profiles table in Supabase
     if (partnerId && user?.email) {
       try {
         await supabase.from("partner_profiles").upsert({
@@ -204,7 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    localStorage.removeItem(PARTNER_SESSION_KEY);
+    purgeLegacyCredentialCache();
     setUser(null);
     setAvatarUrl(null);
     try {
@@ -223,7 +164,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         partnerId,
         isAuthenticated: !!user,
         isLoading,
-        loginAsPartner,
         signOut,
         updateAvatarUrl,
       }}
@@ -240,4 +180,3 @@ export function useAuth() {
   }
   return context;
 }
-

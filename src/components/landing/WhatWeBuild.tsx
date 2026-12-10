@@ -247,8 +247,8 @@ export function WhatWeBuild() {
   const faceCount = MODULES.length; // 9 cards
   const stepAngle = 360 / faceCount; // 40 degrees
   const totalRotationAngle = -(faceCount - 1) * stepAngle; // 0deg (card 1) -> -320deg (card 9)
-  const cardWidth = isMobile ? 260 : isTablet ? 320 : 360;
-  const cardHeight = isMobile ? 185 : isTablet ? 215 : 230;
+  const cardWidth = isMobile ? (screenWidth < 380 ? 232 : 260) : isTablet ? 320 : 360;
+  const cardHeight = isMobile ? (screenWidth < 380 ? 176 : 185) : isTablet ? 215 : 230;
 
   // Regular polygon apothem radius formula: R = (w / 2) / sin(pi / n) + clearance
   const cylinderRadius = useMemo(() => {
@@ -600,7 +600,7 @@ export function WhatWeBuild() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96, y: 14 }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full max-w-[580px] rounded-2xl bg-[#FAF6EE] border border-[#D3C8B5] p-7 md:p-8 shadow-2xl z-10 max-h-[88vh] overflow-y-auto"
+                  className="relative w-full max-w-[580px] rounded-2xl bg-[#FAF6EE] border border-[#D3C8B5] p-5 sm:p-7 md:p-8 shadow-2xl z-10 max-h-[88dvh] overflow-y-auto"
                 >
                   {/* Close Button */}
                   <button

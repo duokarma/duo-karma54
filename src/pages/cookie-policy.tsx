@@ -100,7 +100,7 @@ export function CookiePolicyPage() {
                     <td className="px-4 py-3">Preserves visual theme state across sessions.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-mono text-[#F1F1EF]">dk_partner_session</td>
+                    <td className="px-4 py-3 font-mono text-[#F1F1EF]">sb-*-auth-token</td>
                     <td className="px-4 py-3">localStorage (auth routes only)</td>
                     <td className="px-4 py-3">Maintains signed-in studio workspace sessions.</td>
                   </tr>

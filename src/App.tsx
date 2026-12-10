@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { MotionConfig, LazyMotion, domAnimation } from "framer-motion";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { PageLoader } from "@/components/shared/page-loader";
@@ -41,6 +41,35 @@ const DashboardShell = lazy(() =>
 );
 
 function App() {
+  useEffect(() => {
+    const onContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      // Preserve normal context menu on editable inputs and selectable prose
+      if (target.closest('input, textarea, select, [contenteditable="true"], a[href]')) {
+        return;
+      }
+      // Block context menu on media, canvases, logos, and protected decorative frames
+      if (target.closest('img, video, canvas, svg, [data-protect-media="true"]')) {
+        e.preventDefault();
+      }
+    };
+
+    const onDragStart = (e: DragEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('img, video, svg')) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('contextmenu', onContextMenu);
+    document.addEventListener('dragstart', onDragStart);
+    return () => {
+      document.removeEventListener('contextmenu', onContextMenu);
+      document.removeEventListener('dragstart', onDragStart);
+    };
+  }, []);
+
   return (
     <LazyMotion features={domAnimation} strict={false}>
       <AuthProvider>

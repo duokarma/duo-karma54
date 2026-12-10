@@ -90,7 +90,7 @@ export function Process() {
             className="md:hidden absolute left-[15px] top-6 bottom-6 w-px bg-[#B7CBBF]"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-7">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-7">
             {PROCESS_STAGES.map((stage, idx) => (
               <Reveal key={stage.step} delay={idx * 0.06} className="h-full">
                 <div className="relative pl-10 md:pl-0 h-full flex flex-col">
@@ -100,7 +100,7 @@ export function Process() {
                     className="md:hidden absolute left-2 top-6 w-3.5 h-3.5 rounded-full bg-[#F7FAF8] border-2 border-[#2D5A40]"
                   />
 
-                  {/* Desktop horizontal connector track row bar above card */}
+                  {/* Desktop & Tablet horizontal connector track row bar above card */}
                   <div className="hidden md:flex items-center gap-3 mb-3.5">
                     <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#2D5A40] text-[#F7FAF8] text-[11px] font-mono font-semibold shrink-0">
                       {stage.step}

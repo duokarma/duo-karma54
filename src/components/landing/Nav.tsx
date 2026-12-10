@@ -116,7 +116,7 @@ export function Nav() {
       }}
     >
       {/* Top Row: Logo | Desktop Rounded Pill | Let's Talk + Mobile Menu Toggle */}
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-10 md:px-14 h-[68px] sm:h-[88px] flex items-center justify-between gap-3 sm:gap-6">
+      <div className="max-w-[1320px] mx-auto px-3 min-[380px]:px-4 sm:px-6 md:px-6 lg:px-14 h-[64px] sm:h-[78px] lg:h-[88px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Left: Original DuoKarma Logo & Wordmark */}
         <a
           href="/"
@@ -127,21 +127,22 @@ export function Nav() {
             }
           }}
           aria-label="DuoKarma Home"
-          className="flex items-center gap-2.5 sm:gap-4 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0"
+          className="flex items-center gap-2 min-[380px]:gap-2.5 lg:gap-4 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0"
           style={{ touchAction: 'manipulation' }}
         >
-          <span className="relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-[6px] sm:rounded-[8px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
+          <span className="relative flex items-center justify-center w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-[6px] lg:rounded-[8px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
             <img
               src="/duokarma-emblem.png"
               alt="DuoKarma"
               width={48}
               height={48}
+              draggable={false}
               className="w-full h-full object-cover scale-[1.12]"
             />
           </span>
           <span
             style={{ fontFamily: "'Fraunces', serif" }}
-            className={`text-[1.4rem] sm:text-[1.85rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 ${
+            className={`text-[1.18rem] min-[380px]:text-[1.35rem] sm:text-[1.45rem] lg:text-[1.85rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 ${
               isSolid ? 'text-[#F1F1EF]' : 'text-[#181714]'
             }`}
           >
@@ -152,7 +153,7 @@ export function Nav() {
         {/* Centre (Desktop): Translucent Charcoal Pill Navigation Container */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-[#191C22]/85 backdrop-blur-md border border-[#292D35] shadow-[0_8px_24px_rgba(0,0,0,0.25)]"
+          className="hidden md:flex items-center gap-1 lg:gap-2 px-2 lg:px-2.5 py-1.5 rounded-full bg-[#191C22]/85 backdrop-blur-md border border-[#292D35] shadow-[0_8px_24px_rgba(0,0,0,0.25)]"
         >
           {NAV_LINKS.map((item) => {
             const isActive = activeId === item.id;
@@ -162,7 +163,7 @@ export function Nav() {
                 type="button"
                 onClick={() => navigateTo(item.id, item.targetId)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative px-4 py-1.5 rounded-full text-[13px] font-medium tracking-[0.015em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+                className={`relative px-2.5 lg:px-4 py-1.5 rounded-full text-[12.5px] lg:text-[13px] font-medium tracking-[0.015em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
                   isActive
                     ? 'text-[#F1F1EF]'
                     : 'text-[#AAB4C2] hover:text-[#F1F1EF]'
@@ -226,7 +227,7 @@ export function Nav() {
                 onClick={() => navigateTo(item.id, item.targetId)}
                 aria-current={isActive ? 'page' : undefined}
                 style={{ touchAction: 'manipulation' }}
-                className={`relative px-3 py-1.5 min-h-[34px] rounded-full text-[12px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+                className={`relative px-2.5 min-[380px]:px-3 py-1.5 min-h-[34px] rounded-full text-[11.5px] min-[380px]:text-[12px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
                   isActive
                     ? 'text-[#F1F1EF]'
                     : 'text-[#AAB4C2] active:text-[#F1F1EF]'

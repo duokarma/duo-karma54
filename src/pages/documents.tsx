@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
+import { openSafeExternalUrl } from "@/lib/safe-url";
 import {
   Select,
   SelectContent,
@@ -340,7 +341,7 @@ function getDocUrl(doc: Document): string {
                             </DropdownMenuItem>
                           )}
                           {hasUrl && (
-                            <DropdownMenuItem onClick={() => window.open(fileUrl, "_blank")}>
+                            <DropdownMenuItem onClick={() => openSafeExternalUrl(fileUrl)}>
                               <Download className="mr-2 h-4 w-4" /> Download
                             </DropdownMenuItem>
                           )}
@@ -565,7 +566,7 @@ function getDocUrl(doc: Document): string {
                     className="h-8 px-2.5 text-xs bg-white/10 text-white border-white/20 hover:bg-white/20 cursor-pointer" 
                     onClick={() => {
                       const url = getDocUrl(viewerDoc);
-                      if (url) window.open(url, "_blank");
+                      if (url) openSafeExternalUrl(url);
                     }}
                   >
                     <Download className="h-3.5 w-3.5 sm:mr-1.5" />
