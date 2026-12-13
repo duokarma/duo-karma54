@@ -63,7 +63,7 @@ function SectionSkeleton({ height = 200 }: { height?: number }) {
 
 export function LandingPage() {
   useSeoMeta({
-    title: 'DuoKarma | Custom Software, ERP/CRM & AI Automation Studio',
+    title: 'DuoKarma',
     description:
       'DuoKarma is a software engineering studio in India building custom software, ERP & CRM systems, web applications, and AI business automation for Indian and global businesses.',
     canonicalPath: '/',
