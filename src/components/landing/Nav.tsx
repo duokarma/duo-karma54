@@ -33,13 +33,88 @@ const NAV_LINKS: NavLinkItem[] = [
   { id: 'contact', label: 'Contact', targetId: 'footer' },
 ];
 
-export function Nav() {
+let navEntrancePlayed = false;
+
+type EntranceStage = 'waiting' | 'expanded' | 'settling' | 'done';
+
+interface NavProps {
+  introActive?: boolean;
+}
+
+export function Nav({ introActive = false }: NavProps) {
   const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<NavLinkId>('home');
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const [entranceStage, setEntranceStage] = useState<EntranceStage>(() => {
+    if (!introActive || navEntrancePlayed || prefersReducedMotion) {
+      return 'done';
+    }
+    return 'waiting';
+  });
+
+  const [targetRect, setTargetRect] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const wasIntroActiveRef = useRef(introActive);
+
+  // Measure the natural compact pill rect while hidden behind the intro overlay
+  useEffect(() => {
+    if (entranceStage !== 'waiting') return;
+
+    const measure = () => {
+      if (!navRef.current) return;
+      const rect = navRef.current.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setTargetRect({
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        });
+      }
+    };
+
+    const rafId = window.requestAnimationFrame(measure);
+    window.addEventListener('resize', measure);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', measure);
+    };
+  }, [entranceStage]);
+
+  // Trigger Phase 2 (expanded) -> Phase 3 (settling) right after DK intro completes
+  useEffect(() => {
+    const wasActive = wasIntroActiveRef.current;
+    wasIntroActiveRef.current = introActive;
+
+    if (entranceStage !== 'waiting') return;
+    if (wasActive && !introActive) {
+      if (typeof window === 'undefined' || window.innerWidth < 1024 || prefersReducedMotion) {
+        navEntrancePlayed = true;
+        setEntranceStage('done');
+        return;
+      }
+
+      setEntranceStage('expanded');
+      const settleTimer = window.setTimeout(() => {
+        setEntranceStage('settling');
+      }, 260);
+      return () => window.clearTimeout(settleTimer);
+    }
+  }, [introActive, entranceStage, prefersReducedMotion]);
 
   useEffect(() => {
     if (location.pathname.startsWith('/insights')) {
@@ -179,7 +254,13 @@ export function Nav() {
             }
           }}
           aria-label="DuoKarma Home"
-          className="flex items-center gap-2.5 lg:gap-3 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0"
+          className={`flex items-center gap-2.5 lg:gap-3 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0 transition-opacity duration-500 ${
+            entranceStage === 'waiting' || entranceStage === 'expanded'
+              ? 'lg:opacity-0 lg:pointer-events-none'
+              : entranceStage === 'settling'
+                ? 'lg:opacity-100 lg:delay-300'
+                : 'opacity-100'
+          }`}
           style={{ touchAction: 'manipulation' }}
         >
           <span className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-[7px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
@@ -200,43 +281,131 @@ export function Nav() {
           </span>
         </a>
 
-        {/* Centre (Desktop & Laptop >= 1024px): Rounded Glass Pill Navigation */}
-        <nav
-          aria-label="Primary Navigation"
-          className={`hidden lg:flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 rounded-full transition-all duration-300 shrink-0 ${
+        {/* Centre (Desktop & Laptop >= 1024px): Refined Architectural Glass Pill Navigation */}
+        {(() => {
+          const isAnimatingEntrance =
+            entranceStage === 'expanded' || entranceStage === 'settling';
+          const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280;
+          const expandedWidth = Math.min(viewportW - 48, 1240);
+          const expandedLeft = Math.round((viewportW - expandedWidth) / 2);
+          const expandedTop = targetRect ? Math.max(12, targetRect.top - 6) : 15;
+
+          const navClassName = `hidden lg:flex items-center ${
+            isAnimatingEntrance ? 'justify-between gap-1' : 'gap-0.5 xl:gap-1'
+          } p-1.5 rounded-full backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 shrink-0 ${
+            entranceStage === 'waiting' ? 'lg:opacity-0 lg:pointer-events-none' : ''
+          } ${
             isSolid
-              ? 'bg-white/[0.06] backdrop-blur-md border border-white/[0.12]'
-              : 'bg-white/[0.04] backdrop-blur-[6px] border border-white/[0.14]'
-          }`}
-        >
-          {NAV_LINKS.map((item) => {
-            const isActive = activeId === item.id;
+              ? 'bg-white/[0.05] border border-white/[0.11] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.10)]'
+              : 'bg-[#12151C]/45 border border-white/[0.14] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]'
+          }`;
+
+          const renderNavLinks = () =>
+            NAV_LINKS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateTo(item)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative inline-flex items-center justify-center px-2.5 xl:px-3.5 py-2 rounded-full text-[12px] xl:text-[12.5px] font-[450] tracking-[0.012em] leading-none whitespace-nowrap transition-[color,background-color] duration-200 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+                    isActive
+                      ? 'text-[#F6F2E9]'
+                      : 'text-[#C2C9D6]/90 hover:text-[#F6F2E9] hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill-active"
+                      transition={{ type: 'tween', duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className={`absolute inset-0 rounded-full pointer-events-none ${
+                        isSolid
+                          ? 'bg-white/[0.10] border border-white/[0.18] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]'
+                          : 'bg-white/[0.12] border border-white/[0.22] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)]'
+                      }`}
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </button>
+              );
+            });
+
+          if (isAnimatingEntrance && targetRect) {
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateTo(item)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative px-2 xl:px-3 py-1.5 rounded-full text-[11.5px] xl:text-[12.5px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
-                  isActive ? 'text-[#F6F2E9]' : 'text-[#C6CEDB] hover:text-[#F6F2E9]'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-pill-active"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className={`absolute inset-0 rounded-full pointer-events-none ${
-                      isSolid
-                        ? 'bg-[#B9A078]/14 border border-[#B9A078]/35'
-                        : 'bg-white/[0.10] border border-white/[0.20]'
-                    }`}
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
+              <>
+                {/* Invisible layout placeholder so flex spacing stays identical */}
+                <div
+                  aria-hidden="true"
+                  className="hidden lg:block shrink-0 pointer-events-none opacity-0"
+                  style={{ width: targetRect.width, height: targetRect.height }}
+                />
+                <motion.nav
+                  aria-label="Primary Navigation"
+                  className={navClassName}
+                  style={{
+                    position: 'fixed',
+                    zIndex: 110,
+                    overflow: 'hidden',
+                  }}
+                  initial={{
+                    opacity: 0,
+                    left: expandedLeft,
+                    top: expandedTop,
+                    width: expandedWidth,
+                    height: 54,
+                    paddingLeft: 28,
+                    paddingRight: 28,
+                  }}
+                  animate={
+                    entranceStage === 'expanded'
+                      ? {
+                          opacity: 1,
+                          left: expandedLeft,
+                          top: expandedTop,
+                          width: expandedWidth,
+                          height: 54,
+                          paddingLeft: 28,
+                          paddingRight: 28,
+                        }
+                      : {
+                          opacity: 1,
+                          left: targetRect.left,
+                          top: targetRect.top,
+                          width: targetRect.width,
+                          height: targetRect.height,
+                          paddingLeft: 6,
+                          paddingRight: 6,
+                        }
+                  }
+                  transition={
+                    entranceStage === 'expanded'
+                      ? { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
+                      : { duration: 0.78, ease: [0.22, 1, 0.36, 1] }
+                  }
+                  onAnimationComplete={() => {
+                    if (entranceStage === 'settling') {
+                      navEntrancePlayed = true;
+                      setEntranceStage('done');
+                    }
+                  }}
+                >
+                  {renderNavLinks()}
+                </motion.nav>
+              </>
             );
-          })}
-        </nav>
+          }
+
+          return (
+            <nav
+              ref={navRef}
+              aria-label="Primary Navigation"
+              className={navClassName}
+            >
+              {renderNavLinks()}
+            </nav>
+          );
+        })()}
 
         {/* Right: Desktop Let's Talk CTA + Mobile/Tablet Hamburger Icon Only */}
         <div className="flex items-center shrink-0">
@@ -245,6 +414,12 @@ export function Nav() {
             onClick={scrollToFooter}
             style={{ touchAction: 'manipulation' }}
             className={`hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+              entranceStage === 'waiting' || entranceStage === 'expanded'
+                ? 'lg:opacity-0 lg:pointer-events-none'
+                : entranceStage === 'settling'
+                  ? 'lg:opacity-100 lg:delay-300'
+                  : 'opacity-100'
+            } ${
               isSolid
                 ? 'bg-white/[0.08] hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-white/[0.14] hover:border-[#B9A078]'
                 : 'bg-white/[0.06] backdrop-blur-[6px] hover:bg-[#FAF8F2] text-[#F6F2E9] hover:text-[#111520] border border-white/[0.20] hover:border-[#FAF8F2]'

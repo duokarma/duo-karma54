@@ -196,7 +196,7 @@ export const Hero = React.memo(function Hero() {
           </div>
 
           <p
-            className="mt-10 pt-5 border-t border-white/15 max-w-[260px] text-[10px] sm:text-[10.5px] tracking-[0.26em] uppercase text-[#B9C2D0]"
+            className="mt-10 max-w-[260px] text-[10px] sm:text-[10.5px] tracking-[0.26em] uppercase text-[#B9C2D0]"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             YOUR VISION, ENGINEERED.

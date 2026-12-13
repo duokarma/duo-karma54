@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -151,39 +150,79 @@ export function Stats() {
       className="relative overflow-hidden px-[5%] py-20 sm:py-24 lg:py-32 border-b border-[#E5DDD0]"
       style={{
         background:
-          'linear-gradient(180deg, #F8F5EE 0%, #F4EFE4 52%, #F7F3EA 100%)',
+          'linear-gradient(180deg, #F5EFE4 0%, #ECE3D3 50%, #F4EEE2 100%)',
       }}
     >
       <style>{`
         .dk-service-glass {
+          position: relative;
+          overflow: hidden;
           background: linear-gradient(
-            145deg,
-            rgba(255, 255, 255, 0.84) 0%,
-            rgba(251, 248, 241, 0.72) 55%,
-            rgba(244, 238, 226, 0.76) 100%
+            135deg,
+            rgba(255, 255, 255, 0.52) 0%,
+            rgba(255, 252, 246, 0.28) 48%,
+            rgba(246, 239, 226, 0.34) 100%
           );
-          backdrop-filter: blur(22px) saturate(145%);
-          -webkit-backdrop-filter: blur(22px) saturate(145%);
-          border: 1px solid rgba(140, 111, 71, 0.16);
+          backdrop-filter: blur(24px) saturate(165%);
+          -webkit-backdrop-filter: blur(24px) saturate(165%);
+          border: 1px solid rgba(255, 255, 255, 0.72);
           box-shadow:
-            0 18px 40px -24px rgba(24, 23, 21, 0.16),
-            0 1px 0 rgba(255, 255, 255, 0.9) inset;
+            0 20px 44px -22px rgba(24, 23, 21, 0.16),
+            0 6px 18px -8px rgba(140, 111, 71, 0.12),
+            inset 0 1px 1px rgba(255, 255, 255, 0.92),
+            inset 0 -1px 1px rgba(140, 111, 71, 0.08);
           transition:
-            transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-            border-color 280ms ease,
-            box-shadow 280ms ease;
+            transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 320ms ease,
+            box-shadow 320ms ease,
+            background 320ms ease;
+        }
+        .dk-service-glass::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          border-radius: inherit;
+          background: linear-gradient(
+            125deg,
+            rgba(255, 255, 255, 0.58) 0%,
+            rgba(255, 255, 255, 0.14) 28%,
+            transparent 58%
+          );
+          opacity: 0.85;
+          transition: opacity 320ms ease;
+        }
+        .dk-service-glass::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          border-radius: inherit;
+          box-shadow: inset 0 0 0 1px rgba(140, 111, 71, 0.12);
         }
         @media (hover: hover) {
           .dk-service-glass:hover {
-            transform: translateY(-4px);
-            border-color: rgba(140, 111, 71, 0.36);
+            transform: translateY(-5px);
+            background: linear-gradient(
+              135deg,
+              rgba(255, 255, 255, 0.64) 0%,
+              rgba(255, 252, 246, 0.36) 48%,
+              rgba(246, 239, 226, 0.44) 100%
+            );
+            border-color: rgba(255, 255, 255, 0.92);
             box-shadow:
-              0 26px 52px -24px rgba(24, 23, 21, 0.2),
-              0 1px 0 rgba(255, 255, 255, 0.95) inset;
+              0 28px 56px -22px rgba(24, 23, 21, 0.22),
+              0 10px 24px -10px rgba(140, 111, 71, 0.18),
+              inset 0 1px 1px rgba(255, 255, 255, 0.98),
+              inset 0 -1px 1px rgba(140, 111, 71, 0.12);
+          }
+          .dk-service-glass:hover::before {
+            opacity: 1;
           }
         }
         @media (prefers-reduced-motion: reduce) {
           .dk-service-glass,
+          .dk-service-glass::before,
           .dk-service-glass:hover {
             transition: none !important;
             transform: none !important;
@@ -191,20 +230,27 @@ export function Stats() {
         }
       `}</style>
 
-      {/* Subtle warm champagne ambient light */}
+      {/* Rich warm champagne & bronze ambient light for glass refraction */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="absolute -top-24 left-[6%] w-[520px] h-[520px] rounded-full"
+          className="absolute -top-20 left-[4%] w-[540px] h-[540px] rounded-full blur-2xl"
           style={{
             background:
-              'radial-gradient(circle, rgba(163, 132, 87, 0.085) 0%, rgba(212, 190, 152, 0.03) 48%, transparent 72%)',
+              'radial-gradient(circle, rgba(186, 152, 102, 0.26) 0%, rgba(212, 186, 145, 0.1) 48%, transparent 72%)',
           }}
         />
         <div
-          className="absolute bottom-[-80px] right-[4%] w-[480px] h-[480px] rounded-full"
+          className="absolute top-[32%] left-[38%] w-[460px] h-[460px] rounded-full blur-2xl"
           style={{
             background:
-              'radial-gradient(circle, rgba(140, 111, 71, 0.075) 0%, transparent 70%)',
+              'radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(227, 211, 185, 0.22) 50%, transparent 74%)',
+          }}
+        />
+        <div
+          className="absolute bottom-[-60px] right-[4%] w-[520px] h-[520px] rounded-full blur-2xl"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(163, 130, 82, 0.24) 0%, rgba(204, 179, 138, 0.08) 50%, transparent 72%)',
           }}
         />
       </div>
@@ -269,26 +315,15 @@ export function Stats() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
             {CORE_SERVICES.map((service, idx) => (
               <Reveal key={service.title} delay={idx * 0.04}>
-                <article className="dk-service-glass rounded-[22px] p-6 sm:p-7 h-full flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
+                <article className="dk-service-glass rounded-[24px] p-6 sm:p-7 h-full flex flex-col justify-between">
+                  <div className="relative z-10">
+                    <div className="mb-5">
                       <span
-                        className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#8C6F47]/10 border border-[#8C6F47]/25 text-[#7A5E39] text-[11px] font-semibold tracking-[0.14em]"
+                        className="inline-flex items-center px-3 py-1 rounded-full bg-white/55 backdrop-blur-md border border-white/80 shadow-[0_2px_8px_-2px_rgba(24,23,21,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] text-[#7A5E39] text-[11px] font-semibold tracking-[0.14em]"
                         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                       >
                         {service.number}
                       </span>
-                      {service.href && (
-                        <Link
-                          to={service.href}
-                          aria-label={`Learn more about ${service.title}`}
-                          className="inline-flex items-center gap-1 text-[11.5px] uppercase tracking-[0.12em] text-[#7A5E39] hover:text-[#181715] transition-colors"
-                          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                        >
-                          <span>Details</span>
-                          <ArrowUpRight size={13} />
-                        </Link>
-                      )}
                     </div>
 
                     <h4
@@ -306,7 +341,7 @@ export function Stats() {
                     </p>
                   </div>
 
-                  <ul className="m-0 pt-4 border-t border-[#181715]/[0.08] list-none p-0 space-y-2">
+                  <ul className="relative z-10 m-0 pt-4 border-t border-[#181715]/[0.08] list-none p-0 space-y-2">
                     {service.items.map((item) => (
                       <li
                         key={item}
@@ -330,7 +365,7 @@ export function Stats() {
         {/* Category B: Growth & Experience Services (Specialized / Complementary) */}
         <div
           aria-labelledby="growth-services-heading"
-          className="rounded-[24px] border border-[#181715]/10 bg-white/45 backdrop-blur-md p-6 sm:p-8 lg:p-10"
+          className="dk-service-glass rounded-[24px] p-6 sm:p-8 lg:p-10"
         >
           <div className="mb-8 pb-4 border-b border-[#181715]/10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>

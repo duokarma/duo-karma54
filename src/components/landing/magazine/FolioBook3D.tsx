@@ -1501,17 +1501,8 @@ export function FolioBook3D() {
       </div>
 
       {/* Bottom Controls Overlay */}
-      <div className="relative z-20 flex items-center justify-center pt-2 pb-1 px-4">
-        {!isOpen ? (
-          <button
-            type="button"
-            onClick={handleOpen}
-            className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#F5F1E8] hover:bg-white text-[11px] font-mono tracking-[0.2em] uppercase text-[#181715] shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)] transition-all cursor-pointer"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#8C6F47]" />
-            <span>Explore Our Work</span>
-          </button>
-        ) : (
+      {isOpen && (
+        <div className="relative z-20 flex items-center justify-center pt-2 pb-1 px-4">
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-2 rounded-full bg-[#1B1D22]/85 border border-white/[0.12] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md">
             <button
               type="button"
@@ -1556,8 +1547,8 @@ export function FolioBook3D() {
               <ChevronRight size={15} />
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

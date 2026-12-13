@@ -413,18 +413,6 @@ export function WhatWeBuild() {
             >
               Nine kinds of systems, one build quality.
             </h2>
-            <p
-              style={{
-                fontFamily: "'Inter', sans-serif",
-                fontSize: 14.5,
-                color: '#575044',
-                marginTop: 14,
-                maxWidth: 620,
-                lineHeight: 1.6,
-              }}
-            >
-              Rotate through our core engineering capabilities. Drag horizontally to explore or select any card for architecture details.
-            </p>
           </div>
         </Reveal>
       </div>

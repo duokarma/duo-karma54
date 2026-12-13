@@ -175,16 +175,6 @@ export function PraiseMarquee() {
                 <span className="italic text-[#7A5E39]">intention.</span>
               </h2>
             </div>
-
-            <div className="flex items-center gap-3 md:pb-1">
-              <span className="h-px w-8 bg-[#8C6F47]/45" aria-hidden="true" />
-              <span
-                className="text-[11px] uppercase tracking-[0.18em] text-[#7A5E39]"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              >
-                06 Studio Principles
-              </span>
-            </div>
           </div>
         </Reveal>
 

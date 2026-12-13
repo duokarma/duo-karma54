@@ -73,31 +73,6 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="py-6 border-b border-[#DED6C5] flex flex-wrap items-center justify-between gap-4 text-[12.5px]" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link to="/services/custom-software" className="text-[#575147] hover:text-[#8C6F47] transition-colors">
-              Custom Software
-            </Link>
-            <Link to="/services/erp-crm-systems" className="text-[#575147] hover:text-[#8C6F47] transition-colors">
-              ERP &amp; CRM
-            </Link>
-            <Link to="/services/admin-dashboards" className="text-[#575147] hover:text-[#8C6F47] transition-colors">
-              Admin Dashboards
-            </Link>
-            <Link to="/services/ai-automation" className="text-[#575147] hover:text-[#8C6F47] transition-colors">
-              AI Automation
-            </Link>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link to="/work" className="text-[#575147] hover:text-[#8C6F47] transition-colors">
-              Case Studies
-            </Link>
-            <Link to="/insights" className="text-[#575147] hover:text-[#8C6F47] transition-colors">
-              Insights
-            </Link>
-          </div>
-        </div>
-
         <div className="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
           <div style={{ fontFamily: "'Fraunces', serif", fontSize: 15, color: '#191815' }}>
             DuoKarma — Your Vision, Engineered.

@@ -218,22 +218,6 @@ export function Process() {
                   <span className="text-[#3B5947]">WORK.</span>
                 </h2>
               </div>
-
-              <div className="lg:col-span-4 lg:pb-2 border-l border-[#181715]/15 pl-5 sm:pl-6">
-                <div
-                  className="text-[10.5px] uppercase tracking-[0.18em] text-[#3B5947] mb-2"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  GALLERY GUIDE
-                </div>
-                <p
-                  className="m-0 text-[14.5px] sm:text-[15px] leading-[1.65] text-[#455149]"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
-                >
-                  Six architectural stages from initial discovery to ongoing system evolution.
-                  Explore each installation in sequence.
-                </p>
-              </div>
             </div>
           </Reveal>
         </div>
@@ -250,7 +234,7 @@ export function Process() {
             toggleStep(PROCESS_STAGES[0].step);
           }
         }}
-        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#FAF8F2] cursor-pointer focus:outline-none"
+        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8] cursor-pointer focus:outline-none"
       >
         <Reveal>
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
@@ -278,8 +262,8 @@ export function Process() {
                 fill="none"
               >
                 <line x1="0" y1="32" x2="250" y2="32" stroke="currentColor" strokeOpacity="0.28" />
-                <circle cx="24" cy="32" r="5" fill="#FAF8F2" stroke="currentColor" strokeWidth="1.5" />
-                <circle cx="116" cy="32" r="5" fill="#FAF8F2" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="24" cy="32" r="5" fill="#F4F1E8" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="116" cy="32" r="5" fill="#F4F1E8" stroke="currentColor" strokeWidth="1.5" />
                 <circle cx="212" cy="32" r="7" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.5" />
                 <line x1="24" y1="12" x2="24" y2="52" stroke="currentColor" strokeOpacity="0.2" strokeDasharray="2 3" />
                 <line x1="212" y1="12" x2="212" y2="52" stroke="currentColor" strokeOpacity="0.2" strokeDasharray="2 3" />
@@ -323,20 +307,19 @@ export function Process() {
             toggleStep(PROCESS_STAGES[1].step);
           }
         }}
-        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 cursor-pointer focus:outline-none"
-        style={{ background: '#E9EFEA' }}
+        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-white/10 bg-[#181B18] text-[#FAF8F2] cursor-pointer focus:outline-none"
       >
         <Reveal>
           <div className="max-w-[1240px] mx-auto">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-[#2D5A40]/20">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-white/15">
               <span
-                className="text-[10.5px] uppercase tracking-[0.2em] text-[#2D5A40]"
+                className="text-[10.5px] uppercase tracking-[0.2em] text-[#A9C2B0]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 02 // {PROCESS_STAGES[1].phase}
               </span>
               <span
-                className="text-[10.5px] uppercase tracking-[0.2em] text-[#4B6354]"
+                className="text-[10.5px] uppercase tracking-[0.2em] text-[#A9C2B0]/80"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 {PROCESS_STAGES[1].metrics[1]}
@@ -346,7 +329,7 @@ export function Process() {
             <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-7">
                 <h3
-                  className="m-0 font-bold uppercase tracking-[-0.03em] text-[#17261D]"
+                  className="m-0 font-bold uppercase tracking-[-0.03em] text-[#FAF8F2]"
                   style={{
                     fontFamily: "'Inter', sans-serif",
                     fontSize: 'clamp(1.85rem, 3.6vw, 3.15rem)',
@@ -356,13 +339,14 @@ export function Process() {
                   {PROCESS_STAGES[1].title}
                 </h3>
                 <p
-                  className="mt-5 mb-0 text-[15.5px] sm:text-[16.5px] leading-[1.7] text-[#354B3E] max-w-[560px]"
+                  className="mt-5 mb-0 text-[15.5px] sm:text-[16.5px] leading-[1.7] text-[#D3D8D4] max-w-[560px]"
                   style={{ fontFamily: "'Inter', sans-serif" }}
                 >
                   {PROCESS_STAGES[1].description}
                 </p>
                 <CuratorAnnotation
                   stage={PROCESS_STAGES[1]}
+                  dark
                   expanded={openStep === PROCESS_STAGES[1].step}
                 />
               </div>
@@ -372,7 +356,7 @@ export function Process() {
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 360 170"
-                  className="w-full h-auto text-[#2D5A40]"
+                  className="w-full h-auto text-[#A9C2B0]"
                   fill="none"
                 >
                   <rect x="1" y="1" width="358" height="168" stroke="currentColor" strokeOpacity="0.22" />
@@ -520,7 +504,7 @@ export function Process() {
             toggleStep(PROCESS_STAGES[4].step);
           }
         }}
-        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#FAF8F2] cursor-pointer focus:outline-none"
+        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8] cursor-pointer focus:outline-none"
       >
         <Reveal>
           <div className="max-w-[1240px] mx-auto">
@@ -604,19 +588,19 @@ export function Process() {
             toggleStep(PROCESS_STAGES[5].step);
           }
         }}
-        className="dk-exhibit-wall px-[5%] py-20 sm:py-28 bg-[#EFECE3] cursor-pointer focus:outline-none"
+        className="dk-exhibit-wall px-[5%] py-20 sm:py-28 bg-[#181B18] text-[#FAF8F2] cursor-pointer focus:outline-none"
       >
         <Reveal>
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5">
               <div
-                className="text-[10.5px] uppercase tracking-[0.2em] text-[#3B5947] mb-3"
+                className="text-[10.5px] uppercase tracking-[0.2em] text-[#A9C2B0] mb-3"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 06 // {PROCESS_STAGES[5].phase}
               </div>
               <div
-                className="dk-exhibit-numeral font-bold tracking-[-0.05em] text-[#3B5947]"
+                className="dk-exhibit-numeral font-bold tracking-[-0.05em] text-[#A9C2B0]"
                 style={{
                   fontFamily: "'Inter', sans-serif",
                   fontSize: 'clamp(3.75rem, 8.5vw, 7rem)',
@@ -629,7 +613,7 @@ export function Process() {
 
             <div className="lg:col-span-7">
               <h3
-                className="m-0 font-normal text-[#181715] tracking-[-0.02em]"
+                className="m-0 font-normal text-[#FAF8F2] tracking-[-0.02em]"
                 style={{
                   fontFamily: "'Fraunces', serif",
                   fontSize: 'clamp(1.85rem, 3.4vw, 3rem)',
@@ -639,13 +623,14 @@ export function Process() {
                 {PROCESS_STAGES[5].title}
               </h3>
               <p
-                className="mt-5 mb-0 text-[15.5px] sm:text-[16.5px] leading-[1.7] text-[#455149] max-w-[580px]"
+                className="mt-5 mb-0 text-[15.5px] sm:text-[16.5px] leading-[1.7] text-[#D3D8D4] max-w-[580px]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 {PROCESS_STAGES[5].description}
               </p>
               <CuratorAnnotation
                 stage={PROCESS_STAGES[5]}
+                dark
                 expanded={openStep === PROCESS_STAGES[5].step}
               />
             </div>

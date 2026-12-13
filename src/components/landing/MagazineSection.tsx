@@ -1,7 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Reveal } from './ui/Reveal';
-import { FOLIO_PROJECTS } from './magazine/folio-projects';
 
 const FolioBook3D = React.lazy(() =>
   import('./magazine/FolioBook3D').then((m) => ({ default: m.FolioBook3D }))
@@ -105,22 +103,6 @@ export function MagazineSection() {
           ) : (
             <div className="h-[320px] sm:h-[360px] md:h-[400px]" aria-hidden="true" />
           )}
-
-          {/* Crawlable & screen-reader accessible HTML links to full case studies */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] text-[#CBB591]" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
-            <Link to="/work" className="underline underline-offset-4 hover:text-[#FAF8F2] transition-colors">
-              View All Case Studies →
-            </Link>
-            {FOLIO_PROJECTS.map((p) => (
-              <Link
-                key={p.id}
-                to={`/work/${p.id}`}
-                className="text-[#A2AAB7] hover:text-[#FAF8F2] transition-colors"
-              >
-                {p.name}
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
     </section>

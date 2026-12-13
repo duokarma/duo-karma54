@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -6,32 +5,32 @@ const APPROACH_PILLARS = [
   {
     title: 'Reliable Engineering',
     description:
-      'Production software built for predictable behaviour, thorough edge-case verification, and dependable daily execution.',
+      'Software built to work reliably every day, thoroughly tested so your team never runs into surprises.',
   },
   {
     title: 'Scalable Architecture',
     description:
-      'Structured technical foundations designed to accommodate growing usage, additional modules, and evolving workloads smoothly.',
+      'Clean foundations built to grow with your business—handling more users, new features, and heavier workloads smoothly.',
   },
   {
     title: 'Secure Systems',
     description:
-      'Role-based access controls, validated workflows, and protected data boundaries built directly into the platform core.',
+      'Built-in user permissions, safe workflows, and strong data protection so your business information stays secure.',
   },
   {
     title: 'Maintainable Software',
     description:
-      'Clean, modular, strongly typed codebases organized clearly so future enhancements remain straightforward and sustainable.',
+      'Well-organized, clean code that makes future updates, fixes, and new features fast and straightforward.',
   },
   {
     title: 'Business-Focused Solutions',
     description:
-      'Every interface and backend workflow is designed around real operational requirements—eliminating friction without bloat.',
+      'Every screen and workflow is shaped around how your team actually works—no clutter, no unnecessary steps.',
   },
   {
     title: 'Long-Term Product Evolution',
     description:
-      'Direct collaboration with founding engineers and ongoing technical continuity so software adapts as the business grows.',
+      'Work directly with our founding engineers for ongoing support and updates as your business needs evolve.',
   },
 ];
 
@@ -66,15 +65,6 @@ export function About() {
                 Software businesses depend on cannot be held together by shortcuts. We partner directly from initial blueprint through long-term evolution.
               </p>
               <div className="mt-8 w-14 h-[2px] bg-[#B9A078]/70" />
-              <div className="mt-6">
-                <Link
-                  to="/insights"
-                  className="inline-flex items-center gap-2 text-[12.5px] uppercase tracking-[0.14em] text-[#B9A078] hover:text-[#F3F2EE] transition-colors"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  <span>Read Engineering Insights →</span>
-                </Link>
-              </div>
             </Reveal>
           </div>
 
@@ -84,12 +74,6 @@ export function About() {
               {APPROACH_PILLARS.map((pillar, i) => (
                 <Reveal key={pillar.title} delay={i * 0.05}>
                   <div className="py-7 border-t border-[#282B34] flex flex-col">
-                    <div
-                      className="mb-3 text-[11px] tracking-[0.18em] text-[#B9A078]"
-                      style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                    >
-                      0{i + 1} / COMMITMENT
-                    </div>
                     <h3
                       className="mb-2.5 text-[21px] font-normal text-[#F3F2EE] leading-[1.25]"
                       style={{ fontFamily: "'Fraunces', serif" }}
@@ -97,7 +81,7 @@ export function About() {
                       {pillar.title}
                     </h3>
                     <p
-                      className="m-0 text-[14.5px] leading-[1.68] text-[#A2AAB7]"
+                      className="m-0 text-[15px] leading-[1.7] text-[#C5CCD6]"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
                       {pillar.description}

@@ -87,7 +87,7 @@ export function Founders() {
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none select-none hidden lg:block absolute right-0 top-10 font-bold uppercase tracking-[-0.04em] text-[#181715]/[0.035]"
+            className="pointer-events-none select-none hidden lg:block absolute right-0 top-10 font-bold uppercase tracking-[-0.04em] text-[#181715]/[0.09]"
             style={{
               fontFamily: "'Inter', sans-serif",
               fontSize: 'clamp(5rem, 11vw, 9.5rem)',
@@ -187,7 +187,7 @@ export function Founders() {
         <div ref={hatimRef} className="relative pt-16 sm:pt-24 lg:pt-28">
           <span
             aria-hidden="true"
-            className="pointer-events-none select-none hidden lg:block absolute left-0 top-12 font-bold uppercase tracking-[-0.04em] text-[#181715]/[0.035]"
+            className="pointer-events-none select-none hidden lg:block absolute left-0 top-12 font-bold uppercase tracking-[-0.04em] text-[#181715]/[0.09]"
             style={{
               fontFamily: "'Inter', sans-serif",
               fontSize: 'clamp(4.5rem, 9.5vw, 8.25rem)',

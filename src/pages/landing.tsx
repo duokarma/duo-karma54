@@ -214,7 +214,7 @@ export function LandingPage() {
         />
       )}
 
-      <Nav />
+      <Nav introActive={showIntro} />
 
       {showIntro && (
         <IntroErrorBoundary onError={handleIntroComplete}>
