@@ -206,16 +206,16 @@ export function Founders() {
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                className="relative w-full max-w-[330px] sm:max-w-[380px] lg:max-w-[420px]"
+                className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[400px] aspect-square"
               >
-                <div className="p-2.5 border border-[#181715]/[0.12] bg-[#FAF7F0] shadow-[0_32px_64px_-28px_rgba(24,23,21,0.22)]">
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#181715]">
+                <div className="w-full h-full rounded-full p-2.5 border border-[#181715]/[0.16] bg-[#FAF7F0] shadow-[0_32px_64px_-28px_rgba(24,23,21,0.22)]">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-[#181715]">
                     <img
                       src={hatim.image}
                       alt={hatim.alt}
                       loading="lazy"
                       draggable={false}
-                      className="w-full h-full object-cover object-top select-none"
+                      className="w-full h-full object-cover object-top scale-[1.04] select-none"
                     />
                   </div>
                 </div>
