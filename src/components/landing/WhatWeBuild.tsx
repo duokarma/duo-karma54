@@ -222,6 +222,27 @@ export function WhatWeBuild() {
   const manualRotation = useMotionValue(0);
   const activeAnimationRef = useRef<{ stop: () => void } | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const swipeStateRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastTime: number;
+    vx: number;
+    startRotation: number;
+    lockedAxis: 'x' | 'y' | null;
+  }>({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastTime: 0,
+    vx: 0,
+    startRotation: 0,
+    lockedAxis: null,
+  });
 
   // Responsive breakpoint and reduced-motion detection
   useEffect(() => {
@@ -410,11 +431,99 @@ export function WhatWeBuild() {
 
       {/* 3D Cylindrical Carousel Viewport */}
       <div
-        className="relative w-full overflow-hidden flex items-center justify-center"
+        className={`relative w-full overflow-hidden flex items-center justify-center ${
+          isMobile ? 'cursor-grab active:cursor-grabbing' : ''
+        }`}
         style={{
           height: isMobile ? 350 : isTablet ? 380 : 'clamp(330px, 46vh, 440px)',
           perspective: isMobile ? '1000px' : '1300px',
           touchAction: isMobile ? 'pan-y' : 'auto',
+        }}
+        onPointerDown={(e) => {
+          if (!isMobile) return;
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          if (activeAnimationRef.current) activeAnimationRef.current.stop();
+          const now = performance.now();
+          swipeStateRef.current = {
+            active: true,
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            lastX: e.clientX,
+            lastTime: now,
+            vx: 0,
+            startRotation: manualRotation.get(),
+            lockedAxis: null,
+          };
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            // Ignore if pointer capture is unsupported
+          }
+        }}
+        onPointerMove={(e) => {
+          const s = swipeStateRef.current;
+          if (!isMobile || !s.active || s.pointerId !== e.pointerId) return;
+          const dx = e.clientX - s.startX;
+          const dy = e.clientY - s.startY;
+
+          if (!s.lockedAxis) {
+            if (Math.hypot(dx, dy) < 6) return;
+            if (Math.abs(dx) >= Math.abs(dy)) {
+              s.lockedAxis = 'x';
+              setIsDragging(true);
+            } else {
+              s.lockedAxis = 'y';
+              s.active = false;
+              return;
+            }
+          }
+
+          if (s.lockedAxis === 'x') {
+            const now = performance.now();
+            const dt = Math.max(1, now - s.lastTime);
+            s.vx = (e.clientX - s.lastX) / dt;
+            s.lastX = e.clientX;
+            s.lastTime = now;
+            manualRotation.set(s.startRotation + dx * 0.28);
+          }
+        }}
+        onPointerUp={(e) => {
+          const s = swipeStateRef.current;
+          if (!s.active || s.pointerId !== e.pointerId) return;
+          s.active = false;
+          try {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+          } catch {
+            // Ignore
+          }
+
+          if (s.lockedAxis === 'x') {
+            setTimeout(() => setIsDragging(false), 60);
+            const dx = e.clientX - s.startX;
+            const current = manualRotation.get();
+            const projected = current + s.vx * 110;
+            let target = Math.round(projected / stepAngle) * stepAngle;
+            const snappedStart = Math.round(s.startRotation / stepAngle) * stepAngle;
+
+            // Ensure intentional short flicks advance at least one card
+            if (target === snappedStart && (Math.abs(dx) > 28 || Math.abs(s.vx) > 0.25)) {
+              target = snappedStart + (dx > 0 ? stepAngle : -stepAngle);
+            }
+            rotateManualTo(target);
+          }
+        }}
+        onPointerCancel={(e) => {
+          const s = swipeStateRef.current;
+          if (!s.active || s.pointerId !== e.pointerId) return;
+          s.active = false;
+          if (s.lockedAxis === 'x') {
+            setTimeout(() => setIsDragging(false), 60);
+            const target = Math.round(manualRotation.get() / stepAngle) * stepAngle;
+            rotateManualTo(target);
+          }
         }}
       >
         {/* Edge Vignettes to blend side cards into Soft Sand */}
@@ -433,30 +542,7 @@ export function WhatWeBuild() {
 
         {/* 3D Rotating Cylinder */}
         <motion.div
-          drag={isMobile ? 'x' : false}
-          dragConstraints={isMobile ? { left: 0, right: 0 } : undefined}
-          dragElastic={0.04}
-          dragDirectionLock
-          onDragStart={() => {
-            if (!isMobile) return;
-            if (activeAnimationRef.current) activeAnimationRef.current.stop();
-            setIsDragging(true);
-          }}
-          onDrag={(_, info) => {
-            if (!isMobile) return;
-            manualRotation.set(manualRotation.get() + info.delta.x * 0.24);
-          }}
-          onDragEnd={(_, info) => {
-            if (!isMobile) return;
-            setTimeout(() => setIsDragging(false), 60);
-            const current = manualRotation.get();
-            const projected = current + info.velocity.x * 0.08;
-            const target = Math.round(projected / stepAngle) * stepAngle;
-            rotateManualTo(target);
-          }}
-          className={`relative flex items-center justify-center ${
-            isMobile ? 'cursor-grab active:cursor-grabbing' : ''
-          }`}
+          className="relative flex items-center justify-center"
           style={{
             z: -cylinderRadius,
             rotateY: usePinnedScroll ? smoothScrollAngle : manualRotation,
@@ -464,7 +550,6 @@ export function WhatWeBuild() {
             height: cardHeight,
             transformStyle: 'preserve-3d',
             willChange: 'transform',
-            touchAction: isMobile ? 'pan-y' : 'auto',
           }}
         >
           {MODULES.map((m, i) => {

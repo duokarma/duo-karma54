@@ -1,538 +1,251 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
-interface WaveStatement {
+interface PhilosophyPrinciple {
+  index: string;
   text: string;
+  tag: string;
   serif: boolean;
-  tone: 'champagne' | 'bronze';
+  italic?: boolean;
+  layoutClass: string;
+  surfaceClass: string;
+  sizeClass: string;
 }
 
-const STATEMENTS: WaveStatement[] = [
-  { text: 'Built around real problems', serif: true, tone: 'champagne' },
-  { text: 'Designed for real people', serif: false, tone: 'bronze' },
-  { text: 'Engineered to scale', serif: true, tone: 'champagne' },
-  { text: 'Software with purpose', serif: false, tone: 'bronze' },
-  { text: 'Business, reimagined', serif: true, tone: 'champagne' },
-  { text: 'Systems that work', serif: false, tone: 'bronze' },
+const PRINCIPLES: PhilosophyPrinciple[] = [
+  {
+    index: '01',
+    text: 'Built around real problems',
+    tag: 'Clarity First',
+    serif: true,
+    italic: true,
+    layoutClass: 'md:col-span-7 lg:col-span-7',
+    surfaceClass: 'dk-belief-card--ivory',
+    sizeClass: 'text-[clamp(1.65rem,2.9vw,2.65rem)] leading-[1.12]',
+  },
+  {
+    index: '02',
+    text: 'Designed for real people',
+    tag: 'Human Craft',
+    serif: false,
+    layoutClass: 'md:col-span-5 lg:col-span-5 lg:mt-10',
+    surfaceClass: 'dk-belief-card--glass',
+    sizeClass: 'text-[clamp(1.4rem,2.2vw,2.05rem)] leading-[1.18]',
+  },
+  {
+    index: '03',
+    text: 'Engineered to scale',
+    tag: 'Architecture',
+    serif: true,
+    layoutClass: 'md:col-span-5 lg:col-span-5',
+    surfaceClass: 'dk-belief-card--champagne',
+    sizeClass: 'text-[clamp(1.5rem,2.4vw,2.2rem)] leading-[1.15]',
+  },
+  {
+    index: '04',
+    text: 'Software with purpose',
+    tag: 'Intentionality',
+    serif: false,
+    layoutClass: 'md:col-span-7 lg:col-span-7 lg:-mt-4',
+    surfaceClass: 'dk-belief-card--ivory',
+    sizeClass: 'text-[clamp(1.6rem,2.7vw,2.45rem)] leading-[1.14]',
+  },
+  {
+    index: '05',
+    text: 'Business, reimagined',
+    tag: 'Transformation',
+    serif: true,
+    italic: true,
+    layoutClass: 'md:col-span-6 lg:col-span-6',
+    surfaceClass: 'dk-belief-card--glass',
+    sizeClass: 'text-[clamp(1.65rem,2.8vw,2.55rem)] leading-[1.12]',
+  },
+  {
+    index: '06',
+    text: 'Systems that work',
+    tag: 'Reliability',
+    serif: false,
+    layoutClass: 'md:col-span-6 lg:col-span-6 lg:mt-8',
+    surfaceClass: 'dk-belief-card--champagne',
+    sizeClass: 'text-[clamp(1.5rem,2.4vw,2.25rem)] leading-[1.16]',
+  },
 ];
 
-interface WaveHarmonic {
-  amplitude: number;  // Vertical displacement (px)
-  wavelength: number; // Spatial wavelength (px)
-  speed: number;      // Horizontal phase velocity (px/s, negative = leftward)
-  phase: number;      // Initial phase offset (rad)
-}
-
-interface WaveConfig {
-  height: number;       // Stage & SVG height (px)
-  ribbonWidth: number;  // Continuous ribbon stroke thickness (px)
-  pillSpeed: number;    // Arc-length travel speed of pills (px/s)
-  pillGap: number;      // Arc-length gap between adjacent pills (px)
-  harmonics: readonly [WaveHarmonic, WaveHarmonic];
-}
-
-const DESKTOP_WAVE: WaveConfig = {
-  height: 330,
-  ribbonWidth: 112,
-  pillSpeed: 48,
-  pillGap: 58,
-  harmonics: [
-    { amplitude: 42, wavelength: 940, speed: -135, phase: 0 },
-    { amplitude: 11, wavelength: 640, speed: 52, phase: 1.1 },
-  ],
-};
-
-const MOBILE_WAVE: WaveConfig = {
-  height: 230,
-  ribbonWidth: 76,
-  pillSpeed: 38,
-  pillGap: 42,
-  harmonics: [
-    { amplitude: 24, wavelength: 560, speed: -95, phase: 0 },
-    { amplitude: 6, wavelength: 390, speed: 36, phase: 1.1 },
-  ],
-};
-
-interface ArcSample {
-  x: number;
-  s: number;
-}
-
-function evaluateWave(x: number, t: number, cfg: WaveConfig): { y: number; dydx: number } {
-  const cy = cfg.height / 2;
-  let y = cy;
-  let dydx = 0;
-
-  for (let i = 0; i < cfg.harmonics.length; i++) {
-    const h = cfg.harmonics[i];
-    const k = (2 * Math.PI) / h.wavelength;
-    const theta = k * (x - h.speed * t) + h.phase;
-    y += h.amplitude * Math.sin(theta);
-    dydx += h.amplitude * k * Math.cos(theta);
-  }
-
-  return { y, dydx };
-}
-
-function buildWavePath(stageWidth: number, t: number, cfg: WaveConfig): string {
-  const xMin = -80;
-  const xMax = stageWidth + 80;
-  const step = 36;
-
-  let prevX = xMin;
-  let prev = evaluateWave(prevX, t, cfg);
-  const parts: string[] = [`M ${prevX.toFixed(1)} ${prev.y.toFixed(2)}`];
-
-  while (prevX < xMax) {
-    const nextX = Math.min(xMax, prevX + step);
-    const third = (nextX - prevX) / 3;
-    const next = evaluateWave(nextX, t, cfg);
-
-    const cp1x = prevX + third;
-    const cp1y = prev.y + third * prev.dydx;
-    const cp2x = nextX - third;
-    const cp2y = next.y - third * next.dydx;
-
-    parts.push(
-      `C ${cp1x.toFixed(1)} ${cp1y.toFixed(2)} ${cp2x.toFixed(1)} ${cp2y.toFixed(2)} ${nextX.toFixed(1)} ${next.y.toFixed(2)}`
-    );
-
-    prevX = nextX;
-    prev = next;
-  }
-
-  return parts.join(' ');
-}
-
-function findXAtArcLength(samples: ArcSample[], count: number, targetS: number): number {
-  let lo = 0;
-  let hi = count - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (samples[mid].s < targetS) lo = mid + 1;
-    else hi = mid;
-  }
-  const b = samples[lo];
-  const a = samples[Math.max(0, lo - 1)];
-  const span = b.s - a.s;
-  const frac = span > 0 ? (targetS - a.s) / span : 0;
-  return a.x + (b.x - a.x) * frac;
-}
-
 export function PraiseMarquee() {
-  const gradientId = useId();
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
-  );
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
-
-  useEffect(() => {
-    const mobileMq = window.matchMedia('(max-width: 767px)');
-    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onMobileChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    const onMotionChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-
-    mobileMq.addEventListener('change', onMobileChange);
-    motionMq.addEventListener('change', onMotionChange);
-    return () => {
-      mobileMq.removeEventListener('change', onMobileChange);
-      motionMq.removeEventListener('change', onMotionChange);
-    };
-  }, []);
-
-  const cfg = isMobile ? MOBILE_WAVE : DESKTOP_WAVE;
-
-  const measureRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [pillWidths, setPillWidths] = useState<number[]>(() =>
-    STATEMENTS.map((s) => (isMobile ? 140 + s.text.length * 4.4 : 170 + s.text.length * 5.2))
-  );
-
-  useLayoutEffect(() => {
-    const measurePills = () => {
-      const widths = STATEMENTS.map((s, idx) => {
-        const measured = measureRefs.current[idx]?.offsetWidth;
-        if (measured && measured > 0) return measured;
-        return isMobile ? 140 + s.text.length * 4.4 : 170 + s.text.length * 5.2;
-      });
-      setPillWidths((prev) =>
-        prev.length === widths.length && prev.every((w, i) => w === widths[i]) ? prev : widths
-      );
-    };
-
-    measurePills();
-    let cancelled = false;
-    document.fonts?.ready?.then(() => {
-      if (!cancelled) measurePills();
-    });
-    const smMq = window.matchMedia('(min-width: 640px)');
-    smMq.addEventListener('change', measurePills);
-    return () => {
-      cancelled = true;
-      smMq.removeEventListener('change', measurePills);
-    };
-  }, [isMobile]);
-
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const edgePathRef = useRef<SVGPathElement | null>(null);
-  const bodyPathRef = useRef<SVGPathElement | null>(null);
-  const centerPathRef = useRef<SVGPathElement | null>(null);
-  const pillRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  const [stageWidth, setStageWidth] = useState<number>(() =>
-    typeof window !== 'undefined' ? window.innerWidth : 1440
-  );
-  const stageWidthRef = useRef<number>(stageWidth);
-
-  const singleSetLength = useMemo(
-    () => pillWidths.reduce((acc, w) => acc + w + cfg.pillGap, 0),
-    [pillWidths, cfg.pillGap]
-  );
-
-  const maxPillWidth = useMemo(() => Math.max(...pillWidths, 240), [pillWidths]);
-
-  const copies = useMemo(() => {
-    const pad = Math.max(360, maxPillWidth * 0.8 + 120);
-    const visibleSpan = (stageWidth + 2 * pad) * 1.15;
-    return Math.max(2, Math.ceil((visibleSpan + 480) / Math.max(1, singleSetLength)));
-  }, [stageWidth, maxPillWidth, singleSetLength]);
-
-  const ringLayout = useMemo(() => {
-    const totalPills = copies * STATEMENTS.length;
-    const baseOffsets = new Float64Array(totalPills);
-    let cursor = 0;
-    for (let i = 0; i < totalPills; i++) {
-      const w = pillWidths[i % STATEMENTS.length] ?? 210;
-      baseOffsets[i] = cursor + w / 2;
-      cursor += w + cfg.pillGap;
-    }
-    return { baseOffsets, cycleLength: cursor, totalPills };
-  }, [copies, pillWidths, cfg.pillGap]);
-
-  const cfgRef = useRef(cfg);
-  cfgRef.current = cfg;
-  const maxPillWidthRef = useRef(maxPillWidth);
-  maxPillWidthRef.current = maxPillWidth;
-  const ringLayoutRef = useRef(ringLayout);
-  ringLayoutRef.current = ringLayout;
-
-  const waveTimeRef = useRef(0);
-  const pillTravelRef = useRef(0);
-  const samplesPoolRef = useRef<ArcSample[]>([]);
-  const isVisibleRef = useRef(true);
-
-  const renderFrame = (waveTime: number, pillTravel: number) => {
-    const width = stageWidthRef.current;
-    const currentCfg = cfgRef.current;
-    const layout = ringLayoutRef.current;
-    if (width <= 0) return;
-
-    const pathD = buildWavePath(width, waveTime, currentCfg);
-    edgePathRef.current?.setAttribute('d', pathD);
-    bodyPathRef.current?.setAttribute('d', pathD);
-    centerPathRef.current?.setAttribute('d', pathD);
-
-    const sampleStep = 8;
-    const pad = Math.max(360, maxPillWidthRef.current * 0.8 + 120);
-    const xMin = -Math.ceil(pad / sampleStep) * sampleStep;
-    const xMax = Math.ceil((width + pad) / sampleStep) * sampleStep;
-    const count = Math.floor((xMax - xMin) / sampleStep) + 1;
-
-    const samples = samplesPoolRef.current;
-    while (samples.length < count) {
-      samples.push({ x: 0, s: 0 });
-    }
-
-    let cumS = 0;
-    let prevX = xMin;
-    let prevY = evaluateWave(xMin, waveTime, currentCfg).y;
-    const zeroIdx = Math.round(-xMin / sampleStep);
-
-    for (let i = 0; i < count; i++) {
-      const x = xMin + i * sampleStep;
-      const { y } = evaluateWave(x, waveTime, currentCfg);
-      if (i > 0) {
-        cumS += Math.hypot(x - prevX, y - prevY);
-      }
-      samples[i].x = x;
-      samples[i].s = cumS;
-      prevX = x;
-      prevY = y;
-    }
-
-    const sZero = samples[zeroIdx]?.s ?? 0;
-    const sMinVisible = samples[0].s - sZero;
-    const sMaxVisible = samples[count - 1].s - sZero;
-    const { baseOffsets, cycleLength, totalPills } = layout;
-
-    for (let i = 0; i < totalPills; i++) {
-      const el = pillRefs.current[i];
-      if (!el) continue;
-
-      const raw = baseOffsets[i] - pillTravel - sMinVisible;
-      const wrappedS = (((raw % cycleLength) + cycleLength) % cycleLength) + sMinVisible;
-
-      if (wrappedS > sMaxVisible) {
-        el.style.opacity = '0';
-        el.style.transform = 'translate3d(-9999px, 0px, 0)';
-        continue;
-      }
-
-      const x = findXAtArcLength(samples, count, wrappedS + sZero);
-      const { y, dydx } = evaluateWave(x, waveTime, currentCfg);
-      const angleDeg = (Math.atan2(dydx, 1) * 180) / Math.PI;
-
-      el.style.opacity = '1';
-      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${angleDeg.toFixed(2)}deg)`;
-    }
-  };
-
-  // Track stage width cleanly without restarting the animation timeline
-  useLayoutEffect(() => {
-    const stageEl = stageRef.current;
-    if (!stageEl) return;
-
-    const syncWidth = (nextWidth: number) => {
-      if (nextWidth <= 0) return;
-      stageWidthRef.current = nextWidth;
-      if (svgRef.current) {
-        svgRef.current.setAttribute('width', String(nextWidth));
-        svgRef.current.setAttribute('viewBox', `0 0 ${nextWidth} ${cfgRef.current.height}`);
-      }
-      setStageWidth((prev) => (Math.abs(prev - nextWidth) >= 1 ? nextWidth : prev));
-    };
-
-    syncWidth(stageEl.clientWidth || window.innerWidth);
-
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver((entries) => {
-      const measured = entries[0]?.contentRect.width;
-      if (measured && measured > 0) {
-        syncWidth(measured);
-        renderFrame(waveTimeRef.current, pillTravelRef.current);
-      }
-    });
-    observer.observe(stageEl);
-    return () => observer.disconnect();
-  }, []);
-
-  // Pause offscreen to save mobile battery while keeping motion continuous whenever visible
-  useEffect(() => {
-    const stageEl = stageRef.current;
-    if (!stageEl || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isVisibleRef.current = entries[0]?.isIntersecting ?? true;
-      },
-      { rootMargin: '200px 0px' }
-    );
-    observer.observe(stageEl);
-    return () => observer.disconnect();
-  }, []);
-
-  // Render immediately on layout/config changes and drive continuous rAF wave loop
-  useLayoutEffect(() => {
-    if (svgRef.current) {
-      svgRef.current.setAttribute('width', String(stageWidthRef.current));
-      svgRef.current.setAttribute('viewBox', `0 0 ${stageWidthRef.current} ${cfg.height}`);
-    }
-    renderFrame(waveTimeRef.current, pillTravelRef.current);
-  }, [cfg, ringLayout, stageWidth]);
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      renderFrame(waveTimeRef.current, pillTravelRef.current);
-      return;
-    }
-
-    let rafId = 0;
-    let lastTimestamp: number | null = null;
-
-    const tick = (now: number) => {
-      if (lastTimestamp !== null) {
-        const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
-        if (isVisibleRef.current && !document.hidden) {
-          waveTimeRef.current += dt;
-          pillTravelRef.current += cfgRef.current.pillSpeed * dt;
-          renderFrame(waveTimeRef.current, pillTravelRef.current);
-        }
-      }
-      lastTimestamp = now;
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [prefersReducedMotion]);
-
-  const initialPathD = useMemo(
-    () => buildWavePath(stageWidth, waveTimeRef.current, cfg),
-    [stageWidth, cfg]
-  );
-
   return (
     <section
       aria-label="What we believe in"
-      className="relative w-full overflow-hidden border-y border-[#E2DFD7] py-20 sm:py-24 md:py-28"
+      className="relative w-full overflow-hidden border-y border-[#E5DEC9] py-24 sm:py-28 lg:py-36 px-[5%]"
       style={{
-        background: 'linear-gradient(180deg, #F6F5F1 0%, #F1EFEA 50%, #EDF2EE 100%)',
+        background: 'linear-gradient(180deg, #FAF7F1 0%, #F5F0E6 52%, #FAF7F1 100%)',
       }}
     >
-      {/* Offscreen sizer to measure exact rendered pill widths */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -top-[9999px] left-0 flex gap-2 opacity-0"
-      >
-        {STATEMENTS.map((item, idx) => (
-          <div
-            key={item.text}
-            ref={(el) => {
-              measureRefs.current[idx] = el;
-            }}
-            className="whitespace-nowrap px-5 sm:px-7 py-2 sm:py-2.5 rounded-full text-[14px] sm:text-[17.5px] leading-none"
-            style={{
-              fontFamily: item.serif ? "'Fraunces', serif" : "'Inter', sans-serif",
-              fontStyle: item.serif ? 'italic' : 'normal',
-              fontWeight: 500,
-              letterSpacing: item.serif ? '-0.015em' : '-0.01em',
-            }}
-          >
-            {item.text}
-          </div>
-        ))}
+      <style>{`
+        .dk-belief-card {
+          -webkit-backdrop-filter: blur(20px) saturate(135%);
+          backdrop-filter: blur(20px) saturate(135%);
+          border: 1px solid rgba(255, 255, 255, 0.8);
+          box-shadow:
+            0 12px 30px -18px rgba(24, 23, 21, 0.08),
+            0 2px 8px -4px rgba(140, 111, 71, 0.06),
+            0 0 0 1px rgba(140, 111, 71, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          transition:
+            transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+            background 380ms ease,
+            border-color 380ms ease,
+            box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .dk-belief-card--ivory {
+          background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 246, 238, 0.48) 100%);
+        }
+
+        .dk-belief-card--glass {
+          background: linear-gradient(150deg, rgba(255, 255, 255, 0.56) 0%, rgba(246, 241, 231, 0.38) 100%);
+        }
+
+        .dk-belief-card--champagne {
+          background: linear-gradient(140deg, rgba(252, 249, 242, 0.68) 0%, rgba(241, 233, 218, 0.44) 100%);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          .dk-belief-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.96);
+            box-shadow:
+              0 24px 48px -22px rgba(24, 23, 21, 0.12),
+              0 8px 20px -10px rgba(140, 111, 71, 0.14),
+              0 0 0 1px rgba(140, 111, 71, 0.22),
+              inset 0 1px 0 rgba(255, 255, 255, 1);
+          }
+        }
+
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+          .dk-belief-card {
+            background: rgba(255, 253, 249, 0.94);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .dk-belief-card {
+            transition: none !important;
+          }
+          .dk-belief-card:hover {
+            transform: none !important;
+          }
+        }
+      `}</style>
+
+      {/* Subtle warm champagne ambient light pools */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute -top-28 right-[8%] w-[520px] h-[520px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(163, 132, 87, 0.085) 0%, rgba(212, 190, 152, 0.03) 45%, transparent 72%)',
+          }}
+        />
+        <div
+          className="absolute -bottom-32 left-[6%] w-[560px] h-[520px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(140, 111, 71, 0.07) 0%, rgba(226, 212, 186, 0.03) 46%, transparent 72%)',
+          }}
+        />
       </div>
 
-      {/* Section Header */}
-      <div className="max-w-[1240px] mx-auto px-6 sm:px-10 mb-8 sm:mb-12 text-center">
+      <div className="relative z-10 mx-auto max-w-[1200px]">
+        {/* Editorial Section Header */}
         <Reveal>
-          <div className="flex flex-col items-center">
-            <Eyebrow accentColor="#7C6545">What we believe in</Eyebrow>
-            <h2
-              style={{
-                fontFamily: "'Fraunces', serif",
-                fontWeight: 400,
-                fontSize: 'clamp(1.85rem, 3.5vw, 3.05rem)',
-                lineHeight: 1.15,
-                letterSpacing: '-0.02em',
-              }}
-              className="mt-4 text-[#181715] max-w-[680px]"
-            >
-              Good software is built with intention.
-            </h2>
+          <div className="mb-14 sm:mb-18 lg:mb-20 flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-8 border-b border-[#181715]/[0.08]">
+            <div>
+              <Eyebrow accentColor="#8C6F47">What we believe in</Eyebrow>
+              <h2
+                style={{
+                  fontFamily: "'Fraunces', serif",
+                  fontWeight: 400,
+                  fontSize: 'clamp(2rem, 3.8vw, 3.25rem)',
+                  lineHeight: 1.1,
+                  letterSpacing: '-0.025em',
+                }}
+                className="mt-4 text-[#181715] max-w-[660px]"
+              >
+                Good software is built with{' '}
+                <span className="italic text-[#7A5E39]">intention.</span>
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-3 md:pb-1">
+              <span className="h-px w-8 bg-[#8C6F47]/45" aria-hidden="true" />
+              <span
+                className="text-[11px] uppercase tracking-[0.18em] text-[#7A5E39]"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                06 Studio Principles
+              </span>
+            </div>
           </div>
         </Reveal>
-      </div>
 
-      {/* Flowing Wave Ribbon Stage */}
-      <div
-        ref={stageRef}
-        className="relative w-full overflow-hidden select-none"
-        style={{ height: cfg.height }}
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-24 md:w-36 z-20"
-          style={{
-            background: 'linear-gradient(to right, #F2F0EC 0%, rgba(242,240,236,0) 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-24 md:w-36 z-20"
-          style={{
-            background: 'linear-gradient(to left, #F2F0EC 0%, rgba(242,240,236,0) 100%)',
-          }}
-        />
-
-        <svg
-          ref={svgRef}
-          width={stageWidth}
-          height={cfg.height}
-          viewBox={`0 0 ${stageWidth} ${cfg.height}`}
-          fill="none"
-          aria-hidden="true"
-          className="block w-full"
-        >
-          <defs>
-            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#1A202B" />
-              <stop offset="25%" stopColor="#202736" />
-              <stop offset="50%" stopColor="#1A202B" />
-              <stop offset="75%" stopColor="#202736" />
-              <stop offset="100%" stopColor="#1A202B" />
-            </linearGradient>
-          </defs>
-
-          {/* Hairline champagne-bronze edge */}
-          <path
-            ref={edgePathRef}
-            d={initialPathD}
-            stroke="rgba(185, 160, 120, 0.24)"
-            strokeWidth={cfg.ribbonWidth + 2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Main deep charcoal/navy wave ribbon */}
-          <path
-            ref={bodyPathRef}
-            d={initialPathD}
-            stroke={`url(#${gradientId})`}
-            strokeWidth={cfg.ribbonWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Subtle centerline trace */}
-          <path
-            ref={centerPathRef}
-            d={initialPathD}
-            stroke="rgba(185, 160, 120, 0.16)"
-            strokeWidth={1.2}
-            strokeDasharray="6 10"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        {Array.from({ length: copies }, (_, copyIdx) =>
-          STATEMENTS.map((item, stmtIdx) => {
-            const pillIdx = copyIdx * STATEMENTS.length + stmtIdx;
-            const isChampagne = item.tone === 'champagne';
-
-            return (
-              <div
-                key={`${copyIdx}-${stmtIdx}`}
-                ref={(el) => {
-                  pillRefs.current[pillIdx] = el;
-                }}
-                aria-hidden={copyIdx > 0}
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  top: 0,
-                  opacity: 0,
-                  backgroundColor: isChampagne ? '#C5B08B' : '#B1966B',
-                  color: '#111318',
-                  border: '1px solid rgba(241, 241, 239, 0.2)',
-                  boxShadow: '0 8px 20px -6px rgba(0, 0, 0, 0.55)',
-                  fontFamily: item.serif ? "'Fraunces', serif" : "'Inter', sans-serif",
-                  fontStyle: item.serif ? 'italic' : 'normal',
-                  fontWeight: 500,
-                  letterSpacing: item.serif ? '-0.015em' : '-0.01em',
-                }}
-                className="whitespace-nowrap px-5 sm:px-7 py-2 sm:py-2.5 rounded-full text-[14px] sm:text-[17.5px] leading-none will-change-transform"
+        {/* Asymmetric Editorial Typography Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start">
+          {PRINCIPLES.map((item, idx) => (
+            <Reveal
+              key={item.index}
+              delay={idx * 0.07}
+              className={item.layoutClass}
+            >
+              <article
+                className={`dk-belief-card ${item.surfaceClass} group relative rounded-[22px] p-6 sm:p-8 lg:p-10 overflow-hidden`}
               >
-                {item.text}
-              </div>
-            );
-          })
-        )}
+                {/* Top hairline highlight */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-8 top-0 h-px opacity-75 transition-opacity duration-500 group-hover:opacity-100"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, transparent 0%, rgba(163, 132, 87, 0.45) 50%, transparent 100%)',
+                  }}
+                />
+
+                <div className="flex items-center justify-between gap-4 mb-6 sm:mb-8">
+                  <span
+                    className="text-[11px] font-semibold tracking-[0.16em] text-[#8C6F47]"
+                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  >
+                    {item.index}
+                  </span>
+
+                  <span
+                    className="text-[10px] uppercase tracking-[0.16em] text-[#6B6254] px-2.5 py-1 rounded-full border border-[#8C6F47]/[0.18] bg-white/45"
+                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  >
+                    {item.tag}
+                  </span>
+                </div>
+
+                <p
+                  className={`m-0 text-[#181715] tracking-[-0.025em] transition-colors duration-300 group-hover:text-[#2A241C] ${item.sizeClass}`}
+                  style={{
+                    fontFamily: item.serif ? "'Fraunces', serif" : "'Inter', sans-serif",
+                    fontStyle: item.italic ? 'italic' : 'normal',
+                    fontWeight: item.serif ? 400 : 500,
+                  }}
+                >
+                  {item.text}
+                </p>
+
+                <div className="mt-6 sm:mt-8 flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="h-[1.5px] w-7 bg-[#8C6F47]/45 transition-all duration-500 ease-out group-hover:w-14 group-hover:bg-[#8C6F47]"
+                  />
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
