@@ -173,7 +173,7 @@ export function Founders() {
                 </p>
 
                 <div
-                  className="mt-6 text-[10.5px] uppercase tracking-[0.2em] text-[#8C6F47]"
+                  className="mt-6 text-[15px] sm:text-[17px] font-medium uppercase tracking-[0.22em] text-[#8C6F47]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   DuoKarma
@@ -273,7 +273,7 @@ export function Founders() {
                 </p>
 
                 <div
-                  className="mt-6 text-[10.5px] uppercase tracking-[0.2em] text-[#8C6F47]"
+                  className="mt-6 text-[15px] sm:text-[17px] font-medium uppercase tracking-[0.22em] text-[#8C6F47]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   DuoKarma

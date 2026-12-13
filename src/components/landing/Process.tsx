@@ -124,7 +124,7 @@ export function Process() {
           <Reveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
               <div className="lg:col-span-8">
-                <Eyebrow accentColor="#3B5947">OUR PROCESS · EXHIBITION 01–06</Eyebrow>
+                <Eyebrow accentColor="#3B5947">OUR PROCESS</Eyebrow>
                 <h2
                   id="process-exhibition-heading"
                   className="mt-5 mb-0 font-bold uppercase tracking-[-0.045em] text-[#181715]"
