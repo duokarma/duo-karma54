@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from "rea
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { purgeLegacyCredentialCache } from "@/lib/partner-auth";
+import { isSafeExternalUrl } from "@/lib/safe-url";
 
 const PARTNER_MAP: Record<string, string> = {
   "hatimsuttar@gmail.com": "Hatim",
@@ -61,8 +62,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     const pid = getPartnerId(email);
     const cached = pid ? localStorage.getItem(`dk_avatar_${pid}`) : null;
-    if (cached) {
+    if (cached && isSafeExternalUrl(cached)) {
       setAvatarUrl(cached);
+    } else if (cached && pid) {
+      localStorage.removeItem(`dk_avatar_${pid}`);
     }
 
     try {
@@ -72,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .eq("email", email.toLowerCase())
         .maybeSingle();
 
-      if (data && data.avatar_url) {
+      if (data && data.avatar_url && isSafeExternalUrl(data.avatar_url)) {
         setAvatarUrl(data.avatar_url);
         if (pid) localStorage.setItem(`dk_avatar_${pid}`, data.avatar_url);
       }
@@ -112,10 +115,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [syncAvatar]);
 
   const updateAvatarUrl = async (url: string | null) => {
-    setAvatarUrl(url);
+    const safeUrl = url && isSafeExternalUrl(url) ? url.trim() : null;
+    setAvatarUrl(safeUrl);
     if (partnerId) {
-      if (url) {
-        localStorage.setItem(`dk_avatar_${partnerId}`, url);
+      if (safeUrl) {
+        localStorage.setItem(`dk_avatar_${partnerId}`, safeUrl);
       } else {
         localStorage.removeItem(`dk_avatar_${partnerId}`);
       }

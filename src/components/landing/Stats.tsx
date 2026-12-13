@@ -157,25 +157,38 @@ export function Stats() {
         .dk-service-glass {
           position: relative;
           overflow: hidden;
+          --glass-angle: 132deg;
           background: linear-gradient(
-            135deg,
-            rgba(255, 255, 255, 0.52) 0%,
-            rgba(255, 252, 246, 0.28) 48%,
-            rgba(246, 239, 226, 0.34) 100%
+            var(--glass-angle),
+            rgba(255, 253, 249, 0.44) 0%,
+            rgba(250, 245, 236, 0.22) 52%,
+            rgba(244, 236, 223, 0.30) 100%
           );
-          backdrop-filter: blur(24px) saturate(165%);
-          -webkit-backdrop-filter: blur(24px) saturate(165%);
-          border: 1px solid rgba(255, 255, 255, 0.72);
+          backdrop-filter: blur(22px) saturate(160%);
+          -webkit-backdrop-filter: blur(22px) saturate(160%);
+          border: 1px solid rgba(255, 255, 255, 0.78);
           box-shadow:
-            0 20px 44px -22px rgba(24, 23, 21, 0.16),
-            0 6px 18px -8px rgba(140, 111, 71, 0.12),
-            inset 0 1px 1px rgba(255, 255, 255, 0.92),
-            inset 0 -1px 1px rgba(140, 111, 71, 0.08);
+            0 20px 44px -24px rgba(24, 23, 21, 0.18),
+            0 6px 16px -8px rgba(140, 111, 71, 0.10),
+            0 0 0 1px rgba(140, 111, 71, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.94),
+            inset 0 -1px 0 rgba(140, 111, 71, 0.08);
           transition:
-            transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-            border-color 320ms ease,
-            box-shadow 320ms ease,
-            background 320ms ease;
+            transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 300ms ease,
+            box-shadow 300ms ease,
+            background 300ms ease;
+        }
+        .dk-service-glass--alt-a {
+          --glass-angle: 148deg;
+        }
+        .dk-service-glass--alt-b {
+          --glass-angle: 118deg;
+        }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+          .dk-service-glass {
+            background: rgba(251, 248, 241, 0.88);
+          }
         }
         .dk-service-glass::before {
           content: '';
@@ -184,37 +197,39 @@ export function Stats() {
           pointer-events: none;
           border-radius: inherit;
           background: linear-gradient(
-            125deg,
-            rgba(255, 255, 255, 0.58) 0%,
-            rgba(255, 255, 255, 0.14) 28%,
-            transparent 58%
+            var(--glass-angle),
+            rgba(255, 255, 255, 0.56) 0%,
+            rgba(255, 255, 255, 0.14) 26%,
+            transparent 54%
           );
-          opacity: 0.85;
-          transition: opacity 320ms ease;
+          opacity: 0.78;
+          transition: opacity 300ms ease;
         }
-        .dk-service-glass::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          border-radius: inherit;
-          box-shadow: inset 0 0 0 1px rgba(140, 111, 71, 0.12);
+        .dk-service-divider {
+          height: 1px;
+          background: linear-gradient(
+            90deg,
+            rgba(24, 23, 21, 0.14) 0%,
+            rgba(24, 23, 21, 0.06) 65%,
+            transparent 100%
+          );
         }
         @media (hover: hover) {
           .dk-service-glass:hover {
-            transform: translateY(-5px);
+            transform: translateY(-4px);
             background: linear-gradient(
-              135deg,
-              rgba(255, 255, 255, 0.64) 0%,
-              rgba(255, 252, 246, 0.36) 48%,
-              rgba(246, 239, 226, 0.44) 100%
+              var(--glass-angle),
+              rgba(255, 253, 249, 0.56) 0%,
+              rgba(250, 245, 236, 0.30) 52%,
+              rgba(244, 236, 223, 0.38) 100%
             );
-            border-color: rgba(255, 255, 255, 0.92);
+            border-color: rgba(255, 255, 255, 0.95);
             box-shadow:
-              0 28px 56px -22px rgba(24, 23, 21, 0.22),
-              0 10px 24px -10px rgba(140, 111, 71, 0.18),
-              inset 0 1px 1px rgba(255, 255, 255, 0.98),
-              inset 0 -1px 1px rgba(140, 111, 71, 0.12);
+              0 26px 52px -24px rgba(24, 23, 21, 0.22),
+              0 10px 22px -10px rgba(140, 111, 71, 0.14),
+              0 0 0 1px rgba(140, 111, 71, 0.12),
+              inset 0 1px 0 rgba(255, 255, 255, 0.98),
+              inset 0 -1px 0 rgba(140, 111, 71, 0.10);
           }
           .dk-service-glass:hover::before {
             opacity: 1;
@@ -230,27 +245,27 @@ export function Stats() {
         }
       `}</style>
 
-      {/* Rich warm champagne & bronze ambient light for glass refraction */}
+      {/* Rich warm champagne & bronze ambient light for visible glass refraction */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="absolute -top-20 left-[4%] w-[540px] h-[540px] rounded-full blur-2xl"
+          className="absolute -top-24 left-[2%] w-[560px] h-[560px] rounded-full blur-3xl"
           style={{
             background:
-              'radial-gradient(circle, rgba(186, 152, 102, 0.26) 0%, rgba(212, 186, 145, 0.1) 48%, transparent 72%)',
+              'radial-gradient(circle, rgba(178, 142, 92, 0.32) 0%, rgba(212, 186, 145, 0.12) 48%, transparent 72%)',
           }}
         />
         <div
-          className="absolute top-[32%] left-[38%] w-[460px] h-[460px] rounded-full blur-2xl"
+          className="absolute top-[28%] left-[34%] w-[500px] h-[500px] rounded-full blur-3xl"
           style={{
             background:
-              'radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(227, 211, 185, 0.22) 50%, transparent 74%)',
+              'radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(227, 211, 185, 0.24) 50%, transparent 74%)',
           }}
         />
         <div
-          className="absolute bottom-[-60px] right-[4%] w-[520px] h-[520px] rounded-full blur-2xl"
+          className="absolute bottom-[-70px] right-[2%] w-[540px] h-[540px] rounded-full blur-3xl"
           style={{
             background:
-              'radial-gradient(circle, rgba(163, 130, 82, 0.24) 0%, rgba(204, 179, 138, 0.08) 50%, transparent 72%)',
+              'radial-gradient(circle, rgba(154, 120, 74, 0.28) 0%, rgba(204, 179, 138, 0.10) 50%, transparent 72%)',
           }}
         />
       </div>
@@ -274,15 +289,6 @@ export function Stats() {
                 <span className="italic text-[#7A5E39]">your operations.</span>
               </h2>
             </div>
-
-            <div className="lg:col-span-5">
-              <p
-                className="m-0 text-[15px] sm:text-[16px] leading-[1.68] text-[#4B4A46]"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                Separate from our nine standalone industry products below, DuoKarma partners directly with businesses to design, engineer, and scale custom technology.
-              </p>
-            </div>
           </div>
         </Reveal>
 
@@ -290,12 +296,6 @@ export function Stats() {
         <div aria-labelledby="core-services-heading" className="mb-16 sm:mb-20">
           <div className="mb-7 pb-4 border-b border-[#181715]/12 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <span
-                className="block text-[11px] uppercase tracking-[0.2em] text-[#7A5E39] mb-1.5"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              >
-                01 · PRIMARY DISCIPLINE
-              </span>
               <h3
                 id="core-services-heading"
                 className="m-0 text-[24px] sm:text-[28px] font-normal text-[#181715] tracking-[-0.02em]"
@@ -313,13 +313,20 @@ export function Stats() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
-            {CORE_SERVICES.map((service, idx) => (
+            {CORE_SERVICES.map((service, idx) => {
+              const angleVariant =
+                idx % 3 === 1
+                  ? 'dk-service-glass--alt-a'
+                  : idx % 3 === 2
+                    ? 'dk-service-glass--alt-b'
+                    : '';
+              return (
               <Reveal key={service.title} delay={idx * 0.04}>
-                <article className="dk-service-glass rounded-[24px] p-6 sm:p-7 h-full flex flex-col justify-between">
+                <article className={`dk-service-glass ${angleVariant} rounded-[24px] p-6 sm:p-7 h-full flex flex-col justify-between`}>
                   <div className="relative z-10">
                     <div className="mb-5">
                       <span
-                        className="inline-flex items-center px-3 py-1 rounded-full bg-white/55 backdrop-blur-md border border-white/80 shadow-[0_2px_8px_-2px_rgba(24,23,21,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] text-[#7A5E39] text-[11px] font-semibold tracking-[0.14em]"
+                        className="inline-flex items-center px-3 py-1 rounded-full bg-white/50 backdrop-blur-md border border-white/85 shadow-[0_2px_8px_-2px_rgba(24,23,21,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] text-[#6D5230] text-[11px] font-semibold tracking-[0.14em]"
                         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                       >
                         {service.number}
@@ -334,31 +341,35 @@ export function Stats() {
                     </h4>
 
                     <p
-                      className="m-0 mb-5 text-[14px] sm:text-[14.5px] leading-[1.65] text-[#4B4A46]"
+                      className="m-0 mb-5 text-[14px] sm:text-[14.5px] leading-[1.65] text-[#3E3C37]"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
                       {service.summary}
                     </p>
                   </div>
 
-                  <ul className="relative z-10 m-0 pt-4 border-t border-[#181715]/[0.08] list-none p-0 space-y-2">
-                    {service.items.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2.5 text-[13.5px] text-[#24221F] leading-[1.45]"
-                        style={{ fontFamily: "'Inter', sans-serif" }}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#8C6F47] shrink-0"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="relative z-10">
+                    <div className="dk-service-divider mb-4" aria-hidden="true" />
+                    <ul className="m-0 list-none p-0 space-y-2">
+                      {service.items.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-[13.5px] text-[#1F1D1A] leading-[1.45]"
+                          style={{ fontFamily: "'Inter', sans-serif" }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#8C6F47]/90 ring-2 ring-[#8C6F47]/15 shrink-0"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </article>
               </Reveal>
-            ))}
+              );
+            })}
           </div>
         </div>
 

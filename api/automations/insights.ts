@@ -33,7 +33,7 @@ Do not include any pleasantries or intro text. Just the insight.
   // 3. Call LLM (using GROQ or GEMINI)
   let insightText = '';
   try {
-    const groqKey = process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY;
+    const groqKey = process.env.GROQ_API_KEY;
     if (groqKey) {
       const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',

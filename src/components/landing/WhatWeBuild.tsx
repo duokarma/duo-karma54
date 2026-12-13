@@ -411,7 +411,7 @@ export function WhatWeBuild() {
                 maxWidth: 720,
               }}
             >
-              Nine kinds of systems, one build quality.
+              Different kinds of systems, one build quality.
             </h2>
           </div>
         </Reveal>

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -81,61 +80,7 @@ const PROCESS_STAGES: ProcessStage[] = [
   },
 ];
 
-function CuratorAnnotation({
-  stage,
-  dark = false,
-  expanded,
-}: {
-  stage: ProcessStage;
-  dark?: boolean;
-  expanded: boolean;
-}) {
-  return (
-    <div
-      className={`dk-curator-panel mt-6 pt-4 border-t transition-all duration-400 ${
-        dark ? 'border-white/15' : 'border-[#181715]/12'
-      } ${expanded ? 'dk-curator-panel--open' : ''}`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <span
-          className={`text-[10px] uppercase tracking-[0.18em] ${
-            dark ? 'text-[#A9C2B0]' : 'text-[#3B5947]'
-          }`}
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          CURATOR NOTE // {stage.curatorTitle}
-        </span>
-        <span
-          className={`md:hidden text-[10px] uppercase tracking-[0.14em] ${
-            dark ? 'text-white/60' : 'text-[#5A665E]'
-          }`}
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          {expanded ? '−' : '+'}
-        </span>
-      </div>
-
-      <div className="dk-curator-body">
-        <p
-          className={`mt-2 mb-0 text-[13.5px] leading-[1.6] ${
-            dark ? 'text-[#D6DBD7]' : 'text-[#455149]'
-          }`}
-          style={{ fontFamily: "'Inter', sans-serif" }}
-        >
-          {stage.curatorDetail}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function Process() {
-  const [openStep, setOpenStep] = useState<string | null>(null);
-
-  const toggleStep = (step: string) => {
-    setOpenStep((prev) => (prev === step ? null : step));
-  };
-
   return (
     <section
       id="process"
@@ -150,31 +95,7 @@ export function Process() {
           transition: background-color 420ms ease;
         }
 
-        .dk-curator-body {
-          max-height: 0;
-          opacity: 0;
-          overflow: hidden;
-          transform: translateY(6px);
-          transition:
-            max-height 420ms cubic-bezier(0.22, 1, 0.36, 1),
-            opacity 340ms ease,
-            transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .dk-curator-panel--open .dk-curator-body {
-          max-height: 140px;
-          opacity: 1;
-          transform: translateY(0);
-        }
-
         @media (hover: hover) and (pointer: fine) {
-          .dk-exhibit-wall:hover .dk-curator-body,
-          .dk-exhibit-wall:focus-within .dk-curator-body {
-            max-height: 140px;
-            opacity: 1;
-            transform: translateY(0);
-          }
-
           .dk-exhibit-wall:hover .dk-exhibit-numeral {
             transform: translateX(4px);
           }
@@ -224,18 +145,7 @@ export function Process() {
       </div>
 
       {/* Installation 01 — DISCOVERY (Warm Ivory Monumental Wall) */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => toggleStep(PROCESS_STAGES[0].step)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleStep(PROCESS_STAGES[0].step);
-          }
-        }}
-        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8] cursor-pointer focus:outline-none"
-      >
+      <div className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
         <Reveal>
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
             <div className="md:col-span-5 flex flex-col justify-between">
@@ -287,28 +197,13 @@ export function Process() {
               >
                 {PROCESS_STAGES[0].description}
               </p>
-              <CuratorAnnotation
-                stage={PROCESS_STAGES[0]}
-                expanded={openStep === PROCESS_STAGES[0].step}
-              />
             </div>
           </div>
         </Reveal>
       </div>
 
-      {/* Installation 02 — ARCHITECTURE (Sage-Tinted Blueprint Bay) */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => toggleStep(PROCESS_STAGES[1].step)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleStep(PROCESS_STAGES[1].step);
-          }
-        }}
-        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-white/10 bg-[#181B18] text-[#FAF8F2] cursor-pointer focus:outline-none"
-      >
+      {/* Installation 02 — ARCHITECTURE (Dark Charcoal Blueprint Bay) */}
+      <div className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
         <Reveal>
           <div className="max-w-[1240px] mx-auto">
             <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-white/15">
@@ -344,11 +239,6 @@ export function Process() {
                 >
                   {PROCESS_STAGES[1].description}
                 </p>
-                <CuratorAnnotation
-                  stage={PROCESS_STAGES[1]}
-                  dark
-                  expanded={openStep === PROCESS_STAGES[1].step}
-                />
               </div>
 
               {/* Architectural Blueprint Elevation SVG */}
@@ -375,18 +265,7 @@ export function Process() {
       </div>
 
       {/* Installation 03 — INTERFACE (Asymmetric Proportional Study) */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => toggleStep(PROCESS_STAGES[2].step)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleStep(PROCESS_STAGES[2].step);
-          }
-        }}
-        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8] cursor-pointer focus:outline-none"
-      >
+      <div className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
         <Reveal>
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
             <div className="md:col-span-5 order-2 md:order-1">
@@ -433,28 +312,13 @@ export function Process() {
               >
                 {PROCESS_STAGES[2].description}
               </p>
-              <CuratorAnnotation
-                stage={PROCESS_STAGES[2]}
-                expanded={openStep === PROCESS_STAGES[2].step}
-              />
             </div>
           </div>
         </Reveal>
       </div>
 
       {/* Installation 04 — ENGINEERING (Dark Charcoal Gallery Chamber) */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => toggleStep(PROCESS_STAGES[3].step)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleStep(PROCESS_STAGES[3].step);
-          }
-        }}
-        className="dk-exhibit-wall px-[5%] py-20 sm:py-28 border-b border-white/10 bg-[#181B18] text-[#FAF8F2] cursor-pointer focus:outline-none"
-      >
+      <div className="dk-exhibit-wall px-[5%] py-20 sm:py-28 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
         <Reveal>
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
             <div className="lg:col-span-6">
@@ -483,29 +347,13 @@ export function Process() {
               >
                 {PROCESS_STAGES[3].description}
               </p>
-              <CuratorAnnotation
-                stage={PROCESS_STAGES[3]}
-                dark
-                expanded={openStep === PROCESS_STAGES[3].step}
-              />
             </div>
           </div>
         </Reveal>
       </div>
 
       {/* Installation 05 — VERIFICATION (Architectural Tolerance Wall) */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => toggleStep(PROCESS_STAGES[4].step)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleStep(PROCESS_STAGES[4].step);
-          }
-        }}
-        className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8] cursor-pointer focus:outline-none"
-      >
+      <div className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
         <Reveal>
           <div className="max-w-[1240px] mx-auto">
             {/* Precision Calibration Scale */}
@@ -554,10 +402,6 @@ export function Process() {
                 >
                   {PROCESS_STAGES[4].description}
                 </p>
-                <CuratorAnnotation
-                  stage={PROCESS_STAGES[4]}
-                  expanded={openStep === PROCESS_STAGES[4].step}
-                />
               </div>
 
               <div className="md:col-span-4 md:text-right">
@@ -578,18 +422,7 @@ export function Process() {
       </div>
 
       {/* Installation 06 — EVOLUTION (Closing Horizon Wall) */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => toggleStep(PROCESS_STAGES[5].step)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleStep(PROCESS_STAGES[5].step);
-          }
-        }}
-        className="dk-exhibit-wall px-[5%] py-20 sm:py-28 bg-[#181B18] text-[#FAF8F2] cursor-pointer focus:outline-none"
-      >
+      <div className="dk-exhibit-wall px-[5%] py-20 sm:py-28 bg-[#181B18] text-[#FAF8F2]">
         <Reveal>
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5">
@@ -628,11 +461,6 @@ export function Process() {
               >
                 {PROCESS_STAGES[5].description}
               </p>
-              <CuratorAnnotation
-                stage={PROCESS_STAGES[5]}
-                dark
-                expanded={openStep === PROCESS_STAGES[5].step}
-              />
             </div>
           </div>
         </Reveal>

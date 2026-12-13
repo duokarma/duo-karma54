@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/components/ui/toast";
 import { type PartnerId } from "@/lib/partner-auth";
+import { isSafeExternalUrl } from "@/lib/safe-url";
 import { useSeoMeta } from "@/lib/seo";
 
 // ── Partner definitions ──────────────────────────────────────────────────────
@@ -62,7 +63,7 @@ export function LoginPage() {
     const initial: Record<string, string> = {};
     PARTNERS.forEach((p) => {
       const cached = localStorage.getItem(`dk_avatar_${p.id}`);
-      if (cached) initial[p.id] = cached;
+      if (cached && isSafeExternalUrl(cached)) initial[p.id] = cached;
     });
     return initial;
   });

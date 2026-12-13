@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { JOB_REGISTRY } from './automations/registry';
 import { runJob } from './automations/engine';
-import { checkRateLimit, getClientIp, isPayloadTooLarge, timingSafeEqualStr } from './_security';
+import { checkDistributedRateLimit, getClientIp, isPayloadTooLarge, timingSafeEqualStr } from './_security';
 
 const ALLOWED_EVENT_TYPES = new Set(['INSERT', 'UPDATE', 'DELETE']);
 const ALLOWED_TABLES = new Set([
@@ -23,7 +23,7 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: 'Method not allowed. Use POST.' });
   }
 
-  const rate = checkRateLimit(`webhook:${getClientIp(req)}`, 60, 60_000);
+  const rate = await checkDistributedRateLimit(`webhook:${getClientIp(req)}`, 60, 60_000);
   if (!rate.allowed) {
     res.setHeader('Retry-After', String(rate.retryAfterSec));
     return res.status(429).json({ error: 'Too many requests.' });

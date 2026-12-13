@@ -28,7 +28,8 @@ function getAllowedOrigins(): Set<string> {
 export function isOriginAllowed(origin: string | undefined): boolean {
   if (!origin) return false;
   const normalized = origin.replace(/\/+$/, '');
-  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized)) {
+  const isProd = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
+  if (!isProd && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized)) {
     return true;
   }
   return getAllowedOrigins().has(normalized);
@@ -66,13 +67,20 @@ export function timingSafeEqualStr(a: string, b: string): boolean {
 }
 
 export function getClientIp(req: any): string {
-  const fwd = req?.headers?.['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.trim()) {
-    return fwd.split(',')[0].trim();
+  // Prefer Vercel's edge-set headers which cannot be spoofed by clients
+  const vercelFwd = req?.headers?.['x-vercel-forwarded-for'];
+  if (typeof vercelFwd === 'string' && vercelFwd.trim()) {
+    return vercelFwd.split(',')[0].trim();
   }
   const realIp = req?.headers?.['x-real-ip'];
   if (typeof realIp === 'string' && realIp.trim()) {
     return realIp.trim();
+  }
+  const fwd = req?.headers?.['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) {
+    // Rightmost IP is closest to the trusted proxy when x-forwarded-for is appended
+    const parts = fwd.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
   }
   return req?.socket?.remoteAddress || 'unknown';
 }
@@ -113,6 +121,52 @@ export function checkRateLimit(
 
 export function resetRateLimitsForTest() {
   rateBuckets.clear();
+}
+
+/**
+ * Optional distributed rate limiter backed by Upstash Redis REST API
+ * (zero extra dependencies). Falls back to in-memory sliding window when
+ * UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN are not configured.
+ */
+export async function checkDistributedRateLimit(
+  key: string,
+  maxRequests: number,
+  windowMs: number
+): Promise<{ allowed: boolean; retryAfterSec: number }> {
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!redisUrl || !redisToken) {
+    return checkRateLimit(key, maxRequests, windowMs);
+  }
+
+  try {
+    const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
+    const bucketKey = `dk_rl:${key}`;
+    const resp = await fetch(`${redisUrl.replace(/\/+$/, '')}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${redisToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([
+        ['INCR', bucketKey],
+        ['EXPIRE', bucketKey, windowSec, 'NX'],
+        ['TTL', bucketKey],
+      ]),
+    });
+    if (!resp.ok) {
+      return checkRateLimit(key, maxRequests, windowMs);
+    }
+    const results = (await resp.json()) as Array<{ result?: number }>;
+    const count = Number(results?.[0]?.result ?? 0);
+    const ttl = Math.max(1, Number(results?.[2]?.result ?? windowSec));
+    if (count > maxRequests) {
+      return { allowed: false, retryAfterSec: ttl };
+    }
+    return { allowed: true, retryAfterSec: 0 };
+  } catch {
+    return checkRateLimit(key, maxRequests, windowMs);
+  }
 }
 
 export interface VerifiedAuth {

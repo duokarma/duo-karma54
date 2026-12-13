@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { JOB_REGISTRY } from './automations/registry';
 import { runJob } from './automations/engine';
-import { checkRateLimit, getClientIp, timingSafeEqualStr } from './_security';
+import { checkDistributedRateLimit, getClientIp, timingSafeEqualStr } from './_security';
 
 const ALLOWED_INTERVALS = new Set(['hourly', 'daily', 'weekly']);
 
@@ -13,7 +13,7 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  const rate = checkRateLimit(`cron:${getClientIp(req)}`, 30, 60_000);
+  const rate = await checkDistributedRateLimit(`cron:${getClientIp(req)}`, 30, 60_000);
   if (!rate.allowed) {
     res.setHeader('Retry-After', String(rate.retryAfterSec));
     return res.status(429).json({ error: 'Too many requests.' });

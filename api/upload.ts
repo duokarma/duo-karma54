@@ -1,8 +1,8 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
   applyCors,
-  checkRateLimit,
+  checkDistributedRateLimit,
   getClientIp,
   isAuthorizedAdmin,
   isPayloadTooLarge,
@@ -55,6 +55,99 @@ const ALLOWED_FOLDERS = new Set(['documents', 'leads', 'clients', 'general', 'av
 const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25MB max direct/presigned upload
 const MAX_REQUEST_JSON_BYTES = 10 * 1024 * 1024; // 10MB cap for JSON base64 bodies
 
+const EXTENSION_MIME_MAP: Record<string, Set<string>> = {
+  pdf: new Set(['application/pdf']),
+  jpg: new Set(['image/jpeg']),
+  jpeg: new Set(['image/jpeg']),
+  png: new Set(['image/png']),
+  webp: new Set(['image/webp']),
+  gif: new Set(['image/gif']),
+  txt: new Set(['text/plain']),
+  csv: new Set(['text/csv', 'text/plain']),
+  doc: new Set(['application/msword']),
+  docx: new Set(['application/vnd.openxmlformats-officedocument.wordprocessingml.document']),
+  xls: new Set(['application/vnd.ms-excel']),
+  xlsx: new Set(['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']),
+  zip: new Set(['application/zip']),
+};
+
+export function validateFileMagicBytes(buffer: Buffer, claimedMime: string): boolean {
+  if (!buffer || buffer.length === 0) return false;
+
+  switch (claimedMime) {
+    case 'application/pdf':
+      return buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+
+    case 'image/png':
+      return (
+        buffer.length >= 8 &&
+        buffer[0] === 0x89 &&
+        buffer[1] === 0x50 &&
+        buffer[2] === 0x4e &&
+        buffer[3] === 0x47 &&
+        buffer[4] === 0x0d &&
+        buffer[5] === 0x0a &&
+        buffer[6] === 0x1a &&
+        buffer[7] === 0x0a
+      );
+
+    case 'image/jpeg':
+      return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+
+    case 'image/gif': {
+      if (buffer.length < 6) return false;
+      const hdr = buffer.subarray(0, 6).toString('ascii');
+      return hdr === 'GIF87a' || hdr === 'GIF89a';
+    }
+
+    case 'image/webp':
+      return (
+        buffer.length >= 12 &&
+        buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+      );
+
+    case 'application/zip':
+    case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+    case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+      return (
+        buffer.length >= 4 &&
+        buffer[0] === 0x50 &&
+        buffer[1] === 0x4b &&
+        ((buffer[2] === 0x03 && buffer[3] === 0x04) ||
+          (buffer[2] === 0x05 && buffer[3] === 0x06))
+      );
+
+    case 'application/msword':
+    case 'application/vnd.ms-excel':
+      return (
+        buffer.length >= 8 &&
+        buffer[0] === 0xd0 &&
+        buffer[1] === 0xcf &&
+        buffer[2] === 0x11 &&
+        buffer[3] === 0xe0 &&
+        buffer[4] === 0xa1 &&
+        buffer[5] === 0xb1 &&
+        buffer[6] === 0x1a &&
+        buffer[7] === 0xe1
+      );
+
+    case 'text/plain':
+    case 'text/csv': {
+      // Reject binary NUL bytes and HTML/SVG/script payloads to prevent stored XSS
+      if (buffer.includes(0x00)) return false;
+      const sample = buffer.subarray(0, Math.min(buffer.length, 4096)).toString('utf8').toLowerCase();
+      if (/<(script|html|svg|iframe|object|embed)\b|<!doctype\s+html/i.test(sample)) {
+        return false;
+      }
+      return true;
+    }
+
+    default:
+      return false;
+  }
+}
+
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
   const corsOk = applyCors(req, res, 'GET, POST, OPTIONS');
@@ -71,7 +164,7 @@ export default async function handler(req: any, res: any) {
   }
 
   const ip = getClientIp(req);
-  const ipRate = checkRateLimit(`upload-ip:${ip}`, 40, 60_000);
+  const ipRate = await checkDistributedRateLimit(`upload-ip:${ip}`, 40, 60_000);
   if (!ipRate.allowed) {
     res.setHeader('Retry-After', String(ipRate.retryAfterSec));
     return res.status(429).json({ error: 'Too many requests.' });
@@ -86,7 +179,7 @@ export default async function handler(req: any, res: any) {
     return res.status(403).json({ error: 'Forbidden: administrator authorization required.' });
   }
 
-  const userRate = checkRateLimit(`upload-user:${auth.user.id}`, 30, 60_000);
+  const userRate = await checkDistributedRateLimit(`upload-user:${auth.user.id}`, 30, 60_000);
   if (!userRate.allowed) {
     res.setHeader('Retry-After', String(userRate.retryAfterSec));
     return res.status(429).json({ error: 'Rate limit exceeded.' });
@@ -130,8 +223,28 @@ export default async function handler(req: any, res: any) {
       base64Data,
     } = body;
 
-    if (action !== 'presign' && action !== 'upload' && action !== 'delete') {
+    if (action !== 'presign' && action !== 'upload' && action !== 'delete' && action !== 'sign-download') {
       return res.status(400).json({ error: 'Invalid storage action.' });
+    }
+
+    // ── Signed Download URL action ───────────────────────────────────────────
+    if (action === 'sign-download') {
+      if (typeof key !== 'string' || !key.trim() || key.includes('..') || key.startsWith('/')) {
+        return res.status(400).json({ error: 'Valid object key is required.' });
+      }
+      const prefix = key.split('/')[0];
+      if (!ALLOWED_FOLDERS.has(prefix)) {
+        return res.status(403).json({ error: 'Access outside permitted storage scope is denied.' });
+      }
+
+      const getCommand = new GetObjectCommand({
+        Bucket: r2Config.bucket,
+        Key: key,
+      });
+      const downloadUrl = await getSignedUrl(r2Config.client, getCommand, {
+        expiresIn: 300, // 5 minutes expiration
+      });
+      return res.status(200).json({ success: true, downloadUrl });
     }
 
     // ── Delete action ────────────────────────────────────────────────────────
@@ -170,6 +283,13 @@ export default async function handler(req: any, res: any) {
     if (!cleanName) {
       return res.status(400).json({ error: 'Invalid filename.' });
     }
+
+    // Verify filename extension matches claimed MIME type
+    const ext = cleanName.includes('.') ? cleanName.split('.').pop()?.toLowerCase() ?? '' : '';
+    if (!ext || !EXTENSION_MIME_MAP[ext]?.has(safeMime)) {
+      return res.status(400).json({ error: 'File extension does not match permitted file type.' });
+    }
+
     const safeEntity =
       typeof entityId === 'string' && entityId.trim()
         ? `${entityId.replace(/[^a-zA-Z0-9_-]/g, '')}/`
@@ -180,9 +300,15 @@ export default async function handler(req: any, res: any) {
       if (typeof base64Data !== 'string' || !base64Data) {
         return res.status(400).json({ error: 'base64Data is required for direct upload.' });
       }
-      const buffer = Buffer.from(base64Data, 'base64');
+      const normalizedB64 = base64Data.replace(/\s+/g, '');
+      const buffer = Buffer.from(normalizedB64, 'base64');
       if (buffer.length === 0 || buffer.length > MAX_FILE_SIZE_BYTES) {
         return res.status(400).json({ error: 'Invalid file size.' });
+      }
+
+      // Validate actual file contents (magic bytes), not just MIME headers
+      if (!validateFileMagicBytes(buffer, safeMime)) {
+        return res.status(400).json({ error: 'File content does not match declared file type.' });
       }
 
       await r2Config.client.send(
@@ -191,14 +317,19 @@ export default async function handler(req: any, res: any) {
           Key: uniqueKey,
           Body: buffer,
           ContentType: safeMime,
+          ContentDisposition: safeMime.startsWith('image/') ? 'inline' : 'attachment',
         })
       );
 
-      const publicUrl = `${r2Config.publicUrl}/${uniqueKey}`;
+      const downloadUrl = await getSignedUrl(
+        r2Config.client,
+        new GetObjectCommand({ Bucket: r2Config.bucket, Key: uniqueKey }),
+        { expiresIn: 300 }
+      );
       return res.status(200).json({
         success: true,
         key: uniqueKey,
-        publicUrl,
+        downloadUrl,
         size: buffer.length,
       });
     }

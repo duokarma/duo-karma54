@@ -34,7 +34,7 @@ import type { Document } from "@/types";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/components/ui/toast";
-import { uploadToStorage, deleteFromStorage } from "@/lib/storage";
+import { uploadToStorage, deleteFromStorage, getSignedStorageUrl } from "@/lib/storage";
 import { logActivity } from "@/lib/activity-logger";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
@@ -73,6 +73,7 @@ export function DocumentsPage() {
 
   // Image Viewer state
   const [viewerDoc, setViewerDoc] = useState<Document | null>(null);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
 
   // Real-time synchronization for documents table across devices
   useEffect(() => {
@@ -100,7 +101,32 @@ export function DocumentsPage() {
     },
   });
 
+  // Resolve short-lived signed URLs for private Supabase Storage documents
+  useEffect(() => {
+    let cancelled = false;
+    async function resolveUrls() {
+      const entries = await Promise.all(
+        documents
+          .filter((d) => d.id && d.id.includes("/"))
+          .map(async (d) => [d.id, await getSignedStorageUrl(d.id, 3600)] as const)
+      );
+      if (cancelled) return;
+      const next: Record<string, string> = {};
+      for (const [id, url] of entries) {
+        if (url) next[id] = url;
+      }
+      setSignedUrls(next);
+    }
+    if (documents.length > 0) {
+      resolveUrls();
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [documents]);
+
 function getDocUrl(doc: Document): string {
+  if (signedUrls[doc.id]) return signedUrls[doc.id];
   if (doc.url && doc.url.startsWith("http")) return doc.url;
   return supabase.storage.from("duokarma-files").getPublicUrl(doc.id).data?.publicUrl || "";
 }
