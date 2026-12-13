@@ -11,6 +11,7 @@ type NavLinkId =
   | 'process'
   | 'founders'
   | 'about'
+  | 'insights'
   | 'contact';
 
 interface NavLinkItem {
@@ -28,6 +29,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { id: 'process', label: 'Process', targetId: 'process' },
   { id: 'founders', label: 'Founders', targetId: 'founders' },
   { id: 'about', label: 'About', targetId: 'about' },
+  { id: 'insights', label: 'Insights', targetId: null, route: '/insights' },
   { id: 'contact', label: 'Contact', targetId: 'footer' },
 ];
 
@@ -114,8 +116,20 @@ export function Nav({ introActive = false }: NavProps) {
     }
   }, [introActive, entranceStage, prefersReducedMotion]);
 
+  // Safety fallback so settling always completes to 'done'
   useEffect(() => {
-    if (location.pathname.startsWith('/work')) {
+    if (entranceStage !== 'settling') return;
+    const doneTimer = window.setTimeout(() => {
+      navEntrancePlayed = true;
+      setEntranceStage('done');
+    }, 900);
+    return () => window.clearTimeout(doneTimer);
+  }, [entranceStage]);
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/insights')) {
+      setActiveId('insights');
+    } else if (location.pathname.startsWith('/work')) {
       setActiveId('portfolio');
     } else if (location.pathname.startsWith('/services')) {
       setActiveId('services');
@@ -286,9 +300,9 @@ export function Nav({ introActive = false }: NavProps) {
           const expandedLeft = Math.round((viewportW - expandedWidth) / 2);
           const expandedTop = targetRect ? Math.max(12, targetRect.top - 6) : 15;
 
-          const navClassName = `hidden lg:flex items-center ${
-            isAnimatingEntrance ? 'justify-between gap-1' : 'gap-0.5 xl:gap-1'
-          } p-1.5 rounded-full backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 shrink-0 ${
+          const navClassName = `hidden lg:flex items-center w-fit max-w-[88vw] ${
+            isAnimatingEntrance ? 'justify-between gap-0.5' : 'gap-0.5'
+          } p-1 rounded-full backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 shrink-0 ${
             entranceStage === 'waiting' ? 'lg:opacity-0 lg:pointer-events-none' : ''
           } ${
             isSolid
@@ -305,7 +319,7 @@ export function Nav({ introActive = false }: NavProps) {
                   type="button"
                   onClick={() => navigateTo(item)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative inline-flex items-center justify-center px-2.5 xl:px-3.5 py-2 rounded-full text-[12px] xl:text-[12.5px] font-[450] tracking-[0.012em] leading-none whitespace-nowrap transition-[color,background-color] duration-200 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+                  className={`relative inline-flex items-center justify-center px-2 xl:px-2.5 py-1.5 rounded-full text-[11.5px] xl:text-[12px] font-[450] tracking-[0.01em] leading-none whitespace-nowrap transition-[color,background-color] duration-200 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
                     isActive
                       ? 'text-[#F6F2E9]'
                       : 'text-[#C2C9D6]/90 hover:text-[#F6F2E9] hover:bg-white/[0.06]'
@@ -370,8 +384,8 @@ export function Nav({ introActive = false }: NavProps) {
                           top: targetRect.top,
                           width: targetRect.width,
                           height: targetRect.height,
-                          paddingLeft: 6,
-                          paddingRight: 6,
+                          paddingLeft: 4,
+                          paddingRight: 4,
                         }
                   }
                   transition={
