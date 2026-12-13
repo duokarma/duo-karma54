@@ -47,6 +47,7 @@ const Process = React.lazy(() => import('@/components/landing/Process').then((m)
 const Founders = React.lazy(() => import('@/components/landing/Founders').then((m) => ({ default: m.Founders })));
 const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
 const Footer = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.Footer })));
+const NexusWidget = React.lazy(() => import('@/components/nexus/NexusWidget').then((m) => ({ default: m.NexusWidget })));
 
 // CommandPalette is keyboard-only — defer mount until first Ctrl+K
 const CommandPalette = React.lazy(() =>
@@ -253,6 +254,9 @@ export function LandingPage() {
       </Suspense>
       <Suspense fallback={<SectionSkeleton height={260} />}>
         <Footer />
+      </Suspense>
+      <Suspense fallback={null}>
+        <NexusWidget />
       </Suspense>
     </main>
   );
