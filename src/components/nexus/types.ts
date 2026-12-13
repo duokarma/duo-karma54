@@ -14,9 +14,13 @@ export interface NexusSuggestedPrompt {
 }
 
 export const NEXUS_DEFAULT_PROMPTS: NexusSuggestedPrompt[] = [
-  { id: 'services', label: 'Explore services', labelAr: 'استكشاف الخدمات' },
+  { id: 'services', label: 'Explore DuoKarma services', labelAr: 'استكشاف خدمات DuoKarma' },
   { id: 'project', label: 'I want to build a project', labelAr: 'أريد بناء مشروع' },
-  { id: 'team', label: 'Talk to the team', labelAr: 'التحدث مع الفريق' },
+  {
+    id: 'existing',
+    label: 'Get help with an existing project',
+    labelAr: 'المساعدة في مشروع حالي',
+  },
 ];
 
 export const NEXUS_INITIAL_GREETING =

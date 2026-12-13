@@ -3,7 +3,6 @@ import { NexusAvatar } from './NexusAvatar';
 import { NexusGreeting } from './NexusGreeting';
 import { NexusChatPanel } from './NexusChatPanel';
 import {
-  NEXUS_INITIAL_GREETING,
   type NexusMessage,
   type NexusWidgetProps,
 } from './types';
@@ -17,14 +16,7 @@ export function NexusWidget({
   const [isOpen, setIsOpen] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
-  const [messages, setMessages] = useState<NexusMessage[]>(() => [
-    {
-      id: 'nexus-welcome',
-      role: 'assistant',
-      content: NEXUS_INITIAL_GREETING,
-      timestamp: new Date().toISOString(),
-    },
-  ]);
+  const [messages, setMessages] = useState<NexusMessage[]>([]);
 
   // Show dismissible greeting once on first visit after initial page settle
   useEffect(() => {

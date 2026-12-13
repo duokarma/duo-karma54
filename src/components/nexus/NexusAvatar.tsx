@@ -22,20 +22,20 @@ export function NexusAvatar({
       aria-controls="dk-nexus-panel"
       initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9, y: 12 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       whileHover={prefersReducedMotion ? undefined : { y: -2 }}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
       style={{ touchAction: 'manipulation' }}
-      className={`group relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full p-[2.5px] transition-shadow duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] ${
+      className={`group relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full p-[2.5px] transition-shadow duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 ${
         isOpen
-          ? 'bg-[#8C6F47] shadow-[0_14px_34px_-10px_rgba(24,23,21,0.45)]'
-          : 'bg-gradient-to-br from-[#D4BE98] via-[#8C6F47] to-[#5E4A2E] shadow-[0_16px_36px_-12px_rgba(24,23,21,0.42)] hover:shadow-[0_20px_42px_-12px_rgba(24,23,21,0.52)]'
+          ? 'bg-gradient-to-tr from-[#93C5FD] via-[#C4B5FD] to-[#FDA4AF] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.34)]'
+          : 'bg-gradient-to-tr from-[#E2E8F0] via-[#C7D2FE] to-[#FBCFE8] shadow-[0_16px_36px_-12px_rgba(15,23,42,0.28)] hover:shadow-[0_20px_42px_-12px_rgba(15,23,42,0.38)]'
       }`}
     >
-      <span className="block w-full h-full rounded-full overflow-hidden bg-[#181715]">
+      <span className="block w-full h-full rounded-full overflow-hidden bg-white ring-2 ring-white">
         <img
           src={avatarSrc}
-          alt="Nexus — DuoKarma Assistant"
+          alt="Nexus — DuoKarma AI Assistant"
           width={60}
           height={60}
           draggable={false}
@@ -46,9 +46,9 @@ export function NexusAvatar({
       {/* Subtle Online Status Indicator */}
       <span
         aria-label="Online"
-        className="absolute bottom-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#FAF7F0] shadow-sm"
+        className="absolute bottom-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white shadow-sm"
       >
-        <span className="w-2 h-2 rounded-full bg-[#2E8B57]" />
+        <span className="w-2 h-2 rounded-full bg-[#10B981]" />
       </span>
     </motion.button>
   );
