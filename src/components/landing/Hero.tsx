@@ -109,7 +109,8 @@ export const Hero = React.memo(function Hero() {
             disablePictureInPicture
             onCanPlay={() => setVideoReady(true)}
             onError={() => setVideoFailed(true)}
-            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+            style={{ filter: 'contrast(1.06) saturate(1.08)' }}
+            className={`absolute inset-0 w-full h-full object-cover object-center lg:object-[58%_50%] transition-opacity duration-500 ${
               videoReady ? 'opacity-100' : 'opacity-0'
             }`}
           >
@@ -117,19 +118,19 @@ export const Hero = React.memo(function Hero() {
           </video>
         )}
 
-        {/* Dark-blue atmospheric scrims for effortless headline & nav legibility */}
+        {/* Dark-blue atmospheric scrims: crisp left legibility, vivid right showcase */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(96deg, rgba(8, 13, 24, 0.88) 0%, rgba(10, 17, 32, 0.72) 42%, rgba(10, 17, 32, 0.36) 76%, rgba(8, 13, 24, 0.54) 100%)',
+              'linear-gradient(96deg, rgba(8, 13, 24, 0.84) 0%, rgba(10, 17, 32, 0.58) 40%, rgba(10, 17, 32, 0.16) 72%, rgba(8, 13, 24, 0.30) 100%)',
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(8, 13, 24, 0.52) 0%, rgba(8, 13, 24, 0.08) 24%, rgba(8, 13, 24, 0.08) 76%, rgba(8, 13, 24, 0.68) 100%)',
+              'linear-gradient(180deg, rgba(8, 13, 24, 0.42) 0%, rgba(8, 13, 24, 0.0) 24%, rgba(8, 13, 24, 0.0) 78%, rgba(8, 13, 24, 0.55) 100%)',
           }}
         />
       </div>
