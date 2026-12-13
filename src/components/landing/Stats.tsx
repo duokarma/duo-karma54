@@ -76,7 +76,7 @@ function ProjectShowcaseFrame({ preview }: { preview: ProjectPreviewConfig }) {
           alt={preview.alt}
           loading="lazy"
           draggable={false}
-          className="w-full h-full object-cover select-none"
+          className="dk-preview-img w-full h-full object-cover select-none"
           style={{ objectPosition: preview.objectPosition ?? 'center top' }}
         />
       </div>
@@ -181,8 +181,22 @@ function CapabilityCard({
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    el.style.setProperty('--mx', `${x}px`);
+    el.style.setProperty('--my', `${y}px`);
+    // Subtle 3D tilt (±1.4deg max) for tactile Apple-style glass depth
+    const rx = ((y / rect.height) - 0.5) * -2.8;
+    const ry = ((x / rect.width) - 0.5) * 2.8;
+    el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+  };
+
+  const handleMouseLeave = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
   };
 
   const variantClass = `dk-glass-card--${capability.glassVariant}`;
@@ -192,28 +206,35 @@ function CapabilityCard({
       <div
         ref={cardRef}
         onMouseMove={handleMouseMove}
-        className={`dk-glass-card ${variantClass} group relative h-full rounded-[24px] p-5 sm:p-7 lg:p-9 overflow-hidden`}
+        onMouseLeave={handleMouseLeave}
+        className={`dk-glass-card ${variantClass} group relative h-full rounded-[26px] p-5 sm:p-7 lg:p-9 overflow-hidden`}
       >
-        {/* Specular top rim highlight for featured glass card */}
-        {capability.glassVariant === 'featured' && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px] opacity-70 transition-opacity duration-500 group-hover:opacity-100"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(37, 99, 235, 0.42) 50%, transparent 100%)',
-            }}
-          />
-        )}
-
-        {/* Subtle increase in glass clarity + cursor specular sheen on hover */}
+        {/* Top specular glass rim highlight */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[24px] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          className="pointer-events-none absolute inset-x-10 top-0 h-px opacity-75 transition-opacity duration-500 group-hover:opacity-100"
           style={{
             background:
-              'radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.52), rgba(37, 99, 235, 0.025) 45%, transparent 72%)',
+              capability.glassVariant === 'featured'
+                ? 'linear-gradient(90deg, transparent 0%, rgba(163, 132, 87, 0.55) 50%, transparent 100%)'
+                : 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.95) 50%, transparent 100%)',
           }}
+        />
+
+        {/* Cursor-tracking glass light reflection */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[26px] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style={{
+            background:
+              'radial-gradient(400px circle at var(--mx, 50%) var(--my, 15%), rgba(255, 255, 255, 0.58), rgba(163, 132, 87, 0.055) 42%, transparent 72%)',
+          }}
+        />
+
+        {/* Subtle diagonal glass sheen sweep on hover */}
+        <div
+          aria-hidden="true"
+          className="dk-glass-sheen pointer-events-none absolute inset-0 rounded-[26px]"
         />
 
         {capability.wideLayout ? (
@@ -221,12 +242,12 @@ function CapabilityCard({
             <div className="lg:col-span-5 flex flex-col justify-between h-full">
               <div className="flex items-center gap-3.5 mb-5">
                 <span
-                  className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#2563EB]/[0.07] border border-[#2563EB]/[0.15] text-[#1D4ED8] text-[11px] font-semibold tracking-[0.14em]"
+                  className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#8C6F47]/[0.08] border border-[#8C6F47]/[0.22] text-[#7A5E39] text-[11px] font-semibold tracking-[0.14em]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   {capability.number}
                 </span>
-                <span className="h-px flex-1 bg-[#181715]/[0.08]" />
+                <span className="h-px flex-1 bg-gradient-to-r from-[#8C6F47]/20 via-[#181715]/[0.08] to-transparent" />
               </div>
 
               <div>
@@ -245,7 +266,7 @@ function CapabilityCard({
               </div>
             </div>
 
-            <div className="dk-glass-well lg:col-span-7 relative rounded-2xl p-2 aspect-[16/9] flex items-center justify-center overflow-hidden">
+            <div className="dk-glass-well lg:col-span-7 relative rounded-[18px] p-2 aspect-[16/9] flex items-center justify-center overflow-hidden">
               <div className="relative z-10 w-full h-full">
                 <ProjectShowcaseFrame preview={capability.preview} />
               </div>
@@ -256,15 +277,15 @@ function CapabilityCard({
             <div>
               <div className="flex items-center gap-3.5 mb-5">
                 <span
-                  className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#2563EB]/[0.07] border border-[#2563EB]/[0.15] text-[#1D4ED8] text-[11px] font-semibold tracking-[0.14em]"
+                  className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#8C6F47]/[0.08] border border-[#8C6F47]/[0.22] text-[#7A5E39] text-[11px] font-semibold tracking-[0.14em]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   {capability.number}
                 </span>
-                <span className="h-px flex-1 bg-[#181715]/[0.08]" />
+                <span className="h-px flex-1 bg-gradient-to-r from-[#8C6F47]/20 via-[#181715]/[0.08] to-transparent" />
               </div>
 
-              <div className="dk-glass-well relative rounded-2xl p-2 aspect-[16/9] flex items-center justify-center overflow-hidden">
+              <div className="dk-glass-well relative rounded-[18px] p-2 aspect-[16/9] flex items-center justify-center overflow-hidden">
                 <div className="relative z-10 w-full h-full">
                   <ProjectShowcaseFrame preview={capability.preview} />
                 </div>
@@ -299,81 +320,118 @@ export function Stats() {
       aria-labelledby="capabilities-heading"
       className="relative overflow-hidden px-[5%] py-24 sm:py-32 lg:py-36 border-b border-[#E7E4DC]"
       style={{
-        background: 'linear-gradient(180deg, #FAF9F6 0%, #F6F5F1 100%)',
+        background: 'linear-gradient(180deg, #FAF8F4 0%, #F4F1EA 100%)',
       }}
     >
       {/* Scoped glassmorphism styles for What We Engineer only */}
       <style>{`
         .dk-glass-card {
-          -webkit-backdrop-filter: blur(24px) saturate(165%);
-          backdrop-filter: blur(24px) saturate(165%);
-          border: 1px solid rgba(255, 255, 255, 0.82);
+          --rx: 0deg;
+          --ry: 0deg;
+          -webkit-backdrop-filter: blur(24px) saturate(150%);
+          backdrop-filter: blur(24px) saturate(150%);
+          border: 1px solid rgba(255, 255, 255, 0.84);
           box-shadow:
-            0 12px 32px -14px rgba(24, 23, 21, 0.08),
-            0 2px 8px -2px rgba(24, 23, 21, 0.03),
-            0 0 0 1px rgba(24, 23, 21, 0.04),
-            inset 0 1px 0 rgba(255, 255, 255, 0.92);
+            0 14px 34px -16px rgba(24, 23, 21, 0.08),
+            0 4px 12px -4px rgba(140, 111, 71, 0.05),
+            0 0 0 1px rgba(24, 23, 21, 0.045),
+            inset 0 1px 0 rgba(255, 255, 255, 0.94),
+            inset 0 -1px 0 rgba(140, 111, 71, 0.05);
+          transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(0px);
           transition:
-            transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
             background 420ms ease,
             border-color 420ms ease,
-            box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow 480ms cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: transform;
         }
 
         .dk-glass-card--clear {
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.56) 100%);
+          background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 248, 244, 0.52) 100%);
         }
 
         .dk-glass-card--cool {
-          -webkit-backdrop-filter: blur(26px) saturate(175%);
-          backdrop-filter: blur(26px) saturate(175%);
-          background: linear-gradient(150deg, rgba(255, 255, 255, 0.68) 0%, rgba(239, 246, 255, 0.46) 100%);
+          -webkit-backdrop-filter: blur(26px) saturate(155%);
+          backdrop-filter: blur(26px) saturate(155%);
+          background: linear-gradient(150deg, rgba(255, 255, 255, 0.68) 0%, rgba(245, 242, 235, 0.5) 100%);
         }
 
         .dk-glass-card--frosted {
-          -webkit-backdrop-filter: blur(22px) saturate(160%);
-          backdrop-filter: blur(22px) saturate(160%);
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.64) 0%, rgba(250, 250, 249, 0.5) 100%);
+          -webkit-backdrop-filter: blur(22px) saturate(145%);
+          backdrop-filter: blur(22px) saturate(145%);
+          background: linear-gradient(145deg, rgba(255, 255, 255, 0.66) 0%, rgba(248, 245, 239, 0.48) 100%);
         }
 
         .dk-glass-card--featured {
-          -webkit-backdrop-filter: blur(28px) saturate(180%);
-          backdrop-filter: blur(28px) saturate(180%);
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(245, 249, 255, 0.56) 100%);
+          -webkit-backdrop-filter: blur(28px) saturate(160%);
+          backdrop-filter: blur(28px) saturate(160%);
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(247, 242, 233, 0.54) 100%);
         }
 
-        .dk-glass-card:hover {
-          transform: translateY(-3px);
-          border-color: rgba(255, 255, 255, 0.98);
-          box-shadow:
-            0 22px 46px -18px rgba(24, 23, 21, 0.11),
-            0 8px 20px -10px rgba(37, 99, 235, 0.1),
-            0 0 0 1px rgba(37, 99, 235, 0.14),
-            inset 0 1px 0 rgba(255, 255, 255, 1);
+        .dk-glass-sheen {
+          background: linear-gradient(
+            115deg,
+            transparent 22%,
+            rgba(255, 255, 255, 0.36) 46%,
+            rgba(163, 132, 87, 0.06) 52%,
+            transparent 74%
+          );
+          transform: translateX(-115%);
+          opacity: 0;
+          transition:
+            transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 420ms ease;
+        }
+
+        .dk-preview-img {
+          transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: transform;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          .dk-glass-card:hover {
+            transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.98);
+            box-shadow:
+              0 26px 52px -20px rgba(24, 23, 21, 0.13),
+              0 10px 24px -10px rgba(140, 111, 71, 0.14),
+              0 0 0 1px rgba(140, 111, 71, 0.22),
+              inset 0 1px 0 rgba(255, 255, 255, 1),
+              inset 0 -1px 0 rgba(140, 111, 71, 0.08);
+          }
+
+          .dk-glass-card:hover .dk-glass-sheen {
+            transform: translateX(115%);
+            opacity: 1;
+          }
+
+          .dk-glass-card:hover .dk-preview-img {
+            transform: scale(1.032);
+          }
         }
 
         .dk-glass-card--clear:hover {
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.68) 100%);
+          background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(252, 250, 246, 0.66) 100%);
         }
 
         .dk-glass-card--cool:hover {
-          background: linear-gradient(150deg, rgba(255, 255, 255, 0.8) 0%, rgba(239, 246, 255, 0.6) 100%);
+          background: linear-gradient(150deg, rgba(255, 255, 255, 0.8) 0%, rgba(247, 244, 237, 0.64) 100%);
         }
 
         .dk-glass-card--frosted:hover {
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(252, 252, 251, 0.64) 100%);
+          background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(250, 247, 241, 0.62) 100%);
         }
 
         .dk-glass-card--featured:hover {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 250, 255, 0.7) 100%);
+          background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(249, 244, 235, 0.68) 100%);
         }
 
         .dk-glass-well {
-          background: linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(247, 249, 253, 0.34) 100%);
-          border: 1px solid rgba(255, 255, 255, 0.78);
+          background: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(243, 239, 230, 0.36) 100%);
+          border: 1px solid rgba(255, 255, 255, 0.82);
           box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.9),
-            0 2px 10px -4px rgba(24, 23, 21, 0.04);
+            inset 0 1px 1px rgba(255, 255, 255, 0.92),
+            0 4px 14px -6px rgba(24, 23, 21, 0.06);
         }
 
         @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -383,45 +441,54 @@ export function Stats() {
           }
           .dk-glass-card:hover {
             background: rgba(255, 255, 255, 0.98);
-            border-color: rgba(37, 99, 235, 0.2);
+            border-color: rgba(140, 111, 71, 0.24);
           }
           .dk-glass-well {
-            background: rgba(249, 249, 247, 0.92);
+            background: rgba(249, 248, 244, 0.94);
             border: 1px solid rgba(24, 23, 21, 0.06);
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .dk-glass-card {
-            transition: none;
+          .dk-glass-card,
+          .dk-glass-sheen,
+          .dk-preview-img {
+            transition: none !important;
           }
+          .dk-glass-card,
           .dk-glass-card:hover {
-            transform: none;
+            transform: none !important;
+          }
+          .dk-glass-card:hover .dk-preview-img {
+            transform: none !important;
+          }
+          .dk-glass-sheen {
+            display: none;
           }
         }
       `}</style>
 
-      {/* Extremely subtle ambient blue light pools behind the glass bento cards */}
+      {/* Subtle warm champagne & ivory ambient light pools behind the frosted glass bento cards */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="absolute -top-24 left-[4%] w-[540px] h-[540px] rounded-full"
+          className="absolute -top-24 left-[4%] w-[560px] h-[560px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(37, 99, 235, 0.075) 0%, rgba(96, 165, 250, 0.03) 42%, transparent 72%)',
+              'radial-gradient(circle, rgba(163, 132, 87, 0.095) 0%, rgba(212, 190, 152, 0.04) 44%, transparent 72%)',
           }}
         />
         <div
           className="absolute top-[22%] right-[-4%] w-[520px] h-[520px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, rgba(147, 197, 253, 0.03) 44%, transparent 72%)',
+              'radial-gradient(circle, rgba(140, 111, 71, 0.085) 0%, rgba(212, 190, 152, 0.035) 46%, transparent 72%)',
           }}
         />
         <div
-          className="absolute -bottom-28 left-[34%] w-[600px] h-[500px] rounded-full"
+          className="absolute -bottom-28 left-[34%] w-[620px] h-[500px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(37, 99, 235, 0.06) 0%, rgba(191, 219, 254, 0.025) 45%, transparent 72%)',
+              'radial-gradient(circle, rgba(163, 132, 87, 0.075) 0%, rgba(226, 212, 186, 0.035) 45%, transparent 72%)',
           }}
         />
       </div>
@@ -430,7 +497,7 @@ export function Stats() {
         <Reveal>
           <div className="mb-14 sm:mb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-7">
-              <Eyebrow accentColor="#2563EB">WHAT WE ENGINEER</Eyebrow>
+              <Eyebrow accentColor="#8C6F47">WHAT WE ENGINEER</Eyebrow>
               <h2
                 id="capabilities-heading"
                 className="m-0 font-semibold tracking-[-0.03em] text-[#181715]"
@@ -441,7 +508,7 @@ export function Stats() {
                 }}
               >
                 More than websites.{' '}
-                <span className="text-[#2563EB]">Complete business solutions.</span>
+                <span className="text-[#7A5E39]">Complete business solutions.</span>
               </h2>
             </div>
 

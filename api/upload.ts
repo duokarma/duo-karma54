@@ -4,6 +4,7 @@ import {
   applyCors,
   checkRateLimit,
   getClientIp,
+  isAuthorizedAdmin,
   isPayloadTooLarge,
   verifySupabaseAuth,
 } from './_security';
@@ -76,10 +77,13 @@ export default async function handler(req: any, res: any) {
     return res.status(429).json({ error: 'Too many requests.' });
   }
 
-  // Server-side JWT verification required for all storage inspection & mutation
+  // Server-side JWT + partner/admin authorization required
   const auth = await verifySupabaseAuth(req);
   if (!auth) {
     return res.status(401).json({ error: 'Authentication required.' });
+  }
+  if (!isAuthorizedAdmin(auth.user)) {
+    return res.status(403).json({ error: 'Forbidden: administrator authorization required.' });
   }
 
   const userRate = checkRateLimit(`upload-user:${auth.user.id}`, 30, 60_000);

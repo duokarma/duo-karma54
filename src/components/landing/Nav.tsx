@@ -107,12 +107,12 @@ export function Nav() {
       ref={headerRef}
       className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
         isSolid
-          ? 'backdrop-blur-md border-b border-[#292D35] shadow-[0_8px_24px_rgba(0,0,0,0.28)]'
-          : 'border-b border-transparent'
+          ? 'backdrop-blur-md border-b border-white/[0.08] shadow-[0_6px_20px_rgba(0,0,0,0.14)]'
+          : 'border-b border-transparent shadow-none'
       }`}
       style={{
         fontFamily: "'Inter', sans-serif",
-        backgroundColor: isSolid ? 'rgba(17, 19, 24, 0.90)' : 'transparent',
+        backgroundColor: isSolid ? 'rgba(17, 19, 24, 0.72)' : 'transparent',
       }}
     >
       {/* Top Row: Logo | Desktop Rounded Pill | Let's Talk + Mobile Menu Toggle */}
@@ -150,10 +150,14 @@ export function Nav() {
           </span>
         </a>
 
-        {/* Centre (Desktop): Translucent Charcoal Pill Navigation Container */}
+        {/* Centre (Desktop): Transparent Pill Navigation Container */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-1 lg:gap-2 px-2 lg:px-2.5 py-1.5 rounded-full bg-[#191C22]/85 backdrop-blur-md border border-[#292D35] shadow-[0_8px_24px_rgba(0,0,0,0.25)]"
+          className={`hidden md:flex items-center gap-1 lg:gap-2 px-2 lg:px-2.5 py-1.5 rounded-full transition-all duration-300 ${
+            isSolid
+              ? 'bg-white/[0.06] backdrop-blur-md border border-white/[0.12]'
+              : 'bg-transparent backdrop-blur-[4px] border border-[#181714]/[0.10]'
+          }`}
         >
           {NAV_LINKS.map((item) => {
             const isActive = activeId === item.id;
@@ -164,16 +168,24 @@ export function Nav() {
                 onClick={() => navigateTo(item.id, item.targetId)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative px-2.5 lg:px-4 py-1.5 rounded-full text-[12.5px] lg:text-[13px] font-medium tracking-[0.015em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
-                  isActive
-                    ? 'text-[#F1F1EF]'
-                    : 'text-[#AAB4C2] hover:text-[#F1F1EF]'
+                  isSolid
+                    ? isActive
+                      ? 'text-[#F1F1EF]'
+                      : 'text-[#AAB4C2] hover:text-[#F1F1EF]'
+                    : isActive
+                      ? 'text-[#181714]'
+                      : 'text-[#4C4840] hover:text-[#181714]'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="nav-pill-active"
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#B9A078]/14 border border-[#B9A078]/35 pointer-events-none"
+                    className={`absolute inset-0 rounded-full pointer-events-none ${
+                      isSolid
+                        ? 'bg-[#B9A078]/14 border border-[#B9A078]/35'
+                        : 'bg-[#181714]/[0.07] border border-[#181714]/[0.14]'
+                    }`}
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -188,14 +200,28 @@ export function Nav() {
             type="button"
             onClick={scrollToFooter}
             style={{ touchAction: 'manipulation' }}
-            className="group inline-flex items-center gap-1.5 sm:gap-2.5 pl-3 pr-2.5 sm:pl-4 sm:pr-3.5 py-1.5 sm:py-2 rounded-full bg-[#191C22]/85 hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-[#292D35] hover:border-[#B9A078] text-[12px] sm:text-[13px] font-medium tracking-[0.015em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078]"
+            className={`group inline-flex items-center gap-1.5 sm:gap-2.5 pl-3 pr-2.5 sm:pl-4 sm:pr-3.5 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[13px] font-medium tracking-[0.015em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+              isSolid
+                ? 'bg-white/[0.08] hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-white/[0.14] hover:border-[#B9A078]'
+                : 'bg-transparent backdrop-blur-[4px] hover:bg-[#181714] text-[#181714] hover:text-[#F6F2E9] border border-[#181714]/[0.16] hover:border-[#181714]'
+            }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B9A078] group-hover:bg-[#111318] transition-colors duration-300" />
+            <span
+              className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
+                isSolid
+                  ? 'bg-[#B9A078] group-hover:bg-[#111318]'
+                  : 'bg-[#8C6F47] group-hover:bg-[#D4BE98]'
+              }`}
+            />
             <span>Let&apos;s Talk</span>
             <ArrowUpRight
               size={13}
               strokeWidth={1.75}
-              className="text-[#AAB4C2] group-hover:text-[#111318] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"
+              className={`group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 ${
+                isSolid
+                  ? 'text-[#AAB4C2] group-hover:text-[#111318]'
+                  : 'text-[#8C6F47] group-hover:text-[#D4BE98]'
+              }`}
             />
           </button>
 
@@ -205,7 +231,11 @@ export function Nav() {
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             style={{ touchAction: 'manipulation' }}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#292D35] bg-[#191C22]/80 text-[#F1F1EF] hover:border-[#B9A078]/60 transition-colors cursor-pointer"
+            className={`md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors cursor-pointer ${
+              isSolid
+                ? 'border-white/[0.14] bg-white/[0.06] text-[#F1F1EF] hover:border-[#B9A078]/60'
+                : 'border-[#181714]/[0.14] bg-transparent backdrop-blur-[4px] text-[#181714] hover:border-[#8C6F47]/60'
+            }`}
           >
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
@@ -216,7 +246,11 @@ export function Nav() {
       <div className="md:hidden px-3 pb-2.5 flex justify-center">
         <nav
           aria-label="Mobile Quick Navigation"
-          className="inline-flex items-center justify-center gap-0.5 px-1.5 py-1 rounded-full bg-[#191C22]/90 backdrop-blur-md border border-[#292D35] shadow-[0_6px_20px_rgba(0,0,0,0.28)] max-w-full"
+          className={`inline-flex items-center justify-center gap-0.5 px-1.5 py-1 rounded-full max-w-full transition-all duration-300 ${
+            isSolid
+              ? 'bg-white/[0.06] backdrop-blur-md border border-white/[0.12]'
+              : 'bg-transparent backdrop-blur-[4px] border border-[#181714]/[0.10]'
+          }`}
         >
           {MOBILE_PILL_LINKS.map((item) => {
             const isActive = activeId === item.id;
@@ -228,16 +262,24 @@ export function Nav() {
                 aria-current={isActive ? 'page' : undefined}
                 style={{ touchAction: 'manipulation' }}
                 className={`relative px-2.5 min-[380px]:px-3 py-1.5 min-h-[34px] rounded-full text-[11.5px] min-[380px]:text-[12px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
-                  isActive
-                    ? 'text-[#F1F1EF]'
-                    : 'text-[#AAB4C2] active:text-[#F1F1EF]'
+                  isSolid
+                    ? isActive
+                      ? 'text-[#F1F1EF]'
+                      : 'text-[#AAB4C2] active:text-[#F1F1EF]'
+                    : isActive
+                      ? 'text-[#181714]'
+                      : 'text-[#4C4840] active:text-[#181714]'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="nav-pill-active-mobile"
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#B9A078]/16 border border-[#B9A078]/35 pointer-events-none"
+                    className={`absolute inset-0 rounded-full pointer-events-none ${
+                      isSolid
+                        ? 'bg-[#B9A078]/16 border border-[#B9A078]/35'
+                        : 'bg-[#181714]/[0.07] border border-[#181714]/[0.14]'
+                    }`}
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>

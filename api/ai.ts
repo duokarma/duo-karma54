@@ -2,6 +2,7 @@ import {
   applyCors,
   checkRateLimit,
   getClientIp,
+  isAuthorizedAdmin,
   isPayloadTooLarge,
   verifySupabaseAuth,
 } from './_security';
@@ -1438,10 +1439,13 @@ export default async function handler(req: any, res: any) {
     return res.status(413).json({ error: 'Request payload too large.' });
   }
 
-  // Require verified Supabase JWT before accessing AI providers or DB tools
+  // Require verified Supabase JWT + authorized partner/admin role
   const auth = await verifySupabaseAuth(req);
   if (!auth) {
     return res.status(401).json({ error: 'Authentication required.' });
+  }
+  if (!isAuthorizedAdmin(auth.user)) {
+    return res.status(403).json({ error: 'Forbidden: administrator authorization required.' });
   }
 
   const userRate = checkRateLimit(`ai-user:${auth.user.id}`, 20, 60_000);
