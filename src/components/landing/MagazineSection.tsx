@@ -7,27 +7,38 @@ export function MagazineSection() {
       id="folio"
       className="relative px-[5%] py-20 sm:py-28 lg:py-32"
       style={{
-        background: '#FFFFFF',
-        borderTop: '1px solid #E5E3DD',
-        borderBottom: '1px solid #E5E3DD',
+        background: 'linear-gradient(180deg, #212328 0%, #24262B 52%, #1E2025 100%)',
+        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         overflowX: 'clip',
       }}
     >
-      <div className="max-w-[1200px] mx-auto w-full">
+      {/* Subtle ambient studio lighting & depth behind the 3D book */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 w-[920px] max-w-[95vw] h-[560px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(212, 190, 152, 0.13) 0%, rgba(255, 255, 255, 0.04) 42%, transparent 74%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 max-w-[1200px] mx-auto w-full">
         {/* Refined Editorial Header */}
         <Reveal>
           <div className="max-w-[560px] mx-auto text-center mb-8 sm:mb-10">
             <div
-              className="inline-flex items-center justify-center gap-2.5 text-[10.5px] sm:text-[11px] uppercase tracking-[0.2em] text-[#6E6B64] font-medium"
+              className="inline-flex items-center justify-center gap-2.5 text-[10.5px] sm:text-[11px] uppercase tracking-[0.2em] text-[#CBB591] font-medium"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              <span className="w-5 h-px bg-[#B8B4AA]" aria-hidden="true" />
+              <span className="w-5 h-px bg-[#CBB591]/55" aria-hidden="true" />
               <span>Selected Work / Digital Engineering</span>
-              <span className="w-5 h-px bg-[#B8B4AA]" aria-hidden="true" />
+              <span className="w-5 h-px bg-[#CBB591]/55" aria-hidden="true" />
             </div>
 
             <h2
-              className="mt-4 text-[#141413] font-normal tracking-[-0.02em]"
+              className="mt-4 text-[#F5F1E8] font-normal tracking-[-0.02em]"
               style={{
                 fontFamily: "'Fraunces', serif",
                 fontSize: 'clamp(26px, 2.7vw, 38px)',
@@ -38,7 +49,7 @@ export function MagazineSection() {
             </h2>
 
             <p
-              className="mt-3.5 text-[14px] sm:text-[14.5px] leading-[1.65] text-[#595751] max-w-[440px] mx-auto"
+              className="mt-3.5 text-[14px] sm:text-[14.5px] leading-[1.65] text-[#B8BCC4] max-w-[440px] mx-auto"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
               A selection of digital platforms, business systems and software experiences engineered by DuoKarma.
@@ -48,6 +59,16 @@ export function MagazineSection() {
 
         {/* Centered Interactive 3D Hardcover Folio Book */}
         <div className="w-full relative">
+          {/* Soft ambient ground shadow beneath the book */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 bottom-10 -translate-x-1/2 w-[78%] max-w-[740px] h-24 rounded-full"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.24) 55%, transparent 80%)',
+              filter: 'blur(12px)',
+            }}
+          />
           <FolioBook3D />
         </div>
       </div>

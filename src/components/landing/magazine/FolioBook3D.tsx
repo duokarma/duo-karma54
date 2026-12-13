@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { m as motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X, ExternalLink, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, RotateCcw } from 'lucide-react';
 import { FOLIO_PROJECTS, type FolioProject } from './folio-projects';
 import {
   TEX_PAGE_W,
@@ -717,17 +717,6 @@ function MobileFolioReader({
             : `PROJECT ${project!.number} / ${String(FOLIO_PROJECTS.length).padStart(2, '0')}`}
         </span>
         <div className="flex items-center gap-2">
-          {project?.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target={project.liveUrl.startsWith('/') ? '_self' : '_blank'}
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#1E1D1B] px-2.5 py-1.5 rounded-full border border-[#D4CBB8] bg-[#F5F1E8]"
-            >
-              <span>Live</span>
-              <ExternalLink size={11} />
-            </a>
-          )}
           <button
             type="button"
             onClick={onClose}
@@ -1214,19 +1203,7 @@ function Folio2DFallback({
             </div>
 
             <div className="pt-3 border-t border-[#1A1917]/12 flex items-center justify-between gap-4">
-              {project!.liveUrl ? (
-                <a
-                  href={project!.liveUrl}
-                  target={project!.liveUrl.startsWith('/') ? '_self' : '_blank'}
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#7D6340] hover:text-[#1A1917]"
-                >
-                  <span>Inspect Live System</span>
-                  <ExternalLink size={12} />
-                </a>
-              ) : (
-                <span className="text-[11px] font-mono text-[#2C2A26]">DUOKARMA ENGINEERING FOLIO</span>
-              )}
+              <span className="text-[11px] font-mono text-[#2C2A26]">DUOKARMA ENGINEERING FOLIO</span>
               <span className="text-[11px] font-mono text-[#2C2A26]">
                 PAGE {String((parseInt(project!.number, 10) || 1) * 2).padStart(2, '0')}
               </span>
@@ -1461,12 +1438,12 @@ export function FolioBook3D() {
       {isOpen && (
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 pt-2">
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-mono tracking-[0.18em] uppercase text-[#8C7250]">
+            <span className="text-[11px] font-mono tracking-[0.18em] uppercase text-[#D4BE98]">
               {isClosing
                 ? 'EPILOGUE · CLOSING PAGE'
                 : `PROJECT ${currentProject!.number} / ${String(totalProjects).padStart(2, '0')}`}
             </span>
-            <span className="hidden sm:inline text-xs font-mono text-[#5A564E]">
+            <span className="hidden sm:inline text-xs font-mono text-[#B8BCC4]">
               {isClosing
                 ? 'DUOKARMA — The Next Chapter'
                 : `${currentProject!.name} — ${currentProject!.category}`}
@@ -1474,17 +1451,6 @@ export function FolioBook3D() {
           </div>
 
           <div className="flex items-center gap-2">
-            {!isClosing && currentProject?.liveUrl && (
-              <a
-                href={currentProject.liveUrl}
-                target={currentProject.liveUrl.startsWith('/') ? '_self' : '_blank'}
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#141413] hover:text-[#6E6B64] px-3 py-1.5 rounded-full border border-[#E2E0DA] bg-[#F6F5F2] transition-colors"
-              >
-                <span className="hidden sm:inline">Live App</span>
-                <ExternalLink size={12} />
-              </a>
-            )}
             <button
               type="button"
               onClick={() => {
@@ -1492,7 +1458,7 @@ export function FolioBook3D() {
                 setMobileSide('left');
               }}
               aria-label="First project"
-              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#595751] hover:text-[#141413] px-3 py-1.5 rounded-full border border-[#E2E0DA] bg-[#F6F5F2] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#E4E1DA] hover:text-white px-3 py-1.5 rounded-full border border-white/[0.14] bg-white/[0.06] transition-colors cursor-pointer"
             >
               <RotateCcw size={11} />
               <span>01</span>
@@ -1500,7 +1466,7 @@ export function FolioBook3D() {
             <button
               type="button"
               onClick={handleClose}
-              className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#F5F1E8] bg-[#1E1D1B] hover:bg-[#33302B] font-medium px-3.5 py-1.5 rounded-full transition-colors cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#181715] bg-[#F5F1E8] hover:bg-white font-medium px-3.5 py-1.5 rounded-full transition-colors cursor-pointer shadow-sm"
             >
               <X size={13} />
               <span>Close Folio</span>
@@ -1540,19 +1506,19 @@ export function FolioBook3D() {
           <button
             type="button"
             onClick={handleOpen}
-            className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#1E1D1B] hover:bg-[#33302B] text-[11px] font-mono tracking-[0.2em] uppercase text-[#F5F1E8] shadow-[0_10px_24px_-8px_rgba(30,29,27,0.35)] transition-all cursor-pointer"
+            className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#F5F1E8] hover:bg-white text-[11px] font-mono tracking-[0.2em] uppercase text-[#181715] shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)] transition-all cursor-pointer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B59B74]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#8C6F47]" />
             <span>Explore Our Work</span>
           </button>
         ) : (
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-2 rounded-full bg-[#F6F5F2]/95 border border-[#E2E0DA] shadow-sm backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-4 py-2 rounded-full bg-[#1B1D22]/85 border border-white/[0.12] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md">
             <button
               type="button"
               onClick={handlePrev}
               disabled={spreadIndex === 0}
               aria-label="Previous Page"
-              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#1E1D1B] hover:text-[#8C7250] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
+              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DD] hover:text-[#D4BE98] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
             >
               <ChevronLeft size={15} />
               <span>Prev</span>
@@ -1573,7 +1539,7 @@ export function FolioBook3D() {
                       : `Jump to ${FOLIO_PROJECTS[idx].name}`
                   }
                   className={`h-2 rounded-full transition-all cursor-pointer ${
-                    idx === spreadIndex ? 'w-7 bg-[#8C7250]' : 'w-2 bg-[#D6CCB9] hover:bg-[#A69C8E]'
+                    idx === spreadIndex ? 'w-7 bg-[#D4BE98]' : 'w-2 bg-white/25 hover:bg-white/45'
                   }`}
                 />
               ))}
@@ -1584,7 +1550,7 @@ export function FolioBook3D() {
               onClick={handleNext}
               disabled={spreadIndex === TOTAL_SPREADS - 1}
               aria-label="Next Page"
-              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#1E1D1B] hover:text-[#8C7250] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
+              className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#EAE6DD] hover:text-[#D4BE98] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer px-2 py-1"
             >
               <span>Next</span>
               <ChevronRight size={15} />

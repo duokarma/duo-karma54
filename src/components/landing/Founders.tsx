@@ -7,8 +7,8 @@ const FOUNDER_PROFILES = {
   moiz: {
     chapter: '01',
     name: 'Moiz',
-    role: 'Founder',
-    backdrop: 'FOUNDER',
+    role: 'Co-Founder',
+    backdrop: 'CO-FOUNDER',
     image: '/founders/moiz.jpg',
     alt: 'Moiz — Founder of DuoKarma',
     bio: "Leads DuoKarma's vision and business direction, focusing on building practical technology solutions that solve real business problems.",
