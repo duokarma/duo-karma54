@@ -1,52 +1,85 @@
 import { useState, useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
+type NavLinkId =
+  | 'home'
+  | 'services'
+  | 'work'
+  | 'portfolio'
+  | 'process'
+  | 'founders'
+  | 'about'
+  | 'insights'
+  | 'contact';
+
 interface NavLinkItem {
-  id: 'home' | 'services' | 'work' | 'portfolio' | 'process';
+  id: NavLinkId;
   label: string;
   targetId: string | null;
+  route?: string;
 }
 
 const NAV_LINKS: NavLinkItem[] = [
   { id: 'home', label: 'Home', targetId: null },
   { id: 'services', label: 'Services', targetId: 'services' },
-  { id: 'work', label: 'Systems', targetId: 'work' },
+  { id: 'work', label: 'Products', targetId: 'work' },
   { id: 'portfolio', label: 'Portfolio', targetId: 'folio' },
   { id: 'process', label: 'Process', targetId: 'process' },
+  { id: 'founders', label: 'Founders', targetId: 'founders' },
+  { id: 'about', label: 'About', targetId: 'about' },
+  { id: 'insights', label: 'Insights', targetId: null, route: '/insights' },
+  { id: 'contact', label: 'Contact', targetId: 'footer' },
 ];
-
-const MOBILE_PILL_LINKS = NAV_LINKS.filter((item) => item.id !== 'process');
 
 export function Nav() {
   const headerRef = useRef<HTMLElement>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useState<NavLinkItem['id']>('home');
+  const [activeId, setActiveId] = useState<NavLinkId>('home');
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (location.pathname.startsWith('/insights')) {
+      setActiveId('insights');
+    } else if (location.pathname.startsWith('/work')) {
+      setActiveId('portfolio');
+    } else if (location.pathname.startsWith('/services')) {
+      setActiveId('services');
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     const updateNavState = () => {
       const y = window.scrollY;
       setScrolled(y > 28);
 
-      const processEl = document.getElementById('process');
-      const folioEl = document.getElementById('folio');
-      const workEl = document.getElementById('work');
-      const servicesEl = document.getElementById('services');
+      if (location.pathname !== '/') return;
+
       const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 84;
       const threshold = headerHeight + window.innerHeight * 0.28;
 
-      if (processEl && processEl.getBoundingClientRect().top <= threshold) {
-        setActiveId('process');
-      } else if (folioEl && folioEl.getBoundingClientRect().top <= threshold) {
-        setActiveId('portfolio');
-      } else if (workEl && workEl.getBoundingClientRect().top <= threshold) {
-        setActiveId('work');
-      } else if (servicesEl && servicesEl.getBoundingClientRect().top <= threshold) {
-        setActiveId('services');
-      } else {
-        setActiveId('home');
+      const sections: { id: NavLinkId; elId: string }[] = [
+        { id: 'contact', elId: 'footer' },
+        { id: 'about', elId: 'about' },
+        { id: 'founders', elId: 'founders' },
+        { id: 'process', elId: 'process' },
+        { id: 'portfolio', elId: 'folio' },
+        { id: 'work', elId: 'work' },
+        { id: 'services', elId: 'services' },
+      ];
+
+      let matched: NavLinkId = 'home';
+      for (const sec of sections) {
+        const el = document.getElementById(sec.elId);
+        if (el && el.getBoundingClientRect().top <= threshold) {
+          matched = sec.id;
+          break;
+        }
       }
+      setActiveId(matched);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -62,7 +95,7 @@ export function Nav() {
       window.removeEventListener('scroll', updateNavState);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, []);
+  }, [location.pathname]);
 
   const scrollToTarget = (targetId: string | null) => {
     if (!targetId) {
@@ -70,11 +103,14 @@ export function Nav() {
       return;
     }
 
-    const attemptScroll = (retries = 8) => {
+    const attemptScroll = (retries = 10) => {
       const el = document.getElementById(targetId);
       if (el) {
         const navHeight = headerRef.current?.getBoundingClientRect().height ?? 84;
-        const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (navHeight + 8));
+        const targetY = Math.max(
+          0,
+          el.getBoundingClientRect().top + window.scrollY - (navHeight + 8)
+        );
         window.scrollTo({ top: targetY, behavior: 'smooth' });
       } else if (retries > 0) {
         window.setTimeout(() => attemptScroll(retries - 1), 80);
@@ -84,19 +120,36 @@ export function Nav() {
     attemptScroll();
   };
 
-  const navigateTo = (id: NavLinkItem['id'], targetId: string | null) => {
-    setActiveId(id);
-    if (mobileOpen) {
-      setMobileOpen(false);
-      // Wait for drawer collapse animation frame so measured header height is accurate
-      window.setTimeout(() => scrollToTarget(targetId), 60);
+  const navigateTo = (item: NavLinkItem) => {
+    setActiveId(item.id);
+    const wasOpen = mobileOpen;
+    if (wasOpen) setMobileOpen(false);
+
+    if (item.route) {
+      navigate(item.route);
+      return;
+    }
+
+    if (location.pathname !== '/') {
+      navigate('/');
+      window.setTimeout(() => scrollToTarget(item.targetId), 120);
+      return;
+    }
+
+    if (wasOpen) {
+      window.setTimeout(() => scrollToTarget(item.targetId), 60);
     } else {
-      window.requestAnimationFrame(() => scrollToTarget(targetId));
+      window.requestAnimationFrame(() => scrollToTarget(item.targetId));
     }
   };
 
   const scrollToFooter = () => {
     setMobileOpen(false);
+    if (location.pathname !== '/') {
+      navigate('/');
+      window.setTimeout(() => scrollToTarget('footer'), 120);
+      return;
+    }
     window.setTimeout(() => scrollToTarget('footer'), 40);
   };
 
@@ -115,43 +168,42 @@ export function Nav() {
         backgroundColor: isSolid ? 'rgba(17, 19, 24, 0.72)' : 'transparent',
       }}
     >
-      {/* Top Row: Logo | Desktop Rounded Pill | Let's Talk + Mobile Menu Toggle */}
-      <div className="max-w-[1320px] mx-auto px-3 min-[380px]:px-4 sm:px-6 md:px-6 lg:px-14 h-[64px] sm:h-[78px] lg:h-[88px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
-        {/* Left: Original DuoKarma Logo & Wordmark */}
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-[64px] sm:h-[76px] lg:h-[84px] flex items-center justify-between gap-3 lg:gap-4">
+        {/* Left: DuoKarma Logo & Wordmark */}
         <a
           href="/"
           onClick={(e) => {
-            if (window.location.pathname === '/') {
+            if (location.pathname === '/') {
               e.preventDefault();
-              navigateTo('home', null);
+              navigateTo(NAV_LINKS[0]);
             }
           }}
           aria-label="DuoKarma Home"
-          className="flex items-center gap-2 min-[380px]:gap-2.5 lg:gap-4 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0"
+          className="flex items-center gap-2.5 lg:gap-3 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0"
           style={{ touchAction: 'manipulation' }}
         >
-          <span className="relative flex items-center justify-center w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-10 sm:h-10 lg:w-12 lg:h-12 rounded-[6px] lg:rounded-[8px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
+          <span className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-[7px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
             <img
               src="/duokarma-emblem.png"
               alt="DuoKarma"
-              width={48}
-              height={48}
+              width={40}
+              height={40}
               draggable={false}
               className="w-full h-full object-cover scale-[1.12]"
             />
           </span>
           <span
             style={{ fontFamily: "'Fraunces', serif" }}
-            className="text-[1.18rem] min-[380px]:text-[1.35rem] sm:text-[1.45rem] lg:text-[1.85rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 text-[#F6F2E9]"
+            className="text-[1.2rem] sm:text-[1.4rem] lg:text-[1.55rem] xl:text-[1.7rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 text-[#F6F2E9]"
           >
             DuoKarma
           </span>
         </a>
 
-        {/* Centre (Desktop): Transparent Pill Navigation Container */}
+        {/* Centre (Desktop & Laptop >= 1024px): Rounded Glass Pill Navigation */}
         <nav
           aria-label="Primary Navigation"
-          className={`hidden md:flex items-center gap-1 lg:gap-2 px-2 lg:px-2.5 py-1.5 rounded-full transition-all duration-300 ${
+          className={`hidden lg:flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-1 rounded-full transition-all duration-300 shrink-0 ${
             isSolid
               ? 'bg-white/[0.06] backdrop-blur-md border border-white/[0.12]'
               : 'bg-white/[0.04] backdrop-blur-[6px] border border-white/[0.14]'
@@ -163,9 +215,9 @@ export function Nav() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => navigateTo(item.id, item.targetId)}
+                onClick={() => navigateTo(item)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative px-2.5 lg:px-4 py-1.5 rounded-full text-[12.5px] lg:text-[13px] font-medium tracking-[0.015em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+                className={`relative px-2 xl:px-3 py-1.5 rounded-full text-[11.5px] xl:text-[12.5px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
                   isActive ? 'text-[#F6F2E9]' : 'text-[#C6CEDB] hover:text-[#F6F2E9]'
                 }`}
               >
@@ -186,13 +238,13 @@ export function Nav() {
           })}
         </nav>
 
-        {/* Right: Existing Let's Talk CTA + Mobile Menu Toggle */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        {/* Right: Desktop Let's Talk CTA + Mobile/Tablet Hamburger Icon Only */}
+        <div className="flex items-center shrink-0">
           <button
             type="button"
             onClick={scrollToFooter}
             style={{ touchAction: 'manipulation' }}
-            className={`group inline-flex items-center gap-1.5 sm:gap-2.5 pl-3 pr-2.5 sm:pl-4 sm:pr-3.5 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[13px] font-medium tracking-[0.015em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+            className={`hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
               isSolid
                 ? 'bg-white/[0.08] hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-white/[0.14] hover:border-[#B9A078]'
                 : 'bg-white/[0.06] backdrop-blur-[6px] hover:bg-[#FAF8F2] text-[#F6F2E9] hover:text-[#111520] border border-white/[0.20] hover:border-[#FAF8F2]'
@@ -222,73 +274,38 @@ export function Nav() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
             style={{ touchAction: 'manipulation' }}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/[0.16] bg-white/[0.06] backdrop-blur-[6px] text-[#F6F2E9] hover:border-[#B9A078]/60 transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/[0.16] bg-white/[0.06] backdrop-blur-[6px] text-[#F6F2E9] hover:border-[#B9A078]/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078]"
           >
-            {mobileOpen ? <X size={16} /> : <Menu size={16} />}
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Quick Navigation Pill */}
-      <div className="md:hidden px-3 pb-2.5 flex justify-center">
-        <nav
-          aria-label="Mobile Quick Navigation"
-          className={`inline-flex items-center justify-center gap-0.5 px-1.5 py-1 rounded-full max-w-full transition-all duration-300 ${
-            isSolid
-              ? 'bg-white/[0.06] backdrop-blur-md border border-white/[0.12]'
-              : 'bg-white/[0.05] backdrop-blur-[6px] border border-white/[0.14]'
-          }`}
-        >
-          {MOBILE_PILL_LINKS.map((item) => {
-            const isActive = activeId === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateTo(item.id, item.targetId)}
-                aria-current={isActive ? 'page' : undefined}
-                style={{ touchAction: 'manipulation' }}
-                className={`relative px-2.5 min-[380px]:px-3 py-1.5 min-h-[34px] rounded-full text-[11.5px] min-[380px]:text-[12px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
-                  isActive ? 'text-[#F6F2E9]' : 'text-[#C6CEDB] active:text-[#F6F2E9]'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-pill-active-mobile"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className={`absolute inset-0 rounded-full pointer-events-none ${
-                      isSolid
-                        ? 'bg-[#B9A078]/16 border border-[#B9A078]/35'
-                        : 'bg-white/[0.10] border border-white/[0.20]'
-                    }`}
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Responsive Mobile Drawer */}
+      {/* Responsive Mobile & Tablet Drawer (< 1024px) */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-nav-drawer"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="md:hidden overflow-hidden border-t border-[#292D35] bg-[#111318]/96 backdrop-blur-xl"
+            className="lg:hidden overflow-hidden border-t border-[#292D35] bg-[#111318]/96 backdrop-blur-xl"
           >
-            <div className="px-5 py-4 flex flex-col gap-1.5">
+            <nav
+              aria-label="Mobile Navigation"
+              className="px-5 py-4 flex flex-col gap-1.5 max-h-[calc(100dvh-76px)] overflow-y-auto"
+            >
               {NAV_LINKS.map((item) => {
                 const isActive = activeId === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => navigateTo(item.id, item.targetId)}
+                    onClick={() => navigateTo(item)}
+                    aria-current={isActive ? 'page' : undefined}
                     style={{ touchAction: 'manipulation' }}
                     className={`w-full text-left px-4 py-2.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${
                       isActive
@@ -310,7 +327,7 @@ export function Nav() {
                 <span>Let&apos;s Talk</span>
                 <ArrowUpRight size={14} strokeWidth={1.75} />
               </button>
-            </div>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>

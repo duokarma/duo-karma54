@@ -113,18 +113,13 @@ export function NexusChatPanel({
                   draggable={false}
                   className="w-full h-full rounded-full object-cover object-top select-none ring-1 ring-white"
                 />
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#10B981] ring-2 ring-white"
-                />
               </div>
 
               <div className="min-w-0">
                 <h2 className="m-0 text-[15px] font-semibold text-[#111827] leading-tight truncate">
                   Nexus
                 </h2>
-                <div className="mt-0.5 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                <div className="mt-0.5 flex items-center">
                   <span className="text-[11px] text-[#6B7280] truncate">
                     {isRtl ? 'متصلة الآن' : 'Online'}
                   </span>

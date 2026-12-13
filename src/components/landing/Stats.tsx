@@ -1,534 +1,231 @@
-import { useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
-interface ProjectPreviewConfig {
-  src: string;
-  alt: string;
-  label: string;
-  domain: string;
-  darkFrame?: boolean;
-  objectPosition?: string;
-}
-
-function ProjectShowcaseFrame({ preview }: { preview: ProjectPreviewConfig }) {
-  const isDark = preview.darkFrame;
-
-  return (
-    <div
-      className={`w-full h-full flex flex-col rounded-xl overflow-hidden shadow-[0_10px_28px_-12px_rgba(24,23,21,0.22)] ${
-        isDark
-          ? 'bg-[#121315] border border-white/[0.12]'
-          : 'bg-[#FAF8F4] border border-[#181715]/[0.1]'
-      }`}
-    >
-      {/* Minimal Browser / App Window Chrome */}
-      <div
-        className={`px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0 border-b ${
-          isDark
-            ? 'bg-[#17181B] border-white/[0.08]'
-            : 'bg-white/90 border-[#181715]/[0.07]'
-        }`}
-      >
-        <div className="flex items-center gap-1" aria-hidden="true">
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isDark ? 'bg-white/25' : 'bg-[#181715]/25'
-            }`}
-          />
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isDark ? 'bg-white/15' : 'bg-[#181715]/15'
-            }`}
-          />
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isDark ? 'bg-white/15' : 'bg-[#181715]/15'
-            }`}
-          />
-        </div>
-
-        <span
-          className={`px-2 py-0.5 rounded text-[7.5px] tracking-wide truncate ${
-            isDark
-              ? 'bg-white/[0.06] text-[#D8D3C8] border border-white/[0.08]'
-              : 'bg-[#FAF8F4] text-[#4B4A46] border border-[#181715]/[0.07]'
-          }`}
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          {preview.domain}
-        </span>
-
-        <span
-          className={`text-[7px] uppercase tracking-[0.14em] shrink-0 ${
-            isDark ? 'text-[#D4BE98]' : 'text-[#8C6F47]'
-          }`}
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          {preview.label}
-        </span>
-      </div>
-
-      {/* Real Project Screenshot */}
-      <div className="relative flex-1 min-h-0 overflow-hidden flex items-center justify-center">
-        <img
-          src={preview.src}
-          alt={preview.alt}
-          loading="lazy"
-          draggable={false}
-          className="dk-preview-img w-full h-full object-cover select-none"
-          style={{ objectPosition: preview.objectPosition ?? 'center top' }}
-        />
-      </div>
-    </div>
-  );
-}
-
-interface EngineeringCapability {
-  id: string;
+interface ServiceOffering {
   number: string;
   title: string;
-  description: string;
-  href: string;
-  spanClass: string;
-  wideLayout?: boolean;
-  glassVariant: 'clear' | 'cool' | 'frosted' | 'featured';
-  preview: ProjectPreviewConfig;
+  summary: string;
+  items: string[];
+  href?: string;
 }
 
-const CAPABILITIES: EngineeringCapability[] = [
+const CORE_SERVICES: ServiceOffering[] = [
   {
-    id: 'business-websites',
     number: '01',
-    title: 'BUSINESS WEBSITES',
-    description:
-      'Professional digital experiences designed to showcase businesses, attract customers and generate enquiries.',
+    title: 'Custom Software Development',
+    summary:
+      'Software engineered from the ground up around your operational rules rather than forcing teams into rigid templates.',
+    items: [
+      'Tailor-made business software',
+      'Custom platforms and applications',
+      'Workflow-specific solutions',
+    ],
     href: '/services/custom-software',
-    spanClass: 'md:col-span-7',
-    wideLayout: true,
-    glassVariant: 'clear',
-    preview: {
-      src: '/folio/hakimi-showcase.jpg',
-      alt: 'Evan-e-Hakimi and Qadri Hall hospitality website built by DuoKarma',
-      label: 'Live Site',
-      domain: 'evanehakimi.in',
-      darkFrame: true,
-      objectPosition: 'center center',
-    },
   },
   {
-    id: 'admin-dashboards',
     number: '02',
-    title: 'ADMIN DASHBOARDS',
-    description:
-      'Centralized management platforms for customers, employees, bookings, inventory, payments and daily operations.',
+    title: 'Web Application Development',
+    summary:
+      'Responsive, high-reliability web platforms connecting customers, staff, and leadership in one place.',
+    items: [
+      'SaaS platforms',
+      'Business web applications',
+      'Customer and employee portals',
+    ],
     href: '/services/admin-dashboards',
-    spanClass: 'md:col-span-5',
-    glassVariant: 'cool',
-    preview: {
-      src: '/folio/ten11-admin-showcase.jpg',
-      alt: 'TEN11 Salon administration dashboard built by DuoKarma',
-      label: 'Admin OS',
-      domain: 'ten11.duokarma.in',
-      darkFrame: true,
-      objectPosition: 'center top',
-    },
   },
   {
-    id: 'erp-crm-systems',
     number: '03',
-    title: 'ERP & CRM SYSTEMS',
-    description:
-      'Connected business platforms for sales, customer relationships, finance, operations and reporting.',
-    href: '/services/erp-crm-systems',
-    spanClass: 'md:col-span-5',
-    glassVariant: 'frosted',
-    preview: {
-      src: '/folio/alvoun-erp-showcase.jpg',
-      alt: 'ALVOUN ERP and distribution management system built by DuoKarma',
-      label: 'ERP Suite',
-      domain: 'alvoun.vercel.app',
-      darkFrame: false,
-      objectPosition: 'center top',
-    },
+    title: 'Backend & API Engineering',
+    summary:
+      'Resilient server architecture, clean data models, and secure integrations built for long-term scale.',
+    items: [
+      'Backend architecture',
+      'Database engineering',
+      'REST APIs and third-party integrations',
+      'Authentication and infrastructure',
+    ],
+    href: '/services/custom-software',
   },
   {
-    id: 'automation-custom-software',
     number: '04',
-    title: 'AUTOMATION & CUSTOM SOFTWARE',
-    description:
-      'Custom workflows, integrations and software engineered around specific business requirements.',
+    title: 'Mobile App Development',
+    summary:
+      'Dependable mobile experiences built for field teams, operations staff, and everyday customer access.',
+    items: [
+      'Android applications',
+      'iOS applications',
+      'Business mobility solutions',
+    ],
+    href: '/services/custom-software',
+  },
+  {
+    number: '05',
+    title: 'AI & Intelligent Automation',
+    summary:
+      'Practical AI assistants and automated backend workflows that reduce manual coordination.',
+    items: [
+      'AI assistants and agents',
+      'Business process automation',
+      'Intelligent workflows',
+      'AI integrations',
+    ],
     href: '/services/ai-automation',
-    spanClass: 'md:col-span-7',
-    wideLayout: true,
-    glassVariant: 'featured',
-    preview: {
-      src: '/folio/levelup-ops-showcase.jpg',
-      alt: 'LEVEL UP custom club operations and automated billing software built by DuoKarma',
-      label: 'Operations',
-      domain: 'levelup.duokarma.in',
-      darkFrame: true,
-      objectPosition: 'center top',
-    },
+  },
+  {
+    number: '06',
+    title: 'Business Systems & Integrations',
+    summary:
+      'Unified internal platforms connecting sales pipelines, inventory, billing, and operational reporting.',
+    items: [
+      'CRM and ERP systems',
+      'Inventory and billing systems',
+      'Business reporting',
+      'Connected business platforms',
+    ],
+    href: '/services/erp-crm-systems',
   },
 ];
 
-function CapabilityCard({
-  capability,
-  index,
-}: {
-  capability: EngineeringCapability;
-  index: number;
-}) {
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    el.style.setProperty('--mx', `${x}px`);
-    el.style.setProperty('--my', `${y}px`);
-    // Subtle 3D tilt (±1.4deg max) for tactile Apple-style glass depth
-    const rx = ((y / rect.height) - 0.5) * -2.8;
-    const ry = ((x / rect.width) - 0.5) * 2.8;
-    el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-    el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-  };
-
-  const handleMouseLeave = () => {
-    const el = cardRef.current;
-    if (!el) return;
-    el.style.setProperty('--rx', '0deg');
-    el.style.setProperty('--ry', '0deg');
-  };
-
-  const variantClass = `dk-glass-card--${capability.glassVariant}`;
-
-  return (
-    <Reveal delay={index * 0.07} className={`${capability.spanClass} h-full`}>
-      <div
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        className={`dk-glass-card ${variantClass} group relative h-full rounded-[26px] p-5 sm:p-7 lg:p-9 overflow-hidden`}
-      >
-        {/* Top specular glass rim highlight */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 h-px opacity-75 transition-opacity duration-500 group-hover:opacity-100"
-          style={{
-            background:
-              capability.glassVariant === 'featured'
-                ? 'linear-gradient(90deg, transparent 0%, rgba(163, 132, 87, 0.55) 50%, transparent 100%)'
-                : 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.95) 50%, transparent 100%)',
-          }}
-        />
-
-        {/* Cursor-tracking glass light reflection */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[26px] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{
-            background:
-              'radial-gradient(400px circle at var(--mx, 50%) var(--my, 15%), rgba(255, 255, 255, 0.58), rgba(163, 132, 87, 0.055) 42%, transparent 72%)',
-          }}
-        />
-
-        {/* Subtle diagonal glass sheen sweep on hover */}
-        <div
-          aria-hidden="true"
-          className="dk-glass-sheen pointer-events-none absolute inset-0 rounded-[26px]"
-        />
-
-        {capability.wideLayout ? (
-          <div className="relative z-10 h-full grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
-            <div className="lg:col-span-5 flex flex-col justify-between h-full">
-              <div className="flex items-center gap-3.5 mb-5">
-                <span
-                  className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#8C6F47]/[0.08] border border-[#8C6F47]/[0.22] text-[#7A5E39] text-[11px] font-semibold tracking-[0.14em]"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  {capability.number}
-                </span>
-                <span className="h-px flex-1 bg-gradient-to-r from-[#8C6F47]/20 via-[#181715]/[0.08] to-transparent" />
-              </div>
-
-              <div>
-                <h3
-                  className="mb-2.5 text-[18px] sm:text-[19px] font-semibold tracking-[-0.02em] text-[#181715]"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
-                >
-                  {capability.title}
-                </h3>
-                <p
-                  className="m-0 text-[14.5px] leading-[1.68] text-[#4B4A46]"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
-                >
-                  {capability.description}
-                </p>
-                <Link
-                  to={capability.href}
-                  className="mt-3.5 inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.14em] text-[#7A5E39] hover:text-[#181715] font-medium transition-colors"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  <span>Explore service →</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="dk-glass-well lg:col-span-7 relative rounded-[18px] p-2 aspect-[16/9] flex items-center justify-center overflow-hidden">
-              <div className="relative z-10 w-full h-full">
-                <ProjectShowcaseFrame preview={capability.preview} />
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="relative z-10 h-full flex flex-col justify-between gap-6">
-            <div>
-              <div className="flex items-center gap-3.5 mb-5">
-                <span
-                  className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#8C6F47]/[0.08] border border-[#8C6F47]/[0.22] text-[#7A5E39] text-[11px] font-semibold tracking-[0.14em]"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  {capability.number}
-                </span>
-                <span className="h-px flex-1 bg-gradient-to-r from-[#8C6F47]/20 via-[#181715]/[0.08] to-transparent" />
-              </div>
-
-              <div className="dk-glass-well relative rounded-[18px] p-2 aspect-[16/9] flex items-center justify-center overflow-hidden">
-                <div className="relative z-10 w-full h-full">
-                  <ProjectShowcaseFrame preview={capability.preview} />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h3
-                className="mb-2 text-[17.5px] font-semibold tracking-[-0.02em] text-[#181715]"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                {capability.title}
-              </h3>
-              <p
-                className="m-0 text-[14px] sm:text-[14.5px] leading-[1.68] text-[#4B4A46]"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                {capability.description}
-              </p>
-              <Link
-                to={capability.href}
-                className="mt-3 inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.14em] text-[#7A5E39] hover:text-[#181715] font-medium transition-colors"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              >
-                <span>Explore service →</span>
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-    </Reveal>
-  );
-}
+const GROWTH_SERVICES: ServiceOffering[] = [
+  {
+    number: '01',
+    title: 'UI/UX & Product Design',
+    summary: 'Clear, research-backed interfaces and reusable design systems.',
+    items: [
+      'User research',
+      'Wireframes and prototypes',
+      'Interface and design systems',
+    ],
+  },
+  {
+    number: '02',
+    title: 'Website Design & Development',
+    summary: 'Editorial business websites and conversion-focused landing pages.',
+    items: [
+      'Business websites',
+      'Landing pages',
+      'Responsive website development',
+    ],
+    href: '/services/custom-software',
+  },
+  {
+    number: '03',
+    title: 'SEO & Search Visibility',
+    summary: 'Clean technical foundations and structured content built for Google growth.',
+    items: [
+      'Technical SEO',
+      'On-page SEO',
+      'Search optimization',
+    ],
+  },
+  {
+    number: '04',
+    title: 'Performance Optimization',
+    summary: 'Faster initial rendering, leaner bundles, and healthier Core Web Vitals.',
+    items: [
+      'Core Web Vitals',
+      'Website speed optimization',
+      'Technical performance improvements',
+    ],
+  },
+  {
+    number: '05',
+    title: 'Website Maintenance & Support',
+    summary: 'Reliable post-launch care to keep production sites fast, secure, and current.',
+    items: [
+      'Website updates',
+      'Bug fixes',
+      'Monitoring and ongoing maintenance',
+    ],
+  },
+];
 
 export function Stats() {
   return (
     <section
       id="services"
-      aria-labelledby="capabilities-heading"
-      className="relative overflow-hidden px-[5%] py-24 sm:py-32 lg:py-36 border-b border-[#E7E4DC]"
+      aria-labelledby="services-heading"
+      className="relative overflow-hidden px-[5%] py-20 sm:py-24 lg:py-32 border-b border-[#E5DDD0]"
       style={{
-        background: 'linear-gradient(180deg, #FAF8F4 0%, #F4F1EA 100%)',
+        background:
+          'linear-gradient(180deg, #F8F5EE 0%, #F4EFE4 52%, #F7F3EA 100%)',
       }}
     >
-      {/* Scoped glassmorphism styles for What We Engineer only */}
       <style>{`
-        .dk-glass-card {
-          --rx: 0deg;
-          --ry: 0deg;
-          -webkit-backdrop-filter: blur(24px) saturate(150%);
-          backdrop-filter: blur(24px) saturate(150%);
-          border: 1px solid rgba(255, 255, 255, 0.84);
-          box-shadow:
-            0 14px 34px -16px rgba(24, 23, 21, 0.08),
-            0 4px 12px -4px rgba(140, 111, 71, 0.05),
-            0 0 0 1px rgba(24, 23, 21, 0.045),
-            inset 0 1px 0 rgba(255, 255, 255, 0.94),
-            inset 0 -1px 0 rgba(140, 111, 71, 0.05);
-          transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(0px);
-          transition:
-            transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
-            background 420ms ease,
-            border-color 420ms ease,
-            box-shadow 480ms cubic-bezier(0.22, 1, 0.36, 1);
-          will-change: transform;
-        }
-
-        .dk-glass-card--clear {
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 248, 244, 0.52) 100%);
-        }
-
-        .dk-glass-card--cool {
-          -webkit-backdrop-filter: blur(26px) saturate(155%);
-          backdrop-filter: blur(26px) saturate(155%);
-          background: linear-gradient(150deg, rgba(255, 255, 255, 0.68) 0%, rgba(245, 242, 235, 0.5) 100%);
-        }
-
-        .dk-glass-card--frosted {
-          -webkit-backdrop-filter: blur(22px) saturate(145%);
-          backdrop-filter: blur(22px) saturate(145%);
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.66) 0%, rgba(248, 245, 239, 0.48) 100%);
-        }
-
-        .dk-glass-card--featured {
-          -webkit-backdrop-filter: blur(28px) saturate(160%);
-          backdrop-filter: blur(28px) saturate(160%);
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(247, 242, 233, 0.54) 100%);
-        }
-
-        .dk-glass-sheen {
+        .dk-service-glass {
           background: linear-gradient(
-            115deg,
-            transparent 22%,
-            rgba(255, 255, 255, 0.36) 46%,
-            rgba(163, 132, 87, 0.06) 52%,
-            transparent 74%
+            145deg,
+            rgba(255, 255, 255, 0.84) 0%,
+            rgba(251, 248, 241, 0.72) 55%,
+            rgba(244, 238, 226, 0.76) 100%
           );
-          transform: translateX(-115%);
-          opacity: 0;
-          transition:
-            transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
-            opacity 420ms ease;
-        }
-
-        .dk-preview-img {
-          transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-          will-change: transform;
-        }
-
-        @media (hover: hover) and (pointer: fine) {
-          .dk-glass-card:hover {
-            transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.98);
-            box-shadow:
-              0 26px 52px -20px rgba(24, 23, 21, 0.13),
-              0 10px 24px -10px rgba(140, 111, 71, 0.14),
-              0 0 0 1px rgba(140, 111, 71, 0.22),
-              inset 0 1px 0 rgba(255, 255, 255, 1),
-              inset 0 -1px 0 rgba(140, 111, 71, 0.08);
-          }
-
-          .dk-glass-card:hover .dk-glass-sheen {
-            transform: translateX(115%);
-            opacity: 1;
-          }
-
-          .dk-glass-card:hover .dk-preview-img {
-            transform: scale(1.032);
-          }
-        }
-
-        .dk-glass-card--clear:hover {
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(252, 250, 246, 0.66) 100%);
-        }
-
-        .dk-glass-card--cool:hover {
-          background: linear-gradient(150deg, rgba(255, 255, 255, 0.8) 0%, rgba(247, 244, 237, 0.64) 100%);
-        }
-
-        .dk-glass-card--frosted:hover {
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(250, 247, 241, 0.62) 100%);
-        }
-
-        .dk-glass-card--featured:hover {
-          background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(249, 244, 235, 0.68) 100%);
-        }
-
-        .dk-glass-well {
-          background: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(243, 239, 230, 0.36) 100%);
-          border: 1px solid rgba(255, 255, 255, 0.82);
+          backdrop-filter: blur(22px) saturate(145%);
+          -webkit-backdrop-filter: blur(22px) saturate(145%);
+          border: 1px solid rgba(140, 111, 71, 0.16);
           box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.92),
-            0 4px 14px -6px rgba(24, 23, 21, 0.06);
+            0 18px 40px -24px rgba(24, 23, 21, 0.16),
+            0 1px 0 rgba(255, 255, 255, 0.9) inset;
+          transition:
+            transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 280ms ease,
+            box-shadow 280ms ease;
         }
-
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-          .dk-glass-card {
-            background: rgba(255, 255, 255, 0.94);
-            border: 1px solid rgba(24, 23, 21, 0.08);
-          }
-          .dk-glass-card:hover {
-            background: rgba(255, 255, 255, 0.98);
-            border-color: rgba(140, 111, 71, 0.24);
-          }
-          .dk-glass-well {
-            background: rgba(249, 248, 244, 0.94);
-            border: 1px solid rgba(24, 23, 21, 0.06);
+        @media (hover: hover) {
+          .dk-service-glass:hover {
+            transform: translateY(-4px);
+            border-color: rgba(140, 111, 71, 0.36);
+            box-shadow:
+              0 26px 52px -24px rgba(24, 23, 21, 0.2),
+              0 1px 0 rgba(255, 255, 255, 0.95) inset;
           }
         }
-
         @media (prefers-reduced-motion: reduce) {
-          .dk-glass-card,
-          .dk-glass-sheen,
-          .dk-preview-img {
+          .dk-service-glass,
+          .dk-service-glass:hover {
             transition: none !important;
-          }
-          .dk-glass-card,
-          .dk-glass-card:hover {
             transform: none !important;
-          }
-          .dk-glass-card:hover .dk-preview-img {
-            transform: none !important;
-          }
-          .dk-glass-sheen {
-            display: none;
           }
         }
       `}</style>
 
-      {/* Subtle warm champagne & ivory ambient light pools behind the frosted glass bento cards */}
+      {/* Subtle warm champagne ambient light */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="absolute -top-24 left-[4%] w-[560px] h-[560px] rounded-full"
+          className="absolute -top-24 left-[6%] w-[520px] h-[520px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(163, 132, 87, 0.095) 0%, rgba(212, 190, 152, 0.04) 44%, transparent 72%)',
+              'radial-gradient(circle, rgba(163, 132, 87, 0.085) 0%, rgba(212, 190, 152, 0.03) 48%, transparent 72%)',
           }}
         />
         <div
-          className="absolute top-[22%] right-[-4%] w-[520px] h-[520px] rounded-full"
+          className="absolute bottom-[-80px] right-[4%] w-[480px] h-[480px] rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(140, 111, 71, 0.085) 0%, rgba(212, 190, 152, 0.035) 46%, transparent 72%)',
-          }}
-        />
-        <div
-          className="absolute -bottom-28 left-[34%] w-[620px] h-[500px] rounded-full"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(163, 132, 87, 0.075) 0%, rgba(226, 212, 186, 0.035) 45%, transparent 72%)',
+              'radial-gradient(circle, rgba(140, 111, 71, 0.075) 0%, transparent 70%)',
           }}
         />
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1200px]">
+        {/* Section Header */}
         <Reveal>
           <div className="mb-14 sm:mb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-7">
-              <Eyebrow accentColor="#8C6F47">WHAT WE ENGINEER</Eyebrow>
+              <Eyebrow accentColor="#8C6F47">CLIENT SERVICES</Eyebrow>
               <h2
-                id="capabilities-heading"
-                className="m-0 font-semibold tracking-[-0.03em] text-[#181715]"
+                id="services-heading"
+                className="m-0 font-normal tracking-[-0.025em] text-[#181715]"
                 style={{
-                  fontFamily: "'Inter', sans-serif",
-                  fontSize: 'clamp(28px, 3.8vw, 46px)',
+                  fontFamily: "'Fraunces', serif",
+                  fontSize: 'clamp(30px, 3.8vw, 48px)',
                   lineHeight: 1.12,
                 }}
               >
-                More than websites.{' '}
-                <span className="text-[#7A5E39]">Complete business solutions.</span>
+                Engineering services built around{' '}
+                <span className="italic text-[#7A5E39]">your operations.</span>
               </h2>
             </div>
 
@@ -537,21 +234,172 @@ export function Stats() {
                 className="m-0 text-[15px] sm:text-[16px] leading-[1.68] text-[#4B4A46]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
-                From customer-facing digital experiences to powerful business management
-                platforms, we build technology around the way businesses operate.
+                Separate from our nine standalone industry products below, DuoKarma partners directly with businesses to design, engineer, and scale custom technology.
               </p>
             </div>
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-5 md:gap-6 lg:gap-7 md:grid-cols-12 items-stretch">
-          {CAPABILITIES.map((capability, index) => (
-            <CapabilityCard
-              key={capability.id}
-              capability={capability}
-              index={index}
-            />
-          ))}
+        {/* Category A: Core Technology Services (Primary) */}
+        <div aria-labelledby="core-services-heading" className="mb-16 sm:mb-20">
+          <div className="mb-7 pb-4 border-b border-[#181715]/12 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span
+                className="block text-[11px] uppercase tracking-[0.2em] text-[#7A5E39] mb-1.5"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                01 · PRIMARY DISCIPLINE
+              </span>
+              <h3
+                id="core-services-heading"
+                className="m-0 text-[24px] sm:text-[28px] font-normal text-[#181715] tracking-[-0.02em]"
+                style={{ fontFamily: "'Fraunces', serif" }}
+              >
+                Core Technology Services
+              </h3>
+            </div>
+            <p
+              className="m-0 text-[13.5px] sm:text-[14px] text-[#575147] max-w-[420px]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              End-to-end software, web platforms, backend infrastructure, mobile apps, and AI automation.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+            {CORE_SERVICES.map((service, idx) => (
+              <Reveal key={service.title} delay={idx * 0.04}>
+                <article className="dk-service-glass rounded-[22px] p-6 sm:p-7 h-full flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <span
+                        className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#8C6F47]/10 border border-[#8C6F47]/25 text-[#7A5E39] text-[11px] font-semibold tracking-[0.14em]"
+                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      >
+                        {service.number}
+                      </span>
+                      {service.href && (
+                        <Link
+                          to={service.href}
+                          aria-label={`Learn more about ${service.title}`}
+                          className="inline-flex items-center gap-1 text-[11.5px] uppercase tracking-[0.12em] text-[#7A5E39] hover:text-[#181715] transition-colors"
+                          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                        >
+                          <span>Details</span>
+                          <ArrowUpRight size={13} />
+                        </Link>
+                      )}
+                    </div>
+
+                    <h4
+                      className="m-0 mb-2.5 text-[20px] sm:text-[21px] font-medium text-[#181715] leading-[1.25] tracking-[-0.015em]"
+                      style={{ fontFamily: "'Fraunces', serif" }}
+                    >
+                      {service.title}
+                    </h4>
+
+                    <p
+                      className="m-0 mb-5 text-[14px] sm:text-[14.5px] leading-[1.65] text-[#4B4A46]"
+                      style={{ fontFamily: "'Inter', sans-serif" }}
+                    >
+                      {service.summary}
+                    </p>
+                  </div>
+
+                  <ul className="m-0 pt-4 border-t border-[#181715]/[0.08] list-none p-0 space-y-2">
+                    {service.items.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-[13.5px] text-[#24221F] leading-[1.45]"
+                        style={{ fontFamily: "'Inter', sans-serif" }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#8C6F47] shrink-0"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        {/* Category B: Growth & Experience Services (Specialized / Complementary) */}
+        <div
+          aria-labelledby="growth-services-heading"
+          className="rounded-[24px] border border-[#181715]/10 bg-white/45 backdrop-blur-md p-6 sm:p-8 lg:p-10"
+        >
+          <div className="mb-8 pb-4 border-b border-[#181715]/10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span
+                className="block text-[11px] uppercase tracking-[0.2em] text-[#7A5E39] mb-1.5"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                02 · SPECIALIZED COMPLEMENT
+              </span>
+              <h3
+                id="growth-services-heading"
+                className="m-0 text-[21px] sm:text-[24px] font-normal text-[#181715] tracking-[-0.015em]"
+                style={{ fontFamily: "'Fraunces', serif" }}
+              >
+                Growth &amp; Experience Services
+              </h3>
+            </div>
+            <p
+              className="m-0 text-[13.5px] text-[#575147] max-w-[420px]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              Design, search visibility, Core Web Vitals speed, and ongoing site care that support your core product.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-7">
+            {GROWTH_SERVICES.map((service) => (
+              <article key={service.title} className="flex flex-col justify-between">
+                <div>
+                  <div
+                    className="text-[11px] font-medium tracking-[0.16em] text-[#8C6F47] mb-2"
+                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  >
+                    {service.number}
+                  </div>
+                  <h4
+                    className="m-0 mb-2 text-[16.5px] font-semibold text-[#181715] leading-[1.3]"
+                    style={{ fontFamily: "'Inter', sans-serif" }}
+                  >
+                    {service.href ? (
+                      <Link to={service.href} className="hover:text-[#7A5E39] transition-colors">
+                        {service.title}
+                      </Link>
+                    ) : (
+                      service.title
+                    )}
+                  </h4>
+                  <p
+                    className="m-0 mb-3.5 text-[13.5px] leading-[1.58] text-[#575147]"
+                    style={{ fontFamily: "'Inter', sans-serif" }}
+                  >
+                    {service.summary}
+                  </p>
+                </div>
+
+                <ul className="m-0 p-0 list-none space-y-1.5 pt-3 border-t border-[#181715]/[0.08]">
+                  {service.items.map((item) => (
+                    <li
+                      key={item}
+                      className="text-[12.5px] text-[#2C2A26] leading-[1.45]"
+                      style={{ fontFamily: "'Inter', sans-serif" }}
+                    >
+                      · {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
