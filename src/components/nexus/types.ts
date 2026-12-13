@@ -1,4 +1,5 @@
 export type NexusRole = 'assistant' | 'user' | 'system';
+export type NexusAvatarState = 'idle' | 'listening' | 'thinking' | 'speaking';
 
 export interface NexusMessage {
   id: string;

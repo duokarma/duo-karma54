@@ -98,7 +98,7 @@ export function NexusChatPanel({
               : { opacity: 0, y: 12, scale: 0.97 }
           }
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-3 bottom-3 top-14 pb-[env(safe-area-inset-bottom)] sm:pb-0 sm:inset-auto sm:bottom-[92px] sm:right-6 z-[95] sm:w-[400px] sm:h-[min(600px,calc(100dvh-120px))] flex flex-col rounded-[26px] bg-white border border-[#E6E8EE] shadow-[0_24px_60px_-16px_rgba(15,23,42,0.18),0_4px_16px_-4px_rgba(15,23,42,0.06)] overflow-hidden"
+          className="fixed inset-x-3 bottom-3 top-14 pb-[env(safe-area-inset-bottom)] sm:pb-0 sm:inset-auto sm:bottom-[104px] sm:right-6 z-[115] sm:w-[400px] sm:h-[min(600px,calc(100dvh-132px))] flex flex-col rounded-[26px] bg-white border border-[#E6E8EE] shadow-[0_24px_60px_-16px_rgba(15,23,42,0.18),0_4px_16px_-4px_rgba(15,23,42,0.06)] overflow-hidden"
           style={{ fontFamily: "'Inter', sans-serif" }}
         >
           {/* Minimal Clean Header */}
