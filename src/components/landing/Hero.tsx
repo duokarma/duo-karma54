@@ -80,147 +80,127 @@ export const Hero = React.memo(function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full min-h-[100dvh] overflow-hidden flex items-center border-b border-[#E3DCCD]"
-      style={{
-        fontFamily: "'Inter', sans-serif",
-        background:
-          'radial-gradient(ellipse 85% 70% at 82% 28%, #EFE9DB 0%, #F6F2E9 62%, #F3EFE5 100%)',
-      }}
+      className="relative w-full min-h-[100dvh] overflow-hidden flex items-center bg-[#090E1A] border-b border-white/[0.08]"
+      style={{ fontFamily: "'Inter', sans-serif" }}
     >
-      {/* Subtle architectural hairline grid accent */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-[8%] w-px bg-[#E3DCCD]/80 hidden lg:block"
-      />
+      {/* Full-Bleed Background Media Layer (Poster Fallback + Lazy Video) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <img
+          src="/homepage-poster.webp"
+          alt=""
+          width={1280}
+          height={720}
+          decoding="async"
+          fetchPriority="high"
+          draggable={false}
+          className="absolute inset-0 w-full h-full object-cover object-center select-none"
+        />
 
-      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-5 sm:px-10 md:px-14 pt-32 pb-16 sm:pt-36 sm:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
-          {/* Left Column: Editorial Identity */}
-          <div className="lg:col-span-7 max-w-[640px]">
-            <div className="flex items-center gap-3 mb-5 sm:mb-6">
-              <span className="hidden sm:inline-block w-7 h-px bg-[#8C6F47] shrink-0" aria-hidden="true" />
-              <p
-                className="text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.24em] uppercase text-[#8C6F47] font-medium"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              >
-                DUOKARMA · SOFTWARE ENGINEERING STUDIO
-              </p>
-            </div>
+        {!prefersReducedMotion && !videoFailed && (
+          <video
+            ref={videoRef}
+            key={videoSrc}
+            poster="/homepage-poster.webp"
+            preload="none"
+            autoPlay
+            loop
+            muted
+            playsInline
+            disablePictureInPicture
+            onCanPlay={() => setVideoReady(true)}
+            onError={() => setVideoFailed(true)}
+            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <source src={videoSrc} type="video/mp4" />
+          </video>
+        )}
 
-            <h1
-              style={{
-                fontFamily: "'Fraunces', serif",
-                fontSize: 'clamp(2.1rem, 4.7vw, 4.35rem)',
-                lineHeight: 1.07,
-                letterSpacing: '-0.025em',
-              }}
-              className="text-[#181714] font-normal"
-            >
-              We build products.{' '}
-              <span className="block italic font-light text-[#8C6F47] mt-1">
-                We engineer possibilities.
-              </span>
-            </h1>
+        {/* Dark-blue atmospheric scrims for effortless headline & nav legibility */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(96deg, rgba(8, 13, 24, 0.88) 0%, rgba(10, 17, 32, 0.72) 42%, rgba(10, 17, 32, 0.36) 76%, rgba(8, 13, 24, 0.54) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(8, 13, 24, 0.52) 0%, rgba(8, 13, 24, 0.08) 24%, rgba(8, 13, 24, 0.08) 76%, rgba(8, 13, 24, 0.68) 100%)',
+          }}
+        />
+      </div>
 
-            <p className="mt-6 sm:mt-7 text-[15.5px] sm:text-[17px] text-[#4C4840] leading-[1.72] font-normal max-w-[540px]">
-              As a software engineering studio, we design, develop and scale digital products alongside complete business management systems built around real operations.
-            </p>
-
-            {/* Editorial CTAs */}
-            <div className="mt-9 sm:mt-11 flex flex-wrap items-center gap-5 sm:gap-8">
-              <button
-                type="button"
-                onClick={() => scrollToSection('folio')}
-                className="group inline-flex items-center justify-center gap-3 h-11 px-7 rounded-full bg-[#181714] hover:bg-[#2C2A25] text-[#F6F2E9] text-[13.5px] font-semibold tracking-[0.01em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47]"
-              >
-                <span>Explore Our Work</span>
-                <ArrowRight
-                  size={15}
-                  strokeWidth={1.75}
-                  className="text-[#D4BE98] transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToSection('footer')}
-                className="group inline-flex items-center gap-2 py-2.5 text-[13.5px] font-medium tracking-[0.015em] text-[#181714] hover:text-[#8C6F47] border-b border-[#CFC6B4] hover:border-[#8C6F47] transition-all duration-300 active:translate-y-px cursor-pointer focus-visible:outline-none focus-visible:border-[#8C6F47]"
-              >
-                <span>Start a Conversation</span>
-                <ArrowRight
-                  size={14}
-                  strokeWidth={1.65}
-                  className="text-[#8C6F47] group-hover:translate-x-1 transition-transform duration-300"
-                />
-              </button>
-            </div>
-
+      {/* Foreground Editorial Content */}
+      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-5 sm:px-10 md:px-14 pt-32 pb-20 sm:pt-36 sm:pb-24">
+        <div className="max-w-[660px]">
+          <div className="flex items-center gap-3 mb-5 sm:mb-6">
+            <span className="hidden sm:inline-block w-7 h-px bg-[#D4BE98] shrink-0" aria-hidden="true" />
             <p
-              className="mt-9 pt-5 border-t border-[#DED6C6] max-w-[260px] text-[10px] sm:text-[10.5px] tracking-[0.26em] uppercase text-[#6E675B]"
+              className="text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.24em] uppercase text-[#D4BE98] font-medium"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              YOUR VISION, ENGINEERED.
+              DUOKARMA · SOFTWARE ENGINEERING STUDIO
             </p>
           </div>
 
-          {/* Right Column: Curated Architectural Showreel Frame */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-[#DDD4C3] bg-[#EDE6D7] p-1.5 sm:p-2 shadow-[0_24px_54px_-24px_rgba(32,27,18,0.20)]">
-              <div className="relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-[6/5] rounded-xl overflow-hidden bg-[#181714]">
-                {/* Lightweight static poster & fallback so the showcase frame is never blank */}
-                <img
-                  src="/homepage-poster.webp"
-                  alt="DuoKarma digital platforms and business systems showcase"
-                  width={1280}
-                  height={720}
-                  decoding="async"
-                  fetchPriority="high"
-                  draggable={false}
-                  className="absolute inset-0 w-full h-full object-cover object-center lg:object-[50%_52%] scale-[1.16] sm:scale-[1.18] lg:scale-[1.2] origin-center pointer-events-none select-none"
-                />
+          <h1
+            style={{
+              fontFamily: "'Fraunces', serif",
+              fontSize: 'clamp(2.25rem, 5vw, 4.5rem)',
+              lineHeight: 1.07,
+              letterSpacing: '-0.025em',
+            }}
+            className="text-[#FAF8F2] font-normal"
+          >
+            We build products.{' '}
+            <span className="block italic font-light text-[#DFC8A2] mt-1">
+              We engineer possibilities.
+            </span>
+          </h1>
 
-                {!prefersReducedMotion && !videoFailed && (
-                  <video
-                    ref={videoRef}
-                    key={videoSrc}
-                    poster="/homepage-poster.webp"
-                    preload="none"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    disablePictureInPicture
-                    onCanPlay={() => setVideoReady(true)}
-                    onError={() => setVideoFailed(true)}
-                    className={`relative z-10 w-full h-full object-cover object-center lg:object-[50%_52%] scale-[1.16] sm:scale-[1.18] lg:scale-[1.2] origin-center pointer-events-none transition-opacity duration-300 ${
-                      videoReady ? 'opacity-95' : 'opacity-0'
-                    }`}
-                  >
-                    <source src={videoSrc} type="video/mp4" />
-                  </video>
-                )}
+          <p className="mt-6 sm:mt-7 text-[15.5px] sm:text-[17.5px] text-[#D7DCE4] leading-[1.72] font-normal max-w-[540px]">
+            As a software engineering studio, we design, develop and scale digital products alongside complete business management systems built around real operations.
+          </p>
 
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-20"
-                  style={{
-                    background:
-                      'linear-gradient(180deg, rgba(24,23,20,0.04) 55%, rgba(24,23,20,0.42) 100%)',
-                  }}
-                />
-              </div>
-              <div
-                className="pt-2 sm:pt-2.5 pb-0.5 px-1.5 flex items-center justify-between text-[10.5px] uppercase tracking-[0.16em] text-[#5F584D]"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              >
-                <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8C6F47]" />
-                  DIGITAL PLATFORMS &amp; SYSTEMS
-                </span>
-                <span>STUDIO // DK</span>
-              </div>
-            </div>
+          {/* Editorial CTAs */}
+          <div className="mt-9 sm:mt-11 flex flex-wrap items-center gap-5 sm:gap-8">
+            <button
+              type="button"
+              onClick={() => scrollToSection('folio')}
+              className="group inline-flex items-center justify-center gap-3 h-11 px-7 rounded-full bg-[#FAF8F2] hover:bg-[#EFE9DC] text-[#111520] text-[13.5px] font-semibold tracking-[0.01em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4BE98]"
+            >
+              <span>Explore Our Work</span>
+              <ArrowRight
+                size={15}
+                strokeWidth={1.75}
+                className="text-[#7A5E39] transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection('footer')}
+              className="group inline-flex items-center gap-2 py-2.5 text-[13.5px] font-medium tracking-[0.015em] text-[#FAF8F2] hover:text-[#DFC8A2] border-b border-white/30 hover:border-[#DFC8A2] transition-all duration-300 active:translate-y-px cursor-pointer focus-visible:outline-none focus-visible:border-[#DFC8A2]"
+            >
+              <span>Start a Conversation</span>
+              <ArrowRight
+                size={14}
+                strokeWidth={1.65}
+                className="text-[#DFC8A2] group-hover:translate-x-1 transition-transform duration-300"
+              />
+            </button>
           </div>
+
+          <p
+            className="mt-10 pt-5 border-t border-white/15 max-w-[260px] text-[10px] sm:text-[10.5px] tracking-[0.26em] uppercase text-[#B9C2D0]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            YOUR VISION, ENGINEERED.
+          </p>
         </div>
       </div>
     </section>

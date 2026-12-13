@@ -142,9 +142,7 @@ export function Nav() {
           </span>
           <span
             style={{ fontFamily: "'Fraunces', serif" }}
-            className={`text-[1.18rem] min-[380px]:text-[1.35rem] sm:text-[1.45rem] lg:text-[1.85rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 ${
-              isSolid ? 'text-[#F1F1EF]' : 'text-[#181714]'
-            }`}
+            className="text-[1.18rem] min-[380px]:text-[1.35rem] sm:text-[1.45rem] lg:text-[1.85rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 text-[#F6F2E9]"
           >
             DuoKarma
           </span>
@@ -156,7 +154,7 @@ export function Nav() {
           className={`hidden md:flex items-center gap-1 lg:gap-2 px-2 lg:px-2.5 py-1.5 rounded-full transition-all duration-300 ${
             isSolid
               ? 'bg-white/[0.06] backdrop-blur-md border border-white/[0.12]'
-              : 'bg-transparent backdrop-blur-[4px] border border-[#181714]/[0.10]'
+              : 'bg-white/[0.04] backdrop-blur-[6px] border border-white/[0.14]'
           }`}
         >
           {NAV_LINKS.map((item) => {
@@ -168,13 +166,7 @@ export function Nav() {
                 onClick={() => navigateTo(item.id, item.targetId)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative px-2.5 lg:px-4 py-1.5 rounded-full text-[12.5px] lg:text-[13px] font-medium tracking-[0.015em] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
-                  isSolid
-                    ? isActive
-                      ? 'text-[#F1F1EF]'
-                      : 'text-[#AAB4C2] hover:text-[#F1F1EF]'
-                    : isActive
-                      ? 'text-[#181714]'
-                      : 'text-[#4C4840] hover:text-[#181714]'
+                  isActive ? 'text-[#F6F2E9]' : 'text-[#C6CEDB] hover:text-[#F6F2E9]'
                 }`}
               >
                 {isActive && (
@@ -184,7 +176,7 @@ export function Nav() {
                     className={`absolute inset-0 rounded-full pointer-events-none ${
                       isSolid
                         ? 'bg-[#B9A078]/14 border border-[#B9A078]/35'
-                        : 'bg-[#181714]/[0.07] border border-[#181714]/[0.14]'
+                        : 'bg-white/[0.10] border border-white/[0.20]'
                     }`}
                   />
                 )}
@@ -203,14 +195,14 @@ export function Nav() {
             className={`group inline-flex items-center gap-1.5 sm:gap-2.5 pl-3 pr-2.5 sm:pl-4 sm:pr-3.5 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[13px] font-medium tracking-[0.015em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
               isSolid
                 ? 'bg-white/[0.08] hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-white/[0.14] hover:border-[#B9A078]'
-                : 'bg-transparent backdrop-blur-[4px] hover:bg-[#181714] text-[#181714] hover:text-[#F6F2E9] border border-[#181714]/[0.16] hover:border-[#181714]'
+                : 'bg-white/[0.06] backdrop-blur-[6px] hover:bg-[#FAF8F2] text-[#F6F2E9] hover:text-[#111520] border border-white/[0.20] hover:border-[#FAF8F2]'
             }`}
           >
             <span
               className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
                 isSolid
                   ? 'bg-[#B9A078] group-hover:bg-[#111318]'
-                  : 'bg-[#8C6F47] group-hover:bg-[#D4BE98]'
+                  : 'bg-[#DFC8A2] group-hover:bg-[#111520]'
               }`}
             />
             <span>Let&apos;s Talk</span>
@@ -220,7 +212,7 @@ export function Nav() {
               className={`group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 ${
                 isSolid
                   ? 'text-[#AAB4C2] group-hover:text-[#111318]'
-                  : 'text-[#8C6F47] group-hover:text-[#D4BE98]'
+                  : 'text-[#DFC8A2] group-hover:text-[#111520]'
               }`}
             />
           </button>
@@ -231,11 +223,7 @@ export function Nav() {
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             style={{ touchAction: 'manipulation' }}
-            className={`md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors cursor-pointer ${
-              isSolid
-                ? 'border-white/[0.14] bg-white/[0.06] text-[#F1F1EF] hover:border-[#B9A078]/60'
-                : 'border-[#181714]/[0.14] bg-transparent backdrop-blur-[4px] text-[#181714] hover:border-[#8C6F47]/60'
-            }`}
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/[0.16] bg-white/[0.06] backdrop-blur-[6px] text-[#F6F2E9] hover:border-[#B9A078]/60 transition-colors cursor-pointer"
           >
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
@@ -249,7 +237,7 @@ export function Nav() {
           className={`inline-flex items-center justify-center gap-0.5 px-1.5 py-1 rounded-full max-w-full transition-all duration-300 ${
             isSolid
               ? 'bg-white/[0.06] backdrop-blur-md border border-white/[0.12]'
-              : 'bg-transparent backdrop-blur-[4px] border border-[#181714]/[0.10]'
+              : 'bg-white/[0.05] backdrop-blur-[6px] border border-white/[0.14]'
           }`}
         >
           {MOBILE_PILL_LINKS.map((item) => {
@@ -262,13 +250,7 @@ export function Nav() {
                 aria-current={isActive ? 'page' : undefined}
                 style={{ touchAction: 'manipulation' }}
                 className={`relative px-2.5 min-[380px]:px-3 py-1.5 min-h-[34px] rounded-full text-[11.5px] min-[380px]:text-[12px] font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
-                  isSolid
-                    ? isActive
-                      ? 'text-[#F1F1EF]'
-                      : 'text-[#AAB4C2] active:text-[#F1F1EF]'
-                    : isActive
-                      ? 'text-[#181714]'
-                      : 'text-[#4C4840] active:text-[#181714]'
+                  isActive ? 'text-[#F6F2E9]' : 'text-[#C6CEDB] active:text-[#F6F2E9]'
                 }`}
               >
                 {isActive && (
@@ -278,7 +260,7 @@ export function Nav() {
                     className={`absolute inset-0 rounded-full pointer-events-none ${
                       isSolid
                         ? 'bg-[#B9A078]/16 border border-[#B9A078]/35'
-                        : 'bg-[#181714]/[0.07] border border-[#181714]/[0.14]'
+                        : 'bg-white/[0.10] border border-white/[0.20]'
                     }`}
                   />
                 )}
