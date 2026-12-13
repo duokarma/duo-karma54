@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender-seo.mjs",
     "analyze": "tsc -b && vite build && start dist/stats.html",
     "lint": "oxlint",
     "preview": "vite preview"

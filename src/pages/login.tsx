@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/components/ui/toast";
 import { type PartnerId } from "@/lib/partner-auth";
+import { useSeoMeta } from "@/lib/seo";
 
 // ── Partner definitions ──────────────────────────────────────────────────────
 const PARTNERS = [
@@ -32,6 +33,11 @@ const PARTNERS = [
 const STORAGE_KEY = "dk_last_partner";
 
 export function LoginPage() {
+  useSeoMeta({
+    title: "Partner Login | DuoKarma",
+    description: "Private partner authentication portal for DuoKarma.",
+    robots: "noindex, nofollow",
+  });
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();

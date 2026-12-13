@@ -3,8 +3,14 @@ import { m as motion } from "framer-motion";
 import { ArrowLeft, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CrystalScene } from "@/components/three/crystal-scene";
+import { useSeoMeta } from "@/lib/seo";
 
 export function NotFoundPage() {
+  useSeoMeta({
+    title: "Page Not Found | DuoKarma",
+    description: "The requested page could not be found.",
+    robots: "noindex, nofollow",
+  });
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-6">
       <div className="pointer-events-none fixed inset-0">
@@ -31,8 +37,8 @@ export function NotFoundPage() {
           The page you're looking for doesn't exist or may have moved.
         </p>
         <Button className="mt-6" asChild>
-          <Link to="/admin">
-            <ArrowLeft className="h-4 w-4" /> Back to dashboard
+          <Link to="/">
+            <ArrowLeft className="h-4 w-4" /> Back to DuoKarma
           </Link>
         </Button>
       </motion.div>

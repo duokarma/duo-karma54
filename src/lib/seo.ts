@@ -1,0 +1,81 @@
+import { useEffect } from 'react';
+
+export interface SeoMetaOptions {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  robots?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | null;
+}
+
+const SITE_URL = 'https://duokarma.com';
+
+function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function upsertCanonical(href: string) {
+  let el = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'canonical');
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
+function removeCanonical() {
+  const el = document.head.querySelector('link[rel="canonical"]');
+  if (el) el.remove();
+}
+
+export function useSeoMeta({
+  title,
+  description,
+  canonicalPath,
+  robots = 'index, follow',
+  ogType = 'website',
+  jsonLd = null,
+}: SeoMetaOptions) {
+  useEffect(() => {
+    document.title = title;
+    upsertMeta('name', 'description', description);
+    upsertMeta('name', 'robots', robots);
+    upsertMeta('property', 'og:type', ogType);
+
+    if (canonicalPath !== undefined) {
+      const normalized = canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, '');
+      const fullUrl = `${SITE_URL}${normalized}`;
+      upsertCanonical(fullUrl);
+      upsertMeta('property', 'og:url', fullUrl);
+      upsertMeta('property', 'twitter:url', fullUrl);
+    } else {
+      removeCanonical();
+    }
+
+    upsertMeta('property', 'og:title', title);
+    upsertMeta('property', 'og:description', description);
+    upsertMeta('property', 'twitter:title', title);
+    upsertMeta('property', 'twitter:description', description);
+
+    const existingScript = document.getElementById('dk-route-schema');
+    if (jsonLd) {
+      const script = existingScript ?? document.createElement('script');
+      script.id = 'dk-route-schema';
+      script.setAttribute('type', 'application/ld+json');
+      script.textContent = JSON.stringify(jsonLd);
+      if (!existingScript) {
+        document.head.appendChild(script);
+      }
+    } else if (existingScript) {
+      existingScript.remove();
+    }
+  }, [title, description, canonicalPath, robots, ogType, jsonLd]);
+}

@@ -14,6 +14,7 @@ import { SidebarProvider } from "@/hooks/use-sidebar";
 import { AppLayout } from "@/layouts/app-layout";
 import { PageLoader } from "@/components/shared/page-loader";
 import { ProtectedRoute } from "@/components/shared/protected-route";
+import { useSeoMeta } from "@/lib/seo";
 
 // ── Page chunks ───────────────────────────────────────────────────────────────
 const LoginPage = lazy(() => import("@/pages/login").then((m) => ({ default: m.LoginPage })));
@@ -79,6 +80,11 @@ function DashboardRoutes() {
 }
 
 export function DashboardShell() {
+  useSeoMeta({
+    title: "DuoKarma Operations",
+    description: "Private internal operations workspace for DuoKarma.",
+    robots: "noindex, nofollow",
+  });
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

@@ -1,4 +1,5 @@
 import { useRef, type MouseEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -89,6 +90,7 @@ interface EngineeringCapability {
   number: string;
   title: string;
   description: string;
+  href: string;
   spanClass: string;
   wideLayout?: boolean;
   glassVariant: 'clear' | 'cool' | 'frosted' | 'featured';
@@ -102,6 +104,7 @@ const CAPABILITIES: EngineeringCapability[] = [
     title: 'BUSINESS WEBSITES',
     description:
       'Professional digital experiences designed to showcase businesses, attract customers and generate enquiries.',
+    href: '/services/custom-software',
     spanClass: 'md:col-span-7',
     wideLayout: true,
     glassVariant: 'clear',
@@ -120,6 +123,7 @@ const CAPABILITIES: EngineeringCapability[] = [
     title: 'ADMIN DASHBOARDS',
     description:
       'Centralized management platforms for customers, employees, bookings, inventory, payments and daily operations.',
+    href: '/services/admin-dashboards',
     spanClass: 'md:col-span-5',
     glassVariant: 'cool',
     preview: {
@@ -137,6 +141,7 @@ const CAPABILITIES: EngineeringCapability[] = [
     title: 'ERP & CRM SYSTEMS',
     description:
       'Connected business platforms for sales, customer relationships, finance, operations and reporting.',
+    href: '/services/erp-crm-systems',
     spanClass: 'md:col-span-5',
     glassVariant: 'frosted',
     preview: {
@@ -154,6 +159,7 @@ const CAPABILITIES: EngineeringCapability[] = [
     title: 'AUTOMATION & CUSTOM SOFTWARE',
     description:
       'Custom workflows, integrations and software engineered around specific business requirements.',
+    href: '/services/ai-automation',
     spanClass: 'md:col-span-7',
     wideLayout: true,
     glassVariant: 'featured',
@@ -263,6 +269,13 @@ function CapabilityCard({
                 >
                   {capability.description}
                 </p>
+                <Link
+                  to={capability.href}
+                  className="mt-3.5 inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.14em] text-[#7A5E39] hover:text-[#181715] font-medium transition-colors"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                >
+                  <span>Explore service →</span>
+                </Link>
               </div>
             </div>
 
@@ -305,6 +318,13 @@ function CapabilityCard({
               >
                 {capability.description}
               </p>
+              <Link
+                to={capability.href}
+                className="mt-3 inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.14em] text-[#7A5E39] hover:text-[#181715] font-medium transition-colors"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                <span>Explore service →</span>
+              </Link>
             </div>
           </div>
         )}

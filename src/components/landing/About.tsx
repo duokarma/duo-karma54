@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -65,6 +66,15 @@ export function About() {
                 Software businesses depend on cannot be held together by shortcuts. We partner directly from initial blueprint through long-term evolution.
               </p>
               <div className="mt-8 w-14 h-[2px] bg-[#B9A078]/70" />
+              <div className="mt-6">
+                <Link
+                  to="/insights"
+                  className="inline-flex items-center gap-2 text-[12.5px] uppercase tracking-[0.14em] text-[#B9A078] hover:text-[#F3F2EE] transition-colors"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                >
+                  <span>Read Engineering Insights →</span>
+                </Link>
+              </div>
             </Reveal>
           </div>
 

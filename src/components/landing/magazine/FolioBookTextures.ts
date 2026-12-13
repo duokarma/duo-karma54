@@ -5,8 +5,7 @@ const COVER_W = 960;
 const COVER_H = 1154;
 export const TEX_PAGE_W = 1325;
 export const TEX_PAGE_H = 1600;
-const PAGE_CANVAS_SCALE = 1.5;
-const PAGE_MARGIN_X = 116;
+const PAGE_CANVAS_SCALE = 2;
 
 function createHiResPageCanvas(): {
   canvas: HTMLCanvasElement;
@@ -17,6 +16,8 @@ function createHiResPageCanvas(): {
   canvas.height = Math.round(TEX_PAGE_H * PAGE_CANVAS_SCALE);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(PAGE_CANVAS_SCALE, PAGE_CANVAS_SCALE);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   return { canvas, ctx };
 }
 
@@ -346,134 +347,134 @@ export function createSpreadLeftTexture(
   const draw = () => {
     drawArchivalPaperBase(ctx, true);
 
-    const padX = PAGE_MARGIN_X;
+    const padX = 96;
     const contentW = TEX_PAGE_W - padX * 2;
     const num = parseInt(project.number, 10) || 1;
     const leftPageNo = String(num * 2 - 1).padStart(2, '0');
 
     // 1. Aligned top eyebrow header (single-line grid matching right page)
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#7D6340';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#6B5332';
+    ctx.font = '600 26px "IBM Plex Mono", monospace';
     const eyebrowPrefix = `PROJECT ${project.number} / ${String(totalCount).padStart(2, '0')}`;
     ctx.fillText(eyebrowPrefix, padX, 92);
 
     const prefixW = ctx.measureText(eyebrowPrefix).width;
-    ctx.fillStyle = '#4A4640';
-    ctx.font = '500 21px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#2C2A26';
+    ctx.font = '500 25px "IBM Plex Mono", monospace';
     ctx.fillText(`  ·  ${project.category.toUpperCase()}`, padX + prefixW, 92);
 
     // Aligned header rule (y = 122 on both pages)
-    ctx.strokeStyle = 'rgba(26, 25, 23, 0.16)';
+    ctx.strokeStyle = 'rgba(26, 25, 23, 0.20)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(padX, 122);
     ctx.lineTo(padX + contentW, 122);
     ctx.stroke();
 
-    ctx.fillStyle = '#7D6340';
-    ctx.fillRect(padX, 120, 76, 4);
+    ctx.fillStyle = '#6B5332';
+    ctx.fillRect(padX, 120, 84, 4);
 
     // 2. Prominent serif heading
-    let curY = 216;
-    ctx.fillStyle = '#1A1917';
-    let headingSize = 90;
-    ctx.font = `500 ${headingSize}px "Fraunces", Georgia, serif`;
+    let curY = 212;
+    ctx.fillStyle = '#141311';
+    let headingSize = 96;
+    ctx.font = `600 ${headingSize}px "Fraunces", Georgia, serif`;
     if (ctx.measureText(project.name).width > contentW) {
-      headingSize = 74;
-      ctx.font = `500 ${headingSize}px "Fraunces", Georgia, serif`;
-      curY = wrapText(ctx, project.name, padX, curY - 6, contentW, 86);
-      curY += 16;
+      headingSize = 78;
+      ctx.font = `600 ${headingSize}px "Fraunces", Georgia, serif`;
+      curY = wrapText(ctx, project.name, padX, curY - 6, contentW, 90);
+      curY += 14;
     } else {
       ctx.fillText(project.name, padX, curY);
-      curY += 46;
+      curY += 44;
     }
 
     // 3. Overview section
-    curY += 20;
-    ctx.fillStyle = '#7D6340';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    curY += 18;
+    ctx.fillStyle = '#6B5332';
+    ctx.font = '600 26px "IBM Plex Mono", monospace';
     ctx.fillText('OVERVIEW', padX, curY);
 
-    curY += 48;
-    ctx.fillStyle = '#24221F';
-    ctx.font = '400 38px "Inter", sans-serif';
+    curY += 50;
+    ctx.fillStyle = '#1A1917';
+    ctx.font = '500 41px "Inter", sans-serif';
     curY = wrapText(ctx, project.overview, padX, curY, contentW, 58);
 
     // 4. Verified Capabilities
-    curY += 36;
-    ctx.strokeStyle = 'rgba(26, 25, 23, 0.14)';
+    curY += 30;
+    ctx.strokeStyle = 'rgba(26, 25, 23, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(padX, curY);
     ctx.lineTo(padX + contentW, curY);
     ctx.stroke();
 
-    curY += 54;
-    ctx.fillStyle = '#7D6340';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    curY += 50;
+    ctx.fillStyle = '#6B5332';
+    ctx.font = '600 26px "IBM Plex Mono", monospace';
     ctx.fillText('CAPABILITIES', padX, curY);
     curY += 52;
 
     for (const feat of project.features) {
-      ctx.fillStyle = '#7D6340';
+      ctx.fillStyle = '#6B5332';
       ctx.beginPath();
-      ctx.arc(padX + 8, curY - 12, 5, 0, Math.PI * 2);
+      ctx.arc(padX + 9, curY - 12, 5.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#1A1917';
-      ctx.font = '500 35px "Inter", sans-serif';
-      curY = wrapText(ctx, feat, padX + 32, curY, contentW - 32, 52);
-      curY += 22;
+      ctx.fillStyle = '#141311';
+      ctx.font = '500 38px "Inter", sans-serif';
+      curY = wrapText(ctx, feat, padX + 34, curY, contentW - 34, 54);
+      curY += 20;
     }
 
     // 5. Key Technologies aligned tags
-    curY += 22;
-    ctx.strokeStyle = 'rgba(26, 25, 23, 0.14)';
+    curY += 18;
+    ctx.strokeStyle = 'rgba(26, 25, 23, 0.16)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(padX, curY);
     ctx.lineTo(padX + contentW, curY);
     ctx.stroke();
 
-    curY += 52;
-    ctx.fillStyle = '#7D6340';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    curY += 48;
+    ctx.fillStyle = '#6B5332';
+    ctx.font = '600 26px "IBM Plex Mono", monospace';
     ctx.fillText('KEY TECHNOLOGIES', padX, curY);
 
     let pillX = padX;
     let pillY = curY + 26;
-    ctx.font = '500 25px "IBM Plex Mono", monospace';
+    ctx.font = '600 27px "IBM Plex Mono", monospace';
     for (const tech of project.stack) {
-      const tw = ctx.measureText(tech).width + 44;
+      const tw = ctx.measureText(tech).width + 46;
       if (pillX + tw > padX + contentW) {
         pillX = padX;
-        pillY += 66;
+        pillY += 68;
       }
       ctx.fillStyle = '#EFE9DC';
-      ctx.strokeStyle = 'rgba(125, 99, 64, 0.45)';
+      ctx.strokeStyle = 'rgba(107, 83, 50, 0.55)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(pillX, pillY, tw, 50, 25);
+      ctx.roundRect(pillX, pillY, tw, 54, 27);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#1A1917';
+      ctx.fillStyle = '#141311';
       ctx.textAlign = 'left';
-      ctx.fillText(tech, pillX + 22, pillY + 33);
-      pillX += tw + 12;
+      ctx.fillText(tech, pillX + 23, pillY + 36);
+      pillX += tw + 14;
     }
 
     // 6. Consistent footer & page number (aligned with right page)
-    ctx.strokeStyle = 'rgba(26, 25, 23, 0.16)';
+    ctx.strokeStyle = 'rgba(26, 25, 23, 0.20)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(padX, TEX_PAGE_H - 104);
     ctx.lineTo(padX + contentW, TEX_PAGE_H - 104);
     ctx.stroke();
 
-    ctx.fillStyle = '#2C2A26';
-    ctx.font = '500 21px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#24221F';
+    ctx.font = '600 24px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
     ctx.fillText(
       project.liveUrl ? project.liveUrl.replace(/^https?:\/\//, '') : 'DUOKARMA ARCHIVE',
@@ -501,45 +502,45 @@ export function createSpreadRightTexture(project: FolioProject): THREE.CanvasTex
   const paintPage = () => {
     drawArchivalPaperBase(ctx, false);
 
-    const padX = PAGE_MARGIN_X;
+    const padX = 88;
     const contentW = TEX_PAGE_W - padX * 2;
     const num = parseInt(project.number, 10) || 1;
     const rightPageNo = String(num * 2).padStart(2, '0');
 
     // Aligned top header matching left page (baseline y = 92, rule y = 122)
-    ctx.fillStyle = '#7D6340';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#6B5332';
+    ctx.font = '600 26px "IBM Plex Mono", monospace';
     ctx.textAlign = 'left';
     ctx.fillText('INTERFACE & VISUAL SHOWCASE', padX, 92);
 
-    ctx.fillStyle = '#1A1917';
+    ctx.fillStyle = '#141311';
     ctx.textAlign = 'right';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    ctx.font = '600 26px "IBM Plex Mono", monospace';
     ctx.fillText(`${project.number} · ${project.name}`, padX + contentW, 92);
 
-    ctx.strokeStyle = 'rgba(26, 25, 23, 0.16)';
+    ctx.strokeStyle = 'rgba(26, 25, 23, 0.20)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(padX, 122);
     ctx.lineTo(padX + contentW, 122);
     ctx.stroke();
 
-    ctx.fillStyle = '#7D6340';
-    ctx.fillRect(padX, 120, 76, 4);
+    ctx.fillStyle = '#6B5332';
+    ctx.fillRect(padX, 120, 84, 4);
 
     const imgs = loaded.filter(Boolean) as HTMLImageElement[];
-    const bodyTop = 178;
-    const bodyBottom = TEX_PAGE_H - 144;
+    const bodyTop = 160;
+    const bodyBottom = TEX_PAGE_H - 132;
     const bodyH = bodyBottom - bodyTop;
 
     if (project.screenshots.length <= 1) {
       const img = imgs[0];
       const frameX = padX;
       const frameW = contentW;
-      const matPad = 24;
-      const captionBlockH = 148;
+      const matPad = 14;
+      const captionBlockH = 126;
       const maxImgW = frameW - matPad * 2;
-      const maxImgH = 840;
+      const maxImgH = 980;
 
       const imgAspect = img ? img.width / img.height : 1280 / 860;
       const scale = img
@@ -606,26 +607,26 @@ export function createSpreadRightTexture(project: FolioProject): THREE.CanvasTex
       ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#7D6340';
-      ctx.font = '500 21px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#6B5332';
+      ctx.font = '600 24px "IBM Plex Mono", monospace';
       ctx.fillText(`FIG. ${project.number}  ·  ${project.category.toUpperCase()}`, frameX + matPad, capY + 42);
 
-      ctx.fillStyle = '#24221F';
-      ctx.font = '400 29px "Inter", sans-serif';
+      ctx.fillStyle = '#1A1917';
+      ctx.font = '500 32px "Inter", sans-serif';
       wrapText(
         ctx,
         `${project.name} production interface — engineered with ${project.stack.slice(0, 3).join(', ')}.`,
         frameX + matPad,
         capY + 86,
         frameW - matPad * 2,
-        42
+        44
       );
     } else {
       const frameX = padX;
       const frameW = contentW;
-      const matPad = 16;
-      const gapY = 24;
-      const captionH = 128;
+      const matPad = 12;
+      const gapY = 20;
+      const captionH = 114;
       const maxSlotImgW = frameW - matPad * 2;
       const maxSlotImgH = Math.floor((bodyH - captionH - gapY - matPad * 4) / 2);
 
@@ -686,24 +687,24 @@ export function createSpreadRightTexture(project: FolioProject): THREE.CanvasTex
       });
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#7D6340';
-      ctx.font = '500 21px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#6B5332';
+      ctx.font = '600 24px "IBM Plex Mono", monospace';
       ctx.fillText(`FIG. ${project.number}  ·  PRIMARY & COMPANION VIEWS`, frameX, curY + 24);
 
-      ctx.fillStyle = '#24221F';
-      ctx.font = '400 28px "Inter", sans-serif';
+      ctx.fillStyle = '#1A1917';
+      ctx.font = '500 30px "Inter", sans-serif';
       wrapText(
         ctx,
         `${project.name} — ${project.category}, engineered with ${project.stack.slice(0, 3).join(', ')}.`,
         frameX,
         curY + 66,
         frameW,
-        40
+        42
       );
     }
 
     // Aligned Footer & page number
-    ctx.strokeStyle = 'rgba(26, 25, 23, 0.16)';
+    ctx.strokeStyle = 'rgba(26, 25, 23, 0.20)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(padX, TEX_PAGE_H - 104);
@@ -711,8 +712,8 @@ export function createSpreadRightTexture(project: FolioProject): THREE.CanvasTex
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#2C2A26';
-    ctx.font = '500 21px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#24221F';
+    ctx.font = '600 24px "IBM Plex Mono", monospace';
     ctx.fillText('DUOKARMA ENGINEERING FOLIO', padX, TEX_PAGE_H - 56);
 
     ctx.textAlign = 'right';

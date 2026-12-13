@@ -3,8 +3,16 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import { useConsent } from '@/hooks/use-consent';
 import { COLORS } from '@/components/landing/ui/theme';
+import { useSeoMeta } from '@/lib/seo';
 
 export function PrivacyPolicyPage() {
+  useSeoMeta({
+    title: 'Privacy Policy | DuoKarma',
+    description:
+      'Read how DuoKarma handles consultation inquiries, website storage, and data protection.',
+    canonicalPath: '/privacy-policy',
+    robots: 'index, follow',
+  });
   const { openPreferences } = useConsent();
 
   useEffect(() => {

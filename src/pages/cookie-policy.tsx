@@ -3,8 +3,16 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, SlidersHorizontal } from 'lucide-react';
 import { useConsent } from '@/hooks/use-consent';
 import { COLORS } from '@/components/landing/ui/theme';
+import { useSeoMeta } from '@/lib/seo';
 
 export function CookiePolicyPage() {
+  useSeoMeta({
+    title: 'Cookie Policy | DuoKarma',
+    description:
+      'Review DuoKarma cookie categories, strictly necessary storage, and consent preferences.',
+    canonicalPath: '/cookie-policy',
+    robots: 'index, follow',
+  });
   const { consent, openPreferences } = useConsent();
 
   useEffect(() => {

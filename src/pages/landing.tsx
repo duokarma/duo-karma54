@@ -7,6 +7,7 @@ import { WhatWeBuild } from '@/components/landing/WhatWeBuild';
 import { MagazineSection } from '@/components/landing/MagazineSection';
 import { COLORS } from '@/components/landing/ui/theme';
 import { useConsent } from '@/hooks/use-consent';
+import { useSeoMeta } from '@/lib/seo';
 
 const IntroReveal3D = React.lazy(() =>
   import('@/components/landing/IntroReveal3D').then((m) => ({ default: m.IntroReveal3D }))
@@ -60,6 +61,13 @@ function SectionSkeleton({ height = 200 }: { height?: number }) {
 }
 
 export function LandingPage() {
+  useSeoMeta({
+    title: 'DuoKarma | Custom Software, ERP/CRM & AI Automation Studio',
+    description:
+      'DuoKarma is a software engineering studio in India building custom software, ERP & CRM systems, web applications, and AI business automation for Indian and global businesses.',
+    canonicalPath: '/',
+    robots: 'index, follow',
+  });
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdMounted, setCmdMounted] = useState(false);
   const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntro());

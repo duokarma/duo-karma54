@@ -91,8 +91,7 @@ export function NexusWidget({
               {
                 id: 'nexus-preview-note',
                 role: 'system',
-                content:
-                  'Visual interface ready. Backend AI integration (OpenAI Responses API & File Search) will be connected in the next phase.',
+                content: 'Currently service not available',
                 timestamp: new Date().toISOString(),
               },
             ];

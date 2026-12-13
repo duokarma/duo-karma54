@@ -1,11 +1,12 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Suspense, lazy, useEffect } from "react";
 import { MotionConfig, LazyMotion, domAnimation } from "framer-motion";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { PageLoader } from "@/components/shared/page-loader";
 import { AuthProvider } from "@/hooks/use-auth";
-import { ConsentProvider } from "@/hooks/use-consent";
+import { ConsentProvider, useConsent } from "@/hooks/use-consent";
 import { CookieConsentManager } from "@/components/privacy/cookie-consent";
+import { initAnalyticsIfConsented, trackPageView } from "@/lib/analytics";
 
 // ── Marketing pages (marketing chunk — no dashboard deps) ──────────────────
 import { LandingPage } from "@/pages/landing";
@@ -28,6 +29,50 @@ const DubaiRealEstateDemoPage = lazy(() =>
     default: m.DubaiRealEstateDemoPage,
   }))
 );
+
+const ServiceDetailPage = lazy(() =>
+  import("@/pages/service-detail").then((m) => ({
+    default: m.ServiceDetailPage,
+  }))
+);
+
+const WorkIndexPage = lazy(() =>
+  import("@/pages/work-index").then((m) => ({
+    default: m.WorkIndexPage,
+  }))
+);
+
+const WorkDetailPage = lazy(() =>
+  import("@/pages/work-detail").then((m) => ({
+    default: m.WorkDetailPage,
+  }))
+);
+
+const InsightsIndexPage = lazy(() =>
+  import("@/pages/insights-index").then((m) => ({
+    default: m.InsightsIndexPage,
+  }))
+);
+
+const InsightsDetailPage = lazy(() =>
+  import("@/pages/insights-detail").then((m) => ({
+    default: m.InsightsDetailPage,
+  }))
+);
+
+function AnalyticsTracker() {
+  const { pathname } = useLocation();
+  const { consent } = useConsent();
+
+  useEffect(() => {
+    if (consent?.analytics) {
+      initAnalyticsIfConsented();
+      trackPageView(pathname);
+    }
+  }, [pathname, consent?.analytics]);
+
+  return null;
+}
 
 // ── Dashboard shell (separate async chunk) ────────────────────────────────
 // This single dynamic import carries: QueryClient, react-query, Radix providers,
@@ -77,16 +122,22 @@ function App() {
           <MotionConfig reducedMotion="user">
             <ConsentProvider>
               <BrowserRouter>
+                <AnalyticsTracker />
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
-                    {/* ── Public marketing route ── */}
+                    {/* ── Public marketing routes ── */}
                     <Route path="/" element={<LandingPage />} />
+                    <Route path="/services/:slug" element={<ServiceDetailPage />} />
+                    <Route path="/work" element={<WorkIndexPage />} />
+                    <Route path="/work/:slug" element={<WorkDetailPage />} />
+                    <Route path="/insights" element={<InsightsIndexPage />} />
+                    <Route path="/insights/:slug" element={<InsightsDetailPage />} />
                     <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                     <Route path="/cookie-policy" element={<CookiePolicyPage />} />
 
-                    {/* ── Public Dubai Real Estate Demos ── */}
+                    {/* ── Public Dubai Real Estate Demo (canonical + permanent redirect from alias) ── */}
                     <Route path="/demo/dubai-real-estate" element={<DubaiRealEstateDemoPage />} />
-                    <Route path="/demo/al-sayab" element={<DubaiRealEstateDemoPage />} />
+                    <Route path="/demo/al-sayab" element={<Navigate to="/demo/dubai-real-estate" replace />} />
 
                     {/* ── Dashboard shell (lazy chunk) ── */}
                     {/* We use a wildcard route so all other paths delegate to the shell,

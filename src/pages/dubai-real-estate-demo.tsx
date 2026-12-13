@@ -17,6 +17,7 @@ import {
   Check,
   Sparkles,
 } from "lucide-react";
+import { useSeoMeta } from "@/lib/seo";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIGURATION — Configurable for any luxury real estate client
@@ -79,6 +80,13 @@ interface LeadRecord {
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
 export function DubaiRealEstateDemoPage() {
+  useSeoMeta({
+    title: "Dubai Real Estate Interactive Demo | DuoKarma",
+    description:
+      "Interactive property showcase and WhatsApp lead-qualification demo engineered by DuoKarma.",
+    canonicalPath: "/demo/dubai-real-estate",
+    robots: "index, follow",
+  });
   const client = DEFAULT_CLIENT;
 
   // ── Conversation & Automation State ──────────────────────────────────────

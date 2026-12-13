@@ -1,0 +1,204 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const distDir = path.resolve(process.cwd(), 'dist');
+const templatePath = path.join(distDir, 'index.html');
+
+if (!fs.existsSync(templatePath)) {
+  console.error('dist/index.html not found; skipping SEO pre-render.');
+  process.exit(1);
+}
+
+const templateHtml = fs.readFileSync(templatePath, 'utf8');
+const SITE_URL = 'https://duokarma.com';
+
+const ROUTES = [
+  {
+    path: '/services/custom-software',
+    title: 'Custom Software & Web Application Development India | DuoKarma',
+    description:
+      'DuoKarma engineers bespoke web applications, customer portals, and business software in India for growing Indian and international companies.',
+    type: 'Service',
+  },
+  {
+    path: '/services/erp-crm-systems',
+    title: 'Custom ERP & CRM Software Development India | DuoKarma',
+    description:
+      'Unified custom ERP, CRM, inventory, GST billing, and business management software built in India by DuoKarma for multi-branch and operations-heavy teams.',
+    type: 'Service',
+  },
+  {
+    path: '/services/admin-dashboards',
+    title: 'Custom Admin Dashboards & SaaS Portals | DuoKarma',
+    description:
+      'Bespoke admin dashboards, SaaS interfaces, and real-time operations terminals for bookings, staff schedules, timers, and billing—engineered by DuoKarma.',
+    type: 'Service',
+  },
+  {
+    path: '/services/ai-automation',
+    title: 'AI Business Assistants & Workflow Automation India | DuoKarma',
+    description:
+      'Deploy custom AI website assistants, automated lead qualification, Google Meet booking, and WhatsApp workflow automation engineered by DuoKarma.',
+    type: 'Service',
+  },
+  {
+    path: '/work',
+    title: 'Selected Work & Case Studies | DuoKarma',
+    description:
+      'Explore real production systems engineered by DuoKarma: salon operating systems, field sales PWAs, education consultancy portals, club terminals, and multi-branch dashboards.',
+    type: 'CollectionPage',
+  },
+  {
+    path: '/work/ten11',
+    title: 'TEN11 — Luxury Salon Operating System Case Study | DuoKarma',
+    description:
+      'Production salon administration system built for TEN11 to coordinate customers, staff schedules, inventory tracking, and branch finances in a secured dashboard.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/work/alvoun',
+    title: 'ALVOUN — Field Sales & Route Operations PWA Case Study | DuoKarma',
+    description:
+      'Installable Progressive Web App engineered for Alvoun to support field sales, distribution workflows, route operations, and offline-capable mobile sessions.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/work/pathway',
+    title: 'PATHWAY — Education Consultancy & Admin Suite Case Study | DuoKarma',
+    description:
+      'Public web presence and dedicated companion administration portal built for Pathway Education Consultancy in Dahod to manage admissions counselling and visa guidance.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/work/level-up',
+    title: 'LEVEL UP — Pool & Snooker Club Operations Case Study | DuoKarma',
+    description:
+      'Real-time arena management terminal engineered for Level Up Pool & Snooker Club featuring role-based floor manager & owner access, table timers, and F&B billing.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/work/wow-salon',
+    title: 'WOW SALON — Multi-Branch Web & Admin Portal Case Study | DuoKarma',
+    description:
+      'Public luxury grooming website and companion branch management console unifying stylist appointments, service catalogs, GST billing, and client history.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/work/al-sayab',
+    title: 'AL SAYAB CONCIERGE — WhatsApp Automation & CRM Suite Case Study | DuoKarma',
+    description:
+      'Interactive Dubai real-estate concierge and automated CRM workspace demonstrating live WhatsApp inquiry handling, brochure dispatch, and lead pipeline sync.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/insights',
+    title: 'Engineering Insights & Guides | DuoKarma',
+    description:
+      'Practical guides on custom ERP/CRM systems, multi-branch operations portals, and AI business automation for Indian and global businesses.',
+    type: 'Blog',
+  },
+  {
+    path: '/insights/custom-erp-vs-spreadsheets-india',
+    title: 'Custom ERP vs. Spreadsheets for Indian Businesses | DuoKarma Insights',
+    description:
+      'Learn when growing Indian businesses should move from scattered spreadsheets and manual WhatsApp updates to a unified custom ERP and CRM system.',
+    type: 'Article',
+  },
+  {
+    path: '/insights/multi-branch-salon-booking-gst-operations',
+    title: 'Multi-Branch Salon & Service Booking Operations | DuoKarma Insights',
+    description:
+      'How connecting public booking websites with internal branch dashboards eliminates double bookings and streamlines stylist scheduling and GST invoicing.',
+    type: 'Article',
+  },
+  {
+    path: '/insights/ai-business-assistants-lead-qualification',
+    title: 'AI Business Assistants & Automated Lead Qualification | DuoKarma Insights',
+    description:
+      'Understand how modern AI website concierges answer customer questions from verified knowledge, qualify project scope, and automate calendar bookings.',
+    type: 'Article',
+  },
+  {
+    path: '/demo/dubai-real-estate',
+    title: 'Dubai Real Estate Interactive Demo | DuoKarma',
+    description:
+      'Interactive property showcase and WhatsApp lead-qualification demo engineered by DuoKarma.',
+    type: 'WebPage',
+  },
+  {
+    path: '/privacy-policy',
+    title: 'Privacy Policy | DuoKarma',
+    description:
+      'Read how DuoKarma handles consultation inquiries, website storage, and data protection.',
+    type: 'WebPage',
+  },
+  {
+    path: '/cookie-policy',
+    title: 'Cookie Policy | DuoKarma',
+    description:
+      'Review DuoKarma cookie categories, strictly necessary storage, and consent preferences.',
+    type: 'WebPage',
+  },
+];
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+for (const route of ROUTES) {
+  const canonical = `${SITE_URL}${route.path}`;
+  const safeTitle = escapeHtml(route.title);
+  const safeDesc = escapeHtml(route.description);
+
+  let html = templateHtml
+    .replace(/<title>.*?<\/title>/, `<title>${safeTitle}</title>`)
+    .replace(
+      /<meta name="description" content="[^"]*"\s*\/>/,
+      `<meta name="description" content="${safeDesc}" />`
+    )
+    .replace(
+      /<link rel="canonical" href="[^"]*"\s*\/>/,
+      `<link rel="canonical" href="${canonical}" />`
+    )
+    .replace(
+      /<meta property="og:url" content="[^"]*"\s*\/>/,
+      `<meta property="og:url" content="${canonical}" />`
+    )
+    .replace(
+      /<meta property="og:title" content="[^"]*"\s*\/>/,
+      `<meta property="og:title" content="${safeTitle}" />`
+    )
+    .replace(
+      /<meta property="og:description" content="[^"]*"\s*\/>/,
+      `<meta property="og:description" content="${safeDesc}" />`
+    )
+    .replace(
+      /<meta name="twitter:url" content="[^"]*"\s*\/>/,
+      `<meta name="twitter:url" content="${canonical}" />`
+    )
+    .replace(
+      /<meta name="twitter:title" content="[^"]*"\s*\/>/,
+      `<meta name="twitter:title" content="${safeTitle}" />`
+    )
+    .replace(
+      /<meta name="twitter:description" content="[^"]*"\s*\/>/,
+      `<meta name="twitter:description" content="${safeDesc}" />`
+    );
+
+  if (route.type === 'Article') {
+    html = html.replace(
+      /<meta property="og:type" content="[^"]*"\s*\/>/,
+      `<meta property="og:type" content="article" />`
+    );
+  }
+
+  const outDir = path.join(distDir, route.path.replace(/^\/+/, ''));
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
+}
+
+console.log(`Pre-rendered SEO HTML shells for ${ROUTES.length} public routes.`);
