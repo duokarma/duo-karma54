@@ -11,7 +11,6 @@ type NavLinkId =
   | 'process'
   | 'founders'
   | 'about'
-  | 'insights'
   | 'contact';
 
 interface NavLinkItem {
@@ -29,7 +28,6 @@ const NAV_LINKS: NavLinkItem[] = [
   { id: 'process', label: 'Process', targetId: 'process' },
   { id: 'founders', label: 'Founders', targetId: 'founders' },
   { id: 'about', label: 'About', targetId: 'about' },
-  { id: 'insights', label: 'Insights', targetId: null, route: '/insights' },
   { id: 'contact', label: 'Contact', targetId: 'footer' },
 ];
 
@@ -127,9 +125,7 @@ export function Nav({ introActive = false }: NavProps) {
   }, [entranceStage]);
 
   useEffect(() => {
-    if (location.pathname.startsWith('/insights')) {
-      setActiveId('insights');
-    } else if (location.pathname.startsWith('/work')) {
+    if (location.pathname.startsWith('/work')) {
       setActiveId('portfolio');
     } else if (location.pathname.startsWith('/services')) {
       setActiveId('services');
