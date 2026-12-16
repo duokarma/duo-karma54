@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 
 const DEFAULT_ALLOWED_ORIGINS = new Set<string>([
   'https://duokarma.com',
@@ -169,69 +168,30 @@ export async function checkDistributedRateLimit(
   }
 }
 
-export interface VerifiedAuth {
-  user: User;
-  token: string;
-  supabase: SupabaseClient;
-}
-
-const DEFAULT_PARTNER_EMAILS = new Set([
-  'hatimsuttar@gmail.com',
-  'moizdhilawala99@gmail.com',
-]);
-
 /**
- * Checks whether a verified Supabase user is an authorized DuoKarma partner/admin.
+ * Verifies bearer secret for internal health/monitoring diagnostics.
+ * Returns false if missing, malformed, or unconfigured.
  */
-export function isAuthorizedAdmin(user: User): boolean {
-  const email = (user.email ?? '').trim().toLowerCase();
-  const extraAdmins = (process.env.ADMIN_EMAILS ?? '')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-
-  if (email && (DEFAULT_PARTNER_EMAILS.has(email) || extraAdmins.includes(email))) {
-    return true;
+export function verifyMonitorAuth(req: any): boolean {
+  const configuredSecret = (
+    process.env.CHAT_MONITOR_SECRET ||
+    process.env.CRON_SECRET ||
+    ''
+  ).trim();
+  if (!configuredSecret) {
+    return false;
   }
 
-  const appRole = (user.app_metadata as Record<string, unknown> | undefined)?.role;
-  return appRole === 'admin' || appRole === 'partner';
-}
-
-/**
- * Verifies a Supabase JWT bearer token server-side via supabase.auth.getUser(token).
- * Returns null for missing, malformed, expired, or forged tokens.
- */
-export async function verifySupabaseAuth(req: any): Promise<VerifiedAuth | null> {
   const authHeader = req?.headers?.authorization;
   if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
-    return null;
+    return false;
   }
   const token = authHeader.slice(7).trim();
   if (!token || token.length > 4096) {
-    return null;
+    return false;
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
-  if (!supabaseUrl || !supabaseAnonKey) {
-    return null;
-  }
-
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  try {
-    const { data, error } = await supabase.auth.getUser(token);
-    if (error || !data?.user) {
-      return null;
-    }
-    return { user: data.user, token, supabase };
-  } catch {
-    return null;
-  }
+  return timingSafeEqualStr(token, configuredSecret);
 }
 
 export function isPayloadTooLarge(req: any, maxBytes: number): boolean {

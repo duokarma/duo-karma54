@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /admin
-Disallow: /login
 
 Sitemap: https://duo-karma54.vercel.app/sitemap.xml

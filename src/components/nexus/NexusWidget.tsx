@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
+import { sendNexusMessage } from '@/lib/nexus-chat';
 import { NexusAvatar } from './NexusAvatar';
 import { NexusGreeting } from './NexusGreeting';
 import { NexusChatPanel } from './NexusChatPanel';
@@ -11,7 +12,7 @@ import {
 const GREETING_STORAGE_KEY = 'dk_nexus_greeting_dismissed';
 
 export function NexusWidget({
-  onSendMessage,
+  onSendMessage = sendNexusMessage,
   avatarSrc = '/nexus-avatar.jpg',
 }: NexusWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);

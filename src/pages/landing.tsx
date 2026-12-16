@@ -8,6 +8,7 @@ import { MagazineSection } from '@/components/landing/MagazineSection';
 import { COLORS } from '@/components/landing/ui/theme';
 import { useConsent } from '@/hooks/use-consent';
 import { useSeoMeta } from '@/lib/seo';
+import { sendNexusMessage } from '@/lib/nexus-chat';
 
 const IntroReveal3D = React.lazy(() =>
   import('@/components/landing/IntroReveal3D').then((m) => ({ default: m.IntroReveal3D }))
@@ -268,7 +269,7 @@ export function LandingPage() {
         <Footer />
       </Suspense>
       <Suspense fallback={null}>
-        <NexusWidget />
+        <NexusWidget onSendMessage={sendNexusMessage} />
       </Suspense>
     </main>
   );
