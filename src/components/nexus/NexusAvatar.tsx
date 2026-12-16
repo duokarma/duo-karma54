@@ -32,14 +32,14 @@ export function NexusAvatar({
           : 'bg-gradient-to-tr from-[#E2E8F0] via-[#C7D2FE] to-[#FBCFE8] shadow-[0_16px_36px_-12px_rgba(15,23,42,0.28)] hover:shadow-[0_20px_42px_-12px_rgba(15,23,42,0.38)]'
       }`}
     >
-      <span className="block w-full h-full rounded-full overflow-hidden bg-white ring-2 ring-white">
+      <span className="block w-full h-full rounded-full overflow-hidden bg-[#1E2626] ring-2 ring-white/85">
         <img
           src={avatarSrc}
           alt="Nexus — DuoKarma AI Assistant"
           width={60}
           height={60}
           draggable={false}
-          className="w-full h-full object-cover object-top select-none transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="w-full h-full object-cover object-center scale-[1.03] select-none transition-transform duration-500 ease-out group-hover:scale-[1.06]"
         />
       </span>
 

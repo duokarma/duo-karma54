@@ -6,7 +6,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ArrowUp, Sparkles, X } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, X } from 'lucide-react';
 import {
   NEXUS_DEFAULT_PROMPTS,
   hasArabicScript,
@@ -98,11 +98,15 @@ export function NexusChatPanel({
               : { opacity: 0, y: 12, scale: 0.97 }
           }
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-3 bottom-3 top-14 pb-[env(safe-area-inset-bottom)] sm:pb-0 sm:inset-auto sm:bottom-[104px] sm:right-6 z-[115] sm:w-[400px] sm:h-[min(600px,calc(100dvh-132px))] flex flex-col rounded-[26px] bg-white border border-[#E6E8EE] shadow-[0_24px_60px_-16px_rgba(15,23,42,0.18),0_4px_16px_-4px_rgba(15,23,42,0.06)] overflow-hidden"
-          style={{ fontFamily: "'Inter', sans-serif" }}
+          className="fixed inset-x-3 bottom-3 top-14 pb-[env(safe-area-inset-bottom)] sm:pb-0 sm:inset-auto sm:bottom-[104px] sm:right-6 z-[115] sm:w-[400px] sm:h-[min(600px,calc(100dvh-132px))] flex flex-col rounded-[26px] backdrop-blur-2xl backdrop-saturate-150 border border-white/45 ring-1 ring-black/[0.08] shadow-[0_28px_72px_-16px_rgba(11,13,17,0.46),inset_0_1px_0_rgba(255,255,255,0.75)] overflow-hidden"
+          style={{
+            fontFamily: "'Inter', sans-serif",
+            background:
+              'linear-gradient(175deg, rgba(244, 240, 233, 0.88) 0%, rgba(232, 228, 220, 0.82) 60%, rgba(208, 204, 198, 0.80) 86%, rgba(30, 34, 42, 0.28) 100%)',
+          }}
         >
           {/* Minimal Clean Header */}
-          <header className="px-4 sm:px-5 py-3.5 bg-white flex items-center justify-between gap-3 shrink-0 border-b border-[#F1F3F6]">
+          <header className="px-4 sm:px-5 py-3.5 bg-white/25 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 border-b border-black/[0.07]">
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-tr from-[#BFDBFE] via-[#DDD6FE] to-[#FBCFE8] shrink-0">
                 <img
@@ -111,7 +115,7 @@ export function NexusChatPanel({
                   width={36}
                   height={36}
                   draggable={false}
-                  className="w-full h-full rounded-full object-cover object-top select-none ring-1 ring-white"
+                  className="w-full h-full rounded-full object-cover object-center scale-[1.03] select-none ring-1 ring-white/80 bg-[#1E2626]"
                 />
               </div>
 
@@ -134,7 +138,7 @@ export function NexusChatPanel({
                 aria-label="Toggle RTL layout"
                 title={isRtl ? 'Switch to LTR' : 'Switch to Arabic RTL'}
                 style={{ touchAction: 'manipulation' }}
-                className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-[#E5E7EB] text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-black/[0.10] bg-white/40 text-[#374151] hover:text-[#111827] hover:bg-white/70 transition-colors cursor-pointer"
               >
                 {isRtl ? 'EN' : 'عربي'}
               </button>
@@ -144,7 +148,7 @@ export function NexusChatPanel({
                 onClick={onClose}
                 aria-label="Close chat"
                 style={{ touchAction: 'manipulation' }}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#4B5563] hover:text-[#111827] hover:bg-black/[0.06] transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -152,7 +156,7 @@ export function NexusChatPanel({
           </header>
 
           {/* Conversation Area */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-5 bg-[#FAFBFD]">
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-5 bg-transparent">
             {isEmptyState ? (
               <div className="h-full flex flex-col items-center justify-center text-center px-2">
                 {/* Softly Glowing AI Orb */}
@@ -184,7 +188,7 @@ export function NexusChatPanel({
                     : 'Your AI partner for building better digital products.'}
                 </p>
 
-                {/* Clean Rounded White Suggested Prompt Chips */}
+                {/* Clean Rounded Liquid Glass Suggested Prompt Chips */}
                 <div className="mt-7 w-full flex flex-col gap-2">
                   {NEXUS_DEFAULT_PROMPTS.map((prompt) => {
                     const text = isRtl && prompt.labelAr ? prompt.labelAr : prompt.label;
@@ -194,10 +198,14 @@ export function NexusChatPanel({
                         type="button"
                         onClick={() => onSend(text)}
                         style={{ touchAction: 'manipulation' }}
-                        className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white hover:bg-[#F3F5F9] border border-[#E6E9F0] hover:border-[#CBD5E1] shadow-[0_2px_8px_-4px_rgba(15,23,42,0.06)] text-start text-[13px] font-medium text-[#1F2937] transition-all cursor-pointer"
+                        className="group w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#F8F5EE]/65 hover:bg-[#FAF8F3]/85 backdrop-blur-md border border-black/[0.08] hover:border-black/[0.18] shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] text-start text-[13px] font-medium text-[#181A20] transition-all cursor-pointer"
                       >
                         <span>{text}</span>
-                        <Sparkles size={13} className="text-[#6366F1]/70 shrink-0" />
+                        <ArrowUpRight
+                          size={14}
+                          strokeWidth={1.75}
+                          className="text-[#181A20]/45 group-hover:text-[#181A20] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                        />
                       </button>
                     );
                   })}
@@ -210,7 +218,7 @@ export function NexusChatPanel({
                     return (
                       <div
                         key={msg.id}
-                        className="mx-auto max-w-[92%] rounded-xl px-3.5 py-2.5 bg-[#F1F5F9] border border-[#E2E8F0] text-[12px] leading-[1.55] text-[#475569] text-center"
+                        className="mx-auto max-w-[92%] rounded-xl px-3.5 py-2.5 bg-[#F8F5EE]/60 backdrop-blur-sm border border-black/[0.08] text-[12px] leading-[1.55] text-[#374151] text-center"
                       >
                         {msg.content}
                       </div>
@@ -230,8 +238,8 @@ export function NexusChatPanel({
                         dir="auto"
                         className={`max-w-[84%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-[1.6] whitespace-pre-wrap ${
                           isUser
-                            ? 'bg-[#111827] text-white rounded-br-sm'
-                            : 'bg-white border border-[#E6E9F0] text-[#111827] rounded-bl-sm shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08)]'
+                            ? 'bg-[#14171D]/90 backdrop-blur-md text-[#FAF8F2] rounded-br-sm shadow-[0_4px_12px_-4px_rgba(11,13,17,0.3)]'
+                            : 'bg-[#F8F5EE]/75 backdrop-blur-md border border-black/[0.08] text-[#111827] rounded-bl-sm shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.6)]'
                         }`}
                       >
                         {msg.content}
@@ -244,7 +252,7 @@ export function NexusChatPanel({
                   <div className="flex justify-start">
                     <div
                       aria-label="Nexus is typing"
-                      className="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl rounded-bl-sm bg-white border border-[#E6E9F0]"
+                      className="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl rounded-bl-sm bg-[#F8F5EE]/75 backdrop-blur-md border border-black/[0.08]"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-[#64748B] animate-pulse" />
                       <span className="w-1.5 h-1.5 rounded-full bg-[#64748B] animate-pulse [animation-delay:150ms]" />
@@ -261,9 +269,9 @@ export function NexusChatPanel({
           {/* Sticky Multiline Message Composer */}
           <form
             onSubmit={handleSubmit}
-            className="p-3 sm:p-3.5 bg-white border-t border-[#F1F3F6] shrink-0"
+            className="p-3 sm:p-3.5 bg-gradient-to-t from-black/[0.14] via-black/[0.05] to-transparent border-t border-black/[0.08] backdrop-blur-md shrink-0"
           >
-            <div className="flex items-end gap-2 rounded-[22px] bg-[#F4F6F9] border border-[#E5E8EF] focus-within:bg-white focus-within:border-[#CBD5E1] px-3.5 py-2 transition-colors">
+            <div className="flex items-end gap-2 rounded-[22px] bg-[#F7F4ED]/80 border border-black/[0.10] focus-within:bg-[#FAF8F3]/95 focus-within:border-black/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] px-3.5 py-2 transition-colors">
               <textarea
                 ref={textareaRef}
                 rows={1}
@@ -273,7 +281,7 @@ export function NexusChatPanel({
                 onKeyDown={handleKeyDown}
                 placeholder={isRtl ? 'رسالة إلى Nexus...' : 'Message'}
                 aria-label="Message Nexus"
-                className="flex-1 min-w-0 resize-none bg-transparent text-[13.5px] leading-[1.45] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none py-1 max-h-[120px]"
+                className="flex-1 min-w-0 resize-none bg-transparent text-[13.5px] leading-[1.45] text-[#111827] placeholder:text-[#6B7280] focus:outline-none py-1 max-h-[120px]"
               />
               <button
                 type="submit"
