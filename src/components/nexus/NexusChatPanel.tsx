@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowUp, ArrowUpRight, X } from 'lucide-react';
+import { renderFormattedMessage } from './formatMessage';
 import {
   NEXUS_DEFAULT_PROMPTS,
   hasArabicScript,
@@ -115,7 +116,7 @@ export function NexusChatPanel({
                   width={36}
                   height={36}
                   draggable={false}
-                  className="w-full h-full rounded-full object-cover object-center scale-[1.03] select-none ring-1 ring-white/80 bg-[#1E2626]"
+                  className="w-full h-full rounded-full object-cover object-center select-none ring-1 ring-white/80 bg-[#151618]"
                 />
               </div>
 
@@ -156,7 +157,7 @@ export function NexusChatPanel({
           </header>
 
           {/* Conversation Area */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-5 bg-transparent">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-5 py-5 bg-transparent">
             {isEmptyState ? (
               <div className="h-full flex flex-col items-center justify-center text-center px-2">
                 {/* Softly Glowing AI Orb */}
@@ -232,17 +233,17 @@ export function NexusChatPanel({
                       initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.2 }}
-                      className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+                      className={`flex min-w-0 max-w-full ${isUser ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
                         dir="auto"
-                        className={`max-w-[84%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-[1.6] whitespace-pre-wrap ${
+                        className={`min-w-0 max-w-[85%] overflow-hidden rounded-2xl px-4 py-2.5 text-[13.5px] leading-[1.6] whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${
                           isUser
                             ? 'bg-[#14171D]/90 backdrop-blur-md text-[#FAF8F2] rounded-br-sm shadow-[0_4px_12px_-4px_rgba(11,13,17,0.3)]'
                             : 'bg-[#F8F5EE]/75 backdrop-blur-md border border-black/[0.08] text-[#111827] rounded-bl-sm shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.6)]'
                         }`}
                       >
-                        {msg.content}
+                        {renderFormattedMessage(msg.content, isUser)}
                       </div>
                     </motion.div>
                   );

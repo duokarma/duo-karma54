@@ -394,6 +394,7 @@ test('Scenario 9 & 10: Conversation context and DuoKarma identity/scheduler surv
   assert.match(gemPayload.systemInstruction.parts[0].text, /calendar\.app\.google\/ycwYzWhqVRR6ZB3R9/);
   assert.match(gemPayload.systemInstruction.parts[0].text, /Moiz Dheela/);
   assert.match(gemPayload.systemInstruction.parts[0].text, /Hatim Suttar/);
+  assert.doesNotMatch(gemPayload.systemInstruction.parts[0].text, /₹\s*\d/);
   assert.equal(gemPayload.contents.length, 3);
   assert.equal(gemPayload.contents[1].role, 'model');
 
