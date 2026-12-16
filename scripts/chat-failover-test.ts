@@ -2,17 +2,23 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import chatHandler from '../api/chat';
-import { ProviderHealthMonitor } from '../api/chat/health';
+import chatHandler from '../api/chat.mjs';
+import { ProviderHealthMonitor } from '../api/_chat/health.mjs';
 import {
   DUOKARMA_SYSTEM_PROMPT,
   FRIENDLY_UNAVAILABLE_MESSAGE,
   normalizeConversationMessages,
-} from '../api/chat/knowledge';
-import { orchestrateChat } from '../api/chat/orchestrator';
-import { invokeProvider } from '../api/chat/providers';
-import type { AllProviderConfigs, FetchLike, ProviderId } from '../api/chat/types';
-import { resetRateLimitsForTest } from '../api/_security';
+} from '../api/_chat/knowledge.mjs';
+import { orchestrateChat } from '../api/_chat/orchestrator.mjs';
+import { invokeProvider } from '../api/_chat/providers.mjs';
+import { resetRateLimitsForTest } from '../api/_security.mjs';
+
+type ProviderId = 'gemini' | 'groq' | 'openrouter';
+type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+type AllProviderConfigs = Record<
+  ProviderId,
+  { id: ProviderId; apiKey: string; model: string; siteUrl?: string; appName?: string }
+>;
 
 const TEST_CONFIGS: AllProviderConfigs = {
   gemini: { id: 'gemini', apiKey: 'test-gemini-secret', model: 'gemini-3.5-flash-lite' },

@@ -1,4 +1,4 @@
-import type { ChatMessageInput } from './types';
+export const PROVIDER_ORDER = ['gemini', 'groq', 'openrouter'];
 
 export const FRIENDLY_UNAVAILABLE_MESSAGE =
   'Sorry, our AI assistant is temporarily unavailable. Please try again shortly.';
@@ -49,21 +49,20 @@ Response Rules:
 
 /**
  * Validates, sanitizes, and trims conversation history so every provider receives
- * consistent context within safe message-count and token/character limits.
+ * consistent context within safe message-count and character limits.
  */
-export function normalizeConversationMessages(raw: unknown): ChatMessageInput[] {
+export function normalizeConversationMessages(raw) {
   if (!Array.isArray(raw)) return [];
 
-  const cleaned: ChatMessageInput[] = [];
+  const cleaned = [];
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
-    const record = item as Record<string, unknown>;
-    const rawRole = record.role;
+    const rawRole = item.role;
     const rawText =
-      typeof record.content === 'string'
-        ? record.content
-        : typeof record.text === 'string'
-          ? record.text
+      typeof item.content === 'string'
+        ? item.content
+        : typeof item.text === 'string'
+          ? item.text
           : '';
 
     const content = rawText.trim().slice(0, MAX_MESSAGE_CHARS);
@@ -71,13 +70,12 @@ export function normalizeConversationMessages(raw: unknown): ChatMessageInput[] 
 
     // Never accept client-supplied 'system' instructions
     if (rawRole === 'system') continue;
-    const role: 'user' | 'assistant' =
-      rawRole === 'assistant' || rawRole === 'model' ? 'assistant' : 'user';
+    const role = rawRole === 'assistant' || rawRole === 'model' ? 'assistant' : 'user';
     cleaned.push({ role, content });
   }
 
   const recent = cleaned.slice(-MAX_HISTORY_MESSAGES);
-  const bounded: ChatMessageInput[] = [];
+  const bounded = [];
   let totalChars = 0;
 
   for (let i = recent.length - 1; i >= 0; i--) {

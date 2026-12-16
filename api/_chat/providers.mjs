@@ -1,22 +1,12 @@
-import type {
-  AllProviderConfigs,
-  ChatMessageInput,
-  FetchLike,
-  ProviderAttemptResult,
-  ProviderConfig,
-  ProviderErrorCategory,
-  ProviderId,
-} from './types';
-
 export const DEFAULT_TIMEOUT_MS = 20_000;
 
-export const DEFAULT_MODELS: Record<ProviderId, string> = {
+export const DEFAULT_MODELS = {
   gemini: 'gemini-3.5-flash-lite',
   groq: 'openai/gpt-oss-120b',
   openrouter: 'nvidia/nemotron-3.5-lightning:free',
 };
 
-const OPENAI_COMPATIBLE_ENDPOINTS: Record<'groq' | 'openrouter', string> = {
+const OPENAI_COMPATIBLE_ENDPOINTS = {
   groq: 'https://api.groq.com/openai/v1/chat/completions',
   openrouter: 'https://openrouter.ai/api/v1/chat/completions',
 };
@@ -24,9 +14,7 @@ const OPENAI_COMPATIBLE_ENDPOINTS: Record<'groq' | 'openrouter', string> = {
 /**
  * Loads provider credentials and configurable model identifiers strictly from server environment.
  */
-export function loadProviderConfigs(
-  env: Record<string, string | undefined> = process.env
-): AllProviderConfigs {
+export function loadProviderConfigs(env = process.env) {
   return {
     gemini: {
       id: 'gemini',
@@ -48,10 +36,7 @@ export function loadProviderConfigs(
   };
 }
 
-export function classifyHttpFailure(
-  status: number,
-  bodyText = ''
-): { category: ProviderErrorCategory; retryableSameProvider: boolean } {
+export function classifyHttpFailure(status, bodyText = '') {
   const lower = bodyText.toLowerCase();
   if (status === 429 || lower.includes('rate_limit') || lower.includes('quota')) {
     return { category: 'rate_limit', retryableSameProvider: false };
@@ -62,7 +47,13 @@ export function classifyHttpFailure(
   if (status === 408 || status === 504) {
     return { category: 'timeout', retryableSameProvider: true };
   }
-  if (status === 404 || lower.includes('model') && (lower.includes('not found') || lower.includes('unavailable') || lower.includes('no longer available'))) {
+  if (
+    status === 404 ||
+    (lower.includes('model') &&
+      (lower.includes('not found') ||
+        lower.includes('unavailable') ||
+        lower.includes('no longer available')))
+  ) {
     return { category: 'model_unavailable', retryableSameProvider: false };
   }
   if (status >= 500 && status <= 599) {
@@ -74,24 +65,16 @@ export function classifyHttpFailure(
   return { category: 'server_error', retryableSameProvider: true };
 }
 
-export function classifyThrownError(err: unknown): {
-  category: ProviderErrorCategory;
-  retryableSameProvider: boolean;
-} {
-  const name = (err as { name?: string })?.name ?? '';
-  const message = ((err as { message?: string })?.message ?? String(err)).toLowerCase();
+export function classifyThrownError(err) {
+  const name = err?.name ?? '';
+  const message = (err?.message ?? String(err)).toLowerCase();
   if (name === 'AbortError' || message.includes('timeout') || message.includes('aborted')) {
     return { category: 'timeout', retryableSameProvider: true };
   }
   return { category: 'network', retryableSameProvider: true };
 }
 
-async function fetchWithTimeout(
-  url: string,
-  init: RequestInit,
-  timeoutMs: number,
-  fetchFn: FetchLike
-): Promise<Response> {
+async function fetchWithTimeout(url, init, timeoutMs, fetchFn) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -101,17 +84,11 @@ async function fetchWithTimeout(
   }
 }
 
-function cleanAssistantText(raw: string): string {
+function cleanAssistantText(raw) {
   return raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
-async function callGeminiProvider(
-  config: ProviderConfig,
-  messages: ChatMessageInput[],
-  systemPrompt: string,
-  timeoutMs: number,
-  fetchFn: FetchLike
-): Promise<ProviderAttemptResult> {
+async function callGeminiProvider(config, messages, systemPrompt, timeoutMs, fetchFn) {
   const start = Date.now();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     config.model
@@ -158,10 +135,7 @@ async function callGeminiProvider(
       };
     }
 
-    const data = (await resp.json().catch(() => null)) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    } | null;
-
+    const data = await resp.json().catch(() => null);
     const parts = data?.candidates?.[0]?.content?.parts ?? [];
     const combined = parts.map((p) => p.text ?? '').join('').trim();
     const text = cleanAssistantText(combined);
@@ -191,15 +165,15 @@ async function callGeminiProvider(
 }
 
 async function callOpenAICompatibleProvider(
-  provider: 'groq' | 'openrouter',
-  config: ProviderConfig,
-  messages: ChatMessageInput[],
-  systemPrompt: string,
-  timeoutMs: number,
-  fetchFn: FetchLike
-): Promise<ProviderAttemptResult> {
+  provider,
+  config,
+  messages,
+  systemPrompt,
+  timeoutMs,
+  fetchFn
+) {
   const start = Date.now();
-  const headers: Record<string, string> = {
+  const headers = {
     Authorization: `Bearer ${config.apiKey}`,
     'Content-Type': 'application/json',
   };
@@ -240,10 +214,7 @@ async function callOpenAICompatibleProvider(
       };
     }
 
-    const data = (await resp.json().catch(() => null)) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    } | null;
-
+    const data = await resp.json().catch(() => null);
     const rawText = data?.choices?.[0]?.message?.content ?? '';
     const text = cleanAssistantText(rawText);
 
@@ -271,17 +242,8 @@ async function callOpenAICompatibleProvider(
   }
 }
 
-/**
- * Uniform dispatcher across all configured AI provider adapters.
- */
-export async function invokeProvider(
-  provider: ProviderId,
-  config: ProviderConfig,
-  messages: ChatMessageInput[],
-  systemPrompt: string,
-  options: { timeoutMs?: number; fetchFn?: FetchLike } = {}
-): Promise<ProviderAttemptResult> {
-  if (!config.apiKey || !config.model) {
+export async function invokeProvider(provider, config, messages, systemPrompt, options = {}) {
+  if (!config?.apiKey || !config?.model) {
     return {
       ok: false,
       provider,

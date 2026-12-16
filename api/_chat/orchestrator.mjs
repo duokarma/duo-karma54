@@ -1,36 +1,18 @@
-import { chatHealthMonitor, type ProviderHealthMonitor } from './health';
+import { chatHealthMonitor } from './health.mjs';
 import {
   DUOKARMA_SYSTEM_PROMPT,
   FRIENDLY_UNAVAILABLE_MESSAGE,
-} from './knowledge';
-import { invokeProvider, loadProviderConfigs } from './providers';
-import {
   PROVIDER_ORDER,
-  type AllProviderConfigs,
-  type ChatMessageInput,
-  type FetchLike,
-  type OrchestratorResult,
-} from './types';
-
-export interface OrchestratorOptions {
-  configs?: AllProviderConfigs;
-  monitor?: ProviderHealthMonitor;
-  timeoutMs?: number;
-  maxRetriesPerProvider?: number;
-  baseBackoffMs?: number;
-  fetchFn?: FetchLike;
-  nowFn?: () => number;
-  sleepFn?: (ms: number) => Promise<void>;
-  systemPrompt?: string;
-}
+} from './knowledge.mjs';
+import { invokeProvider, loadProviderConfigs } from './providers.mjs';
 
 const MAX_PROVIDER_ATTEMPTS = PROVIDER_ORDER.length;
 
-function defaultSleep(ms: number): Promise<void> {
+function defaultSleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function computeJitteredBackoffMs(baseMs: number, retryIndex: number): number {
+function computeJitteredBackoffMs(baseMs, retryIndex) {
   const exp = baseMs * Math.pow(2, retryIndex);
   const jitter = Math.floor(Math.random() * Math.max(1, Math.round(baseMs * 0.5)));
   return exp + jitter;
@@ -43,10 +25,7 @@ function computeJitteredBackoffMs(baseMs: number, retryIndex: number): number {
  * Enforces circuit breaking, max 1 retry per provider for transient errors
  * with exponential backoff + jitter, and zero duplicate responses.
  */
-export async function orchestrateChat(
-  messages: ChatMessageInput[],
-  options: OrchestratorOptions = {}
-): Promise<OrchestratorResult> {
+export async function orchestrateChat(messages, options = {}) {
   const configs = options.configs ?? loadProviderConfigs();
   const monitor = options.monitor ?? chatHealthMonitor;
   const maxRetries = Math.min(1, Math.max(0, options.maxRetriesPerProvider ?? 1));
@@ -76,11 +55,7 @@ export async function orchestrateChat(
       fetchFn: options.fetchFn,
     });
 
-    if (
-      !lastResult.ok &&
-      lastResult.retryableSameProvider &&
-      maxRetries > 0
-    ) {
+    if (!lastResult.ok && lastResult.retryableSameProvider && maxRetries > 0) {
       for (let retry = 0; retry < maxRetries; retry++) {
         const delayMs = computeJitteredBackoffMs(baseBackoffMs, retry);
         if (delayMs > 0) await sleepFn(delayMs);

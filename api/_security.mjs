@@ -1,13 +1,13 @@
 import crypto from 'node:crypto';
 
-const DEFAULT_ALLOWED_ORIGINS = new Set<string>([
+const DEFAULT_ALLOWED_ORIGINS = new Set([
   'https://duokarma.com',
   'https://www.duokarma.com',
   'https://duo-karma54.vercel.app',
   'https://duokarma.vercel.app',
 ]);
 
-function getAllowedOrigins(): Set<string> {
+function getAllowedOrigins() {
   const allowed = new Set(DEFAULT_ALLOWED_ORIGINS);
   if (process.env.VERCEL_URL) {
     allowed.add(`https://${process.env.VERCEL_URL}`);
@@ -24,7 +24,7 @@ function getAllowedOrigins(): Set<string> {
   return allowed;
 }
 
-export function isOriginAllowed(origin: string | undefined): boolean {
+export function isOriginAllowed(origin) {
   if (!origin) return false;
   const normalized = origin.replace(/\/+$/, '');
   const isProd = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
@@ -38,7 +38,7 @@ export function isOriginAllowed(origin: string | undefined): boolean {
  * Sets strict CORS headers only for allowlisted origins.
  * Never falls back to wildcard '*' or arbitrary origin reflection.
  */
-export function applyCors(req: any, res: any, methods: string): boolean {
+export function applyCors(req, res, methods) {
   const origin = typeof req?.headers?.origin === 'string' ? req.headers.origin : undefined;
   res.setHeader('Vary', 'Origin');
 
@@ -55,18 +55,13 @@ export function applyCors(req: any, res: any, methods: string): boolean {
   return true;
 }
 
-/**
- * Constant-time string equality check using SHA-256 digests so
- * length differences do not leak secret length via timing.
- */
-export function timingSafeEqualStr(a: string, b: string): boolean {
+export function timingSafeEqualStr(a, b) {
   const hashA = crypto.createHash('sha256').update(a).digest();
   const hashB = crypto.createHash('sha256').update(b).digest();
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
-export function getClientIp(req: any): string {
-  // Prefer Vercel's edge-set headers which cannot be spoofed by clients
+export function getClientIp(req) {
   const vercelFwd = req?.headers?.['x-vercel-forwarded-for'];
   if (typeof vercelFwd === 'string' && vercelFwd.trim()) {
     return vercelFwd.split(',')[0].trim();
@@ -77,20 +72,15 @@ export function getClientIp(req: any): string {
   }
   const fwd = req?.headers?.['x-forwarded-for'];
   if (typeof fwd === 'string' && fwd.trim()) {
-    // Rightmost IP is closest to the trusted proxy when x-forwarded-for is appended
     const parts = fwd.split(',').map((s) => s.trim()).filter(Boolean);
     if (parts.length > 0) return parts[parts.length - 1];
   }
   return req?.socket?.remoteAddress || 'unknown';
 }
 
-const rateBuckets = new Map<string, number[]>();
+const rateBuckets = new Map();
 
-export function checkRateLimit(
-  key: string,
-  maxRequests: number,
-  windowMs: number
-): { allowed: boolean; retryAfterSec: number } {
+export function checkRateLimit(key, maxRequests, windowMs) {
   const now = Date.now();
   const cutoff = now - windowMs;
   const existing = rateBuckets.get(key) ?? [];
@@ -106,7 +96,6 @@ export function checkRateLimit(
   recent.push(now);
   rateBuckets.set(key, recent);
 
-  // Prune old keys periodically to prevent unbounded memory growth
   if (rateBuckets.size > 2000) {
     for (const [bucketKey, timestamps] of rateBuckets.entries()) {
       if (timestamps.length === 0 || timestamps[timestamps.length - 1] <= cutoff) {
@@ -122,16 +111,7 @@ export function resetRateLimitsForTest() {
   rateBuckets.clear();
 }
 
-/**
- * Optional distributed rate limiter backed by Upstash Redis REST API
- * (zero extra dependencies). Falls back to in-memory sliding window when
- * UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN are not configured.
- */
-export async function checkDistributedRateLimit(
-  key: string,
-  maxRequests: number,
-  windowMs: number
-): Promise<{ allowed: boolean; retryAfterSec: number }> {
+export async function checkDistributedRateLimit(key, maxRequests, windowMs) {
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (!redisUrl || !redisToken) {
@@ -156,7 +136,7 @@ export async function checkDistributedRateLimit(
     if (!resp.ok) {
       return checkRateLimit(key, maxRequests, windowMs);
     }
-    const results = (await resp.json()) as Array<{ result?: number }>;
+    const results = await resp.json();
     const count = Number(results?.[0]?.result ?? 0);
     const ttl = Math.max(1, Number(results?.[2]?.result ?? windowSec));
     if (count > maxRequests) {
@@ -168,11 +148,7 @@ export async function checkDistributedRateLimit(
   }
 }
 
-/**
- * Verifies bearer secret for internal health/monitoring diagnostics.
- * Returns false if missing, malformed, or unconfigured.
- */
-export function verifyMonitorAuth(req: any): boolean {
+export function verifyMonitorAuth(req) {
   const configuredSecret = (
     process.env.CHAT_MONITOR_SECRET ||
     process.env.CRON_SECRET ||
@@ -194,7 +170,7 @@ export function verifyMonitorAuth(req: any): boolean {
   return timingSafeEqualStr(token, configuredSecret);
 }
 
-export function isPayloadTooLarge(req: any, maxBytes: number): boolean {
+export function isPayloadTooLarge(req, maxBytes) {
   const contentLength = Number(req?.headers?.['content-length']);
   if (Number.isFinite(contentLength) && contentLength > maxBytes) {
     return true;

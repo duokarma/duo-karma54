@@ -81,7 +81,7 @@ export default defineConfig(({ command }) => {
           if (req.url) {
             const url = new URL(req.url, 'http://localhost');
             if (url.pathname === '/api/chat') {
-              handleDevApiRoute(req, res, url, '/api/chat.ts', true);
+              handleDevApiRoute(req, res, url, '/api/chat.mjs', true);
               return;
             }
           }

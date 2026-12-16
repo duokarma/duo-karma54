@@ -4,20 +4,20 @@ import {
   getClientIp,
   isPayloadTooLarge,
   verifyMonitorAuth,
-} from './_security';
-import { chatHealthMonitor } from './chat/health';
+} from './_security.mjs';
+import { chatHealthMonitor } from './_chat/health.mjs';
 import {
   FRIENDLY_UNAVAILABLE_MESSAGE,
   normalizeConversationMessages,
-} from './chat/knowledge';
-import { orchestrateChat } from './chat/orchestrator';
-import { loadProviderConfigs } from './chat/providers';
+} from './_chat/knowledge.mjs';
+import { orchestrateChat } from './_chat/orchestrator.mjs';
+import { loadProviderConfigs } from './_chat/providers.mjs';
 
 const MAX_CHAT_PAYLOAD_BYTES = 32 * 1024;
 const CHAT_RATE_LIMIT_MAX = 20;
 const CHAT_RATE_LIMIT_WINDOW_MS = 60_000;
 
-export default async function handler(req: any, res: any) {
+export default async function handler(req, res) {
   if (!applyCors(req, res, 'GET, POST, OPTIONS')) {
     return res.status(403).json({ error: 'Origin not allowed' });
   }

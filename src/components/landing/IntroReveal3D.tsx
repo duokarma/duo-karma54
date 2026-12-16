@@ -826,7 +826,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
       {/* 3D WebGL Studio Canvas */}
       <div className="absolute inset-0">
         <Canvas
-          shadows
+          shadows="percentage"
           frameloop={exiting ? 'never' : 'always'}
           dpr={isCompactViewport ? 1 : [1, 1.5]}
           camera={{ position: [0, 0.08, 8.5], fov: 34, near: 0.1, far: 40 }}

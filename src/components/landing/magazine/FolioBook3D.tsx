@@ -1478,7 +1478,7 @@ export function FolioBook3D() {
       {/* Centered 3D Hardcover Book Stage */}
       <div className="relative flex-1 min-h-0 w-full">
         <Canvas
-          shadows
+          shadows="percentage"
           dpr={[1, 2]}
           camera={{ position: [0, -0.04, 7.8], fov: 38 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
