@@ -143,7 +143,7 @@ export const Hero = React.memo(function Hero() {
               className="text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.24em] uppercase text-[#D4BE98] font-medium"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              DUOKARMA · SOFTWARE ENGINEERING STUDIO
+              DUOKARMA · SOFTWARE ENGINEERING &amp; AI AGENCY
             </p>
           </div>
 
@@ -163,7 +163,7 @@ export const Hero = React.memo(function Hero() {
           </h1>
 
           <p className="mt-6 sm:mt-7 text-[15.5px] sm:text-[17.5px] text-[#D7DCE4] leading-[1.72] font-normal max-w-[540px]">
-            As a software engineering studio, we design, develop and scale digital products alongside complete business management systems built around real operations.
+            As a software engineering and AI agency, we design, develop and scale digital products alongside complete business management systems built around real operations.
           </p>
 
           {/* Editorial CTAs */}

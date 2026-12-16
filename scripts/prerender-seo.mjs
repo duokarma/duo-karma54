@@ -14,6 +14,13 @@ const SITE_URL = 'https://duo-karma54.vercel.app';
 
 const ROUTES = [
   {
+    path: '/about',
+    title: 'About DuoKarma | Software Engineering & AI Agency',
+    description:
+      'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar, building custom software, web apps, and AI automation.',
+    type: 'AboutPage',
+  },
+  {
     path: '/founders',
     title: 'DuoKarma Founders | Moiz Dheela & Hatim Suttar',
     description:
@@ -255,6 +262,45 @@ for (const route of ROUTES) {
     html = html.replace(
       '</head>',
       `    <script id="dk-route-schema" type="application/ld+json">${JSON.stringify(profileSchema)}</script>\n  </head>`
+    );
+  } else if (route.type === 'AboutPage' || route.type === 'CollectionPage') {
+    const pageSchema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': route.type,
+          '@id': `${canonical}#webpage`,
+          url: canonical,
+          name: route.title,
+          description: route.description,
+          isPartOf: { '@id': `${SITE_URL}/#website` },
+          about: { '@id': `${SITE_URL}/#organization` },
+          ...(route.path === '/founders'
+            ? {
+                mainEntity: [
+                  { '@id': `${SITE_URL}/#moiz-dheela` },
+                  { '@id': `${SITE_URL}/#hatim-suttar` },
+                ],
+              }
+            : { mainEntity: { '@id': `${SITE_URL}/#organization` } }),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: route.path === '/about' ? 'About' : 'Founders',
+              item: canonical,
+            },
+          ],
+        },
+      ],
+    };
+    html = html.replace(
+      '</head>',
+      `    <script id="dk-route-schema" type="application/ld+json">${JSON.stringify(pageSchema)}</script>\n  </head>`
     );
   }
 

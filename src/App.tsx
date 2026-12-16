@@ -72,6 +72,12 @@ const FounderDetailPage = lazy(() =>
   }))
 );
 
+const AboutPage = lazy(() =>
+  import("@/pages/about").then((m) => ({
+    default: m.AboutPage,
+  }))
+);
+
 function AnalyticsTracker() {
   const { pathname } = useLocation();
   const { consent } = useConsent();
@@ -146,6 +152,7 @@ function App() {
                     <Route path="/insights/:slug" element={<InsightsDetailPage />} />
                     <Route path="/founders" element={<FoundersIndexPage />} />
                     <Route path="/founders/:slug" element={<FounderDetailPage />} />
+                    <Route path="/about" element={<AboutPage />} />
                     <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                     <Route path="/cookie-policy" element={<CookiePolicyPage />} />
 

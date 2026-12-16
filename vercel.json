@@ -106,6 +106,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/index.html"
     },
