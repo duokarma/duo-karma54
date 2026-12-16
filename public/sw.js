@@ -27,8 +27,8 @@ self.addEventListener("push", (event) => {
 
   const options = {
     body: data.body,
-    icon: data.icon || "/logo.jpeg",
-    badge: "/favicon.svg",
+    icon: data.icon || "/icon-192.png",
+    badge: "/favicon-32x32.png",
     vibrate: [200, 100, 200],
     data: {
       url: data.url || "/admin",

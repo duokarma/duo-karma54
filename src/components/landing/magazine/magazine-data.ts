@@ -29,7 +29,7 @@ export const MAGAZINE_SPREADS: MagazineSpread[] = [
       subtitle: 'Two Founders. One Standard. Exceptional Software.',
       content: 'A comprehensive folio documenting the systems, engineering discipline, and digital infrastructure built by DuoKarma.',
       metadata: [
-        { label: 'Principals', value: 'Moiz Dheela & Hatim' },
+        { label: 'Principals', value: 'Moiz Dheela & Hatim Suttar' },
         { label: 'Volume', value: 'I // 2026 Edition' },
         { label: 'Discipline', value: 'Software Engineering Studio' },
       ],
@@ -49,8 +49,8 @@ export const MAGAZINE_SPREADS: MagazineSpread[] = [
         'Total Visibility — weekly staging reviews and transparent architecture',
       ],
       metadata: [
-        { label: 'Founders', value: 'Moiz Dheela & Hatim' },
-        { label: 'Headquarters', value: 'Mumbai, India' },
+        { label: 'Founders', value: 'Moiz Dheela & Hatim Suttar' },
+        { label: 'Headquarters', value: 'Gandhinagar, Gujarat, India' },
       ],
       theme: 'light',
     },
@@ -206,7 +206,7 @@ export const MAGAZINE_SPREADS: MagazineSpread[] = [
       category: 'Colophon & Inquiries',
       title: 'DuoKarma Studio',
       subtitle: 'Let\'s build something exceptional together.',
-      content: 'Ready to replace fragile spreadsheets and disconnected software with a unified system engineered for longevity? Start a direct conversation with founders Moiz Dheela & Hatim today.',
+      content: 'Ready to replace fragile spreadsheets and disconnected software with a unified system engineered for longevity? Start a direct conversation with founders Moiz Dheela & Hatim Suttar today.',
       highlights: [
         'Direct consultation — no sales pressure',
         'Tailored scope proposals within 24 hours',
@@ -215,7 +215,7 @@ export const MAGAZINE_SPREADS: MagazineSpread[] = [
       metadata: [
         { label: 'Direct Line', value: '+91 93138 46266' },
         { label: 'Inquiries', value: 'duokarma54@gmail.com' },
-        { label: 'Founders', value: 'Moiz Dheela & Hatim' },
+        { label: 'Founders', value: 'Moiz Dheela & Hatim Suttar' },
       ],
       theme: 'dark',
       isBackCover: true,

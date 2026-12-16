@@ -4,7 +4,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
 import { SERVICE_PAGES } from '@/data/seo-services';
-import { useSeoMeta } from '@/lib/seo';
+import { SITE_URL, useSeoMeta } from '@/lib/seo';
 
 export function WorkIndexPage() {
   const jsonLd = useMemo(
@@ -13,17 +13,17 @@ export function WorkIndexPage() {
       '@graph': [
         {
           '@type': 'CollectionPage',
-          '@id': 'https://duokarma.com/work#collection',
+          '@id': `${SITE_URL}/work#collection`,
           name: 'Selected Software Engineering Work | DuoKarma',
-          url: 'https://duokarma.com/work',
+          url: `${SITE_URL}/work`,
           description:
             'Production websites, admin dashboards, ERP/CRM platforms, and operational software built by DuoKarma.',
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://duokarma.com/' },
-            { '@type': 'ListItem', position: 2, name: 'Work', item: 'https://duokarma.com/work' },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE_URL}/work` },
           ],
         },
       ],
@@ -79,6 +79,8 @@ export function WorkIndexPage() {
                 <img
                   src={project.screenshots[0]}
                   alt={`${project.name} — ${project.category}`}
+                  width={800}
+                  height={500}
                   loading="lazy"
                   className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
                 />

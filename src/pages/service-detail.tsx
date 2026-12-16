@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { SERVICE_PAGES, getServiceBySlug } from '@/data/seo-services';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
-import { useSeoMeta } from '@/lib/seo';
+import { ORGANIZATION_ID, SITE_URL, useSeoMeta } from '@/lib/seo';
 import { NotFoundPage } from '@/pages/not-found';
 
 export function ServiceDetailPage() {
@@ -13,7 +13,7 @@ export function ServiceDetailPage() {
 
   const jsonLd = useMemo(() => {
     if (!service) return null;
-    const url = `https://duokarma.com${service.path}`;
+    const url = `${SITE_URL}${service.path}`;
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -23,13 +23,13 @@ export function ServiceDetailPage() {
           name: service.h1,
           description: service.metaDescription,
           url,
-          provider: { '@id': 'https://duokarma.com/#organization' },
+          provider: { '@id': ORGANIZATION_ID },
           areaServed: [{ '@type': 'Country', name: 'India' }, 'Worldwide'],
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://duokarma.com/' },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
             { '@type': 'ListItem', position: 2, name: service.h1, item: url },
           ],
         },
@@ -224,6 +224,8 @@ export function ServiceDetailPage() {
                     <img
                       src={proj.screenshots[0]}
                       alt={`${proj.name} — ${proj.category}`}
+                      width={800}
+                      height={500}
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />

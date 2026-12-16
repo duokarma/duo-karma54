@@ -5,11 +5,14 @@ export interface SeoMetaOptions {
   description: string;
   canonicalPath?: string;
   robots?: string;
-  ogType?: 'website' | 'article';
+  ogType?: 'website' | 'article' | 'profile';
   jsonLd?: Record<string, unknown> | null;
 }
 
-const SITE_URL = 'https://duokarma.com';
+export const SITE_URL = 'https://duo-karma54.vercel.app';
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
@@ -55,15 +58,15 @@ export function useSeoMeta({
       const fullUrl = `${SITE_URL}${normalized}`;
       upsertCanonical(fullUrl);
       upsertMeta('property', 'og:url', fullUrl);
-      upsertMeta('property', 'twitter:url', fullUrl);
+      upsertMeta('name', 'twitter:url', fullUrl);
     } else {
       removeCanonical();
     }
 
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
-    upsertMeta('property', 'twitter:title', title);
-    upsertMeta('property', 'twitter:description', description);
+    upsertMeta('name', 'twitter:title', title);
+    upsertMeta('name', 'twitter:description', description);
 
     const existingScript = document.getElementById('dk-route-schema');
     if (jsonLd) {

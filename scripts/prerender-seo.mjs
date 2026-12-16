@@ -10,9 +10,32 @@ if (!fs.existsSync(templatePath)) {
 }
 
 const templateHtml = fs.readFileSync(templatePath, 'utf8');
-const SITE_URL = 'https://duokarma.com';
+const SITE_URL = 'https://duo-karma54.vercel.app';
 
 const ROUTES = [
+  {
+    path: '/founders',
+    title: 'DuoKarma Founders | Moiz Dheela & Hatim Suttar',
+    description:
+      'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma—a software engineering and AI agency in Gandhinagar, Gujarat, India.',
+    type: 'CollectionPage',
+  },
+  {
+    path: '/founders/moiz-dheela',
+    title: 'Moiz Dheela — Co-Founder of DuoKarma | Software Engineering & AI Agency',
+    description:
+      'Moiz Dheela is Co-Founder of DuoKarma, a software engineering and AI agency in Gandhinagar, Gujarat, India building custom software, web applications, and AI business solutions.',
+    type: 'ProfilePage',
+    schemaId: `${SITE_URL}/#moiz-dheela`,
+  },
+  {
+    path: '/founders/hatim-suttar',
+    title: 'Hatim Suttar — Co-Founder of DuoKarma | Software Engineering & AI Agency',
+    description:
+      'Hatim Suttar is Co-Founder of DuoKarma, a software engineering and AI agency in Gandhinagar, Gujarat, India specializing in custom software, web apps, and AI automation.',
+    type: 'ProfilePage',
+    schemaId: `${SITE_URL}/#hatim-suttar`,
+  },
   {
     path: '/services/custom-software',
     title: 'Custom Software & Web Application Development India | DuoKarma',
@@ -193,6 +216,45 @@ for (const route of ROUTES) {
     html = html.replace(
       /<meta property="og:type" content="[^"]*"\s*\/>/,
       `<meta property="og:type" content="article" />`
+    );
+  } else if (route.type === 'ProfilePage') {
+    html = html.replace(
+      /<meta property="og:type" content="[^"]*"\s*\/>/,
+      `<meta property="og:type" content="profile" />`
+    );
+  }
+
+  if (route.type === 'ProfilePage' && route.schemaId) {
+    const profileSchema = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ProfilePage',
+          '@id': `${canonical}#webpage`,
+          url: canonical,
+          name: route.title,
+          description: route.description,
+          isPartOf: { '@id': `${SITE_URL}/#website` },
+          mainEntity: { '@id': route.schemaId },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Founders', item: `${SITE_URL}/founders` },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: route.schemaId.endsWith('moiz-dheela') ? 'Moiz Dheela' : 'Hatim Suttar',
+              item: canonical,
+            },
+          ],
+        },
+      ],
+    };
+    html = html.replace(
+      '</head>',
+      `    <script id="dk-route-schema" type="application/ld+json">${JSON.stringify(profileSchema)}</script>\n  </head>`
     );
   }
 

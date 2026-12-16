@@ -98,6 +98,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/founders",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/founders/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/index.html"
     },

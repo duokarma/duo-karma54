@@ -63,9 +63,9 @@ function SectionSkeleton({ height = 200 }: { height?: number }) {
 
 export function LandingPage() {
   useSeoMeta({
-    title: 'DuoKarma',
+    title: 'DuoKarma | Software Development & AI Solutions Agency',
     description:
-      'DuoKarma is a software engineering studio in India building custom software, ERP & CRM systems, web applications, and AI business automation for Indian and global businesses.',
+      'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India—led by co-founders Moiz Dheela and Hatim Suttar—building custom software, web applications, business management software, and AI-powered solutions.',
     canonicalPath: '/',
     robots: 'index, follow',
   });

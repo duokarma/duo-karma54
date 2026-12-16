@@ -97,7 +97,7 @@ export function createCoverTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#F1F1EF';
   ctx.font = '600 36px "Inter", sans-serif';
   ctx.letterSpacing = '0.08em';
-  ctx.fillText('MOIZ DHEELA & HATIM', centerX, 1140);
+  ctx.fillText('MOIZ DHEELA & HATIM SUTTAR', centerX, 1140);
 
   ctx.fillStyle = '#B9A078';
   ctx.font = '500 20px "IBM Plex Mono", monospace';
@@ -111,7 +111,7 @@ export function createCoverTexture(): THREE.CanvasTexture {
   ctx.fillText('EDITION: STUDIO FOLIO', 85, 1480);
 
   ctx.textAlign = 'right';
-  ctx.fillText('MUMBAI • GLOBAL', canvas.width - 85, 1480);
+  ctx.fillText('GANDHINAGAR • GLOBAL', canvas.width - 85, 1480);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.generateMipmaps = true;
@@ -140,7 +140,7 @@ export function createSpineTexture(): THREE.CanvasTexture {
   ctx.font = '600 24px "IBM Plex Mono", monospace';
   ctx.textAlign = 'center';
   ctx.letterSpacing = '0.2em';
-  ctx.fillText('DUOKARMA — MOIZ DHEELA & HATIM — 2026', 0, 8);
+  ctx.fillText('DUOKARMA — MOIZ DHEELA & HATIM SUTTAR — 2026', 0, 8);
   ctx.restore();
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -209,7 +209,7 @@ export function createBackCoverTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#7A8594';
   ctx.font = '400 18px "Inter", sans-serif';
-  ctx.fillText('duokarma54@gmail.com • Mumbai, India', centerX, 1420);
+  ctx.fillText('duokarma54@gmail.com • Gandhinagar, India', centerX, 1420);
 
   const texture = new THREE.CanvasTexture(canvas);
   return texture;

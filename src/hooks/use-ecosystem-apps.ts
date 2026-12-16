@@ -40,7 +40,7 @@ export const DEFAULT_ECOSYSTEM_APPS: EcosystemApp[] = [
   {
     id: "duokarma-main",
     title: "DuoKarma Main",
-    url: "https://duokarma.com",
+    url: "https://duo-karma54.vercel.app/",
     imageUrl: "/duokarma-logo.jpeg",
     category: "Official Hub",
     orderIndex: 3,

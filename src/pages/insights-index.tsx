@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { INSIGHT_ARTICLES } from '@/data/seo-insights';
-import { useSeoMeta } from '@/lib/seo';
+import { ORGANIZATION_ID, SITE_URL, useSeoMeta } from '@/lib/seo';
 
 export function InsightsIndexPage() {
   const jsonLd = useMemo(
@@ -12,16 +12,16 @@ export function InsightsIndexPage() {
       '@graph': [
         {
           '@type': 'Blog',
-          '@id': 'https://duokarma.com/insights#blog',
+          '@id': `${SITE_URL}/insights#blog`,
           name: 'DuoKarma Engineering Insights',
-          url: 'https://duokarma.com/insights',
-          publisher: { '@id': 'https://duokarma.com/#organization' },
+          url: `${SITE_URL}/insights`,
+          publisher: { '@id': ORGANIZATION_ID },
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://duokarma.com/' },
-            { '@type': 'ListItem', position: 2, name: 'Insights', item: 'https://duokarma.com/insights' },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Insights', item: `${SITE_URL}/insights` },
           ],
         },
       ],
