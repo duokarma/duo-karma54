@@ -223,6 +223,16 @@ export function Process() {
 
             <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-7">
+                <div
+                  className="dk-exhibit-numeral mb-3 font-bold tracking-[-0.05em] text-[#FAF8F2] select-none"
+                  style={{
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: 'clamp(4.25rem, 10vw, 8.5rem)',
+                    lineHeight: 0.9,
+                  }}
+                >
+                  02
+                </div>
                 <h3
                   className="m-0 font-bold uppercase tracking-[-0.03em] text-[#FAF8F2]"
                   style={{
@@ -296,6 +306,17 @@ export function Process() {
                 <span className="h-px flex-1 bg-[#181715]/12" />
               </div>
 
+              <div
+                className="dk-exhibit-numeral mb-3 font-bold tracking-[-0.05em] text-[#181715] select-none"
+                style={{
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: 'clamp(4.25rem, 10vw, 8.5rem)',
+                  lineHeight: 0.9,
+                }}
+              >
+                03
+              </div>
+
               <h3
                 className="m-0 font-normal italic text-[#181715] tracking-[-0.02em]"
                 style={{
@@ -327,6 +348,16 @@ export function Process() {
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 04 // {PROCESS_STAGES[3].phase}
+              </div>
+              <div
+                className="dk-exhibit-numeral mb-3 font-bold tracking-[-0.05em] text-[#FAF8F2] select-none"
+                style={{
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: 'clamp(4.25rem, 10vw, 8.5rem)',
+                  lineHeight: 0.9,
+                }}
+              >
+                04
               </div>
               <h3
                 className="m-0 font-bold uppercase tracking-[-0.035em] text-[#FAF8F2]"
