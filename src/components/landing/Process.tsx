@@ -1,3 +1,4 @@
+import { m as motion, useReducedMotion } from 'framer-motion';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -80,6 +81,30 @@ const PROCESS_STAGES: ProcessStage[] = [
   },
 ];
 
+function StageSwipe({
+  direction,
+  children,
+}: {
+  direction: 'left' | 'right';
+  children: React.ReactNode;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+  if (prefersReducedMotion) {
+    return <>{children}</>;
+  }
+  const initialX = direction === 'left' ? -72 : 72;
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: initialX }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export function Process() {
   return (
     <section
@@ -145,8 +170,8 @@ export function Process() {
       </div>
 
       {/* Installation 01 — DISCOVERY (Warm Ivory Monumental Wall) */}
-      <div className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
-        <Reveal>
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
+        <StageSwipe direction="right">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
             <div className="md:col-span-5 flex flex-col justify-between">
               <div
@@ -199,12 +224,12 @@ export function Process() {
               </p>
             </div>
           </div>
-        </Reveal>
+        </StageSwipe>
       </div>
 
       {/* Installation 02 — ARCHITECTURE (Dark Charcoal Blueprint Bay) */}
-      <div className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
-        <Reveal>
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-16 sm:py-24 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
+        <StageSwipe direction="left">
           <div className="max-w-[1240px] mx-auto">
             <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-white/15">
               <span
@@ -271,12 +296,12 @@ export function Process() {
               </div>
             </div>
           </div>
-        </Reveal>
+        </StageSwipe>
       </div>
 
       {/* Installation 03 — INTERFACE (Asymmetric Proportional Study) */}
-      <div className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
-        <Reveal>
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
+        <StageSwipe direction="right">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
             <div className="md:col-span-5 order-2 md:order-1">
               {/* Proportional Grid Study SVG */}
@@ -335,12 +360,12 @@ export function Process() {
               </p>
             </div>
           </div>
-        </Reveal>
+        </StageSwipe>
       </div>
 
       {/* Installation 04 — ENGINEERING (Dark Charcoal Gallery Chamber) */}
-      <div className="dk-exhibit-wall px-[5%] py-20 sm:py-28 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
-        <Reveal>
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-20 sm:py-28 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
+        <StageSwipe direction="left">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
             <div className="lg:col-span-6">
               <div
@@ -380,12 +405,12 @@ export function Process() {
               </p>
             </div>
           </div>
-        </Reveal>
+        </StageSwipe>
       </div>
 
       {/* Installation 05 — VERIFICATION (Architectural Tolerance Wall) */}
-      <div className="dk-exhibit-wall px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
-        <Reveal>
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
+        <StageSwipe direction="right">
           <div className="max-w-[1240px] mx-auto">
             {/* Precision Calibration Scale */}
             <svg
@@ -449,12 +474,12 @@ export function Process() {
               </div>
             </div>
           </div>
-        </Reveal>
+        </StageSwipe>
       </div>
 
       {/* Installation 06 — EVOLUTION (Closing Horizon Wall) */}
-      <div className="dk-exhibit-wall px-[5%] py-20 sm:py-28 bg-[#181B18] text-[#FAF8F2]">
-        <Reveal>
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-20 sm:py-28 bg-[#181B18] text-[#FAF8F2]">
+        <StageSwipe direction="left">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5">
               <div
@@ -494,7 +519,7 @@ export function Process() {
               </p>
             </div>
           </div>
-        </Reveal>
+        </StageSwipe>
       </div>
     </section>
   );
