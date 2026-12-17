@@ -4,11 +4,15 @@ const DEFAULT_ALLOWED_ORIGINS = new Set([
   'https://duokarma.com',
   'https://www.duokarma.com',
   'https://duo-karma54.vercel.app',
+  'https://duo-karma54-livid.vercel.app',
   'https://duokarma.vercel.app',
 ]);
 
 function getAllowedOrigins() {
   const allowed = new Set(DEFAULT_ALLOWED_ORIGINS);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    allowed.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
   if (process.env.VERCEL_URL) {
     allowed.add(`https://${process.env.VERCEL_URL}`);
   }
