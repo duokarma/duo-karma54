@@ -437,10 +437,10 @@ export function Process() {
 
               <div className="md:col-span-4 md:text-right">
                 <div
-                  className="dk-exhibit-numeral font-bold tracking-[-0.05em] text-[#181715]/15 select-none"
+                  className="dk-exhibit-numeral font-bold tracking-[-0.05em] text-[#181715] select-none"
                   style={{
                     fontFamily: "'Inter', sans-serif",
-                    fontSize: 'clamp(4rem, 9vw, 7.5rem)',
+                    fontSize: 'clamp(4.25rem, 10vw, 8.5rem)',
                     lineHeight: 0.9,
                   }}
                 >
@@ -464,11 +464,11 @@ export function Process() {
                 06 // {PROCESS_STAGES[5].phase}
               </div>
               <div
-                className="dk-exhibit-numeral font-bold tracking-[-0.05em] text-[#A9C2B0]"
+                className="dk-exhibit-numeral font-bold tracking-[-0.05em] text-[#FAF8F2] select-none"
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  fontSize: 'clamp(3.75rem, 8.5vw, 7rem)',
-                  lineHeight: 0.92,
+                  fontSize: 'clamp(4.25rem, 10vw, 8.5rem)',
+                  lineHeight: 0.9,
                 }}
               >
                 06
