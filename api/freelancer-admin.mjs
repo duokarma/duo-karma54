@@ -1,11 +1,16 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import {
   applyCors,
   checkDistributedRateLimit,
   getClientIp,
   timingSafeEqualStr,
 } from './_security.mjs';
+import {
+  getApplicationById,
+  listApplications,
+  retrievePrivateCv,
+  updateApplicationReview,
+} from './_freelancer-store.mjs';
+import { deliverFreelancerWhatsApp } from './_whatsapp.mjs';
 
 const ALLOWED_STATUSES = new Set([
   'New',
@@ -35,235 +40,9 @@ function verifyAdminAuth(req) {
   return timingSafeEqualStr(token, secret);
 }
 
-function mapSupabaseRow(row) {
-  return {
-    id: row.id,
-    firstName: row.first_name,
-    lastName: row.last_name,
-    email: row.email,
-    phone: row.phone,
-    location: row.location,
-    linkedinUrl: row.linkedin_url,
-    interests: Array.isArray(row.interests) ? row.interests : [],
-    otherSpecialization: row.other_specialization,
-    experienceLevel: row.experience_level,
-    primarySkills: row.primary_skills,
-    introduction: row.introduction,
-    portfolioUrl: row.portfolio_url,
-    githubUrl: row.github_url,
-    preferredEngagement: row.preferred_engagement,
-    cvKey: row.cv_key,
-    cvFilename: row.cv_filename,
-    cvSizeBytes: row.cv_size_bytes,
-    status: row.status,
-    internalNotes: row.internal_notes ?? '',
-    submittedAt: row.submitted_at,
-    updatedAt: row.updated_at,
-  };
-}
-
-async function listFromSupabase() {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) return null;
-
-  const resp = await fetch(
-    `${url.replace(/\/+$/, '')}/rest/v1/freelancer_applications?select=*&order=submitted_at.desc&limit=200`,
-    {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-    }
-  );
-  if (!resp.ok) return null;
-  const rows = await resp.json();
-  return Array.isArray(rows) ? rows.map(mapSupabaseRow) : [];
-}
-
-async function updateInSupabase(id, updates) {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) return null;
-
-  const resp = await fetch(
-    `${url.replace(/\/+$/, '')}/rest/v1/freelancer_applications?id=eq.${encodeURIComponent(id)}`,
-    {
-      method: 'PATCH',
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=representation',
-      },
-      body: JSON.stringify({
-        ...(updates.status ? { status: updates.status } : {}),
-        ...(typeof updates.internalNotes === 'string' ? { internal_notes: updates.internalNotes } : {}),
-        updated_at: new Date().toISOString(),
-      }),
-    }
-  );
-  if (!resp.ok) return false;
-  const rows = await resp.json();
-  return Array.isArray(rows) && rows[0] ? mapSupabaseRow(rows[0]) : null;
-}
-
-async function getCvFromSupabase(id) {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) return null;
-  const base = url.replace(/\/+$/, '');
-
-  const rowRes = await fetch(
-    `${base}/rest/v1/freelancer_applications?id=eq.${encodeURIComponent(id)}&select=cv_key,cv_filename`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } }
-  );
-  if (!rowRes.ok) return null;
-  const rows = await rowRes.json();
-  const cvKey = rows?.[0]?.cv_key;
-  const filename = rows?.[0]?.cv_filename || 'resume.pdf';
-  if (!cvKey) return null;
-
-  const fileRes = await fetch(`${base}/storage/v1/object/freelancer-cvs/${cvKey}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  });
-  if (!fileRes.ok) return null;
-  const buffer = Buffer.from(await fileRes.arrayBuffer());
-  return { buffer, filename };
-}
-
-async function listFromUpstash() {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  if (!url || !token) return null;
-
-  const base = url.replace(/\/+$/, '');
-  const idxRes = await fetch(`${base}/lrange/dk:freelancer:index/0/199`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!idxRes.ok) return null;
-  const idxJson = await idxRes.json();
-  const ids = Array.isArray(idxJson?.result) ? idxJson.result : [];
-  if (ids.length === 0) return [];
-
-  const itemsRes = await fetch(`${base}/pipeline`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(ids.map((id) => ['GET', `dk:freelancer:app:${id}`])),
-  });
-  if (!itemsRes.ok) return null;
-  const itemsJson = await itemsRes.json();
-  return (Array.isArray(itemsJson) ? itemsJson : [])
-    .map((entry) => {
-      try {
-        return typeof entry?.result === 'string' ? JSON.parse(entry.result) : null;
-      } catch {
-        return null;
-      }
-    })
-    .filter(Boolean);
-}
-
-async function updateInUpstash(id, updates) {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  if (!url || !token) return null;
-
-  const base = url.replace(/\/+$/, '');
-  const getRes = await fetch(`${base}/get/${encodeURIComponent(`dk:freelancer:app:${id}`)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!getRes.ok) return null;
-  const getJson = await getRes.json();
-  if (typeof getJson?.result !== 'string') return null;
-
-  const current = JSON.parse(getJson.result);
-  const next = {
-    ...current,
-    ...(updates.status ? { status: updates.status } : {}),
-    ...(typeof updates.internalNotes === 'string' ? { internalNotes: updates.internalNotes } : {}),
-    updatedAt: new Date().toISOString(),
-  };
-  await fetch(`${base}/set/${encodeURIComponent(`dk:freelancer:app:${id}`)}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(next),
-  });
-  return next;
-}
-
-async function getCvFromUpstash(id) {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  if (!url || !token) return null;
-
-  const base = url.replace(/\/+$/, '');
-  const [appRes, cvRes] = await Promise.all([
-    fetch(`${base}/get/${encodeURIComponent(`dk:freelancer:app:${id}`)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    }),
-    fetch(`${base}/get/${encodeURIComponent(`dk:freelancer:cv:${id}`)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    }),
-  ]);
-  if (!appRes.ok || !cvRes.ok) return null;
-  const appJson = await appRes.json();
-  const cvJson = await cvRes.json();
-  if (typeof cvJson?.result !== 'string') return null;
-  let filename = 'resume.pdf';
-  try {
-    const parsed = JSON.parse(appJson?.result || '{}');
-    if (parsed.cvFilename) filename = parsed.cvFilename;
-  } catch {
-    // ignore
-  }
-  return { buffer: Buffer.from(cvJson.result, 'base64'), filename };
-}
-
-const LOCAL_DEV_DIR = path.join(process.cwd(), '.data');
-const LOCAL_DEV_STORE = path.join(LOCAL_DEV_DIR, 'freelancer-applications.json');
-const LOCAL_DEV_CVS = path.join(LOCAL_DEV_DIR, 'cvs');
-
-async function listFromLocalDev() {
-  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
-  if (isProd) return null;
-  try {
-    const raw = await fs.readFile(LOCAL_DEV_STORE, 'utf8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-async function updateInLocalDev(id, updates) {
-  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
-  if (isProd) return null;
-  const list = await listFromLocalDev();
-  if (!list) return null;
-  const idx = list.findIndex((a) => a.id === id);
-  if (idx === -1) return null;
-  const updated = {
-    ...list[idx],
-    ...(updates.status ? { status: updates.status } : {}),
-    ...(typeof updates.internalNotes === 'string' ? { internalNotes: updates.internalNotes } : {}),
-    updatedAt: new Date().toISOString(),
-  };
-  list[idx] = updated;
-  await fs.writeFile(LOCAL_DEV_STORE, JSON.stringify(list, null, 2), 'utf8');
-  return updated;
-}
-
-async function getCvFromLocalDev(id) {
-  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
-  if (isProd) return null;
-  const list = await listFromLocalDev();
-  const match = list?.find((a) => a.id === id);
-  if (!match?.cvFilename) return null;
-  const buffer = await fs.readFile(path.join(LOCAL_DEV_CVS, `${id}.pdf`));
-  return { buffer, filename: match.cvFilename };
-}
-
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  const corsOk = applyCors(req, res, 'GET, PATCH, OPTIONS');
+  const corsOk = applyCors(req, res, 'GET, POST, PATCH, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(corsOk ? 200 : 403).end();
@@ -290,25 +69,23 @@ export default async function handler(req, res) {
       if (!UUID_RE.test(id)) {
         return res.status(400).json({ error: 'Valid application ID is required.' });
       }
-      const file =
-        (await getCvFromSupabase(id)) ??
-        (await getCvFromUpstash(id)) ??
-        (await getCvFromLocalDev(id));
-      if (!file) {
+      const app = await getApplicationById(id);
+      if (!app || !app.cvKey) {
+        return res.status(404).json({ error: 'CV file not found.' });
+      }
+      const buffer = await retrievePrivateCv(app);
+      if (!buffer) {
         return res.status(404).json({ error: 'CV file not found.' });
       }
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader(
         'Content-Disposition',
-        `attachment; filename="${file.filename.replace(/[^a-zA-Z0-9._-]/g, '_')}"`
+        `attachment; filename="${(app.cvFilename || 'resume.pdf').replace(/[^a-zA-Z0-9._-]/g, '_')}"`
       );
-      return res.status(200).send(file.buffer);
+      return res.status(200).send(buffer);
     }
 
-    const apps =
-      (await listFromSupabase()) ??
-      (await listFromUpstash()) ??
-      (await listFromLocalDev());
+    const apps = await listApplications();
     if (apps === null) {
       return res.status(503).json({ error: 'Application storage is not configured.' });
     }
@@ -330,6 +107,52 @@ export default async function handler(req, res) {
     });
 
     return res.status(200).json({ applications: filtered });
+  }
+
+  if (req.method === 'POST') {
+    let body = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        return res.status(400).json({ error: 'Invalid JSON body.' });
+      }
+    }
+
+    if (body?.action !== 'retry-whatsapp') {
+      return res.status(400).json({ error: 'Invalid action.' });
+    }
+    const id = typeof body?.id === 'string' ? body.id.trim() : '';
+    if (!UUID_RE.test(id)) {
+      return res.status(400).json({ error: 'Valid application ID is required.' });
+    }
+
+    const existing = await getApplicationById(id);
+    if (!existing) {
+      return res.status(404).json({ error: 'Application not found.' });
+    }
+    if (existing.whatsappStatus === 'sent') {
+      return res.status(409).json({
+        error: 'WhatsApp notification has already been sent for this application.',
+        application: existing,
+      });
+    }
+
+    const outcome = await deliverFreelancerWhatsApp(id);
+    if (outcome.status === 'skipped_locked_or_sent') {
+      const latest = await getApplicationById(id);
+      return res.status(409).json({
+        error: 'Notification is already being sent or was just delivered.',
+        application: latest,
+      });
+    }
+
+    return res.status(outcome.status === 'sent' ? 200 : 502).json({
+      success: outcome.status === 'sent',
+      status: outcome.status,
+      error: outcome.error || null,
+      application: outcome.application,
+    });
   }
 
   if (req.method === 'PATCH') {
@@ -365,11 +188,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'No valid update fields provided.' });
     }
 
-    const updated =
-      (await updateInSupabase(id, updates)) ??
-      (await updateInUpstash(id, updates)) ??
-      (await updateInLocalDev(id, updates));
-
+    const updated = await updateApplicationReview(id, updates);
     if (!updated) {
       return res.status(404).json({ error: 'Application not found.' });
     }

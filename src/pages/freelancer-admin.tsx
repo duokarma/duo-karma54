@@ -25,6 +25,11 @@ interface FreelancerApplication {
   cvSizeBytes: number | null;
   status: ApplicationStatus;
   internalNotes: string;
+  whatsappStatus?: 'pending' | 'sending' | 'sent' | 'failed' | 'permanent_failed' | 'unconfigured';
+  whatsappMessageId?: string | null;
+  whatsappError?: string | null;
+  whatsappAttempts?: number;
+  whatsappNextRetryAt?: string | null;
   submittedAt: string;
   updatedAt: string;
 }
@@ -87,6 +92,8 @@ export function FreelancerAdminPage() {
   const [statusDraft, setStatusDraft] = useState<ApplicationStatus>('New');
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [retryingWa, setRetryingWa] = useState(false);
+  const [waFeedback, setWaFeedback] = useState<string | null>(null);
 
   const fetchApplications = useCallback(
     async (bearer: string, spec = specFilter, st = statusFilter) => {
@@ -152,6 +159,38 @@ export function FreelancerAdminPage() {
     setStatusDraft(app.status);
     setNotesDraft(app.internalNotes || '');
     setSaveMessage(null);
+    setWaFeedback(null);
+  };
+
+  const handleRetryWhatsApp = async (app: FreelancerApplication) => {
+    if (retryingWa) return;
+    setRetryingWa(true);
+    setWaFeedback(null);
+    try {
+      const res = await fetch('/api/freelancer-admin', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token.trim()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ action: 'retry-whatsapp', id: app.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data?.application) {
+        setApplications((prev) =>
+          prev.map((a) => (a.id === app.id ? data.application : a))
+        );
+      }
+      if (res.ok && data?.success) {
+        setWaFeedback('WhatsApp notification delivered.');
+      } else {
+        setWaFeedback(data?.error || 'WhatsApp retry failed.');
+      }
+    } catch {
+      setWaFeedback('Network error while retrying WhatsApp notification.');
+    } finally {
+      setRetryingWa(false);
+    }
   };
 
   const handleSaveReview = async () => {
@@ -386,8 +425,14 @@ export function FreelancerAdminPage() {
                         {app.status}
                       </span>
                     </div>
-                    <div className="mt-2.5 text-[12px] text-[#B7BECA] truncate">
-                      {app.interests.join(' · ')}
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-[11.5px]">
+                      <span className="text-[#B7BECA] truncate">{app.interests.join(' · ')}</span>
+                      <span
+                        className="shrink-0 text-[10px] uppercase tracking-[0.12em] text-[#8E96A4]"
+                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      >
+                        WA: {app.whatsappStatus || 'pending'}
+                      </span>
                     </div>
                   </button>
                 );
@@ -488,6 +533,43 @@ export function FreelancerAdminPage() {
                     >
                       GitHub Profile
                     </a>
+                  )}
+                </div>
+
+                {/* WhatsApp Delivery Status & Manual Retry */}
+                <div className="rounded-lg border border-white/[0.08] bg-[#121419] p-4 flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1 text-[12.5px]">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="text-[10.5px] uppercase tracking-[0.16em] text-[#B9A078]"
+                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      >
+                        WHATSAPP NOTIFICATION
+                      </span>
+                      <span
+                        className="px-2 py-0.5 rounded-full border border-white/[0.12] bg-white/[0.04] text-[10.5px] text-[#F5F2EB]"
+                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      >
+                        {selected.whatsappStatus || 'pending'} · {selected.whatsappAttempts ?? 0} attempt(s)
+                      </span>
+                    </div>
+                    {selected.whatsappError && (
+                      <div className="text-[#E5989B] text-[12px]">{selected.whatsappError}</div>
+                    )}
+                    {waFeedback && (
+                      <div className="text-[#DFC8A2] text-[12px]">{waFeedback}</div>
+                    )}
+                  </div>
+
+                  {selected.whatsappStatus !== 'sent' && (
+                    <button
+                      type="button"
+                      disabled={retryingWa || selected.whatsappStatus === 'sending'}
+                      onClick={() => handleRetryWhatsApp(selected)}
+                      className="px-4 py-2 rounded-full border border-[#B9A078]/50 text-[12px] text-[#DFC8A2] hover:bg-[#B9A078]/15 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {retryingWa ? 'Retrying...' : 'Retry WhatsApp'}
+                    </button>
                   )}
                 </div>
 

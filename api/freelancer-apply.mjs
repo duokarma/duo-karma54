@@ -1,15 +1,19 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import {
   applyCors,
   checkDistributedRateLimit,
   getClientIp,
   isPayloadTooLarge,
 } from './_security.mjs';
+import {
+  findApplicationByIdempotencyKey,
+  getActiveStoreKind,
+  saveNewApplication,
+} from './_freelancer-store.mjs';
+import { deliverFreelancerWhatsApp } from './_whatsapp.mjs';
 
-const MAX_PAYLOAD_BYTES = 8 * 1024 * 1024; // 8MB JSON cap (supports 5MB PDF base64)
-const MAX_CV_BYTES = 5 * 1024 * 1024; // 5MB PDF limit
+const MAX_PAYLOAD_BYTES = 8 * 1024 * 1024;
+const MAX_CV_BYTES = 5 * 1024 * 1024;
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
 
@@ -46,9 +50,6 @@ export const ALLOWED_ENGAGEMENTS = new Set([
   'Ongoing contract',
   'Flexible',
 ]);
-
-// Short-lived in-memory idempotency cache to prevent duplicate click submissions
-const recentSubmissions = new Map();
 
 function cleanText(val, maxLen) {
   if (typeof val !== 'string') return '';
@@ -94,17 +95,12 @@ export function validatePdfFile(cv) {
     return { error: 'CV file must be between 1 byte and 5 MB.' };
   }
 
-  // Verify actual PDF magic bytes (%PDF-)
   if (buffer.length < 5 || buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
     return { error: 'Uploaded file does not have a valid PDF signature.' };
   }
 
   return {
-    value: {
-      filename,
-      sizeBytes: buffer.length,
-      buffer,
-    },
+    value: { filename, sizeBytes: buffer.length, buffer },
   };
 }
 
@@ -113,7 +109,6 @@ export function validateFreelancerApplication(body) {
     return { error: 'Invalid request body.' };
   }
 
-  // Step 1 — Personal Information
   const firstName = cleanText(body.firstName, 80);
   const lastName = cleanText(body.lastName, 80);
   const email = cleanText(body.email, 254).toLowerCase();
@@ -127,7 +122,6 @@ export function validateFreelancerApplication(body) {
   if (location.length < 2) return { error: 'Country / Location is required.' };
   if (linkedinRes.error) return { error: `LinkedIn URL: ${linkedinRes.error}` };
 
-  // Step 2 — Area of Interest
   const rawInterests = Array.isArray(body.interests) ? body.interests : [];
   const interests = Array.from(
     new Set(
@@ -144,7 +138,6 @@ export function validateFreelancerApplication(body) {
     return { error: 'Please specify your specialization for "Other".' };
   }
 
-  // Step 3 — Professional Background
   const experienceLevel = cleanText(body.experienceLevel, 40);
   if (!ALLOWED_EXPERIENCE_LEVELS.has(experienceLevel)) {
     return { error: 'Please select a valid professional experience level.' };
@@ -167,7 +160,6 @@ export function validateFreelancerApplication(body) {
     return { error: 'Please select a valid preferred engagement.' };
   }
 
-  // Step 4 — CV & Consent
   if (body.consentAccepted !== true) {
     return { error: 'You must confirm accuracy and consent to be contacted before submitting.' };
   }
@@ -176,6 +168,7 @@ export function validateFreelancerApplication(body) {
 
   const id = crypto.randomUUID();
   const cvKey = cvRes.value ? `${id}/${Date.now()}_${cvRes.value.filename}` : null;
+  const idempotencyKey = cleanText(body.idempotencyKey, 128) || null;
 
   return {
     data: {
@@ -200,126 +193,20 @@ export function validateFreelancerApplication(body) {
       consentAccepted: true,
       status: 'New',
       internalNotes: '',
+      whatsappStatus: 'pending',
+      whatsappMessageId: null,
+      whatsappError: null,
+      whatsappNotifiedAt: null,
+      whatsappAttempts: 0,
+      whatsappNextRetryAt: null,
+      whatsappLockUntil: null,
+      whatsappLockOwner: null,
+      idempotencyKey,
       submittedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     },
     cvBuffer: cvRes.value?.buffer ?? null,
   };
-}
-
-async function storeInSupabase(application, cvBuffer) {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) return false;
-  const base = url.replace(/\/+$/, '');
-
-  if (cvBuffer && application.cvKey) {
-    const uploadRes = await fetch(`${base}/storage/v1/object/freelancer-cvs/${application.cvKey}`, {
-      method: 'POST',
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/pdf',
-        'x-upsert': 'false',
-      },
-      body: cvBuffer,
-    });
-    if (!uploadRes.ok) {
-      throw new Error('Failed to store CV in private storage.');
-    }
-  }
-
-  const dbRes = await fetch(`${base}/rest/v1/freelancer_applications`, {
-    method: 'POST',
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      Prefer: 'return=minimal',
-    },
-    body: JSON.stringify({
-      id: application.id,
-      first_name: application.firstName,
-      last_name: application.lastName,
-      email: application.email,
-      phone: application.phone,
-      location: application.location,
-      linkedin_url: application.linkedinUrl,
-      interests: application.interests,
-      other_specialization: application.otherSpecialization,
-      experience_level: application.experienceLevel,
-      primary_skills: application.primarySkills,
-      introduction: application.introduction,
-      portfolio_url: application.portfolioUrl,
-      github_url: application.githubUrl,
-      preferred_engagement: application.preferredEngagement,
-      cv_key: application.cvKey,
-      cv_filename: application.cvFilename,
-      cv_size_bytes: application.cvSizeBytes,
-      consent_accepted: application.consentAccepted,
-      status: application.status,
-      internal_notes: application.internalNotes,
-      submitted_at: application.submittedAt,
-      updated_at: application.updatedAt,
-    }),
-  });
-
-  if (!dbRes.ok) {
-    throw new Error('Failed to save application record.');
-  }
-  return true;
-}
-
-async function storeInUpstash(application, cvBuffer) {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  if (!url || !token) return false;
-
-  const base = url.replace(/\/+$/, '');
-  const cmds = [
-    ['SET', `dk:freelancer:app:${application.id}`, JSON.stringify(application)],
-    ['LPUSH', 'dk:freelancer:index', application.id],
-  ];
-  if (cvBuffer && application.cvKey) {
-    cmds.push(['SET', `dk:freelancer:cv:${application.id}`, cvBuffer.toString('base64')]);
-  }
-
-  const resp = await fetch(`${base}/pipeline`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(cmds),
-  });
-  return resp.ok;
-}
-
-const LOCAL_DEV_DIR = path.join(process.cwd(), '.data');
-const LOCAL_DEV_STORE = path.join(LOCAL_DEV_DIR, 'freelancer-applications.json');
-const LOCAL_DEV_CVS = path.join(LOCAL_DEV_DIR, 'cvs');
-
-async function storeInLocalDevFile(application, cvBuffer) {
-  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
-  if (isProd) return false;
-
-  await fs.mkdir(LOCAL_DEV_CVS, { recursive: true });
-  if (cvBuffer && application.cvKey) {
-    const safeFile = path.join(LOCAL_DEV_CVS, `${application.id}.pdf`);
-    await fs.writeFile(safeFile, cvBuffer);
-  }
-
-  let existing = [];
-  try {
-    const raw = await fs.readFile(LOCAL_DEV_STORE, 'utf8');
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) existing = parsed;
-  } catch {
-    existing = [];
-  }
-  existing.unshift(application);
-  await fs.writeFile(LOCAL_DEV_STORE, JSON.stringify(existing.slice(0, 200), null, 2), 'utf8');
-  return true;
 }
 
 export default async function handler(req, res) {
@@ -353,6 +240,12 @@ export default async function handler(req, res) {
     });
   }
 
+  if (!getActiveStoreKind()) {
+    return res.status(503).json({
+      error: 'Application storage is not configured on the server yet. Please try again later.',
+    });
+  }
+
   let body = req.body;
   if (typeof body === 'string') {
     try {
@@ -369,43 +262,32 @@ export default async function handler(req, res) {
 
   const { data: application, cvBuffer } = validated;
 
-  // Duplicate submission protection (same email + idempotency key or rapid double-click)
-  const dedupRaw = typeof body.idempotencyKey === 'string' && body.idempotencyKey.trim()
-    ? body.idempotencyKey.trim()
-    : `${application.email}:${application.primarySkills}`;
-  const dedupKey = crypto.createHash('sha256').update(dedupRaw).digest('hex');
-  const existingEntry = recentSubmissions.get(dedupKey);
-  if (existingEntry && Date.now() - existingEntry.ts < 60_000) {
-    return res.status(200).json({
-      success: true,
-      applicationId: existingEntry.id,
-      submittedAt: existingEntry.submittedAt,
-      deduplicated: true,
-    });
-  }
-
   try {
-    const savedSupabase = await storeInSupabase(application, cvBuffer);
-    const savedUpstash = savedSupabase ? false : await storeInUpstash(application, cvBuffer);
-    const savedLocal = savedSupabase || savedUpstash ? false : await storeInLocalDevFile(application, cvBuffer);
+    // Persistent cross-instance idempotency check
+    if (application.idempotencyKey) {
+      const existing = await findApplicationByIdempotencyKey(application.idempotencyKey);
+      if (existing) {
+        if (existing.whatsappStatus === 'pending' || existing.whatsappStatus === 'failed') {
+          await deliverFreelancerWhatsApp(existing.id);
+        }
+        return res.status(200).json({
+          success: true,
+          applicationId: existing.id,
+          submittedAt: existing.submittedAt,
+          deduplicated: true,
+        });
+      }
+    }
 
-    if (!savedSupabase && !savedUpstash && !savedLocal) {
+    const savedStore = await saveNewApplication(application, cvBuffer);
+    if (!savedStore) {
       return res.status(503).json({
         error: 'Application storage is not configured on the server yet. Please try again later.',
       });
     }
 
-    recentSubmissions.set(dedupKey, {
-      id: application.id,
-      submittedAt: application.submittedAt,
-      ts: Date.now(),
-    });
-    if (recentSubmissions.size > 500) {
-      const cutoff = Date.now() - 60_000;
-      for (const [k, v] of recentSubmissions.entries()) {
-        if (v.ts < cutoff) recentSubmissions.delete(k);
-      }
-    }
+    // Atomic locked WhatsApp template delivery (non-blocking for applicant confirmation)
+    await deliverFreelancerWhatsApp(application.id);
 
     return res.status(201).json({
       success: true,

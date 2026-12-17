@@ -54,6 +54,12 @@
       "permanent": true
     }
   ],
+  "crons": [
+    {
+      "path": "/api/freelancer-cron",
+      "schedule": "*/5 * * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",
