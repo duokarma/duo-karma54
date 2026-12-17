@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { getInsightBySlug } from '@/data/seo-insights';
-import { useSeoMeta } from '@/lib/seo';
+import { OG_IMAGE_URL, ORGANIZATION_ID, SITE_URL, useSeoMeta } from '@/lib/seo';
 import { NotFoundPage } from '@/pages/not-found';
 
 export function InsightsDetailPage() {
@@ -12,7 +12,7 @@ export function InsightsDetailPage() {
 
   const jsonLd = useMemo(() => {
     if (!article) return null;
-    const url = `https://duokarma.com/insights/${article.slug}`;
+    const url = `${SITE_URL}/insights/${article.slug}`;
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -24,15 +24,15 @@ export function InsightsDetailPage() {
           datePublished: article.publishedAt,
           dateModified: article.publishedAt,
           url,
-          image: 'https://duokarma.com/og-image.jpg',
-          author: { '@id': 'https://duokarma.com/#organization' },
-          publisher: { '@id': 'https://duokarma.com/#organization' },
+          image: OG_IMAGE_URL,
+          author: { '@id': ORGANIZATION_ID },
+          publisher: { '@id': ORGANIZATION_ID },
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://duokarma.com/' },
-            { '@type': 'ListItem', position: 2, name: 'Insights', item: 'https://duokarma.com/insights' },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Insights', item: `${SITE_URL}/insights` },
             { '@type': 'ListItem', position: 3, name: article.title, item: url },
           ],
         },

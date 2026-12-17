@@ -75,7 +75,7 @@ export function Footer() {
 
         <div className="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
           <div style={{ fontFamily: "'Fraunces', serif", fontSize: 15, color: '#191815' }}>
-            DuoKarma — Your Vision, Engineered.
+            DuoKarma — Software Engineering &amp; AI Agency · Gandhinagar, Gujarat, India
           </div>
 
           <nav

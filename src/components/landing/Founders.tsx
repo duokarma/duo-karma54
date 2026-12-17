@@ -2,27 +2,7 @@ import { useRef } from 'react';
 import { m as motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
-
-const FOUNDER_PROFILES = {
-  moiz: {
-    chapter: '01',
-    name: 'Moiz',
-    role: 'Co-Founder',
-    backdrop: 'CO-FOUNDER',
-    image: '/founders/moiz.jpg',
-    alt: 'Moiz — Founder of DuoKarma',
-    bio: "Leads DuoKarma's vision and business direction, focusing on building practical technology solutions that solve real business problems.",
-  },
-  hatim: {
-    chapter: '02',
-    name: 'Hatim',
-    role: 'Co-Founder',
-    backdrop: 'CO-FOUNDER',
-    image: '/founders/hatim.jpg',
-    alt: 'Hatim — Co-Founder of DuoKarma',
-    bio: "Helps shape DuoKarma's technical direction, turning ideas and business requirements into reliable, thoughtfully engineered software.",
-  },
-} as const;
+import { FOUNDER_PROFILES } from '@/data/founders';
 
 export function Founders() {
   const prefersReducedMotion = useReducedMotion();
@@ -113,6 +93,8 @@ export function Founders() {
                     <img
                       src={moiz.image}
                       alt={moiz.alt}
+                      width={400}
+                      height={400}
                       loading="lazy"
                       draggable={false}
                       className="w-full h-full object-cover object-top scale-[1.04] select-none"
@@ -154,7 +136,15 @@ export function Founders() {
                     lineHeight: 1.02,
                   }}
                 >
-                  {moiz.name}
+                  <a
+                    href={moiz.externalProfileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={moiz.externalAriaLabel}
+                    className="text-inherit no-underline transition-colors hover:text-[#7A5E39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded-sm"
+                  >
+                    {moiz.name}
+                  </a>
                 </h3>
               </motion.div>
 
@@ -213,6 +203,8 @@ export function Founders() {
                     <img
                       src={hatim.image}
                       alt={hatim.alt}
+                      width={400}
+                      height={400}
                       loading="lazy"
                       draggable={false}
                       className="w-full h-full object-cover object-top scale-[1.04] select-none"
@@ -254,7 +246,15 @@ export function Founders() {
                     lineHeight: 1.02,
                   }}
                 >
-                  {hatim.name}
+                  <a
+                    href={hatim.externalProfileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={hatim.externalAriaLabel}
+                    className="text-inherit no-underline transition-colors hover:text-[#7A5E39] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded-sm"
+                  >
+                    {hatim.name}
+                  </a>
                 </h3>
               </motion.div>
 

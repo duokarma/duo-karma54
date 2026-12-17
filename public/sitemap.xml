@@ -1,116 +1,140 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://duokarma.com/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/services/custom-software</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/about</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/services/erp-crm-systems</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/founders</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/services/admin-dashboards</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://duokarma.com/services/ai-automation</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://duokarma.com/work</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/founders/moiz-dheela</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/work/ten11</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/founders/hatim-suttar</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://duo-karma54.vercel.app/services/custom-software</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://duo-karma54.vercel.app/services/erp-crm-systems</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://duo-karma54.vercel.app/services/admin-dashboards</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://duo-karma54.vercel.app/services/ai-automation</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://duo-karma54.vercel.app/work</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://duo-karma54.vercel.app/work/ten11</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/work/alvoun</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/work/alvoun</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/work/pathway</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/work/pathway</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/work/level-up</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/work/level-up</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/work/wow-salon</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/work/wow-salon</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/work/al-sayab</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/work/al-sayab</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/insights</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/insights</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/insights/custom-erp-vs-spreadsheets-india</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/insights/custom-erp-vs-spreadsheets-india</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/insights/multi-branch-salon-booking-gst-operations</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/insights/multi-branch-salon-booking-gst-operations</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/insights/ai-business-assistants-lead-qualification</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/insights/ai-business-assistants-lead-qualification</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/demo/dubai-real-estate</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/demo/dubai-real-estate</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/privacy-policy</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/privacy-policy</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://duokarma.com/cookie-policy</loc>
-    <lastmod>2026-12-13</lastmod>
+    <loc>https://duo-karma54.vercel.app/cookie-policy</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

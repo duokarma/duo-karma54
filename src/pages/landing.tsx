@@ -8,6 +8,7 @@ import { MagazineSection } from '@/components/landing/MagazineSection';
 import { COLORS } from '@/components/landing/ui/theme';
 import { useConsent } from '@/hooks/use-consent';
 import { useSeoMeta } from '@/lib/seo';
+import { sendNexusMessage } from '@/lib/nexus-chat';
 
 const IntroReveal3D = React.lazy(() =>
   import('@/components/landing/IntroReveal3D').then((m) => ({ default: m.IntroReveal3D }))
@@ -63,9 +64,9 @@ function SectionSkeleton({ height = 200 }: { height?: number }) {
 
 export function LandingPage() {
   useSeoMeta({
-    title: 'DuoKarma',
+    title: 'DuoKarma | Software Development & AI Solutions Agency',
     description:
-      'DuoKarma is a software engineering studio in India building custom software, ERP & CRM systems, web applications, and AI business automation for Indian and global businesses.',
+      'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India—led by co-founders Moiz Dheela and Hatim Suttar—building custom software, web applications, business management software, and AI-powered solutions.',
     canonicalPath: '/',
     robots: 'index, follow',
   });
@@ -268,7 +269,7 @@ export function LandingPage() {
         <Footer />
       </Suspense>
       <Suspense fallback={null}>
-        <NexusWidget />
+        <NexusWidget onSendMessage={sendNexusMessage} />
       </Suspense>
     </main>
   );

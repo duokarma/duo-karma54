@@ -62,7 +62,7 @@ export function About() {
                 className="m-0 text-[15px] leading-[1.7] text-[#A2AAB7]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
-                Software businesses depend on cannot be held together by shortcuts. We partner directly from initial blueprint through long-term evolution.
+                DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. We partner directly from initial blueprint through long-term evolution.
               </p>
               <div className="mt-8 w-14 h-[2px] bg-[#B9A078]/70" />
             </Reveal>

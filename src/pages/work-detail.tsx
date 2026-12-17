@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
-import { useSeoMeta } from '@/lib/seo';
+import { ORGANIZATION_ID, SITE_URL, useSeoMeta } from '@/lib/seo';
 import { NotFoundPage } from '@/pages/not-found';
 
 export function WorkDetailPage() {
@@ -12,7 +12,7 @@ export function WorkDetailPage() {
 
   const jsonLd = useMemo(() => {
     if (!project) return null;
-    const url = `https://duokarma.com/work/${project.id}`;
+    const url = `${SITE_URL}/work/${project.id}`;
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -24,13 +24,13 @@ export function WorkDetailPage() {
           operatingSystem: 'Web',
           description: project.overview,
           url,
-          creator: { '@id': 'https://duokarma.com/#organization' },
+          creator: { '@id': ORGANIZATION_ID },
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://duokarma.com/' },
-            { '@type': 'ListItem', position: 2, name: 'Work', item: 'https://duokarma.com/work' },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE_URL}/work` },
             { '@type': 'ListItem', position: 3, name: project.name, item: url },
           ],
         },
@@ -148,6 +148,9 @@ export function WorkDetailPage() {
                   <img
                     src={src}
                     alt={`${project.name} production interface screenshot ${idx + 1}`}
+                    width={1200}
+                    height={750}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
                     className="w-full h-auto rounded-xl object-contain"
                   />
                   <figcaption

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
+import { sendNexusMessage } from '@/lib/nexus-chat';
 import { NexusAvatar } from './NexusAvatar';
 import { NexusGreeting } from './NexusGreeting';
 import { NexusChatPanel } from './NexusChatPanel';
@@ -10,13 +12,14 @@ import {
 const GREETING_STORAGE_KEY = 'dk_nexus_greeting_dismissed';
 
 export function NexusWidget({
-  onSendMessage,
+  onSendMessage = sendNexusMessage,
   avatarSrc = '/nexus-avatar.jpg',
 }: NexusWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState<NexusMessage[]>([]);
+  const prefersReducedMotion = useReducedMotion();
 
   // Show dismissible greeting once on first visit after initial page settle
   useEffect(() => {
@@ -123,6 +126,20 @@ export function NexusWidget({
 
   return (
     <>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.1 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 z-[108] bg-[#0B0D11]/35 backdrop-blur-md"
+          />
+        )}
+      </AnimatePresence>
+
       <NexusChatPanel
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
