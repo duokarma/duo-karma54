@@ -49,6 +49,7 @@ const GlobalPresence = React.lazy(() => import('@/components/landing/GlobalPrese
 const Process = React.lazy(() => import('@/components/landing/Process').then((m) => ({ default: m.Process })));
 const Founders = React.lazy(() => import('@/components/landing/Founders').then((m) => ({ default: m.Founders })));
 const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
+const FreelancerCollaboration = React.lazy(() => import('@/components/landing/FreelancerCollaboration').then((m) => ({ default: m.FreelancerCollaboration })));
 const Footer = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.Footer })));
 const NexusWidget = React.lazy(() => import('@/components/nexus/NexusWidget').then((m) => ({ default: m.NexusWidget })));
 
@@ -264,6 +265,9 @@ export function LandingPage() {
       </Suspense>
       <Suspense fallback={<SectionSkeleton height={480} />}>
         <About />
+      </Suspense>
+      <Suspense fallback={<SectionSkeleton height={340} />}>
+        <FreelancerCollaboration />
       </Suspense>
       <Suspense fallback={<SectionSkeleton height={260} />}>
         <Footer />
