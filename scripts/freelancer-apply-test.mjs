@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import handler, { validateFreelancerPayload } from '../api/freelancer-apply.mjs';
+import applyHandler, { validateFreelancerApplication, validatePdfFile } from '../api/freelancer-apply.mjs';
+import adminHandler from '../api/freelancer-admin.mjs';
 import { resetRateLimitsForTest } from '../api/_security.mjs';
 
 function createMockRes() {
@@ -18,6 +19,10 @@ function createMockRes() {
       return res;
     },
     json(payload) {
+      body = payload;
+      return res;
+    },
+    send(payload) {
       body = payload;
       return res;
     },
@@ -37,75 +42,136 @@ function createMockRes() {
   return res;
 }
 
-const VALID_PAYLOAD = {
-  fullName: 'Aarav Mehta',
+const VALID_PDF_B64 = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n').toString('base64');
+
+const VALID_APP = {
+  firstName: 'Aarav',
+  lastName: 'Mehta',
   email: 'aarav@example.com',
-  specialization: 'Full-Stack Engineering',
-  experience: '5 years building React, TypeScript, and Node.js production platforms.',
-  portfolioUrl: 'https://github.com/aarav-mehta',
-  availability: 'Part-time (15–25 hrs/week)',
-  motivation: 'I admire DuoKarma engineering discipline and clean product architecture.',
+  phone: '+91 98765 43210',
+  location: 'Bengaluru, India',
+  linkedinUrl: 'https://linkedin.com/in/aarav',
+  interests: ['Full-Stack Development', 'Other'],
+  otherSpecialization: 'Edge Systems',
+  experienceLevel: '3–5 years',
+  primarySkills: 'TypeScript, React, Node.js, PostgreSQL',
+  introduction: 'Shipped multi-tenant SaaS platforms and real-time analytics dashboards.',
+  portfolioUrl: 'https://aarav.dev',
+  githubUrl: 'https://github.com/aarav',
+  preferredEngagement: 'Project-based',
+  consentAccepted: true,
+  cv: {
+    filename: 'aarav-cv.pdf',
+    contentType: 'application/pdf',
+    base64Data: VALID_PDF_B64,
+  },
 };
 
-test('validateFreelancerPayload rejects missing fields and unsafe URLs', () => {
-  assert.ok(validateFreelancerPayload({}).error);
-  assert.ok(validateFreelancerPayload({ ...VALID_PAYLOAD, email: 'bad-email' }).error);
-  assert.ok(validateFreelancerPayload({ ...VALID_PAYLOAD, portfolioUrl: 'javascript:alert(1)' }).error);
-  const valid = validateFreelancerPayload(VALID_PAYLOAD);
-  assert.equal(valid.error, undefined);
-  assert.equal(valid.data.email, 'aarav@example.com');
-});
-
-test('GET /api/freelancer-apply requires admin bearer authentication', async () => {
-  resetRateLimitsForTest();
-  process.env.FREELANCER_ADMIN_SECRET = 'test-secret-123';
-
-  const unauthRes = createMockRes();
-  await handler({ method: 'GET', headers: {} }, unauthRes);
-  assert.equal(unauthRes._status, 401);
-
-  const wrongRes = createMockRes();
-  await handler({ method: 'GET', headers: { authorization: 'Bearer wrong' } }, wrongRes);
-  assert.equal(wrongRes._status, 401);
-});
-
-test('POST /api/freelancer-apply stores locally in dev and admin GET retrieves it, then cleans up', async () => {
-  resetRateLimitsForTest();
-  process.env.FREELANCER_ADMIN_SECRET = 'test-secret-123';
-  const prevNodeEnv = process.env.NODE_ENV;
-  const prevVercel = process.env.VERCEL;
-  process.env.NODE_ENV = 'test';
-  delete process.env.VERCEL;
-
-  const postRes = createMockRes();
-  await handler({ method: 'POST', headers: { origin: 'http://localhost:5173' }, body: VALID_PAYLOAD }, postRes);
-  assert.equal(postRes._status, 201);
-  assert.equal(postRes._body.success, true);
-  assert.ok(postRes._body.applicationId);
-
-  const getRes = createMockRes();
-  await handler(
-    { method: 'GET', headers: { authorization: 'Bearer test-secret-123' } },
-    getRes
+test('validatePdfFile enforces .pdf extension, MIME type, 5MB limit, and %PDF- signature', () => {
+  assert.ok(validatePdfFile({ filename: 'cv.exe', contentType: 'application/pdf', base64Data: VALID_PDF_B64 }).error);
+  assert.ok(validatePdfFile({ filename: 'cv.pdf', contentType: 'text/html', base64Data: VALID_PDF_B64 }).error);
+  assert.ok(
+    validatePdfFile({
+      filename: 'cv.pdf',
+      contentType: 'application/pdf',
+      base64Data: Buffer.from('<script>alert(1)</script>').toString('base64'),
+    }).error
   );
-  assert.equal(getRes._status, 200);
-  assert.ok(Array.isArray(getRes._body.applications));
-  assert.ok(getRes._body.applications.some((a) => a.id === postRes._body.applicationId));
-
-  // Cleanup test artifact
-  await fs.rm(path.join(process.cwd(), '.data'), { recursive: true, force: true });
-  process.env.NODE_ENV = prevNodeEnv;
-  if (prevVercel !== undefined) process.env.VERCEL = prevVercel;
+  const ok = validatePdfFile(VALID_APP.cv);
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.value.filename, 'aarav-cv.pdf');
 });
 
-test('POST /api/freelancer-apply fails closed with 503 in production when no store is configured', async () => {
+test('validateFreelancerApplication enforces required fields, consent, and safe URLs', () => {
+  assert.ok(validateFreelancerApplication({ ...VALID_APP, consentAccepted: false }).error);
+  assert.ok(validateFreelancerApplication({ ...VALID_APP, interests: [] }).error);
+  assert.ok(validateFreelancerApplication({ ...VALID_APP, otherSpecialization: '' }).error);
+  assert.ok(validateFreelancerApplication({ ...VALID_APP, portfolioUrl: 'javascript:alert(1)' }).error);
+
+  const valid = validateFreelancerApplication(VALID_APP);
+  assert.equal(valid.error, undefined);
+  assert.equal(valid.data.status, 'New');
+  assert.ok(valid.data.cvKey);
+});
+
+test('Admin endpoint rejects unauthenticated requests with 401', async () => {
   resetRateLimitsForTest();
-  const prevNodeEnv = process.env.NODE_ENV;
-  process.env.NODE_ENV = 'production';
+  process.env.FREELANCER_ADMIN_SECRET = 'admin-secret-xyz';
 
   const res = createMockRes();
-  await handler({ method: 'POST', headers: { origin: 'https://duokarma.com' }, body: VALID_PAYLOAD }, res);
-  assert.equal(res._status, 503);
+  await adminHandler({ method: 'GET', headers: {} }, res);
+  assert.equal(res._status, 401);
+});
 
+test('End-to-end submit -> deduplicate -> admin list -> update status/notes -> download CV', async () => {
+  resetRateLimitsForTest();
+  process.env.FREELANCER_ADMIN_SECRET = 'admin-secret-xyz';
+  const prevNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'test';
+
+  const idempotencyKey = 'idem-key-1';
+  const postRes = createMockRes();
+  await applyHandler(
+    { method: 'POST', headers: { origin: 'http://localhost:5173' }, body: { ...VALID_APP, idempotencyKey } },
+    postRes
+  );
+  assert.equal(postRes._status, 201);
+  assert.equal(postRes._body.success, true);
+  const appId = postRes._body.applicationId;
+  assert.ok(appId);
+
+  // Rapid duplicate click returns deduplicated 200 with same ID
+  const dupRes = createMockRes();
+  await applyHandler(
+    { method: 'POST', headers: { origin: 'http://localhost:5173' }, body: { ...VALID_APP, idempotencyKey } },
+    dupRes
+  );
+  assert.equal(dupRes._status, 200);
+  assert.equal(dupRes._body.applicationId, appId);
+  assert.equal(dupRes._body.deduplicated, true);
+
+  // Admin list filtered by specialization
+  const listRes = createMockRes();
+  await adminHandler(
+    {
+      method: 'GET',
+      headers: { authorization: 'Bearer admin-secret-xyz' },
+      query: { specialization: 'Full-Stack Development' },
+    },
+    listRes
+  );
+  assert.equal(listRes._status, 200);
+  assert.ok(listRes._body.applications.some((a) => a.id === appId));
+
+  // Admin update status & internal notes
+  const patchRes = createMockRes();
+  await adminHandler(
+    {
+      method: 'PATCH',
+      headers: { authorization: 'Bearer admin-secret-xyz' },
+      body: { id: appId, status: 'Shortlisted', internalNotes: 'Strong systems background' },
+    },
+    patchRes
+  );
+  assert.equal(patchRes._status, 200);
+  assert.equal(patchRes._body.application.status, 'Shortlisted');
+  assert.equal(patchRes._body.application.internalNotes, 'Strong systems background');
+
+  // Admin download private CV
+  const dlRes = createMockRes();
+  await adminHandler(
+    {
+      method: 'GET',
+      headers: { authorization: 'Bearer admin-secret-xyz' },
+      query: { action: 'download-cv', id: appId },
+    },
+    dlRes
+  );
+  assert.equal(dlRes._status, 200);
+  assert.equal(dlRes._headers['content-type'], 'application/pdf');
+  assert.ok(Buffer.isBuffer(dlRes._body));
+  assert.equal(dlRes._body.subarray(0, 5).toString('ascii'), '%PDF-');
+
+  await fs.rm(path.join(process.cwd(), '.data'), { recursive: true, force: true });
   process.env.NODE_ENV = prevNodeEnv;
 });

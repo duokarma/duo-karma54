@@ -6,166 +6,230 @@ import {
   checkDistributedRateLimit,
   getClientIp,
   isPayloadTooLarge,
-  timingSafeEqualStr,
 } from './_security.mjs';
 
-const MAX_PAYLOAD_BYTES = 16 * 1024;
+const MAX_PAYLOAD_BYTES = 8 * 1024 * 1024; // 8MB JSON cap (supports 5MB PDF base64)
+const MAX_CV_BYTES = 5 * 1024 * 1024; // 5MB PDF limit
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
+export const ALLOWED_INTERESTS = new Set([
+  'Frontend Development',
+  'Backend Development',
+  'Full-Stack Development',
+  'Mobile App Development',
+  'UI/UX Design',
+  'Graphic Design',
+  'Brand Identity',
+  'AI & Machine Learning',
+  'Automation & Integrations',
+  'Quality Assurance & Testing',
+  'SEO & Digital Marketing',
+  'Content & Copywriting',
+  'Video Editing & Motion Graphics',
+  'Other',
+]);
+
+export const ALLOWED_EXPERIENCE_LEVELS = new Set([
+  'Fresher',
+  '1–2 years',
+  '3–5 years',
+  '5+ years',
+]);
+
+export const ALLOWED_ENGAGEMENTS = new Set([
+  'Project-based',
+  'Part-time freelance',
+  'Ongoing contract',
+  'Flexible',
+]);
+
+// Short-lived in-memory idempotency cache to prevent duplicate click submissions
+const recentSubmissions = new Map();
+
 function cleanText(val, maxLen) {
   if (typeof val !== 'string') return '';
   return val.replace(CONTROL_CHARS_RE, '').trim().slice(0, maxLen);
 }
 
-function validateSafeUrl(raw) {
+function validateOptionalUrl(raw) {
   const trimmed = cleanText(raw, 500);
-  if (!trimmed) return null;
+  if (!trimmed) return { value: null };
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.toString();
+      return { value: parsed.toString() };
     }
-    return null;
+    return { error: 'URL must use http:// or https://.' };
   } catch {
-    return null;
+    return { error: 'Invalid URL format.' };
   }
 }
 
-export function validateFreelancerPayload(body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return { error: 'Invalid request body.' };
+export function validatePdfFile(cv) {
+  if (!cv) return { value: null };
+  if (typeof cv !== 'object' || Array.isArray(cv)) {
+    return { error: 'Invalid CV payload.' };
   }
 
-  const fullName = cleanText(body.fullName, 120);
-  const email = cleanText(body.email, 254).toLowerCase();
-  const specialization = cleanText(body.specialization, 120);
-  const experience = cleanText(body.experience, 2000);
-  const portfolioUrl = validateSafeUrl(body.portfolioUrl);
-  const availability = cleanText(body.availability, 120);
-  const motivation = cleanText(body.motivation, 2000);
+  const filename = cleanText(cv.filename, 180).replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '');
+  const contentType = cleanText(cv.contentType, 80).toLowerCase();
+  const base64Data = typeof cv.base64Data === 'string' ? cv.base64Data.replace(/\s+/g, '') : '';
 
-  if (fullName.length < 2) {
-    return { error: 'Please enter your full name (at least 2 characters).' };
+  if (!filename || !filename.toLowerCase().endsWith('.pdf')) {
+    return { error: 'CV must be a .pdf file.' };
   }
-  if (!EMAIL_RE.test(email)) {
-    return { error: 'Please enter a valid email address.' };
+  if (contentType !== 'application/pdf') {
+    return { error: 'CV content type must be application/pdf.' };
   }
-  if (specialization.length < 2) {
-    return { error: 'Please share what you specialize in.' };
+  if (!base64Data) {
+    return { error: 'CV file content is empty.' };
   }
-  if (experience.length < 10) {
-    return { error: 'Please tell us briefly about your experience (at least 10 characters).' };
+
+  const buffer = Buffer.from(base64Data, 'base64');
+  if (buffer.length === 0 || buffer.length > MAX_CV_BYTES) {
+    return { error: 'CV file must be between 1 byte and 5 MB.' };
   }
-  if (!portfolioUrl) {
-    return { error: 'Please provide a valid http:// or https:// portfolio, GitHub, or LinkedIn URL.' };
-  }
-  if (availability.length < 2) {
-    return { error: 'Please select or enter your availability.' };
-  }
-  if (motivation.length < 10) {
-    return { error: 'Please share why you would like to collaborate with DuoKarma (at least 10 characters).' };
+
+  // Verify actual PDF magic bytes (%PDF-)
+  if (buffer.length < 5 || buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    return { error: 'Uploaded file does not have a valid PDF signature.' };
   }
 
   return {
-    data: {
-      id: crypto.randomUUID(),
-      fullName,
-      email,
-      specialization,
-      experience,
-      portfolioUrl,
-      availability,
-      motivation,
-      submittedAt: new Date().toISOString(),
+    value: {
+      filename,
+      sizeBytes: buffer.length,
+      buffer,
     },
   };
 }
 
-function verifyAdminAuth(req) {
-  const secret = (
-    process.env.FREELANCER_ADMIN_SECRET ||
-    process.env.CHAT_MONITOR_SECRET ||
-    process.env.CRON_SECRET ||
-    ''
-  ).trim();
-  if (!secret) return false;
-
-  const authHeader = req?.headers?.authorization;
-  if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
-    return false;
+export function validateFreelancerApplication(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { error: 'Invalid request body.' };
   }
-  const token = authHeader.slice(7).trim();
-  if (!token || token.length > 4096) return false;
 
-  return timingSafeEqualStr(token, secret);
-}
+  // Step 1 — Personal Information
+  const firstName = cleanText(body.firstName, 80);
+  const lastName = cleanText(body.lastName, 80);
+  const email = cleanText(body.email, 254).toLowerCase();
+  const phone = cleanText(body.phone, 30) || null;
+  const location = cleanText(body.location, 120);
+  const linkedinRes = validateOptionalUrl(body.linkedinUrl);
 
-async function storeInUpstash(application) {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  if (!url || !token) return false;
+  if (firstName.length < 1) return { error: 'First name is required.' };
+  if (lastName.length < 1) return { error: 'Last name is required.' };
+  if (!EMAIL_RE.test(email)) return { error: 'Please enter a valid professional email address.' };
+  if (location.length < 2) return { error: 'Country / Location is required.' };
+  if (linkedinRes.error) return { error: `LinkedIn URL: ${linkedinRes.error}` };
 
-  const base = url.replace(/\/+$/, '');
-  const resp = await fetch(`${base}/pipeline`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
+  // Step 2 — Area of Interest
+  const rawInterests = Array.isArray(body.interests) ? body.interests : [];
+  const interests = Array.from(
+    new Set(
+      rawInterests
+        .filter((i) => typeof i === 'string' && ALLOWED_INTERESTS.has(i.trim()))
+        .map((i) => i.trim())
+    )
+  );
+  if (interests.length === 0) {
+    return { error: 'Please select at least one area of interest.' };
+  }
+  const otherSpecialization = cleanText(body.otherSpecialization, 160) || null;
+  if (interests.includes('Other') && (!otherSpecialization || otherSpecialization.length < 2)) {
+    return { error: 'Please specify your specialization for "Other".' };
+  }
+
+  // Step 3 — Professional Background
+  const experienceLevel = cleanText(body.experienceLevel, 40);
+  if (!ALLOWED_EXPERIENCE_LEVELS.has(experienceLevel)) {
+    return { error: 'Please select a valid professional experience level.' };
+  }
+  const primarySkills = cleanText(body.primarySkills, 400);
+  if (primarySkills.length < 2) {
+    return { error: 'Primary skills are required.' };
+  }
+  const introduction = cleanText(body.introduction, 2500);
+  if (introduction.length < 15) {
+    return { error: 'Please provide a brief professional introduction (at least 15 characters).' };
+  }
+  const portfolioRes = validateOptionalUrl(body.portfolioUrl);
+  if (portfolioRes.error) return { error: `Portfolio URL: ${portfolioRes.error}` };
+  const githubRes = validateOptionalUrl(body.githubUrl);
+  if (githubRes.error) return { error: `GitHub URL: ${githubRes.error}` };
+
+  const preferredEngagement = cleanText(body.preferredEngagement, 60);
+  if (!ALLOWED_ENGAGEMENTS.has(preferredEngagement)) {
+    return { error: 'Please select a valid preferred engagement.' };
+  }
+
+  // Step 4 — CV & Consent
+  if (body.consentAccepted !== true) {
+    return { error: 'You must confirm accuracy and consent to be contacted before submitting.' };
+  }
+  const cvRes = validatePdfFile(body.cv);
+  if (cvRes.error) return { error: cvRes.error };
+
+  const id = crypto.randomUUID();
+  const cvKey = cvRes.value ? `${id}/${Date.now()}_${cvRes.value.filename}` : null;
+
+  return {
+    data: {
+      id,
+      firstName,
+      lastName,
+      email,
+      phone,
+      location,
+      linkedinUrl: linkedinRes.value,
+      interests,
+      otherSpecialization,
+      experienceLevel,
+      primarySkills,
+      introduction,
+      portfolioUrl: portfolioRes.value,
+      githubUrl: githubRes.value,
+      preferredEngagement,
+      cvKey,
+      cvFilename: cvRes.value?.filename ?? null,
+      cvSizeBytes: cvRes.value?.sizeBytes ?? null,
+      consentAccepted: true,
+      status: 'New',
+      internalNotes: '',
+      submittedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     },
-    body: JSON.stringify([
-      ['SET', `dk:freelancer:app:${application.id}`, JSON.stringify(application)],
-      ['LPUSH', 'dk:freelancer:index', application.id],
-    ]),
-  });
-  return resp.ok;
+    cvBuffer: cvRes.value?.buffer ?? null,
+  };
 }
 
-async function readFromUpstash() {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  if (!url || !token) return null;
-
-  const base = url.replace(/\/+$/, '');
-  const idxRes = await fetch(`${base}/lrange/dk:freelancer:index/0/99`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!idxRes.ok) return null;
-  const idxJson = await idxRes.json();
-  const ids = Array.isArray(idxJson?.result) ? idxJson.result : [];
-  if (ids.length === 0) return [];
-
-  const pipeline = ids.map((id) => ['GET', `dk:freelancer:app:${id}`]);
-  const itemsRes = await fetch(`${base}/pipeline`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(pipeline),
-  });
-  if (!itemsRes.ok) return null;
-  const itemsJson = await itemsRes.json();
-  return (Array.isArray(itemsJson) ? itemsJson : [])
-    .map((entry) => {
-      try {
-        return typeof entry?.result === 'string' ? JSON.parse(entry.result) : null;
-      } catch {
-        return null;
-      }
-    })
-    .filter(Boolean);
-}
-
-async function storeInSupabase(application) {
+async function storeInSupabase(application, cvBuffer) {
   const url = process.env.SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return false;
+  const base = url.replace(/\/+$/, '');
 
-  const resp = await fetch(`${url.replace(/\/+$/, '')}/rest/v1/freelancer_applications`, {
+  if (cvBuffer && application.cvKey) {
+    const uploadRes = await fetch(`${base}/storage/v1/object/freelancer-cvs/${application.cvKey}`, {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/pdf',
+        'x-upsert': 'false',
+      },
+      body: cvBuffer,
+    });
+    if (!uploadRes.ok) {
+      throw new Error('Failed to store CV in private storage.');
+    }
+  }
+
+  const dbRes = await fetch(`${base}/rest/v1/freelancer_applications`, {
     method: 'POST',
     headers: {
       apikey: key,
@@ -175,80 +239,76 @@ async function storeInSupabase(application) {
     },
     body: JSON.stringify({
       id: application.id,
-      full_name: application.fullName,
+      first_name: application.firstName,
+      last_name: application.lastName,
       email: application.email,
-      specialization: application.specialization,
-      experience: application.experience,
+      phone: application.phone,
+      location: application.location,
+      linkedin_url: application.linkedinUrl,
+      interests: application.interests,
+      other_specialization: application.otherSpecialization,
+      experience_level: application.experienceLevel,
+      primary_skills: application.primarySkills,
+      introduction: application.introduction,
       portfolio_url: application.portfolioUrl,
-      availability: application.availability,
-      motivation: application.motivation,
+      github_url: application.githubUrl,
+      preferred_engagement: application.preferredEngagement,
+      cv_key: application.cvKey,
+      cv_filename: application.cvFilename,
+      cv_size_bytes: application.cvSizeBytes,
+      consent_accepted: application.consentAccepted,
+      status: application.status,
+      internal_notes: application.internalNotes,
       submitted_at: application.submittedAt,
+      updated_at: application.updatedAt,
     }),
   });
-  return resp.ok;
+
+  if (!dbRes.ok) {
+    throw new Error('Failed to save application record.');
+  }
+  return true;
 }
 
-async function readFromSupabase() {
-  const url = process.env.SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) return null;
+async function storeInUpstash(application, cvBuffer) {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!url || !token) return false;
 
-  const resp = await fetch(
-    `${url.replace(/\/+$/, '')}/rest/v1/freelancer_applications?select=*&order=submitted_at.desc&limit=100`,
-    {
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-      },
-    }
-  );
-  if (!resp.ok) return null;
-  return await resp.json();
-}
+  const base = url.replace(/\/+$/, '');
+  const cmds = [
+    ['SET', `dk:freelancer:app:${application.id}`, JSON.stringify(application)],
+    ['LPUSH', 'dk:freelancer:index', application.id],
+  ];
+  if (cvBuffer && application.cvKey) {
+    cmds.push(['SET', `dk:freelancer:cv:${application.id}`, cvBuffer.toString('base64')]);
+  }
 
-async function notifyViaResend(application) {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const toEmail = process.env.FREELANCER_NOTIFY_EMAIL?.trim();
-  if (!apiKey || !toEmail) return false;
-
-  const fromEmail = process.env.RESEND_FROM_EMAIL?.trim() || 'DuoKarma <onboarding@resend.dev>';
-  const resp = await fetch('https://api.resend.com/emails', {
+  const resp = await fetch(`${base}/pipeline`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: [toEmail],
-      reply_to: application.email,
-      subject: `Freelancer Application: ${application.fullName} (${application.specialization})`,
-      text: [
-        `Application ID: ${application.id}`,
-        `Full Name: ${application.fullName}`,
-        `Email: ${application.email}`,
-        `Specialization: ${application.specialization}`,
-        `Availability: ${application.availability}`,
-        `Portfolio / Links: ${application.portfolioUrl}`,
-        '',
-        'Experience:',
-        application.experience,
-        '',
-        'Why DuoKarma:',
-        application.motivation,
-      ].join('\n'),
-    }),
+    body: JSON.stringify(cmds),
   });
   return resp.ok;
 }
 
-const LOCAL_DEV_STORE = path.join(process.cwd(), '.data', 'freelancer-applications.json');
+const LOCAL_DEV_DIR = path.join(process.cwd(), '.data');
+const LOCAL_DEV_STORE = path.join(LOCAL_DEV_DIR, 'freelancer-applications.json');
+const LOCAL_DEV_CVS = path.join(LOCAL_DEV_DIR, 'cvs');
 
-async function storeInLocalDevFile(application) {
+async function storeInLocalDevFile(application, cvBuffer) {
   const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
   if (isProd) return false;
 
-  await fs.mkdir(path.dirname(LOCAL_DEV_STORE), { recursive: true });
+  await fs.mkdir(LOCAL_DEV_CVS, { recursive: true });
+  if (cvBuffer && application.cvKey) {
+    const safeFile = path.join(LOCAL_DEV_CVS, `${application.id}.pdf`);
+    await fs.writeFile(safeFile, cvBuffer);
+  }
+
   let existing = [];
   try {
     const raw = await fs.readFile(LOCAL_DEV_STORE, 'utf8');
@@ -262,21 +322,9 @@ async function storeInLocalDevFile(application) {
   return true;
 }
 
-async function readFromLocalDevFile() {
-  const isProd = process.env.VERCEL === '1' || process.env.NODE_ENV === 'production';
-  if (isProd) return null;
-  try {
-    const raw = await fs.readFile(LOCAL_DEV_STORE, 'utf8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  const corsOk = applyCors(req, res, 'GET, POST, OPTIONS');
+  const corsOk = applyCors(req, res, 'POST, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(corsOk ? 200 : 403).end();
@@ -284,28 +332,12 @@ export default async function handler(req, res) {
   if (!corsOk) {
     return res.status(403).json({ error: 'Origin not allowed.' });
   }
-
-  // Admin-only review endpoint (requires bearer token)
-  if (req.method === 'GET') {
-    if (!verifyAdminAuth(req)) {
-      return res.status(401).json({ error: 'Authentication required.' });
-    }
-    const apps =
-      (await readFromSupabase()) ??
-      (await readFromUpstash()) ??
-      (await readFromLocalDevFile());
-    if (apps === null) {
-      return res.status(503).json({ error: 'Application storage is not configured.' });
-    }
-    return res.status(200).json({ applications: apps });
-  }
-
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed.' });
+    return res.status(405).json({ error: 'Method not allowed. Use POST.' });
   }
 
   if (isPayloadTooLarge(req, MAX_PAYLOAD_BYTES)) {
-    return res.status(413).json({ error: 'Request payload is too large.' });
+    return res.status(413).json({ error: 'Request payload exceeds maximum allowed size.' });
   }
 
   const clientIp = getClientIp(req);
@@ -317,7 +349,7 @@ export default async function handler(req, res) {
   if (!rate.allowed) {
     res.setHeader('Retry-After', String(rate.retryAfterSec));
     return res.status(429).json({
-      error: 'Too many applications submitted from this connection. Please try again shortly.',
+      error: 'Too many applications submitted recently. Please wait a few minutes and try again.',
     });
   }
 
@@ -330,26 +362,49 @@ export default async function handler(req, res) {
     }
   }
 
-  const validated = validateFreelancerPayload(body);
+  const validated = validateFreelancerApplication(body);
   if (validated.error || !validated.data) {
     return res.status(400).json({ error: validated.error || 'Invalid application data.' });
   }
 
-  const application = validated.data;
+  const { data: application, cvBuffer } = validated;
+
+  // Duplicate submission protection (same email + idempotency key or rapid double-click)
+  const dedupRaw = typeof body.idempotencyKey === 'string' && body.idempotencyKey.trim()
+    ? body.idempotencyKey.trim()
+    : `${application.email}:${application.primarySkills}`;
+  const dedupKey = crypto.createHash('sha256').update(dedupRaw).digest('hex');
+  const existingEntry = recentSubmissions.get(dedupKey);
+  if (existingEntry && Date.now() - existingEntry.ts < 60_000) {
+    return res.status(200).json({
+      success: true,
+      applicationId: existingEntry.id,
+      submittedAt: existingEntry.submittedAt,
+      deduplicated: true,
+    });
+  }
 
   try {
-    const [savedSupabase, savedUpstash, sentEmail, savedLocal] = await Promise.all([
-      storeInSupabase(application),
-      storeInUpstash(application),
-      notifyViaResend(application),
-      storeInLocalDevFile(application),
-    ]);
+    const savedSupabase = await storeInSupabase(application, cvBuffer);
+    const savedUpstash = savedSupabase ? false : await storeInUpstash(application, cvBuffer);
+    const savedLocal = savedSupabase || savedUpstash ? false : await storeInLocalDevFile(application, cvBuffer);
 
-    if (!savedSupabase && !savedUpstash && !sentEmail && !savedLocal) {
+    if (!savedSupabase && !savedUpstash && !savedLocal) {
       return res.status(503).json({
-        error:
-          'Application intake storage is not configured on the server yet. Please reach out directly via duokarma54@gmail.com.',
+        error: 'Application storage is not configured on the server yet. Please try again later.',
       });
+    }
+
+    recentSubmissions.set(dedupKey, {
+      id: application.id,
+      submittedAt: application.submittedAt,
+      ts: Date.now(),
+    });
+    if (recentSubmissions.size > 500) {
+      const cutoff = Date.now() - 60_000;
+      for (const [k, v] of recentSubmissions.entries()) {
+        if (v.ts < cutoff) recentSubmissions.delete(k);
+      }
     }
 
     return res.status(201).json({
@@ -358,9 +413,9 @@ export default async function handler(req, res) {
       submittedAt: application.submittedAt,
     });
   } catch (err) {
-    console.error('[FREELANCER_APPLY] Storage error:', err instanceof Error ? err.message : 'Unknown error');
+    console.error('[FREELANCER_APPLY] Error:', err instanceof Error ? err.message : 'Unknown error');
     return res.status(500).json({
-      error: 'Unable to save your application right now. Please try again or email duokarma54@gmail.com.',
+      error: 'Unable to save your application right now. Please try again shortly.',
     });
   }
 }

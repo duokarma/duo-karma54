@@ -76,6 +76,12 @@ const AboutPage = lazy(() =>
   }))
 );
 
+const FreelancerAdminPage = lazy(() =>
+  import("@/pages/freelancer-admin").then((m) => ({
+    default: m.FreelancerAdminPage,
+  }))
+);
+
 function AnalyticsTracker() {
   const { pathname } = useLocation();
   const { consent } = useConsent();
@@ -144,6 +150,7 @@ function App() {
                 <Route path="/founders" element={<FoundersIndexPage />} />
                 <Route path="/founders/:slug" element={<FounderDetailPage />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/admin/applications" element={<FreelancerAdminPage />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                 <Route path="/cookie-policy" element={<CookiePolicyPage />} />
 
