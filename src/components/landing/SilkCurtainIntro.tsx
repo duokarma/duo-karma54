@@ -4,22 +4,39 @@ interface SilkCurtainIntroProps {
   onComplete: () => void;
 }
 
-type CurtainMode = 'drag' | 'open';
+type CurtainMode = 'auto' | 'drag' | 'open';
 
 const SEGMENTS = 28;
+
+function sampleAutoPull(t: number): number {
+  if (t < 0.45) return 0;
+  if (t < 0.85) {
+    const p = (t - 0.45) / 0.4;
+    return 0.08 * Math.sin(p * Math.PI * 0.5);
+  }
+  if (t < 2.9) {
+    const p = (t - 0.85) / 2.05;
+    const ease = 1 - Math.pow(1 - p, 3.2);
+    const ripple = Math.sin(p * Math.PI * 2.2) * 0.025 * (1 - p);
+    return Math.min(1.02, 0.08 + ease * 0.9 + ripple);
+  }
+  return 0.94 + Math.sin((t - 2.9) * 1.1) * 0.008;
+}
 
 export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const brandLockupRef = useRef<HTMLDivElement>(null);
 
+  const [mode, setMode] = useState<CurtainMode>('auto');
   const [revealed, setRevealed] = useState(false);
   const [isDraggingUI, setIsDraggingUI] = useState(false);
-  const [showDragHint, setShowDragHint] = useState(true);
+  const [showDragHint, setShowDragHint] = useState(false);
   const [exiting, setExiting] = useState(false);
   const exitTimerRef = useRef<number | null>(null);
 
   const stateRef = useRef({
-    mode: 'drag' as CurtainMode,
+    mode: 'auto' as CurtainMode,
+    autoTime: 0,
     pullProgress: 0,
     targetProgress: 0,
     velocity: 0,
@@ -29,6 +46,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     dragStartX: 0,
     dragStartProgress: 0,
     revealed: false,
+    userInteracted: false,
     autoExitStarted: false,
     edgeOffsets: new Array<number>(SEGMENTS + 1).fill(0),
     edgeVelocities: new Array<number>(SEGMENTS + 1).fill(0),
@@ -194,6 +212,16 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
+      if (s.mode === 'auto') {
+        s.autoTime += dt;
+        s.targetProgress = sampleAutoPull(s.autoTime);
+        s.targetGripY = 0.42 + Math.sin(s.autoTime * 1.7) * 0.04;
+
+        if (!s.userInteracted && !s.autoExitStarted && s.autoTime > 4.35) {
+          dismissIntro();
+        }
+      }
+
       if (
         s.mode === 'open' &&
         !s.autoExitStarted &&
@@ -258,6 +286,11 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = stateRef.current;
     if (s.mode === 'open') return;
+    if (s.mode !== 'drag') {
+      s.mode = 'drag';
+      setMode('drag');
+    }
+    s.userInteracted = true;
     s.isDragging = true;
     setIsDraggingUI(true);
     setShowDragHint(false);
@@ -285,11 +318,21 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     setIsDraggingUI(false);
     if (s.pullProgress > 0.45) {
       s.mode = 'open';
+      setMode('open');
       s.targetProgress = 1.0;
     } else {
       s.targetProgress = 0;
       setShowDragHint(true);
     }
+  };
+
+  const handleEnableDragMode = () => {
+    const s = stateRef.current;
+    s.userInteracted = true;
+    s.mode = 'drag';
+    s.targetProgress = 0;
+    setMode('drag');
+    setShowDragHint(true);
   };
 
   return (
@@ -450,6 +493,32 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           0%, 100% { transform: translate(0, -50%); }
           50% { transform: translate(8px, -50%); }
         }
+        #dk-silk-intro .drag-opt-btn {
+          position: fixed;
+          bottom: 28px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 30;
+          appearance: none;
+          background: var(--glass-bg);
+          border: 1px solid var(--glass-border);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+          box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+          color: var(--text-main);
+          font-family: 'Montserrat', sans-serif;
+          font-size: 0.7rem;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          padding: 9px 18px;
+          border-radius: 999px;
+          cursor: pointer;
+          transition: all 0.25s ease;
+        }
+        #dk-silk-intro .drag-opt-btn:hover {
+          border-color: rgba(240, 215, 162, 0.45);
+          color: var(--gold-light);
+        }
       `}</style>
 
       <div className="grain" />
@@ -532,6 +601,17 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       <div className={`drag-hint ${showDragHint ? 'visible' : ''}`}>
         Drag Curtain &rarr;
       </div>
+
+      {mode === 'auto' && (
+        <button
+          type="button"
+          className="drag-opt-btn"
+          onClick={handleEnableDragMode}
+          title="Grab and pull the curtain yourself"
+        >
+          Drag Curtain
+        </button>
+      )}
     </div>
   );
 }
