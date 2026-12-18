@@ -31,98 +31,17 @@ const NAV_LINKS: NavLinkItem[] = [
   { id: 'contact', label: 'Contact', targetId: 'footer' },
 ];
 
-let navEntrancePlayed = false;
-
-type EntranceStage = 'waiting' | 'expanded' | 'settling' | 'done';
-
 interface NavProps {
   introActive?: boolean;
 }
 
-export function Nav({ introActive = false }: NavProps) {
+export function Nav({ introActive: _introActive = false }: NavProps) {
   const headerRef = useRef<HTMLElement>(null);
-  const navRef = useRef<HTMLElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<NavLinkId>('home');
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const [entranceStage, setEntranceStage] = useState<EntranceStage>(() => {
-    if (!introActive || navEntrancePlayed || prefersReducedMotion) {
-      return 'done';
-    }
-    return 'waiting';
-  });
-
-  const [targetRect, setTargetRect] = useState<{
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-  } | null>(null);
-
-  const wasIntroActiveRef = useRef(introActive);
-
-  // Measure the natural compact pill rect while hidden behind the intro overlay
-  useEffect(() => {
-    if (entranceStage !== 'waiting') return;
-
-    const measure = () => {
-      if (!navRef.current) return;
-      const rect = navRef.current.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setTargetRect({
-          left: rect.left,
-          top: rect.top,
-          width: rect.width,
-          height: rect.height,
-        });
-      }
-    };
-
-    const rafId = window.requestAnimationFrame(measure);
-    window.addEventListener('resize', measure);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', measure);
-    };
-  }, [entranceStage]);
-
-  // Trigger Phase 2 (expanded) -> Phase 3 (settling) right after DK intro completes
-  useEffect(() => {
-    const wasActive = wasIntroActiveRef.current;
-    wasIntroActiveRef.current = introActive;
-
-    if (entranceStage !== 'waiting') return;
-    if (wasActive && !introActive) {
-      if (typeof window === 'undefined' || window.innerWidth < 1024 || prefersReducedMotion) {
-        navEntrancePlayed = true;
-        setEntranceStage('done');
-        return;
-      }
-
-      setEntranceStage('expanded');
-      const settleTimer = window.setTimeout(() => {
-        setEntranceStage('settling');
-      }, 260);
-      return () => window.clearTimeout(settleTimer);
-    }
-  }, [introActive, entranceStage, prefersReducedMotion]);
-
-  // Safety fallback so settling always completes to 'done'
-  useEffect(() => {
-    if (entranceStage !== 'settling') return;
-    const doneTimer = window.setTimeout(() => {
-      navEntrancePlayed = true;
-      setEntranceStage('done');
-    }, 900);
-    return () => window.clearTimeout(doneTimer);
-  }, [entranceStage]);
 
   useEffect(() => {
     if (location.pathname.startsWith('/work')) {
@@ -260,7 +179,7 @@ export function Nav({ introActive = false }: NavProps) {
             }
           }}
           aria-label="DuoKarma Home"
-          className="flex items-center gap-2.5 lg:gap-3 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0 transition-opacity duration-300 opacity-100"
+          className="relative z-10 flex items-center gap-2.5 lg:gap-3 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0 transition-opacity duration-300"
           style={{ touchAction: 'manipulation' }}
         >
           <span className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-[7px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
@@ -275,140 +194,54 @@ export function Nav({ introActive = false }: NavProps) {
           </span>
           <span
             style={{ fontFamily: "'Fraunces', serif" }}
-            className="text-[1.2rem] sm:text-[1.4rem] lg:text-[1.55rem] xl:text-[1.7rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 text-[#F6F2E9]"
+            className="text-[1.2rem] sm:text-[1.4rem] lg:text-[1.5rem] xl:text-[1.65rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 text-[#F6F2E9] whitespace-nowrap"
           >
             DuoKarma
           </span>
         </a>
 
         {/* Centre (Desktop & Laptop >= 1024px): Refined Architectural Glass Pill Navigation */}
-        {(() => {
-          const isAnimatingEntrance =
-            entranceStage === 'expanded' || entranceStage === 'settling';
-          const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280;
-          const expandedWidth = Math.min(viewportW - 48, 1240);
-          const expandedLeft = Math.round((viewportW - expandedWidth) / 2);
-          const expandedTop = targetRect ? Math.max(12, targetRect.top - 6) : 15;
-
-          const navClassName = `hidden lg:flex items-center w-fit max-w-[88vw] ${
-            isAnimatingEntrance ? 'justify-between gap-0.5' : 'gap-0.5'
-          } p-1 rounded-full backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 shrink-0 ${
-            entranceStage === 'waiting' ? 'lg:opacity-0 lg:pointer-events-none' : ''
-          } ${
+        <nav
+          aria-label="Primary Navigation"
+          className={`hidden lg:flex items-center justify-center gap-0.5 p-1 rounded-full backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 min-w-0 shrink ${
             isSolid
               ? 'bg-white/[0.05] border border-white/[0.11] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.10)]'
               : 'bg-[#12151C]/45 border border-white/[0.14] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]'
-          }`;
-
-          const renderNavLinks = () =>
-            NAV_LINKS.map((item) => {
-              const isActive = activeId === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigateTo(item)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative inline-flex items-center justify-center px-2 xl:px-2.5 py-1.5 rounded-full text-[11.5px] xl:text-[12px] font-[450] tracking-[0.01em] leading-none whitespace-nowrap transition-[color,background-color] duration-200 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
-                    isActive
-                      ? 'text-[#F6F2E9]'
-                      : 'text-[#C2C9D6]/90 hover:text-[#F6F2E9] hover:bg-white/[0.06]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-pill-active"
-                      transition={{ type: 'tween', duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                      className={`absolute inset-0 rounded-full pointer-events-none ${
-                        isSolid
-                          ? 'bg-white/[0.10] border border-white/[0.18] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]'
-                          : 'bg-white/[0.12] border border-white/[0.22] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)]'
-                      }`}
-                    />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
-                </button>
-              );
-            });
-
-          if (isAnimatingEntrance && targetRect) {
+          }`}
+        >
+          {NAV_LINKS.map((item) => {
+            const isActive = activeId === item.id;
             return (
-              <>
-                {/* Invisible layout placeholder so flex spacing stays identical */}
-                <div
-                  aria-hidden="true"
-                  className="hidden lg:block shrink-0 pointer-events-none opacity-0"
-                  style={{ width: targetRect.width, height: targetRect.height }}
-                />
-                <motion.nav
-                  aria-label="Primary Navigation"
-                  className={navClassName}
-                  style={{
-                    position: 'fixed',
-                    zIndex: 110,
-                    overflow: 'hidden',
-                  }}
-                  initial={{
-                    opacity: 0,
-                    left: expandedLeft,
-                    top: expandedTop,
-                    width: expandedWidth,
-                    height: 54,
-                    paddingLeft: 28,
-                    paddingRight: 28,
-                  }}
-                  animate={
-                    entranceStage === 'expanded'
-                      ? {
-                          opacity: 1,
-                          left: expandedLeft,
-                          top: expandedTop,
-                          width: expandedWidth,
-                          height: 54,
-                          paddingLeft: 28,
-                          paddingRight: 28,
-                        }
-                      : {
-                          opacity: 1,
-                          left: targetRect.left,
-                          top: targetRect.top,
-                          width: targetRect.width,
-                          height: targetRect.height,
-                          paddingLeft: 4,
-                          paddingRight: 4,
-                        }
-                  }
-                  transition={
-                    entranceStage === 'expanded'
-                      ? { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
-                      : { duration: 0.78, ease: [0.22, 1, 0.36, 1] }
-                  }
-                  onAnimationComplete={() => {
-                    if (entranceStage === 'settling') {
-                      navEntrancePlayed = true;
-                      setEntranceStage('done');
-                    }
-                  }}
-                >
-                  {renderNavLinks()}
-                </motion.nav>
-              </>
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigateTo(item)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative inline-flex items-center justify-center px-2 xl:px-2.5 py-1.5 rounded-full text-[11.5px] xl:text-[12px] font-[450] tracking-[0.01em] leading-none whitespace-nowrap transition-[color,background-color] duration-200 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+                  isActive
+                    ? 'text-[#F6F2E9]'
+                    : 'text-[#C2C9D6]/90 hover:text-[#F6F2E9] hover:bg-white/[0.06]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-pill-active"
+                    transition={{ type: 'tween', duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className={`absolute inset-0 rounded-full pointer-events-none ${
+                      isSolid
+                        ? 'bg-white/[0.10] border border-white/[0.18] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]'
+                        : 'bg-white/[0.12] border border-white/[0.22] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)]'
+                    }`}
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
             );
-          }
+          })}
+        </nav>
 
-          return (
-            <nav
-              ref={navRef}
-              aria-label="Primary Navigation"
-              className={navClassName}
-            >
-              {renderNavLinks()}
-            </nav>
-          );
-        })()}
-
-        {/* Right: Desktop Let's Talk CTA + Mobile/Tablet Hamburger Icon Only */}
-        <div className="flex items-center shrink-0">
+        {/* Right: Desktop Let's Talk CTA + Mobile/Tablet Hamburger Icon */}
+        <div className="relative z-10 flex items-center shrink-0">
           <button
             type="button"
             onClick={scrollToFooter}
