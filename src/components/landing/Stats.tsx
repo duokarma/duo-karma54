@@ -154,91 +154,73 @@ export function Stats() {
       }}
     >
       <style>{`
-        .dk-service-glass {
+        .dk-service-card {
           position: relative;
           overflow: hidden;
-          --glass-angle: 132deg;
           background: linear-gradient(
-            var(--glass-angle),
-            rgba(255, 253, 249, 0.44) 0%,
-            rgba(250, 245, 236, 0.22) 52%,
-            rgba(244, 236, 223, 0.30) 100%
+            165deg,
+            rgba(253, 250, 244, 0.92) 0%,
+            rgba(247, 241, 231, 0.86) 100%
           );
-          backdrop-filter: blur(22px) saturate(160%);
-          -webkit-backdrop-filter: blur(22px) saturate(160%);
-          border: 1px solid rgba(255, 255, 255, 0.78);
+          border: 1px solid rgba(140, 111, 71, 0.18);
           box-shadow:
-            0 20px 44px -24px rgba(24, 23, 21, 0.18),
-            0 6px 16px -8px rgba(140, 111, 71, 0.10),
-            0 0 0 1px rgba(140, 111, 71, 0.08),
-            inset 0 1px 0 rgba(255, 255, 255, 0.94),
-            inset 0 -1px 0 rgba(140, 111, 71, 0.08);
+            0 12px 32px -20px rgba(24, 23, 21, 0.14),
+            0 2px 6px -2px rgba(24, 23, 21, 0.04),
+            inset 0 1px 0 rgba(255, 255, 255, 0.85);
           transition:
-            transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-            border-color 300ms ease,
-            box-shadow 300ms ease,
-            background 300ms ease;
+            transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 280ms ease,
+            box-shadow 280ms ease,
+            background 280ms ease;
         }
-        .dk-service-glass--alt-a {
-          --glass-angle: 148deg;
-        }
-        .dk-service-glass--alt-b {
-          --glass-angle: 118deg;
-        }
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-          .dk-service-glass {
-            background: rgba(251, 248, 241, 0.88);
-          }
-        }
-        .dk-service-glass::before {
+        .dk-service-card::after {
           content: '';
           position: absolute;
-          inset: 0;
-          pointer-events: none;
-          border-radius: inherit;
+          top: 0;
+          left: 24px;
+          right: 24px;
+          height: 1px;
           background: linear-gradient(
-            var(--glass-angle),
-            rgba(255, 255, 255, 0.56) 0%,
-            rgba(255, 255, 255, 0.14) 26%,
-            transparent 54%
+            90deg,
+            transparent 0%,
+            rgba(140, 111, 71, 0.45) 50%,
+            transparent 100%
           );
-          opacity: 0.78;
-          transition: opacity 300ms ease;
+          opacity: 0;
+          transition: opacity 280ms ease;
+          pointer-events: none;
         }
         .dk-service-divider {
           height: 1px;
           background: linear-gradient(
             90deg,
-            rgba(24, 23, 21, 0.14) 0%,
-            rgba(24, 23, 21, 0.06) 65%,
+            rgba(140, 111, 71, 0.22) 0%,
+            rgba(24, 23, 21, 0.08) 60%,
             transparent 100%
           );
         }
         @media (hover: hover) {
-          .dk-service-glass:hover {
-            transform: translateY(-4px);
+          .dk-service-card:hover {
+            transform: translateY(-3px);
             background: linear-gradient(
-              var(--glass-angle),
-              rgba(255, 253, 249, 0.56) 0%,
-              rgba(250, 245, 236, 0.30) 52%,
-              rgba(244, 236, 223, 0.38) 100%
+              165deg,
+              rgba(255, 253, 249, 0.98) 0%,
+              rgba(249, 244, 235, 0.94) 100%
             );
-            border-color: rgba(255, 255, 255, 0.95);
+            border-color: rgba(140, 111, 71, 0.36);
             box-shadow:
-              0 26px 52px -24px rgba(24, 23, 21, 0.22),
-              0 10px 22px -10px rgba(140, 111, 71, 0.14),
-              0 0 0 1px rgba(140, 111, 71, 0.12),
-              inset 0 1px 0 rgba(255, 255, 255, 0.98),
-              inset 0 -1px 0 rgba(140, 111, 71, 0.10);
+              0 20px 40px -22px rgba(24, 23, 21, 0.18),
+              0 6px 14px -6px rgba(140, 111, 71, 0.10),
+              inset 0 1px 0 rgba(255, 255, 255, 0.96);
           }
-          .dk-service-glass:hover::before {
+          .dk-service-card:hover::after {
             opacity: 1;
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          .dk-service-glass,
-          .dk-service-glass::before,
-          .dk-service-glass:hover {
+          .dk-service-card,
+          .dk-service-card::after,
+          .dk-service-card:hover {
             transition: none !important;
             transform: none !important;
           }
@@ -312,36 +294,53 @@ export function Stats() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
-            {CORE_SERVICES.map((service, idx) => {
-              const angleVariant =
-                idx % 3 === 1
-                  ? 'dk-service-glass--alt-a'
-                  : idx % 3 === 2
-                    ? 'dk-service-glass--alt-b'
-                    : '';
-              return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+            {CORE_SERVICES.map((service, idx) => (
               <Reveal key={service.title} delay={idx * 0.04}>
-                <article className={`dk-service-glass ${angleVariant} rounded-[24px] p-6 sm:p-7 h-full flex flex-col justify-between`}>
+                <article className="group dk-service-card rounded-2xl p-6 sm:p-7 lg:p-8 h-full flex flex-col justify-between">
                   <div className="relative z-10">
-                    <div className="mb-5">
-                      <span
-                        className="inline-flex items-center px-3 py-1 rounded-full bg-white/50 backdrop-blur-md border border-white/85 shadow-[0_2px_8px_-2px_rgba(24,23,21,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] text-[#6D5230] text-[11px] font-semibold tracking-[0.14em]"
-                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                      >
-                        {service.number}
-                      </span>
+                    <div className="mb-5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="text-[11px] font-medium tracking-[0.18em] text-[#8C6F47]"
+                          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                        >
+                          {service.number}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="h-px w-6 bg-[#8C6F47]/40 transition-all duration-300 group-hover:w-8 group-hover:bg-[#8C6F47]/70"
+                        />
+                      </div>
+                      {service.href && (
+                        <Link
+                          to={service.href}
+                          aria-label={`Learn more about ${service.title}`}
+                          className="text-[#8C6F47]/75 group-hover:text-[#7A5E39] transition-colors text-[13px] leading-none"
+                        >
+                          ↗
+                        </Link>
+                      )}
                     </div>
 
                     <h4
-                      className="m-0 mb-2.5 text-[20px] sm:text-[21px] font-medium text-[#181715] leading-[1.25] tracking-[-0.015em]"
+                      className="m-0 mb-3 text-[21px] sm:text-[22px] font-medium text-[#181715] leading-[1.24] tracking-[-0.018em]"
                       style={{ fontFamily: "'Fraunces', serif" }}
                     >
-                      {service.title}
+                      {service.href ? (
+                        <Link
+                          to={service.href}
+                          className="hover:text-[#7A5E39] transition-colors duration-200"
+                        >
+                          {service.title}
+                        </Link>
+                      ) : (
+                        service.title
+                      )}
                     </h4>
 
                     <p
-                      className="m-0 mb-5 text-[14px] sm:text-[14.5px] leading-[1.65] text-[#3E3C37]"
+                      className="m-0 mb-6 text-[14px] sm:text-[14.5px] leading-[1.68] text-[#4A453D]"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
                       {service.summary}
@@ -350,16 +349,16 @@ export function Stats() {
 
                   <div className="relative z-10">
                     <div className="dk-service-divider mb-4" aria-hidden="true" />
-                    <ul className="m-0 list-none p-0 space-y-2">
+                    <ul className="m-0 list-none p-0 space-y-2.5">
                       {service.items.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2.5 text-[13.5px] text-[#1F1D1A] leading-[1.45]"
+                          className="flex items-start gap-2.5 text-[13.5px] text-[#24211D] leading-[1.5]"
                           style={{ fontFamily: "'Inter', sans-serif" }}
                         >
                           <span
                             aria-hidden="true"
-                            className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[#8C6F47]/90 ring-2 ring-[#8C6F47]/15 shrink-0"
+                            className="mt-[8px] w-1.5 h-px bg-[#8C6F47] shrink-0"
                           />
                           <span>{item}</span>
                         </li>
@@ -368,17 +367,16 @@ export function Stats() {
                   </div>
                 </article>
               </Reveal>
-              );
-            })}
+            ))}
           </div>
         </div>
 
         {/* Category B: Growth & Experience Services (Specialized / Complementary) */}
         <div
           aria-labelledby="growth-services-heading"
-          className="dk-service-glass rounded-[24px] p-6 sm:p-8 lg:p-10"
+          className="dk-service-card rounded-2xl p-6 sm:p-8 lg:p-10"
         >
-          <div className="mb-8 pb-4 border-b border-[#181715]/10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="mb-8 pb-5 border-b border-[#8C6F47]/15 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <span
                 className="block text-[11px] uppercase tracking-[0.2em] text-[#7A5E39] mb-1.5"
@@ -388,32 +386,35 @@ export function Stats() {
               </span>
               <h3
                 id="growth-services-heading"
-                className="m-0 text-[21px] sm:text-[24px] font-normal text-[#181715] tracking-[-0.015em]"
+                className="m-0 text-[22px] sm:text-[25px] font-normal text-[#181715] tracking-[-0.015em]"
                 style={{ fontFamily: "'Fraunces', serif" }}
               >
                 Growth &amp; Experience Services
               </h3>
             </div>
             <p
-              className="m-0 text-[13.5px] text-[#575147] max-w-[420px]"
+              className="m-0 text-[13.5px] text-[#4A453D] max-w-[420px]"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Design, search visibility, Core Web Vitals speed, and ongoing site care that support your core product.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-7 xl:gap-6">
             {GROWTH_SERVICES.map((service) => (
               <article key={service.title} className="flex flex-col justify-between">
                 <div>
-                  <div
-                    className="text-[11px] font-medium tracking-[0.16em] text-[#8C6F47] mb-2"
-                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  >
-                    {service.number}
+                  <div className="flex items-center gap-2 mb-2.5">
+                    <span
+                      className="text-[11px] font-medium tracking-[0.18em] text-[#8C6F47]"
+                      style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                    >
+                      {service.number}
+                    </span>
+                    <span aria-hidden="true" className="h-px w-4 bg-[#8C6F47]/35" />
                   </div>
                   <h4
-                    className="m-0 mb-2 text-[16.5px] font-semibold text-[#181715] leading-[1.3]"
+                    className="m-0 mb-2 text-[16.5px] font-semibold text-[#181715] leading-[1.32] tracking-[-0.01em]"
                     style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     {service.href ? (
@@ -425,21 +426,22 @@ export function Stats() {
                     )}
                   </h4>
                   <p
-                    className="m-0 mb-3.5 text-[13.5px] leading-[1.58] text-[#575147]"
+                    className="m-0 mb-4 text-[13.5px] leading-[1.6] text-[#4A453D]"
                     style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     {service.summary}
                   </p>
                 </div>
 
-                <ul className="m-0 p-0 list-none space-y-1.5 pt-3 border-t border-[#181715]/[0.08]">
+                <ul className="m-0 p-0 list-none space-y-2 pt-3.5 border-t border-[#8C6F47]/15">
                   {service.items.map((item) => (
                     <li
                       key={item}
-                      className="text-[12.5px] text-[#2C2A26] leading-[1.45]"
+                      className="flex items-start gap-2 text-[12.5px] text-[#2C2A26] leading-[1.48]"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
-                      · {item}
+                      <span aria-hidden="true" className="mt-[7px] w-1 h-px bg-[#8C6F47]/80 shrink-0" />
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
