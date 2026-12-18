@@ -98,9 +98,9 @@ export function LandingPage() {
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // If slow network stalls 3D canvas beyond 2s before mount, or total > 5.2s, unlock cleanly
+    // If slow network stalls intro chunk beyond 2s before mount, or total > 5.2s, unlock cleanly
     const slowChunkTimer = window.setTimeout(() => {
-      if (!document.querySelector('#dk-intro-overlay canvas')) {
+      if (!document.querySelector('#dk-intro-overlay')) {
         handleIntroComplete();
       }
     }, 2000);
