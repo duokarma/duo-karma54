@@ -94,35 +94,6 @@ export function Stats() {
           'linear-gradient(180deg, #F5EFE4 0%, #EFE7D8 55%, #F4EEE2 100%)',
       }}
     >
-      <style>{`
-        .dk-service-card {
-          position: relative;
-          background: rgba(252, 249, 243, 0.88);
-          border: 1px solid rgba(140, 111, 71, 0.20);
-          box-shadow: 0 2px 10px -6px rgba(24, 23, 21, 0.08);
-          transition:
-            transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-            border-color 220ms ease,
-            box-shadow 220ms ease,
-            background 220ms ease;
-        }
-        @media (hover: hover) {
-          .dk-service-card:hover {
-            transform: translateY(-2px);
-            background: rgba(255, 253, 248, 0.98);
-            border-color: rgba(140, 111, 71, 0.42);
-            box-shadow: 0 10px 24px -14px rgba(24, 23, 21, 0.14);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .dk-service-card,
-          .dk-service-card:hover {
-            transition: none !important;
-            transform: none !important;
-          }
-        }
-      `}</style>
-
       <div className="relative z-10 mx-auto max-w-[1200px]">
         {/* Section Header */}
         <Reveal>
@@ -151,43 +122,48 @@ export function Stats() {
           </div>
         </Reveal>
 
-        {/* Category A: Core Technology Services (Primary) */}
-        <div aria-labelledby="core-services-heading" className="mb-10 sm:mb-12">
-          <h3 id="core-services-heading" className="sr-only">
-            Core Technology Services
-          </h3>
+        {/* Category A: Single Unified Core Services Panel (3x2 on desktop, 1-column on mobile) */}
+        <Reveal delay={0.04}>
+          <div
+            aria-labelledby="core-services-heading"
+            className="rounded-2xl border border-[#8C6F47]/22 bg-[#FCF9F3]/90 shadow-[0_8px_28px_-18px_rgba(24,23,21,0.12)] overflow-hidden"
+          >
+            <h3 id="core-services-heading" className="sr-only">
+              Core Technology Services
+            </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
-            {CORE_SERVICES.map((service, idx) => (
-              <Reveal key={service.title} delay={idx * 0.03}>
-                <article className="group dk-service-card rounded-xl p-5 sm:p-6 h-full flex flex-col justify-between">
-                  <div>
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="text-[11px] font-medium tracking-[0.18em] text-[#8C6F47]"
-                          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                        >
-                          {service.number}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="h-px w-5 bg-[#8C6F47]/40 transition-all duration-200 group-hover:w-7 group-hover:bg-[#8C6F47]/75"
-                        />
-                      </div>
-                      {service.href && (
-                        <Link
-                          to={service.href}
-                          aria-label={`Learn more about ${service.title}`}
-                          className="text-[#8C6F47]/75 group-hover:text-[#7A5E39] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all text-[13px] leading-none"
-                        >
-                          ↗
-                        </Link>
-                      )}
+            <div className="grid grid-cols-1 lg:grid-cols-3">
+              {CORE_SERVICES.map((service, idx) => {
+                const isLastMobile = idx === CORE_SERVICES.length - 1;
+                const isFirstRowDesktop = idx < 3;
+                const isRightEdgeDesktop = idx % 3 === 2;
+
+                const dividerClasses = [
+                  isLastMobile ? 'border-b-0' : 'border-b border-[#8C6F47]/15',
+                  isFirstRowDesktop ? 'lg:border-b lg:border-[#8C6F47]/15' : 'lg:border-b-0',
+                  isRightEdgeDesktop ? 'lg:border-r-0' : 'lg:border-r lg:border-[#8C6F47]/15',
+                ].join(' ');
+
+                return (
+                  <article
+                    key={service.title}
+                    className={`group p-6 sm:p-7 transition-colors duration-200 hover:bg-[#FFFDF8]/85 ${dividerClasses}`}
+                  >
+                    <div className="mb-2.5 flex items-center gap-2.5">
+                      <span
+                        className="text-[11px] font-medium tracking-[0.18em] text-[#8C6F47]"
+                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      >
+                        {service.number}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-px w-4 bg-[#8C6F47]/35 transition-all duration-200 group-hover:w-6 group-hover:bg-[#8C6F47]/70"
+                      />
                     </div>
 
                     <h4
-                      className="m-0 mb-2 text-[19px] sm:text-[20px] font-medium text-[#181715] leading-[1.24] tracking-[-0.015em]"
+                      className="m-0 mb-2 text-[18px] sm:text-[19px] font-medium text-[#181715] leading-[1.25] tracking-[-0.015em]"
                       style={{ fontFamily: "'Fraunces', serif" }}
                     >
                       {service.href ? (
@@ -203,83 +179,95 @@ export function Stats() {
                     </h4>
 
                     <p
-                      className="m-0 text-[13.5px] leading-[1.58] text-[#4A453D] line-clamp-2"
+                      className="m-0 text-[13.5px] leading-[1.55] text-[#4A453D] line-clamp-2"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
                       {service.summary}
                     </p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-
-        {/* Category B: Growth & Experience Services (Compact Editorial Strip) */}
-        <div
-          aria-labelledby="growth-services-heading"
-          className="pt-8 border-t border-[#8C6F47]/20"
-        >
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-3">
-              <span
-                className="text-[10.5px] uppercase tracking-[0.2em] text-[#7A5E39]"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              >
-                SPECIALIZED COMPLEMENT
-              </span>
-              <h3
-                id="growth-services-heading"
-                className="m-0 text-[19px] sm:text-[21px] font-normal text-[#181715] tracking-[-0.015em]"
-                style={{ fontFamily: "'Fraunces', serif" }}
-              >
-                Growth &amp; Experience Services
-              </h3>
+                  </article>
+                );
+              })}
             </div>
-            <p
-              className="m-0 text-[12.5px] text-[#575147]"
-              style={{ fontFamily: "'Inter', sans-serif" }}
-            >
-              Design, search visibility, Core Web Vitals speed, and ongoing site care.
-            </p>
           </div>
+        </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 lg:gap-6">
-            {GROWTH_SERVICES.map((service) => (
-              <article
-                key={service.title}
-                className="pt-3 border-t border-[#181715]/10 flex flex-col"
-              >
-                <div className="flex items-center gap-2 mb-1.5">
+        {/* Category B: Growth & Experience Services */}
+        <Reveal delay={0.08}>
+          <div
+            aria-labelledby="growth-services-heading"
+            className="mt-7 sm:mt-8 rounded-2xl border border-[#8C6F47]/25 bg-[#FAF6ED]/95 p-5 sm:p-7 shadow-[0_8px_26px_-18px_rgba(24,23,21,0.1)]"
+          >
+            <div className="mb-5 pb-4 border-b border-[#8C6F47]/15 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
+              <div>
+                <div className="mb-1.5 flex items-center gap-2.5">
                   <span
-                    className="text-[10.5px] font-medium tracking-[0.16em] text-[#8C6F47]"
+                    className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#8C6F47]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
-                    {service.number}
+                    SPECIALIZED COMPLEMENT
                   </span>
+                  <span aria-hidden="true" className="h-px w-6 bg-[#8C6F47]/45" />
                 </div>
-                <h4
-                  className="m-0 mb-1 text-[14.5px] font-semibold text-[#181715] leading-[1.3] tracking-[-0.01em]"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
+                <h3
+                  id="growth-services-heading"
+                  className="m-0 text-[22px] sm:text-[25px] font-normal text-[#181715] leading-[1.18] tracking-[-0.02em]"
+                  style={{ fontFamily: "'Fraunces', serif" }}
                 >
-                  {service.href ? (
-                    <Link to={service.href} className="hover:text-[#7A5E39] transition-colors">
-                      {service.title}
-                    </Link>
-                  ) : (
-                    service.title
-                  )}
-                </h4>
-                <p
-                  className="m-0 text-[12.5px] leading-[1.48] text-[#4A453D]"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
+                  Growth &amp; Experience Services
+                </h3>
+              </div>
+              <p
+                className="m-0 text-[13px] text-[#4A453D]"
+                style={{ fontFamily: "'Inter', sans-serif" }}
+              >
+                Design, search visibility, Core Web Vitals speed, and ongoing site care.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 lg:gap-4">
+              {GROWTH_SERVICES.map((service) => (
+                <article
+                  key={service.title}
+                  className="group rounded-xl border border-[#8C6F47]/18 bg-[#FCF9F3]/85 p-4 transition-all duration-200 hover:bg-[#FFFFFF] hover:border-[#8C6F47]/45 hover:-translate-y-0.5 flex flex-col"
                 >
-                  {service.summary}
-                </p>
-              </article>
-            ))}
+                  <div className="mb-2.5 flex items-center gap-2">
+                    <span
+                      className="text-[11px] font-semibold tracking-[0.18em] text-[#8C6F47]"
+                      style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                    >
+                      {service.number}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="h-px flex-1 bg-[#8C6F47]/20 transition-colors duration-200 group-hover:bg-[#8C6F47]/55"
+                    />
+                  </div>
+                  <h4
+                    className="m-0 mb-1.5 text-[16px] font-medium text-[#181715] leading-[1.28] tracking-[-0.015em]"
+                    style={{ fontFamily: "'Fraunces', serif" }}
+                  >
+                    {service.href ? (
+                      <Link
+                        to={service.href}
+                        className="hover:text-[#7A5E39] transition-colors duration-200"
+                      >
+                        {service.title}
+                      </Link>
+                    ) : (
+                      service.title
+                    )}
+                  </h4>
+                  <p
+                    className="m-0 text-[12.5px] leading-[1.52] text-[#3F3A33]"
+                    style={{ fontFamily: "'Inter', sans-serif" }}
+                  >
+                    {service.summary}
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

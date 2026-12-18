@@ -579,7 +579,7 @@ export function FreelancerCollaboration() {
                               maxLength={80}
                               value={draft.firstName}
                               onChange={(e) => updateField('firstName', e.target.value)}
-                              placeholder="Aarav"
+                              placeholder="Enter your first name"
                               className={inputClass}
                             />
                             {errors.firstName && (
@@ -598,7 +598,7 @@ export function FreelancerCollaboration() {
                               maxLength={80}
                               value={draft.lastName}
                               onChange={(e) => updateField('lastName', e.target.value)}
-                              placeholder="Mehta"
+                              placeholder="Enter your last name"
                               className={inputClass}
                             />
                             {errors.lastName && (
@@ -637,7 +637,7 @@ export function FreelancerCollaboration() {
                               maxLength={30}
                               value={draft.phone}
                               onChange={(e) => updateField('phone', e.target.value)}
-                              placeholder="+91 98765 43210"
+                              placeholder="Enter your phone number"
                               className={inputClass}
                             />
                           </div>
@@ -655,7 +655,7 @@ export function FreelancerCollaboration() {
                               maxLength={120}
                               value={draft.location}
                               onChange={(e) => updateField('location', e.target.value)}
-                              placeholder="Bengaluru, India"
+                              placeholder="Enter your city, country"
                               className={inputClass}
                             />
                             {errors.location && (
@@ -742,7 +742,7 @@ export function FreelancerCollaboration() {
                               maxLength={160}
                               value={draft.otherSpecialization}
                               onChange={(e) => updateField('otherSpecialization', e.target.value)}
-                              placeholder="e.g. 3D WebGL / Shader Engineering"
+                              placeholder="Enter your specialization"
                               className={inputClass}
                             />
                             {errors.otherSpecialization && (
@@ -806,7 +806,7 @@ export function FreelancerCollaboration() {
                             maxLength={400}
                             value={draft.primarySkills}
                             onChange={(e) => updateField('primarySkills', e.target.value)}
-                            placeholder="React, TypeScript, Node.js, PostgreSQL, Figma..."
+                            placeholder="List your primary skills"
                             className={inputClass}
                           />
                           {errors.primarySkills && (
@@ -1026,7 +1026,7 @@ export function FreelancerCollaboration() {
                             <div>
                               <div className="text-[#7D8696]">Email &amp; Location</div>
                               <div className="text-[#F5F2EB]">
-                                {draft.email} · {draft.location}
+                                {[draft.email, draft.location].filter(Boolean).join(' · ')}
                               </div>
                             </div>
                             <div>
@@ -1041,7 +1041,9 @@ export function FreelancerCollaboration() {
                             <div>
                               <div className="text-[#7D8696]">Experience &amp; Engagement</div>
                               <div className="text-[#F5F2EB]">
-                                {draft.experienceLevel} · {draft.preferredEngagement}
+                                {[draft.experienceLevel, draft.preferredEngagement]
+                                  .filter(Boolean)
+                                  .join(' · ')}
                               </div>
                             </div>
                           </div>
