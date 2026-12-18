@@ -8,6 +8,7 @@ import {
   useTransform,
   useSpring,
   animate,
+  type MotionValue,
 } from 'framer-motion';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
@@ -213,6 +214,150 @@ const MODULES: SystemModule[] = [
   },
 ];
 
+interface ParallaxCarouselCardProps {
+  module: SystemModule;
+  angle: number;
+  cylinderRadius: number;
+  cardWidth: number;
+  cardHeight: number;
+  isMobile: boolean;
+  prefersReducedMotion: boolean;
+  activeRotation: MotionValue<number>;
+  onSelect: (m: SystemModule) => void;
+}
+
+function normalizeAngleDelta(deg: number): number {
+  return ((((deg % 360) + 540) % 360) - 180);
+}
+
+function ParallaxCarouselCard({
+  module: m,
+  angle,
+  cylinderRadius,
+  cardWidth,
+  cardHeight,
+  isMobile,
+  prefersReducedMotion,
+  activeRotation,
+  onSelect,
+}: ParallaxCarouselCardProps) {
+  const scale = useTransform(activeRotation, (rot) => {
+    if (prefersReducedMotion) return 1;
+    const d = Math.abs(normalizeAngleDelta(rot + angle));
+    if (d <= 40) return 1 - (d / 40) * 0.08;
+    return Math.max(0.84, 0.92 - ((d - 40) / 80) * 0.08);
+  });
+
+  const opacity = useTransform(activeRotation, (rot) => {
+    if (prefersReducedMotion) return 1;
+    const d = Math.abs(normalizeAngleDelta(rot + angle));
+    if (d <= 40) return 1 - (d / 40) * 0.2;
+    return Math.max(0.38, 0.8 - ((d - 40) / 80) * 0.42);
+  });
+
+  const parallaxX = useTransform(activeRotation, (rot) => {
+    if (prefersReducedMotion) return 0;
+    const d = normalizeAngleDelta(rot + angle);
+    return d * (isMobile ? -0.25 : -0.45);
+  });
+
+  const rotateZ = useTransform(activeRotation, (rot) => {
+    if (prefersReducedMotion) return 0;
+    const d = normalizeAngleDelta(rot + angle);
+    return Math.max(-3.2, Math.min(3.2, d * 0.045));
+  });
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Open details for ${m.name}`}
+      onClick={() => onSelect(m)}
+      className="group absolute top-0 left-0 cursor-pointer"
+      style={{
+        width: `${cardWidth}px`,
+        height: `${cardHeight}px`,
+        transform: `rotateY(${angle}deg) translateZ(${cylinderRadius}px)`,
+        transformStyle: 'preserve-3d',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
+      }}
+    >
+      <motion.div
+        className="w-full h-full rounded-2xl p-5 md:p-6 flex flex-col justify-between transition-colors duration-200"
+        style={{
+          scale,
+          opacity,
+          x: parallaxX,
+          rotateZ,
+          background: '#F6F1E7',
+          border: '1px solid #D3C8B5',
+          borderLeft: '3px solid #8C6B43',
+          boxShadow: '0 18px 40px -16px rgba(42,35,24,0.16), inset 0 1px 0 rgba(255,255,255,0.65)',
+          willChange: 'transform, opacity',
+        }}
+      >
+        {/* Card Top Row: Sequence + Category */}
+        <div className="flex items-center justify-between pb-2.5 border-b border-[#DFD5C3]">
+          <div className="flex items-center gap-2">
+            <span
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 11.5,
+                letterSpacing: '0.12em',
+                color: '#8C6B43',
+                fontWeight: 600,
+              }}
+            >
+              {m.index}
+            </span>
+            <span className="text-[#C6BBA6]">/</span>
+            <span
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 9.5,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: '#6A6153',
+              }}
+            >
+              {m.category}
+            </span>
+          </div>
+        </div>
+
+        {/* Card Title & Benefit Summary */}
+        <div className="flex-1 flex flex-col justify-center py-2">
+          <h3
+            style={{
+              fontFamily: "'Fraunces', serif",
+              fontSize: isMobile ? 18 : 22,
+              fontWeight: 400,
+              color: '#1E1B16',
+              lineHeight: 1.2,
+              marginBottom: 8,
+            }}
+            className="group-hover:text-[#7D5E38] transition-colors"
+          >
+            {m.name}
+          </h3>
+          <p
+            style={{
+              fontFamily: "'Inter', sans-serif",
+              fontSize: isMobile ? 12 : 13,
+              color: '#575044',
+              lineHeight: 1.5,
+            }}
+            className="line-clamp-3"
+          >
+            {m.summary}
+          </p>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 export function WhatWeBuild() {
   const [activeModule, setActiveModule] = useState<SystemModule | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -290,6 +435,10 @@ export function WhatWeBuild() {
     damping: 32,
     mass: 0.45,
   });
+
+  const activeRotation = usePinnedScroll ? smoothScrollAngle : manualRotation;
+  const bgFarX = useTransform(activeRotation, [0, totalRotationAngle], ['5%', '-5%']);
+  const bgMidX = useTransform(activeRotation, [0, totalRotationAngle], ['-4%', '8%']);
 
   const rotateManualTo = useCallback(
     (targetAngle: number) => {
@@ -393,10 +542,32 @@ export function WhatWeBuild() {
         className={
           usePinnedScroll
             ? 'sticky top-0 h-screen w-full flex flex-col justify-center overflow-hidden pt-20 pb-6'
-            : 'w-full'
+            : 'relative w-full overflow-hidden'
         }
       >
-      <div className={`max-w-[1240px] mx-auto px-6 text-center ${usePinnedScroll ? 'mb-4' : 'mb-8'}`}>
+        {/* Layered Editorial Background Parallax (cream, champagne & taupe) */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -inset-x-[10%]"
+          style={{
+            x: prefersReducedMotion ? 0 : bgFarX,
+            background:
+              'radial-gradient(ellipse 64% 52% at 32% 46%, rgba(207, 190, 162, 0.36) 0%, rgba(207, 190, 162, 0.1) 48%, transparent 76%)',
+            willChange: 'transform',
+          }}
+        />
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -inset-x-[10%]"
+          style={{
+            x: prefersReducedMotion ? 0 : bgMidX,
+            background:
+              'radial-gradient(ellipse 52% 44% at 68% 58%, rgba(250, 245, 236, 0.58) 0%, rgba(244, 236, 223, 0.18) 50%, transparent 78%)',
+            willChange: 'transform',
+          }}
+        />
+
+      <div className={`relative z-10 max-w-[1240px] mx-auto px-6 text-center ${usePinnedScroll ? 'mb-4' : 'mb-8'}`}>
         <Reveal>
           <div className="flex flex-col items-center">
             <Eyebrow accentColor="#8C6B43">What we build</Eyebrow>
@@ -528,101 +699,32 @@ export function WhatWeBuild() {
           }}
         />
 
-        {/* 3D Rotating Cylinder */}
+        {/* 3D Rotating Cylinder with Layered Parallax Cards */}
         <motion.div
           className="relative flex items-center justify-center"
           style={{
             z: -cylinderRadius,
-            rotateY: usePinnedScroll ? smoothScrollAngle : manualRotation,
+            rotateY: activeRotation,
             width: cardWidth,
             height: cardHeight,
             transformStyle: 'preserve-3d',
             willChange: 'transform',
           }}
         >
-          {MODULES.map((m, i) => {
-            const angle = i * (360 / faceCount);
-
-            return (
-              <div
-                key={m.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`Open details for ${m.name}`}
-                onClick={() => handleCardClick(m)}
-                className="group absolute top-0 left-0 rounded-2xl p-5 md:p-6 flex flex-col justify-between transition-colors duration-200 cursor-pointer"
-                style={{
-                  width: `${cardWidth}px`,
-                  height: `${cardHeight}px`,
-                  background: '#F6F1E7',
-                  border: '1px solid #D3C8B5',
-                  borderLeft: '3px solid #8C6B43',
-                  boxShadow: '0 18px 40px -16px rgba(42,35,24,0.16), inset 0 1px 0 rgba(255,255,255,0.65)',
-                  transform: `rotateY(${angle}deg) translateZ(${cylinderRadius}px)`,
-                  transformStyle: 'preserve-3d',
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                }}
-              >
-                {/* Card Top Row: Sequence + Category */}
-                <div className="flex items-center justify-between pb-2.5 border-b border-[#DFD5C3]">
-                  <div className="flex items-center gap-2">
-                    <span
-                      style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: 11.5,
-                        letterSpacing: '0.12em',
-                        color: '#8C6B43',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {m.index}
-                    </span>
-                    <span className="text-[#C6BBA6]">/</span>
-                    <span
-                      style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: 9.5,
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
-                        color: '#6A6153',
-                      }}
-                    >
-                      {m.category}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Card Title & Benefit Summary */}
-                <div className="flex-1 flex flex-col justify-center py-2">
-                  <h3
-                    style={{
-                      fontFamily: "'Fraunces', serif",
-                      fontSize: isMobile ? 18 : 22,
-                      fontWeight: 400,
-                      color: '#1E1B16',
-                      lineHeight: 1.2,
-                      marginBottom: 8,
-                    }}
-                    className="group-hover:text-[#7D5E38] transition-colors"
-                  >
-                    {m.name}
-                  </h3>
-                  <p
-                    style={{
-                      fontFamily: "'Inter', sans-serif",
-                      fontSize: isMobile ? 12 : 13,
-                      color: '#575044',
-                      lineHeight: 1.5,
-                    }}
-                    className="line-clamp-3"
-                  >
-                    {m.summary}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+          {MODULES.map((m, i) => (
+            <ParallaxCarouselCard
+              key={m.id}
+              module={m}
+              angle={i * (360 / faceCount)}
+              cylinderRadius={cylinderRadius}
+              cardWidth={cardWidth}
+              cardHeight={cardHeight}
+              isMobile={isMobile}
+              prefersReducedMotion={prefersReducedMotion}
+              activeRotation={activeRotation}
+              onSelect={handleCardClick}
+            />
+          ))}
         </motion.div>
       </div>
 
