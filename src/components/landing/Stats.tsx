@@ -83,6 +83,17 @@ const GROWTH_SERVICES: ServiceOffering[] = [
   },
 ];
 
+const GLASS_PANEL_CLASS =
+  'rounded-2xl border border-white/75 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-[#8C6F47]/10 shadow-[0_16px_40px_-18px_rgba(24,23,21,0.13),inset_0_1px_0_rgba(255,255,255,0.88),inset_0_-1px_0_rgba(140,111,71,0.08)]';
+
+const GLASS_PANEL_BG = {
+  background:
+    'linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(252, 249, 243, 0.36) 100%)',
+};
+
+const GLASS_CARD_CLASS =
+  'group relative overflow-hidden rounded-xl border border-white/80 bg-white/[0.46] backdrop-blur-lg backdrop-saturate-150 shadow-[0_8px_22px_-12px_rgba(24,23,21,0.10),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-300 ease-out hover:bg-white/[0.72] hover:border-white hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(24,23,21,0.14),inset_0_1px_0_rgba(255,255,255,0.96)]';
+
 export function Stats() {
   return (
     <section
@@ -126,7 +137,8 @@ export function Stats() {
         <Reveal delay={0.04}>
           <div
             aria-labelledby="core-services-heading"
-            className="rounded-2xl border border-[#8C6F47]/22 bg-[#FCF9F3]/90 shadow-[0_8px_28px_-18px_rgba(24,23,21,0.12)] overflow-hidden"
+            className={`${GLASS_PANEL_CLASS} overflow-hidden`}
+            style={GLASS_PANEL_BG}
           >
             <h3 id="core-services-heading" className="sr-only">
               Core Technology Services
@@ -139,17 +151,25 @@ export function Stats() {
                 const isRightEdgeDesktop = idx % 3 === 2;
 
                 const dividerClasses = [
-                  isLastMobile ? 'border-b-0' : 'border-b border-[#8C6F47]/15',
-                  isFirstRowDesktop ? 'lg:border-b lg:border-[#8C6F47]/15' : 'lg:border-b-0',
-                  isRightEdgeDesktop ? 'lg:border-r-0' : 'lg:border-r lg:border-[#8C6F47]/15',
+                  isLastMobile ? 'border-b-0' : 'border-b border-[#8C6F47]/12',
+                  isFirstRowDesktop ? 'lg:border-b lg:border-[#8C6F47]/12' : 'lg:border-b-0',
+                  isRightEdgeDesktop ? 'lg:border-r-0' : 'lg:border-r lg:border-[#8C6F47]/12',
                 ].join(' ');
 
                 return (
                   <article
                     key={service.title}
-                    className={`group flex flex-col p-6 sm:p-7 transition-colors duration-200 hover:bg-[#FFFDF8]/85 ${dividerClasses}`}
+                    className={`group relative overflow-hidden flex flex-col p-6 sm:p-7 transition-all duration-300 ease-out hover:bg-white/[0.44] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.92)] ${dividerClasses}`}
                   >
-                    <div className="mb-2.5 flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                      style={{
+                        background:
+                          'linear-gradient(135deg, rgba(255, 255, 255, 0.38) 0%, transparent 55%)',
+                      }}
+                    />
+                    <div className="relative z-10 mb-2.5 flex items-center gap-2.5">
                       <span
                         className="text-[11px] font-medium tracking-[0.18em] text-[#8C6F47]"
                         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
@@ -163,7 +183,7 @@ export function Stats() {
                     </div>
 
                     <h4
-                      className="m-0 mb-2 text-[18px] sm:text-[19px] font-medium text-[#181715] leading-[1.25] tracking-[-0.015em]"
+                      className="relative z-10 m-0 mb-2 text-[18px] sm:text-[19px] font-medium text-[#181715] leading-[1.25] tracking-[-0.015em]"
                       style={{ fontFamily: "'Fraunces', serif" }}
                     >
                       {service.href ? (
@@ -179,7 +199,7 @@ export function Stats() {
                     </h4>
 
                     <p
-                      className="m-0 text-[13.5px] leading-[1.58] text-[#4A453D]"
+                      className="relative z-10 m-0 text-[13.5px] leading-[1.58] text-[#4A453D]"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
                       {service.summary}
@@ -195,7 +215,8 @@ export function Stats() {
         <Reveal delay={0.08}>
           <div
             aria-labelledby="growth-services-heading"
-            className="mt-7 sm:mt-8 rounded-2xl border border-[#8C6F47]/25 bg-[#FAF6ED]/95 p-5 sm:p-7 shadow-[0_8px_26px_-18px_rgba(24,23,21,0.1)]"
+            className={`mt-7 sm:mt-8 p-5 sm:p-7 ${GLASS_PANEL_CLASS}`}
+            style={GLASS_PANEL_BG}
           >
             <div className="mb-5 pb-4 border-b border-[#8C6F47]/15 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
               <div>
@@ -228,9 +249,17 @@ export function Stats() {
               {GROWTH_SERVICES.map((service) => (
                 <article
                   key={service.title}
-                  className="group rounded-xl border border-[#8C6F47]/18 bg-[#FCF9F3]/85 p-4 transition-all duration-200 hover:bg-[#FFFFFF] hover:border-[#8C6F47]/45 hover:-translate-y-0.5 flex flex-col"
+                  className={`${GLASS_CARD_CLASS} p-4 flex flex-col`}
                 >
-                  <div className="mb-2.5 flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, transparent 55%)',
+                    }}
+                  />
+                  <div className="relative z-10 mb-2.5 flex items-center gap-2">
                     <span
                       className="text-[11px] font-semibold tracking-[0.18em] text-[#8C6F47]"
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
@@ -243,7 +272,7 @@ export function Stats() {
                     />
                   </div>
                   <h4
-                    className="m-0 mb-1.5 text-[16px] font-medium text-[#181715] leading-[1.28] tracking-[-0.015em]"
+                    className="relative z-10 m-0 mb-1.5 text-[16px] font-medium text-[#181715] leading-[1.28] tracking-[-0.015em]"
                     style={{ fontFamily: "'Fraunces', serif" }}
                   >
                     {service.href ? (
@@ -258,7 +287,7 @@ export function Stats() {
                     )}
                   </h4>
                   <p
-                    className="m-0 text-[12.5px] leading-[1.52] text-[#3F3A33]"
+                    className="relative z-10 m-0 text-[12.5px] leading-[1.52] text-[#3F3A33]"
                     style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     {service.summary}

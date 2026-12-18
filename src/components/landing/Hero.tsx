@@ -137,16 +137,6 @@ export const Hero = React.memo(function Hero() {
       {/* Foreground Editorial Content */}
       <div className="relative z-10 w-full max-w-[1320px] mx-auto px-5 sm:px-10 md:px-14 pt-32 pb-20 sm:pt-36 sm:pb-24">
         <div className="max-w-[660px]">
-          <div className="flex items-center gap-3 mb-5 sm:mb-6">
-            <span className="hidden sm:inline-block w-7 h-px bg-[#D4BE98] shrink-0" aria-hidden="true" />
-            <p
-              className="text-[10px] sm:text-[11px] tracking-[0.22em] sm:tracking-[0.24em] uppercase text-[#D4BE98] font-medium"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-            >
-              DUOKARMA · SOFTWARE ENGINEERING &amp; AI AGENCY
-            </p>
-          </div>
-
           <h1
             style={{
               fontFamily: "'Fraunces', serif",
@@ -195,12 +185,21 @@ export const Hero = React.memo(function Hero() {
             </button>
           </div>
 
-          <p
-            className="mt-10 max-w-[260px] text-[10px] sm:text-[10.5px] tracking-[0.26em] uppercase text-[#B9C2D0]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            YOUR VISION, ENGINEERED.
-          </p>
+          <div className="mt-10 flex items-center gap-3">
+            <span
+              className="inline-block w-6 h-px bg-[#DFC8A2]/80 shrink-0"
+              aria-hidden="true"
+            />
+            <p
+              className="text-[12px] sm:text-[13px] font-medium tracking-[0.26em] uppercase text-[#DFC8A2]"
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                textShadow: '0 0 18px rgba(223, 200, 162, 0.25)',
+              }}
+            >
+              YOUR VISION, ENGINEERED.
+            </p>
+          </div>
         </div>
       </div>
     </section>
