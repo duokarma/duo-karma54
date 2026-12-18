@@ -26,6 +26,85 @@ const STACK_T = 0.088;
 
 const CLOSING_SPREAD_INDEX = FOLIO_PROJECTS.length;
 const TOTAL_SPREADS = FOLIO_PROJECTS.length + 1;
+const BOOK_UNDER_CONSTRUCTION = true;
+
+function CautionTapeBand({
+  angleDeg,
+  tiltXDeg,
+  elevated = false,
+}: {
+  angleDeg: number;
+  tiltXDeg: number;
+  elevated?: boolean;
+}) {
+  const repeatedLabels = Array.from({ length: 6 });
+  const stripePattern =
+    'repeating-linear-gradient(-45deg, #111111 0px, #111111 9px, #FACC15 9px, #FACC15 18px)';
+
+  return (
+    <div
+      className="absolute left-1/2 top-1/2 w-[340px] sm:w-[420px] md:w-[470px] h-[38px] sm:h-[44px] md:h-[48px] flex flex-col justify-between overflow-hidden rounded-[2px]"
+      style={{
+        transform: `translate(-50%, -50%) rotate(${angleDeg}deg) rotateX(${tiltXDeg}deg)`,
+        transformStyle: 'preserve-3d',
+        background:
+          'linear-gradient(180deg, #FDE047 0%, #FACC15 24%, #EAB308 76%, #CA8A04 100%)',
+        boxShadow: elevated
+          ? '0 16px 30px -6px rgba(0, 0, 0, 0.86), 0 5px 12px -2px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.28)'
+          : '0 10px 22px -6px rgba(0, 0, 0, 0.72), 0 3px 8px -2px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.25)',
+        borderTop: '1px solid rgba(254, 240, 138, 0.45)',
+        borderBottom: '1px solid rgba(113, 63, 18, 0.6)',
+      }}
+    >
+      {/* Top diagonal black-and-yellow hazard stripe border */}
+      <div
+        className="w-full h-[7px] sm:h-[8px] shrink-0 opacity-95"
+        style={{ backgroundImage: stripePattern }}
+      />
+
+      {/* Center readable typography band */}
+      <div className="flex-1 flex items-center justify-center overflow-hidden whitespace-nowrap px-2">
+        <div
+          className="flex items-center gap-5 sm:gap-6 font-extrabold uppercase tracking-[0.14em] text-[#0B0B0B] text-[11px] sm:text-[13px] md:text-[14px] leading-none"
+          style={{
+            fontFamily: "'Inter', 'IBM Plex Mono', sans-serif",
+            textShadow: '0 1px 0 rgba(255, 255, 255, 0.22)',
+          }}
+        >
+          {repeatedLabels.map((_, idx) => (
+            <span key={idx} className="shrink-0">
+              WORK UNDER PROGRESS
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom diagonal black-and-yellow hazard stripe border */}
+      <div
+        className="w-full h-[7px] sm:h-[8px] shrink-0 opacity-95"
+        style={{ backgroundImage: stripePattern }}
+      />
+    </div>
+  );
+}
+
+function ConstructionTapeOverlay() {
+  return (
+    <div
+      aria-label="DuoKarma Engineering Book — Work under progress, currently unavailable"
+      aria-disabled="true"
+      className="absolute inset-0 z-30 flex items-center justify-center pointer-events-auto select-none cursor-not-allowed"
+      style={{ perspective: '900px' }}
+    >
+      <div className="relative w-[300px] sm:w-[370px] md:w-[420px] h-[250px] sm:h-[290px] md:h-[320px]">
+        {/* Diagonal tape: top-left to bottom-right */}
+        <CautionTapeBand angleDeg={32} tiltXDeg={7} />
+        {/* Diagonal tape: top-right to bottom-left (crosses over at center) */}
+        <CautionTapeBand angleDeg={-32} tiltXDeg={-6} elevated />
+      </div>
+    </div>
+  );
+}
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -561,12 +640,16 @@ function InteractiveBookScene({
     <group ref={rootRef}>
       <group
         ref={bookCenterRef}
-        onClick={(e) => {
-          if (!isOpen) {
-            e.stopPropagation();
-            onBookClick();
-          }
-        }}
+        onClick={
+          BOOK_UNDER_CONSTRUCTION
+            ? undefined
+            : (e) => {
+                if (!isOpen) {
+                  e.stopPropagation();
+                  onBookClick();
+                }
+              }
+        }
       >
         {/* Spine hinge bridge */}
         <mesh position={[0, 0, -(STACK_T * 0.5 + BOARD_T * 0.5)]} material={spineMat} castShadow>
@@ -1011,36 +1094,51 @@ function Folio2DFallback({
   const project = isClosing ? null : FOLIO_PROJECTS[spreadIndex];
 
   if (!isOpen) {
-    return (
-      <div className="flex flex-col items-center justify-center py-8 px-4">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="group relative w-[184px] sm:w-[204px] h-[240px] sm:h-[268px] rounded-r-xl rounded-l-sm bg-gradient-to-br from-[#25231F] to-[#181614] border border-[#B59B74]/35 shadow-[0_18px_40px_-14px_rgba(30,29,27,0.38)] p-5 flex flex-col items-center justify-between text-center transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer"
-        >
-          <span className="text-[9px] font-mono tracking-[0.24em] uppercase text-[#B59B74]">
-            Selected Work
-          </span>
-          <div>
-            <img
-              src="/duokarma-emblem.png"
-              alt="DuoKarma Emblem"
-              className="w-11 h-11 mx-auto mb-3 object-contain rounded-lg"
-            />
-            <div
-              style={{ fontFamily: "'Fraunces', serif" }}
-              className="text-2xl tracking-wide text-[#F5F1E8]"
-            >
-              DuoKarma
-            </div>
-            <div className="mt-1 text-[10.5px] font-sans text-[#C6BEB0]">
-              Engineering Folio
-            </div>
+    const coverCard = (
+      <div
+        className={`relative w-[184px] sm:w-[204px] h-[240px] sm:h-[268px] rounded-r-xl rounded-l-sm bg-gradient-to-br from-[#25231F] to-[#181614] border border-[#B59B74]/35 shadow-[0_18px_40px_-14px_rgba(30,29,27,0.38)] p-5 flex flex-col items-center justify-between text-center ${
+          BOOK_UNDER_CONSTRUCTION
+            ? 'pointer-events-none'
+            : 'group transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer'
+        }`}
+      >
+        <span className="text-[9px] font-mono tracking-[0.24em] uppercase text-[#B59B74]">
+          Selected Work
+        </span>
+        <div>
+          <img
+            src="/duokarma-emblem.png"
+            alt="DuoKarma Emblem"
+            className="w-11 h-11 mx-auto mb-3 object-contain rounded-lg"
+          />
+          <div
+            style={{ fontFamily: "'Fraunces', serif" }}
+            className="text-2xl tracking-wide text-[#F5F1E8]"
+          >
+            DuoKarma
           </div>
-          <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#B59B74] border-t border-[#B59B74]/25 pt-2.5 w-full">
-            Explore Our Work →
-          </span>
-        </button>
+          <div className="mt-1 text-[10.5px] font-sans text-[#C6BEB0]">
+            Engineering Folio
+          </div>
+        </div>
+        <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#B59B74] border-t border-[#B59B74]/25 pt-2.5 w-full">
+          Explore Our Work →
+        </span>
+      </div>
+    );
+
+    return (
+      <div className="relative flex flex-col items-center justify-center py-8 px-4">
+        {BOOK_UNDER_CONSTRUCTION ? (
+          <>
+            {coverCard}
+            <ConstructionTapeOverlay />
+          </>
+        ) : (
+          <button type="button" onClick={onOpen} className="cursor-pointer">
+            {coverCard}
+          </button>
+        )}
       </div>
     );
   }
@@ -1298,6 +1396,7 @@ export function FolioBook3D() {
   const totalProjects = FOLIO_PROJECTS.length;
 
   const handleOpen = useCallback(() => {
+    if (BOOK_UNDER_CONSTRUCTION) return;
     setIsOpen(true);
     setMobileSide('left');
   }, []);
@@ -1428,11 +1527,11 @@ export function FolioBook3D() {
         background: 'transparent',
         touchAction: isOpen ? 'pan-y' : 'manipulation',
       }}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerLeave={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerDown={BOOK_UNDER_CONSTRUCTION ? undefined : onPointerDown}
+      onPointerMove={BOOK_UNDER_CONSTRUCTION ? undefined : onPointerMove}
+      onPointerUp={BOOK_UNDER_CONSTRUCTION ? undefined : onPointerUp}
+      onPointerLeave={BOOK_UNDER_CONSTRUCTION ? undefined : onPointerUp}
+      onPointerCancel={BOOK_UNDER_CONSTRUCTION ? undefined : onPointerUp}
     >
       {/* Top Bar when Open */}
       {isOpen && (
@@ -1476,13 +1575,19 @@ export function FolioBook3D() {
       )}
 
       {/* Centered 3D Hardcover Book Stage */}
-      <div className="relative flex-1 min-h-0 w-full">
+      <div className={`relative flex-1 min-h-0 w-full ${BOOK_UNDER_CONSTRUCTION ? 'pointer-events-none' : ''}`}>
         <Canvas
           shadows="percentage"
           dpr={[1, 2]}
           camera={{ position: [0, -0.04, 7.8], fov: 38 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-          className={`w-full h-full ${isOpen ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+          className={`w-full h-full ${
+            BOOK_UNDER_CONSTRUCTION
+              ? 'pointer-events-none cursor-default'
+              : isOpen
+                ? 'cursor-grab active:cursor-grabbing'
+                : 'cursor-pointer'
+          }`}
         >
           <ambientLight intensity={1.35} color="#FFFBF4" />
           <directionalLight position={[2.4, 4.5, 7.2]} intensity={1.7} color="#FFFDF8" castShadow />
@@ -1499,6 +1604,8 @@ export function FolioBook3D() {
           />
         </Canvas>
       </div>
+
+      {BOOK_UNDER_CONSTRUCTION && <ConstructionTapeOverlay />}
 
       {/* Bottom Controls Overlay */}
       {isOpen && (
