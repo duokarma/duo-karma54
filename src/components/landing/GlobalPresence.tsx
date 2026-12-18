@@ -1,4 +1,4 @@
-import { m as motion } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
 
 const APPLE_EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
@@ -59,10 +59,28 @@ export function GlobalPresence() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.1 }}
-      className="relative w-full bg-[#111318] min-h-screen flex items-center justify-center overflow-hidden font-sans py-16 md:py-0"
+      className="relative w-full min-h-screen flex items-center justify-center overflow-hidden font-sans py-16 md:py-0 border-b border-white/[0.06]"
+      style={{
+        background:
+          'radial-gradient(ellipse 76% 68% at 50% 48%, #0E1525 0%, #090C14 55%, #05070B 100%)',
+      }}
     >
-      {/* Background Environment - Clean dark texture, zero blue glow */}
+      {/* Subtle cinematic studio lighting & soft gold reflection */}
       <div className="absolute inset-0 pointer-events-none z-0">
+        <div
+          className="absolute inset-0 hidden md:block"
+          style={{
+            background:
+              'radial-gradient(circle 280px at 50% 50%, rgba(212, 184, 134, 0.09) 0%, rgba(185, 160, 120, 0.03) 45%, transparent 75%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 md:hidden"
+          style={{
+            background:
+              'radial-gradient(circle 200px at 50% 10%, rgba(212, 184, 134, 0.09) 0%, rgba(185, 160, 120, 0.03) 45%, transparent 75%)',
+          }}
+        />
         <div
           className="absolute inset-0 opacity-[0.025] mix-blend-overlay"
           style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")` }}
@@ -264,18 +282,67 @@ function MobileAnimation() {
 }
 
 function LogoOverlay({ className = "" }: { className?: string }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <motion.div
       variants={{
-        hidden: { scale: 1 },
-        visible: { scale: 0.85, transition: { duration: 1.5, ease: APPLE_EASE } }
+        hidden: { opacity: 0, scale: 0.94 },
+        visible: {
+          opacity: 1,
+          scale: 1,
+          transition: { duration: 1.0, ease: APPLE_EASE },
+        },
       }}
       className={`z-20 flex items-center justify-center ${className}`}
     >
       <div className="relative flex items-center justify-center">
-        {/* Authentic logo container with fine subtle border, zero neon glow */}
-        <div className="relative z-10 w-[90px] h-[90px] rounded-full border border-[#292D35] overflow-hidden bg-[#191C22] shadow-md flex items-center justify-center">
-          <img src="/logo.jpeg" alt="DuoKarma" className="w-full h-full object-cover scale-[1.05]" />
+        {/* Soft ambient gold halo behind emblem */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-7 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(212, 184, 134, 0.16) 0%, rgba(185, 160, 120, 0.04) 48%, transparent 72%)',
+          }}
+        />
+
+        {/* Subtle outer precision ring */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-2.5 rounded-full border border-[#B9A078]/20"
+        />
+
+        {/* Metallic gold bezel + deep obsidian frame */}
+        <div className="relative z-10 w-[104px] h-[104px] md:w-[122px] md:h-[122px] rounded-full p-[1.5px] bg-gradient-to-b from-[#E7D1A4]/60 via-[#B9A078]/30 to-[#6D5635]/45 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85),0_0_36px_-10px_rgba(185,160,120,0.22)]">
+          <div className="relative w-full h-full rounded-full overflow-hidden bg-[#0A0D14] flex items-center justify-center">
+            <img
+              src="/logo.jpeg"
+              alt="DuoKarma"
+              className="w-full h-full object-cover scale-[1.04]"
+            />
+
+            {/* Subtle moving light reflection across the logo */}
+            {!prefersReducedMotion && (
+              <motion.div
+                aria-hidden="true"
+                initial={{ x: '-140%' }}
+                animate={{ x: '160%' }}
+                transition={{
+                  duration: 2.4,
+                  delay: 1.4,
+                  repeat: Infinity,
+                  repeatDelay: 5.5,
+                  ease: [0.4, 0, 0.2, 1],
+                }}
+                className="pointer-events-none absolute inset-y-0 w-[65%] -skew-x-12"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(255, 238, 200, 0.16) 50%, transparent 100%)',
+                }}
+              />
+            )}
+          </div>
         </div>
       </div>
     </motion.div>

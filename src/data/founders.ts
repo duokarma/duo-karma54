@@ -40,7 +40,7 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     externalAriaLabel: 'Moiz Dheela on LinkedIn',
     bio: "Leads DuoKarma's vision and business direction, focusing on building practical technology solutions that solve real business problems.",
     extendedBio:
-      'As Co-Founder of DuoKarma in Gandhinagar, Gujarat, India, Moiz Dheela leads product strategy, client operations alignment, and business delivery—ensuring every custom software system, web application, ERP/CRM platform, and AI automation solution is built around measurable operational needs.',
+      'Moiz Dheela leads product strategy, operational discovery, and client delivery at DuoKarma. He works closely with business owners to translate day-to-day bottlenecks into clear software requirements—across custom ERP/CRM systems, multi-branch portals, and AI-assisted workflows.',
     focusAreas: [
       'Product strategy & business operations architecture',
       'Custom ERP, CRM & multi-branch management systems',
@@ -67,7 +67,7 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     externalAriaLabel: 'Hatim Suttar on Contra',
     bio: "Helps shape DuoKarma's technical direction, turning ideas and business requirements into reliable, thoughtfully engineered software.",
     extendedBio:
-      'As Co-Founder of DuoKarma in Gandhinagar, Gujarat, India, Hatim Suttar leads full-stack software engineering, systems architecture, UI/UX execution, and AI-powered workflow automation—turning complex operational requirements into fast, maintainable web applications and business management software.',
+      'Hatim Suttar leads technical architecture, full-stack development, and AI automation at DuoKarma. He turns complex operational requirements into fast, maintainable web applications, role-scoped admin dashboards, and reliable backend integrations.',
     focusAreas: [
       'Full-stack web application & platform architecture',
       'AI-powered assistants & business workflow automation',

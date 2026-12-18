@@ -62,7 +62,7 @@ export function PrivacyPolicyPage() {
           className="mt-4 text-sm text-[#AAB4C2]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
-          DuoKarma Software Engineering Studio · Updated 2026
+          DuoKarma · Updated 2026
         </p>
 
         <div className="mt-10 space-y-8 border-t border-[#292D35] pt-8 text-[15px] leading-[1.75] text-[#AAB4C2]">

@@ -172,12 +172,22 @@ export function WorkDetailPage() {
               <ArrowLeft size={15} />
               <span>All Case Studies</span>
             </Link>
-            <a
-              href="#footer"
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#15171C] text-[#FAF8F2] text-[13.5px] font-medium hover:bg-[#2A2D36] transition-colors"
-            >
-              <span>Build a Similar System</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              {project.id === 'al-sayab' && (
+                <Link
+                  to="/demo/dubai-real-estate"
+                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full border border-[#8C6F47] text-[#8C6F47] text-[13.5px] font-semibold hover:bg-[#8C6F47] hover:text-[#FAF8F2] transition-colors"
+                >
+                  <span>Open Interactive Demo</span>
+                </Link>
+              )}
+              <a
+                href="#footer"
+                className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#15171C] text-[#FAF8F2] text-[13.5px] font-medium hover:bg-[#2A2D36] transition-colors"
+              >
+                <span>Build a Similar System</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>

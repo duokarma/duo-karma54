@@ -75,11 +75,11 @@ export function AboutPage() {
 
           <p className="mt-4 flex items-center gap-2 text-[13.5px] text-[#A2AAB7]">
             <MapPin size={14} className="text-[#B9A078] shrink-0" />
-            <span>Gandhinagar, Gujarat, India · Official Website: https://duokarma.in/</span>
+            <span>Gandhinagar, Gujarat, India · Serving clients across India &amp; worldwide</span>
           </p>
 
           <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[740px]">
-            DuoKarma is an independent software engineering and AI agency co-founded by Moiz Dheela and Hatim Suttar. We design and engineer custom software, website development, web applications, business management software, UI/UX systems, and AI-powered business automation for Indian and global organizations.
+            DuoKarma is an independent software engineering and AI company co-founded by Moiz Dheela and Hatim Suttar. We build custom web applications, internal business systems, ERP/CRM platforms, and AI workflow automation for organizations that have outgrown spreadsheets and disconnected tools.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -210,13 +210,22 @@ export function AboutPage() {
             >
               Core Services &amp; Production Systems
             </h2>
-            <Link
-              to="/work"
-              className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#8C6F47] hover:text-[#191815]"
-            >
-              <span>View Case Studies</span>
-              <ArrowRight size={14} />
-            </Link>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link
+                to="/work"
+                className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#8C6F47] hover:text-[#191815]"
+              >
+                <span>View Case Studies</span>
+                <ArrowRight size={14} />
+              </Link>
+              <Link
+                to="/insights"
+                className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#8C6F47] hover:text-[#191815]"
+              >
+                <span>Engineering Insights</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {SERVICE_PAGES.map((s) => (

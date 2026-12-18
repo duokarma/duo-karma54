@@ -9,6 +9,8 @@ export interface InsightArticle {
   summary: string;
   relatedServicePath: string;
   relatedServiceLabel: string;
+  relatedWorkPath?: string;
+  relatedWorkLabel?: string;
   sections: {
     heading: string;
     paragraphs: string[];
@@ -29,6 +31,8 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
       'Spreadsheets work well in the first months of a business, but multi-branch teams, field sales, and GST billing quickly expose version conflicts and blind spots.',
     relatedServicePath: '/services/erp-crm-systems',
     relatedServiceLabel: 'Explore Custom ERP & CRM Systems',
+    relatedWorkPath: '/work/alvoun',
+    relatedWorkLabel: 'Case Study: Alvoun Field PWA',
     sections: [
       {
         heading: 'Where Spreadsheets Start Costing Operational Time',
@@ -65,6 +69,8 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
       'When your public website, front-desk calendar, and GST billing console share one database, multi-branch service businesses eliminate manual re-entry.',
     relatedServicePath: '/services/admin-dashboards',
     relatedServiceLabel: 'Explore Custom Admin Dashboards',
+    relatedWorkPath: '/work/wow-salon',
+    relatedWorkLabel: 'Case Study: WOW Salon Portal',
     sections: [
       {
         heading: 'The Cost of Disconnected Website Enquiries',
@@ -94,6 +100,8 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
       'Visitors rarely want to click through rigid 10-step button trees. Grounded AI assistants conduct natural conversations while enforcing strict backend validation.',
     relatedServicePath: '/services/ai-automation',
     relatedServiceLabel: 'Explore AI Assistants & Automation',
+    relatedWorkPath: '/work/al-sayab',
+    relatedWorkLabel: 'Case Study: Al Sayab Concierge',
     sections: [
       {
         heading: 'Moving Beyond Rule-Based Chat Trees',

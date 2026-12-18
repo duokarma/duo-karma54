@@ -15,7 +15,7 @@ const SERVICES: ServiceItem[] = [
   {
     id: 'internal-tools',
     name: 'Internal Tools',
-    description: 'We build the exact software your team needs to work faster, instead of forcing you to use clunky off-the-shelf apps.',
+    description: 'Purpose-built internal software tailored to your exact team workflows, eliminating rigid off-the-shelf workarounds.',
     capabilities: [
       'Tailored internal portals & consoles',
       'Team permission & role hierarchy',
@@ -26,7 +26,7 @@ const SERVICES: ServiceItem[] = [
   {
     id: 'admin-dashboards',
     name: 'Admin Dashboards',
-    description: 'A single control panel where you can see exactly what\'s happening in your business and manage everything in one place.',
+    description: 'Centralized control panels giving owners and managers real-time visibility over operations, staff, and revenue.',
     capabilities: [
       'Real-time operations tracking',
       'Live revenue & booking telemetry',
@@ -37,7 +37,7 @@ const SERVICES: ServiceItem[] = [
   {
     id: 'custom-booking',
     name: 'Custom Booking',
-    description: 'Systems that let your customers schedule and pay for your services online, completely hands-free.',
+    description: 'Online scheduling and reservation systems that handle availability, payments, and confirmations automatically.',
     capabilities: [
       'Interactive availability calendar',
       'Integrated payment gateways',
@@ -48,7 +48,7 @@ const SERVICES: ServiceItem[] = [
   {
     id: 'automating-busywork',
     name: 'Automating Busywork',
-    description: 'If you\'re copying and pasting data all day, we write scripts to do it for you automatically in the background.',
+    description: 'Automated background pipelines and integrations that replace repetitive manual data entry and follow-ups.',
     capabilities: [
       'Scheduled background cron tasks',
       'Webhook & third-party integrations',
@@ -59,7 +59,7 @@ const SERVICES: ServiceItem[] = [
   {
     id: 'marketing-sites',
     name: 'Marketing Sites',
-    description: 'Fast, custom-built websites that look professional, load instantly, and actually convince people to contact you.',
+    description: 'Fast, custom-engineered websites built for clear brand positioning, search visibility, and qualified enquiries.',
     capabilities: [
       'Bespoke editorial typography',
       'Sub-second global CDN performance',
@@ -70,7 +70,7 @@ const SERVICES: ServiceItem[] = [
   {
     id: 'cloud-infrastructure',
     name: 'Cloud Infrastructure',
-    description: 'We put your software on reliable servers so it stays online, and we handle all the maintenance.',
+    description: 'Reliable cloud hosting, automated deployments, and ongoing maintenance so your systems stay fast and online.',
     capabilities: [
       'Zero-downtime CI/CD deployment',
       'Automated daily database backups',
@@ -81,7 +81,7 @@ const SERVICES: ServiceItem[] = [
   {
     id: 'database-security',
     name: 'Database & Security',
-    description: 'We set up secure, modern databases to store your business data safely, complete with proper user logins and backups.',
+    description: 'Structured databases with server-enforced authentication, role permissions, and automated backups.',
     capabilities: [
       'PostgreSQL schema engineering',
       'Row-Level Security (RLS) enforcement',
@@ -92,7 +92,7 @@ const SERVICES: ServiceItem[] = [
   {
     id: 'mobile-ready',
     name: 'Mobile Ready',
-    description: 'Everything we build works perfectly on your phone, so you can run your business while you\'re away from your desk.',
+    description: 'Responsive web apps and installable PWAs built for field teams, managers, and owners working on the move.',
     capabilities: [
       'Touch-first responsive layouts',
       'Installable PWA functionality',

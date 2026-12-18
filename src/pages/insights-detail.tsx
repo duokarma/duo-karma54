@@ -125,13 +125,24 @@ export function InsightsDetailPage() {
                 <span>All Insights</span>
               </Link>
 
-              <Link
-                to={article.relatedServicePath}
-                className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#15171C] text-[#FAF8F2] text-[13.5px] font-medium hover:bg-[#2A2D36] transition-colors"
-              >
-                <span>{article.relatedServiceLabel}</span>
-                <ArrowRight size={14} />
-              </Link>
+              <div className="flex flex-wrap items-center gap-3">
+                {article.relatedWorkPath && article.relatedWorkLabel && (
+                  <Link
+                    to={article.relatedWorkPath}
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-full border border-[#8C6F47] text-[#8C6F47] text-[13.5px] font-medium hover:bg-[#8C6F47] hover:text-[#FAF8F2] transition-colors"
+                  >
+                    <span>{article.relatedWorkLabel}</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                )}
+                <Link
+                  to={article.relatedServicePath}
+                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#15171C] text-[#FAF8F2] text-[13.5px] font-medium hover:bg-[#2A2D36] transition-colors"
+                >
+                  <span>{article.relatedServiceLabel}</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
             </div>
           </div>
         </div>

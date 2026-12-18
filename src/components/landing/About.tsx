@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -5,32 +6,32 @@ const APPROACH_PILLARS = [
   {
     title: 'Reliable Engineering',
     description:
-      'Software built to work reliably every day, thoroughly tested so your team never runs into surprises.',
+      'Production software built and tested for daily operational use, with predictable performance and zero guesswork.',
   },
   {
     title: 'Scalable Architecture',
     description:
-      'Clean foundations built to grow with your business—handling more users, new features, and heavier workloads smoothly.',
+      'Clean data models and modular foundations designed to support higher volume, additional branches, and new capabilities.',
   },
   {
     title: 'Secure Systems',
     description:
-      'Built-in user permissions, safe workflows, and strong data protection so your business information stays secure.',
+      'Role-based access controls, protected APIs, and structured data boundaries so sensitive business records stay private.',
   },
   {
     title: 'Maintainable Software',
     description:
-      'Well-organized, clean code that makes future updates, fixes, and new features fast and straightforward.',
+      'Typed, well-structured codebases that keep future updates, integrations, and feature additions straightforward.',
   },
   {
     title: 'Business-Focused Solutions',
     description:
-      'Every screen and workflow is shaped around how your team actually works—no clutter, no unnecessary steps.',
+      'Every screen and workflow is shaped around how your team actually operates—removing unnecessary steps and manual re-entry.',
   },
   {
     title: 'Long-Term Product Evolution',
     description:
-      'Work directly with our founding engineers for ongoing support and updates as your business needs evolve.',
+      'Work directly with our founding engineers from initial architecture through post-launch support and iteration.',
   },
 ];
 
@@ -62,9 +63,16 @@ export function About() {
                 className="m-0 text-[15px] leading-[1.7] text-[#A2AAB7]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
-                DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. We partner directly from initial blueprint through long-term evolution.
+                We partner directly with business owners and operations teams—replacing fragmented tools with reliable, purpose-built software.
               </p>
-              <div className="mt-8 w-14 h-[2px] bg-[#B9A078]/70" />
+              <Link
+                to="/about"
+                className="inline-block mt-4 text-[13px] font-medium text-[#DFC8A2] hover:text-[#FAF8F2] transition-colors"
+                style={{ fontFamily: "'Inter', sans-serif" }}
+              >
+                About DuoKarma →
+              </Link>
+              <div className="mt-6 w-14 h-[2px] bg-[#B9A078]/70" />
             </Reveal>
           </div>
 

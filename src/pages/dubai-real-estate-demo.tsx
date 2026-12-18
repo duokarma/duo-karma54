@@ -83,7 +83,7 @@ export function DubaiRealEstateDemoPage() {
   useSeoMeta({
     title: "Dubai Real Estate Interactive Demo | DuoKarma",
     description:
-      "Interactive property showcase and WhatsApp lead-qualification demo engineered by DuoKarma.",
+      "Interactive Dubai real-estate showcase and automated WhatsApp lead-qualification & CRM demo engineered by DuoKarma.",
     canonicalPath: "/demo/dubai-real-estate",
     robots: "index, follow",
   });

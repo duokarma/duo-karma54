@@ -243,7 +243,7 @@ export const SERVICE_PAGES: ServicePageData[] = [
       'Real-time calendar slot checking and meeting scheduling',
       'Internal operational automations linking forms, CRM, and billing',
     ],
-    relatedWorkSlugs: ['pathway', 'alvoun', 'ten11'],
+    relatedWorkSlugs: ['al-sayab', 'pathway', 'alvoun'],
     faqs: [
       {
         question: 'How is an AI business assistant different from a basic rule-based chatbot?',
