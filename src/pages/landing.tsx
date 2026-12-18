@@ -10,8 +10,8 @@ import { useConsent } from '@/hooks/use-consent';
 import { useSeoMeta } from '@/lib/seo';
 import { sendNexusMessage } from '@/lib/nexus-chat';
 
-const IntroReveal3D = React.lazy(() =>
-  import('@/components/landing/IntroReveal3D').then((m) => ({ default: m.IntroReveal3D }))
+const SilkCurtainIntro = React.lazy(() =>
+  import('@/components/landing/SilkCurtainIntro').then((m) => ({ default: m.SilkCurtainIntro }))
 );
 
 let introPlayedInSession = false;
@@ -87,8 +87,6 @@ export function LandingPage() {
     setShowIntro(false);
   }, []);
 
-  // Top-level intro safety net: guarantees Skip/Escape and slow-network max cap
-  // always unlock the page even while lazy 3D chunks are still downloading.
   useEffect(() => {
     if (!showIntro) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -97,22 +95,7 @@ export function LandingPage() {
       }
     };
     window.addEventListener('keydown', onKeyDown);
-
-    // If slow network stalls intro chunk beyond 2s before mount, or total > 5.2s, unlock cleanly
-    const slowChunkTimer = window.setTimeout(() => {
-      if (!document.querySelector('#dk-intro-overlay')) {
-        handleIntroComplete();
-      }
-    }, 2000);
-    const hardCapTimer = window.setTimeout(() => {
-      handleIntroComplete();
-    }, 5200);
-
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.clearTimeout(slowChunkTimer);
-      window.clearTimeout(hardCapTimer);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [showIntro, handleIntroComplete]);
 
   // ── Mouse-light tracking — only on desktop ──────────────────────────────────
@@ -224,17 +207,14 @@ export function LandingPage() {
           <Suspense
             fallback={
               <div
-                id="dk-intro-overlay"
+                id="dk-silk-intro"
                 className="fixed inset-0 z-[9999]"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 42%, #191C22 0%, #14171D 52%, #111318 100%)',
-                }}
+                style={{ backgroundColor: '#0c0c0e' }}
                 aria-hidden="true"
               />
             }
           >
-            <IntroReveal3D onComplete={handleIntroComplete} />
+            <SilkCurtainIntro onComplete={handleIntroComplete} />
           </Suspense>
         </IntroErrorBoundary>
       )}
