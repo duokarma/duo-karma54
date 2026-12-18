@@ -11,7 +11,7 @@ import {
 } from '../api/_chat/knowledge.mjs';
 import { orchestrateChat } from '../api/_chat/orchestrator.mjs';
 import { invokeProvider } from '../api/_chat/providers.mjs';
-import { resetRateLimitsForTest } from '../api/_security.mjs';
+import { applyCors, resetRateLimitsForTest } from '../api/_security.mjs';
 
 type ProviderId = 'gemini' | 'groq' | 'openrouter';
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
@@ -426,4 +426,15 @@ test('Scenario 11: Transient 503 retries once on same provider and succeeds with
   assert.equal(result.provider, 'gemini');
   assert.equal(result.text, 'Succeeded on retry');
   assert.equal(geminiCalls, 2);
+});
+
+test('Scenario 12: CORS allows production Vercel aliases and blocks untrusted origins', () => {
+  const makeRes = () => ({ headers: {} as Record<string, string>, setHeader(k: string, v: string) { this.headers[k] = v; } });
+
+  const lividRes = makeRes();
+  assert.equal(applyCors({ headers: { origin: 'https://duo-karma54-livid.vercel.app' } }, lividRes, 'POST'), true);
+  assert.equal(lividRes.headers['Access-Control-Allow-Origin'], 'https://duo-karma54-livid.vercel.app');
+
+  const evilRes = makeRes();
+  assert.equal(applyCors({ headers: { origin: 'https://evil.example.com' } }, evilRes, 'POST'), false);
 });
