@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
@@ -31,17 +31,38 @@ const NAV_LINKS: NavLinkItem[] = [
   { id: 'contact', label: 'Contact', targetId: 'footer' },
 ];
 
+// Reverse DOM order matching landing.tsx section layout
+const SECTION_ORDER: { id: NavLinkId; elId: string }[] = [
+  { id: 'contact', elId: 'footer' },
+  { id: 'founders', elId: 'founders' },
+  { id: 'about', elId: 'about' },
+  { id: 'process', elId: 'process' },
+  { id: 'work', elId: 'work' },
+  { id: 'services', elId: 'services' },
+  { id: 'portfolio', elId: 'folio' },
+];
+
 interface NavProps {
   introActive?: boolean;
 }
 
 export function Nav({ introActive: _introActive = false }: NavProps) {
   const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Partial<Record<NavLinkId, HTMLButtonElement | null>>>({});
+  const manualScrollLockRef = useRef(false);
+  const scrollLockTimerRef = useRef<number | null>(null);
+
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<NavLinkId>('home');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [spotlight, setSpotlight] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
 
   useEffect(() => {
     if (location.pathname.startsWith('/work')) {
@@ -51,51 +72,187 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
     }
   }, [location.pathname]);
 
-  useEffect(() => {
-    const updateNavState = () => {
-      const y = window.scrollY;
-      setScrolled(y > 28);
+  const releaseScrollLock = useCallback(() => {
+    manualScrollLockRef.current = false;
+    if (scrollLockTimerRef.current !== null) {
+      window.clearTimeout(scrollLockTimerRef.current);
+      scrollLockTimerRef.current = null;
+    }
+  }, []);
 
-      if (location.pathname !== '/') return;
+  const engageScrollLock = useCallback(() => {
+    manualScrollLockRef.current = true;
+    if (scrollLockTimerRef.current !== null) {
+      window.clearTimeout(scrollLockTimerRef.current);
+    }
+    scrollLockTimerRef.current = window.setTimeout(() => {
+      manualScrollLockRef.current = false;
+      scrollLockTimerRef.current = null;
+    }, 1000);
+  }, []);
 
-      const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 84;
-      const threshold = headerHeight + window.innerHeight * 0.28;
+  const resolveActiveSection = useCallback(() => {
+    const y = window.scrollY;
+    setScrolled(y > 28);
 
-      const sections: { id: NavLinkId; elId: string }[] = [
-        { id: 'contact', elId: 'footer' },
-        { id: 'founders', elId: 'founders' },
-        { id: 'about', elId: 'about' },
-        { id: 'process', elId: 'process' },
-        { id: 'work', elId: 'work' },
-        { id: 'services', elId: 'services' },
-        { id: 'portfolio', elId: 'folio' },
-      ];
+    if (location.pathname !== '/' || manualScrollLockRef.current) return;
 
-      let matched: NavLinkId = 'home';
-      for (const sec of sections) {
-        const el = document.getElementById(sec.elId);
-        if (el && el.getBoundingClientRect().top <= threshold) {
-          matched = sec.id;
-          break;
-        }
+    if (y < 80) {
+      setActiveId('home');
+      return;
+    }
+
+    const docHeight = document.documentElement.scrollHeight;
+    if (window.innerHeight + y >= docHeight - 32) {
+      setActiveId('contact');
+      return;
+    }
+
+    const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 84;
+    const threshold = headerHeight + window.innerHeight * 0.28;
+
+    let matched: NavLinkId = 'home';
+    for (const sec of SECTION_ORDER) {
+      const el = document.getElementById(sec.elId);
+      if (el && el.getBoundingClientRect().top <= threshold) {
+        matched = sec.id;
+        break;
       }
-      setActiveId(matched);
+    }
+    setActiveId(matched);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    let rafId: number | null = null;
+    const scheduleResolve = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        resolveActiveSection();
+      });
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
       }
+      if (
+        manualScrollLockRef.current &&
+        (e.key === 'ArrowDown' ||
+          e.key === 'ArrowUp' ||
+          e.key === 'PageDown' ||
+          e.key === 'PageUp' ||
+          e.key === 'Home' ||
+          e.key === 'End' ||
+          e.key === ' ')
+      ) {
+        releaseScrollLock();
+      }
     };
 
-    updateNavState();
-    window.addEventListener('scroll', updateNavState, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('scroll', updateNavState);
-      window.removeEventListener('keydown', onKeyDown);
+    const onScrollEnd = () => {
+      if (manualScrollLockRef.current) {
+        releaseScrollLock();
+        scheduleResolve();
+      }
     };
-  }, [location.pathname]);
+
+    const onUserInterrupt = () => {
+      if (manualScrollLockRef.current) {
+        releaseScrollLock();
+      }
+    };
+
+    resolveActiveSection();
+    window.addEventListener('scroll', scheduleResolve, { passive: true });
+    window.addEventListener('scrollend', onScrollEnd, { passive: true });
+    window.addEventListener('wheel', onUserInterrupt, { passive: true });
+    window.addEventListener('touchstart', onUserInterrupt, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+
+    let intersectionObserver: IntersectionObserver | null = null;
+    let mutationObserver: MutationObserver | null = null;
+
+    if (location.pathname === '/' && typeof IntersectionObserver !== 'undefined') {
+      const observed = new Set<Element>();
+      intersectionObserver = new IntersectionObserver(
+        () => {
+          scheduleResolve();
+        },
+        {
+          rootMargin: '-15% 0px -45% 0px',
+          threshold: [0, 0.1, 0.35],
+        }
+      );
+
+      const observeSections = () => {
+        for (const sec of SECTION_ORDER) {
+          const el = document.getElementById(sec.elId);
+          if (el && !observed.has(el)) {
+            observed.add(el);
+            intersectionObserver?.observe(el);
+          }
+        }
+      };
+
+      observeSections();
+
+      // Re-scan when lazy-loaded homepage sections mount
+      mutationObserver = new MutationObserver(observeSections);
+      mutationObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      releaseScrollLock();
+      window.removeEventListener('scroll', scheduleResolve);
+      window.removeEventListener('scrollend', onScrollEnd);
+      window.removeEventListener('wheel', onUserInterrupt);
+      window.removeEventListener('touchstart', onUserInterrupt);
+      window.removeEventListener('keydown', onKeyDown);
+      intersectionObserver?.disconnect();
+      mutationObserver?.disconnect();
+    };
+  }, [location.pathname, resolveActiveSection, releaseScrollLock]);
+
+  // Measure active nav item position for the gliding top spotlight
+  const updateSpotlight = useCallback(() => {
+    const navEl = navRef.current;
+    const activeEl = itemRefs.current[activeId];
+    if (!navEl || !activeEl) return;
+
+    const left = activeEl.offsetLeft;
+    const width = activeEl.offsetWidth;
+    if (width > 0) {
+      setSpotlight((prev) =>
+        prev.left === left && prev.width === width && prev.ready
+          ? prev
+          : { left, width, ready: true }
+      );
+    }
+  }, [activeId]);
+
+  useLayoutEffect(() => {
+    updateSpotlight();
+  }, [updateSpotlight]);
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => updateSpotlight());
+      resizeObserver.observe(navEl);
+    }
+    window.addEventListener('resize', updateSpotlight, { passive: true });
+    document.fonts?.ready?.then(() => updateSpotlight()).catch(() => {});
+
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', updateSpotlight);
+    };
+  }, [updateSpotlight]);
 
   const scrollToTarget = (targetId: string | null) => {
     if (!targetId) {
@@ -109,7 +266,7 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
         const navHeight = headerRef.current?.getBoundingClientRect().height ?? 84;
         const targetY = Math.max(
           0,
-          el.getBoundingClientRect().top + window.scrollY - (navHeight + 8)
+          el.getBoundingClientRect().top + window.scrollY - (navHeight + 12)
         );
         window.scrollTo({ top: targetY, behavior: 'smooth' });
       } else if (retries > 0) {
@@ -130,6 +287,8 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
       return;
     }
 
+    engageScrollLock();
+
     if (location.pathname !== '/') {
       navigate('/');
       window.setTimeout(() => scrollToTarget(item.targetId), 120);
@@ -144,7 +303,10 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
   };
 
   const scrollToFooter = () => {
+    setActiveId('contact');
     setMobileOpen(false);
+    engageScrollLock();
+
     if (location.pathname !== '/') {
       navigate('/');
       window.setTimeout(() => scrollToTarget('footer'), 120);
@@ -200,41 +362,78 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
           </span>
         </a>
 
-        {/* Centre (Desktop & Laptop >= 1024px): Refined Architectural Glass Pill Navigation */}
+        {/* Centre (Desktop & Laptop >= 1024px): Dark Pill Capsule with Gliding Top Spotlight */}
         <nav
+          ref={navRef}
           aria-label="Primary Navigation"
-          className={`hidden lg:flex items-center justify-center gap-0.5 p-1 rounded-full backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300 min-w-0 shrink ${
-            isSolid
-              ? 'bg-white/[0.05] border border-white/[0.11] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.10)]'
-              : 'bg-[#12151C]/45 border border-white/[0.14] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)]'
-          }`}
+          className="relative hidden lg:flex items-center justify-center gap-0.5 xl:gap-1 px-2.5 py-1.5 rounded-full overflow-hidden backdrop-blur-xl backdrop-saturate-150 border border-white/[0.11] min-w-0 shrink transition-shadow duration-300"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(7, 8, 11, 0.94) 0%, rgba(16, 18, 23, 0.90) 60%, rgba(25, 28, 35, 0.88) 100%)',
+            boxShadow:
+              '0 14px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45)',
+          }}
         >
+          {/* Gliding Top Spotlight & Soft Radial Illumination */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 bottom-0 left-0 will-change-transform"
+            style={{
+              width: spotlight.width,
+              transform: `translate3d(${spotlight.left}px, 0, 0)`,
+              opacity: spotlight.ready ? 1 : 0,
+              transition:
+                'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), width 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease',
+            }}
+          >
+            {/* Top light bar emitter */}
+            <span
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2.5px] rounded-b-full bg-white"
+              style={{
+                boxShadow:
+                  '0 1px 10px 2px rgba(255, 255, 255, 0.62), 0 0 4px rgba(255, 255, 255, 0.85)',
+              }}
+            />
+
+            {/* Soft downward radial spotlight glow */}
+            <span
+              className="absolute -top-1 left-1/2 -translate-x-1/2 w-[112px] h-[54px] pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 56% 80% at 50% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0.015) 70%, transparent 90%)',
+                filter: 'blur(1px)',
+              }}
+            />
+
+            {/* Subtle illuminated pill surface behind active label */}
+            <span
+              className="absolute inset-y-1 inset-x-0 rounded-full"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 100%)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.09)',
+              }}
+            />
+          </div>
+
           {NAV_LINKS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <button
                 key={item.id}
+                ref={(el) => {
+                  itemRefs.current[item.id] = el;
+                }}
                 type="button"
                 onClick={() => navigateTo(item)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative inline-flex items-center justify-center px-2 xl:px-2.5 py-1.5 rounded-full text-[11.5px] xl:text-[12px] font-[450] tracking-[0.01em] leading-none whitespace-nowrap transition-[color,background-color] duration-200 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+                className={`relative z-10 inline-flex items-center justify-center px-2.5 xl:px-3.5 py-2 rounded-full text-[11.5px] xl:text-[12px] tracking-[0.02em] leading-none whitespace-nowrap transition-colors duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
                   isActive
-                    ? 'text-[#F6F2E9]'
-                    : 'text-[#C2C9D6]/90 hover:text-[#F6F2E9] hover:bg-white/[0.06]'
+                    ? 'text-white font-medium'
+                    : 'text-[#8B929E] hover:text-[#E2E6EE] font-[450]'
                 }`}
               >
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-pill-active"
-                    transition={{ type: 'tween', duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                    className={`absolute inset-0 rounded-full pointer-events-none ${
-                      isSolid
-                        ? 'bg-white/[0.10] border border-white/[0.18] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]'
-                        : 'bg-white/[0.12] border border-white/[0.22] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)]'
-                    }`}
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
+                <span>{item.label}</span>
               </button>
             );
           })}
@@ -278,7 +477,7 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             style={{ touchAction: 'manipulation' }}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/[0.16] bg-white/[0.06] backdrop-blur-[6px] text-[#F6F2E9] hover:border-[#B9A078]/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078]"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/[0.16] bg-[#0B0D11]/80 backdrop-blur-[6px] text-[#F6F2E9] hover:border-white/35 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078]"
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -293,8 +492,8 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="lg:hidden overflow-hidden border-t border-[#292D35] bg-[#111318]/96 backdrop-blur-xl"
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden overflow-hidden border-t border-white/[0.08] bg-[#0B0D11]/95 backdrop-blur-xl"
           >
             <nav
               aria-label="Mobile Navigation"
@@ -309,12 +508,18 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
                     onClick={() => navigateTo(item)}
                     aria-current={isActive ? 'page' : undefined}
                     style={{ touchAction: 'manipulation' }}
-                    className={`w-full text-left px-4 py-2.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${
+                    className={`relative w-full text-left px-4 py-2.5 rounded-full text-[14px] transition-all duration-300 cursor-pointer overflow-hidden ${
                       isActive
-                        ? 'bg-[#B9A078]/14 text-[#F1F1EF] border border-[#B9A078]/35'
-                        : 'text-[#AAB4C2] hover:text-[#F1F1EF]'
+                        ? 'text-white font-medium bg-white/[0.08] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
+                        : 'text-[#8B929E] hover:text-[#E2E6EE] font-normal border border-transparent'
                     }`}
                   >
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 left-6 w-8 h-[2px] rounded-b-full bg-white shadow-[0_1px_8px_1px_rgba(255,255,255,0.55)]"
+                      />
+                    )}
                     {item.label}
                   </button>
                 );
