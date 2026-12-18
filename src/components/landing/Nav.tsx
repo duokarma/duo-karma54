@@ -260,13 +260,7 @@ export function Nav({ introActive = false }: NavProps) {
             }
           }}
           aria-label="DuoKarma Home"
-          className={`flex items-center gap-2.5 lg:gap-3 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0 transition-opacity duration-500 ${
-            entranceStage === 'waiting' || entranceStage === 'expanded'
-              ? 'lg:opacity-0 lg:pointer-events-none'
-              : entranceStage === 'settling'
-                ? 'lg:opacity-100 lg:delay-300'
-                : 'opacity-100'
-          }`}
+          className="flex items-center gap-2.5 lg:gap-3 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0 transition-opacity duration-300 opacity-100"
           style={{ touchAction: 'manipulation' }}
         >
           <span className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-[7px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
@@ -420,12 +414,6 @@ export function Nav({ introActive = false }: NavProps) {
             onClick={scrollToFooter}
             style={{ touchAction: 'manipulation' }}
             className={`hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
-              entranceStage === 'waiting' || entranceStage === 'expanded'
-                ? 'lg:opacity-0 lg:pointer-events-none'
-                : entranceStage === 'settling'
-                  ? 'lg:opacity-100 lg:delay-300'
-                  : 'opacity-100'
-            } ${
               isSolid
                 ? 'bg-white/[0.08] hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-white/[0.14] hover:border-[#B9A078]'
                 : 'bg-white/[0.06] backdrop-blur-[6px] hover:bg-[#FAF8F2] text-[#F6F2E9] hover:text-[#111520] border border-white/[0.20] hover:border-[#FAF8F2]'
