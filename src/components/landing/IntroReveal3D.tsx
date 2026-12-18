@@ -318,7 +318,7 @@ function MonogramStage({
     // Emblem emerges with slow cinematic depth and settles slightly behind foreground wordmark
     if (rootGroupRef.current) {
       const emerge = easeOutCubic(rangeProgress(elapsed, 0.08, 1.35));
-      const baseScale = isPortrait ? 0.92 : 1.12;
+      const baseScale = isPortrait ? 0.66 : 0.80;
       const s = THREE.MathUtils.lerp(baseScale * 0.84, baseScale, emerge) *
         THREE.MathUtils.lerp(1.0, 0.94, recede);
 
@@ -558,7 +558,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: showWordmark ? 1 : 0 }}
         transition={{ duration: 0.7, ease: CINEMATIC_EASE }}
-        className="pointer-events-none absolute z-[15] w-[280px] h-[110px] sm:w-[440px] sm:h-[140px] rounded-full"
+        className="pointer-events-none absolute z-[15] w-[320px] h-[130px] sm:w-[540px] sm:h-[170px] md:w-[680px] rounded-full"
         style={{
           background:
             'radial-gradient(ellipse at center, rgba(6, 9, 16, 0.62) 0%, rgba(6, 9, 16, 0.25) 55%, transparent 80%)',
@@ -583,7 +583,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
             textShadow:
               '0 10px 36px rgba(2, 4, 8, 0.96), 0 2px 12px rgba(0, 0, 0, 0.88), 0 0 28px rgba(203, 181, 145, 0.16)',
           }}
-          className="text-[2.5rem] sm:text-[3.75rem] md:text-[4.6rem] font-normal tracking-[-0.02em] leading-none text-[#F6F2E9] whitespace-nowrap"
+          className="text-[3.4rem] sm:text-[5.4rem] md:text-[6.75rem] font-normal tracking-[-0.02em] leading-none text-[#F6F2E9] whitespace-nowrap"
         >
           DuoKarma
         </span>
@@ -597,7 +597,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
               : { scaleX: 0, opacity: 0 }
           }
           transition={{ duration: 0.75, delay: 0.25, ease: CINEMATIC_EASE }}
-          className="mt-3 sm:mt-4 h-px w-20 sm:w-28 origin-center"
+          className="mt-4 sm:mt-5 h-px w-24 sm:w-36 origin-center"
           style={{
             background:
               'linear-gradient(90deg, transparent 0%, rgba(203, 181, 145, 0.85) 50%, transparent 100%)',
