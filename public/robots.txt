@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://duo-karma54.vercel.app/sitemap.xml
+Sitemap: https://duokarma.in/sitemap.xml

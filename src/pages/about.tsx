@@ -75,7 +75,7 @@ export function AboutPage() {
 
           <p className="mt-4 flex items-center gap-2 text-[13.5px] text-[#A2AAB7]">
             <MapPin size={14} className="text-[#B9A078] shrink-0" />
-            <span>Gandhinagar, Gujarat, India · Official Website: https://duo-karma54.vercel.app/</span>
+            <span>Gandhinagar, Gujarat, India · Official Website: https://duokarma.in/</span>
           </p>
 
           <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[740px]">

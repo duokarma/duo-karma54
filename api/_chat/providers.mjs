@@ -30,7 +30,7 @@ export function loadProviderConfigs(env = process.env) {
       id: 'openrouter',
       apiKey: (env.OPENROUTER_API_KEY ?? '').trim(),
       model: (env.OPENROUTER_MODEL ?? DEFAULT_MODELS.openrouter).trim(),
-      siteUrl: (env.OPENROUTER_SITE_URL ?? 'https://duo-karma54.vercel.app').trim(),
+      siteUrl: (env.OPENROUTER_SITE_URL ?? 'https://duokarma.in').trim(),
       appName: (env.OPENROUTER_APP_NAME ?? 'DuoKarma AI Assistant').trim(),
     },
   };

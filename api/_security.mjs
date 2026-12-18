@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 
 const DEFAULT_ALLOWED_ORIGINS = new Set([
+  'https://duokarma.in',
+  'https://www.duokarma.in',
   'https://duokarma.com',
   'https://www.duokarma.com',
   'https://duo-karma54.vercel.app',

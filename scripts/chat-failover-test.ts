@@ -27,7 +27,7 @@ const TEST_CONFIGS: AllProviderConfigs = {
     id: 'openrouter',
     apiKey: 'test-or-secret',
     model: 'nvidia/nemotron-3.5-lightning:free',
-    siteUrl: 'https://duo-karma54.vercel.app',
+    siteUrl: 'https://duokarma.in',
     appName: 'DuoKarma AI Assistant',
   },
 };

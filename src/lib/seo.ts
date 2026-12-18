@@ -9,7 +9,7 @@ export interface SeoMetaOptions {
   jsonLd?: Record<string, unknown> | null;
 }
 
-export const SITE_URL = 'https://duo-karma54.vercel.app';
+export const SITE_URL = 'https://duokarma.in';
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;

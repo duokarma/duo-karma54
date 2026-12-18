@@ -10,7 +10,7 @@ if (!fs.existsSync(templatePath)) {
 }
 
 const templateHtml = fs.readFileSync(templatePath, 'utf8');
-const SITE_URL = 'https://duo-karma54.vercel.app';
+const SITE_URL = 'https://duokarma.in';
 
 const ROUTES = [
   {
