@@ -48,8 +48,9 @@ const GlobalPresence = React.lazy(() => import('@/components/landing/GlobalPrese
 const Process = React.lazy(() => import('@/components/landing/Process').then((m) => ({ default: m.Process })));
 const Founders = React.lazy(() => import('@/components/landing/Founders').then((m) => ({ default: m.Founders })));
 const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
+const ContactSection = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.ContactSection })));
 const FreelancerCollaboration = React.lazy(() => import('@/components/landing/FreelancerCollaboration').then((m) => ({ default: m.FreelancerCollaboration })));
-const Footer = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.Footer })));
+const FooterBar = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.FooterBar })));
 const NexusWidget = React.lazy(() => import('@/components/nexus/NexusWidget').then((m) => ({ default: m.NexusWidget })));
 
 // CommandPalette is keyboard-only — defer mount until first Ctrl+K
@@ -247,26 +248,29 @@ export function LandingPage() {
 
       <Hero />
 
+      <MagazineSection />
       <Stats />
       <WhatWeBuild />
-      <MagazineSection />
-      <Suspense fallback={<SectionSkeleton height={500} />}>
-        <GlobalPresence />
-      </Suspense>
       <Suspense fallback={<SectionSkeleton height={520} />}>
         <Process />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton height={560} />}>
-        <Founders />
       </Suspense>
       <Suspense fallback={<SectionSkeleton height={480} />}>
         <About />
       </Suspense>
+      <Suspense fallback={<SectionSkeleton height={560} />}>
+        <Founders />
+      </Suspense>
+      <Suspense fallback={<SectionSkeleton height={500} />}>
+        <GlobalPresence />
+      </Suspense>
+      <Suspense fallback={<SectionSkeleton height={220} />}>
+        <ContactSection />
+      </Suspense>
       <Suspense fallback={<SectionSkeleton height={340} />}>
         <FreelancerCollaboration />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton height={260} />}>
-        <Footer />
+      <Suspense fallback={<SectionSkeleton height={120} />}>
+        <FooterBar />
       </Suspense>
       <Suspense fallback={null}>
         <NexusWidget onSendMessage={sendNexusMessage} />

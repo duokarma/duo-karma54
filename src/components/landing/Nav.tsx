@@ -63,12 +63,12 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
 
       const sections: { id: NavLinkId; elId: string }[] = [
         { id: 'contact', elId: 'footer' },
-        { id: 'about', elId: 'about' },
         { id: 'founders', elId: 'founders' },
+        { id: 'about', elId: 'about' },
         { id: 'process', elId: 'process' },
-        { id: 'portfolio', elId: 'folio' },
         { id: 'work', elId: 'work' },
         { id: 'services', elId: 'services' },
+        { id: 'portfolio', elId: 'folio' },
       ];
 
       let matched: NavLinkId = 'home';

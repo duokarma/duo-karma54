@@ -1,20 +1,19 @@
 import { Link } from 'react-router-dom';
 import { useConsent } from '@/hooks/use-consent';
 
-export function Footer() {
-  const { openPreferences } = useConsent();
-
+export function ContactSection() {
   return (
-    <footer
+    <section
       id="footer"
-      className="px-[5%] pt-16 sm:pt-20 pb-24 md:pb-20 border-t border-[#DED6C5]"
+      aria-labelledby="contact-heading"
+      className="px-[5%] pt-16 sm:pt-20 pb-12 sm:pb-14 border-t border-[#DED6C5]"
       style={{
         background: '#F6F2E9',
         color: '#191815',
       }}
     >
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 pb-12 sm:pb-14 border-b border-[#DED6C5]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12">
           <div className="md:col-span-6">
             <div
               className="text-[11px] uppercase tracking-[0.2em] mb-4 text-[#8C6F47]"
@@ -23,6 +22,7 @@ export function Footer() {
               GET IN TOUCH
             </div>
             <h2
+              id="contact-heading"
               className="text-3xl sm:text-4xl font-normal tracking-tight mb-3 text-[#191815]"
               style={{ fontFamily: "'Fraunces', serif", lineHeight: 1.15 }}
             >
@@ -72,43 +72,66 @@ export function Footer() {
             </div>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
 
-        <div className="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
-          <div style={{ fontFamily: "'Fraunces', serif", fontSize: 15, color: '#191815' }}>
-            DuoKarma — Software Engineering &amp; AI Agency · Gandhinagar, Gujarat, India
-          </div>
+export function FooterBar() {
+  const { openPreferences } = useConsent();
 
-          <nav
-            aria-label="Legal and privacy"
-            className="flex flex-wrap items-center gap-4 sm:gap-6"
-            style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12 }}
+  return (
+    <footer
+      className="px-[5%] pt-8 pb-24 md:pb-20 border-t border-[#DED6C5]"
+      style={{
+        background: '#F6F2E9',
+        color: '#191815',
+      }}
+    >
+      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
+        <div style={{ fontFamily: "'Fraunces', serif", fontSize: 15, color: '#191815' }}>
+          DuoKarma — Software Engineering &amp; AI Agency · Gandhinagar, Gujarat, India
+        </div>
+
+        <nav
+          aria-label="Legal and privacy"
+          className="flex flex-wrap items-center gap-4 sm:gap-6"
+          style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12 }}
+        >
+          <Link
+            to="/privacy-policy"
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
           >
-            <Link
-              to="/privacy-policy"
-              className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              to="/cookie-policy"
-              className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
-            >
-              Cookie Policy
-            </Link>
-            <button
-              type="button"
-              onClick={openPreferences}
-              className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded cursor-pointer"
-            >
-              Cookie Preferences
-            </button>
-          </nav>
+            Privacy Policy
+          </Link>
+          <Link
+            to="/cookie-policy"
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
+          >
+            Cookie Policy
+          </Link>
+          <button
+            type="button"
+            onClick={openPreferences}
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded cursor-pointer"
+          >
+            Cookie Preferences
+          </button>
+        </nav>
 
-          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: '#6F685C' }}>
-            © 2026 DuoKarma
-          </div>
+        <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: '#6F685C' }}>
+          © 2026 DuoKarma
         </div>
       </div>
     </footer>
+  );
+}
+
+export function Footer() {
+  return (
+    <>
+      <ContactSection />
+      <FooterBar />
+    </>
   );
 }
