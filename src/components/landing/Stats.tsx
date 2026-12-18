@@ -84,27 +84,48 @@ const GROWTH_SERVICES: ServiceOffering[] = [
 ];
 
 const GLASS_PANEL_CLASS =
-  'rounded-2xl border border-white/75 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-[#8C6F47]/10 shadow-[0_16px_40px_-18px_rgba(24,23,21,0.13),inset_0_1px_0_rgba(255,255,255,0.88),inset_0_-1px_0_rgba(140,111,71,0.08)]';
+  'rounded-2xl border border-white/70 ring-1 ring-[#8C6F47]/12 shadow-[0_20px_48px_-20px_rgba(48,38,24,0.18),inset_0_1px_0_rgba(255,255,255,0.88),inset_0_-1px_0_rgba(140,111,71,0.12)]';
 
-const GLASS_PANEL_BG = {
+const GLASS_PANEL_STYLE: React.CSSProperties = {
   background:
-    'linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(252, 249, 243, 0.36) 100%)',
+    'linear-gradient(160deg, rgba(255, 252, 247, 0.48) 0%, rgba(250, 244, 234, 0.28) 100%)',
+  backdropFilter: 'blur(18px) saturate(150%)',
+  WebkitBackdropFilter: 'blur(18px) saturate(150%)',
 };
 
 const GLASS_CARD_CLASS =
-  'group relative overflow-hidden rounded-xl border border-white/80 bg-white/[0.46] backdrop-blur-lg backdrop-saturate-150 shadow-[0_8px_22px_-12px_rgba(24,23,21,0.10),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-300 ease-out hover:bg-white/[0.72] hover:border-white hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(24,23,21,0.14),inset_0_1px_0_rgba(255,255,255,0.96)]';
+  'group relative overflow-hidden rounded-xl border border-white/78 bg-[#FDFBF6]/[0.46] shadow-[0_10px_26px_-14px_rgba(48,38,24,0.16),inset_0_1px_0_rgba(255,255,255,0.92)] transition-all duration-300 ease-out hover:bg-[#FFFDF9]/[0.68] hover:border-white hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-14px_rgba(48,38,24,0.20),inset_0_1px_0_rgba(255,255,255,0.98)]';
+
+const GLASS_CARD_STYLE: React.CSSProperties = {
+  backdropFilter: 'blur(18px) saturate(150%)',
+  WebkitBackdropFilter: 'blur(18px) saturate(150%)',
+};
 
 export function Stats() {
   return (
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="relative overflow-hidden px-[5%] py-14 sm:py-16 lg:py-20 border-b border-[#E5DDD0]"
+      className="relative overflow-hidden px-[5%] py-14 sm:py-16 lg:py-20 border-b border-[#D8CBB8]"
       style={{
         background:
-          'linear-gradient(180deg, #F5EFE4 0%, #EFE7D8 55%, #F4EEE2 100%)',
+          'linear-gradient(145deg, #EAE0D0 0%, #DDD0BC 38%, #E7DCCB 70%, #F2EAE0 100%)',
       }}
     >
+      {/* Layered Champagne, Muted Taupe & Soft Ivory Ambient Depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: [
+            'radial-gradient(ellipse 66% 52% at 20% 34%, rgba(168, 146, 114, 0.36) 0%, rgba(168, 146, 114, 0.12) 48%, transparent 78%)',
+            'radial-gradient(ellipse 56% 46% at 78% 22%, rgba(255, 251, 242, 0.68) 0%, rgba(246, 238, 224, 0.22) 52%, transparent 80%)',
+            'radial-gradient(ellipse 74% 52% at 66% 84%, rgba(160, 137, 104, 0.32) 0%, rgba(160, 137, 104, 0.10) 50%, transparent 78%)',
+            'radial-gradient(ellipse 48% 42% at 48% 55%, rgba(255, 249, 238, 0.42) 0%, transparent 72%)',
+          ].join(', '),
+        }}
+      />
+
       <div className="relative z-10 mx-auto max-w-[1200px]">
         {/* Section Header */}
         <Reveal>
@@ -138,7 +159,7 @@ export function Stats() {
           <div
             aria-labelledby="core-services-heading"
             className={`${GLASS_PANEL_CLASS} overflow-hidden`}
-            style={GLASS_PANEL_BG}
+            style={GLASS_PANEL_STYLE}
           >
             <h3 id="core-services-heading" className="sr-only">
               Core Technology Services
@@ -159,7 +180,7 @@ export function Stats() {
                 return (
                   <article
                     key={service.title}
-                    className={`group relative overflow-hidden flex flex-col p-6 sm:p-7 transition-all duration-300 ease-out hover:bg-white/[0.44] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.92)] ${dividerClasses}`}
+                    className={`group relative overflow-hidden flex flex-col p-6 sm:p-7 transition-all duration-300 ease-out hover:bg-white/[0.34] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.92)] ${dividerClasses}`}
                   >
                     <span
                       aria-hidden="true"
@@ -216,7 +237,7 @@ export function Stats() {
           <div
             aria-labelledby="growth-services-heading"
             className={`mt-7 sm:mt-8 p-5 sm:p-7 ${GLASS_PANEL_CLASS}`}
-            style={GLASS_PANEL_BG}
+            style={GLASS_PANEL_STYLE}
           >
             <div className="mb-5 pb-4 border-b border-[#8C6F47]/15 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
               <div>
@@ -250,6 +271,7 @@ export function Stats() {
                 <article
                   key={service.title}
                   className={`${GLASS_CARD_CLASS} p-4 flex flex-col`}
+                  style={GLASS_CARD_STYLE}
                 >
                   <span
                     aria-hidden="true"
