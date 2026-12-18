@@ -329,7 +329,7 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
       }}
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-[64px] sm:h-[76px] lg:h-[84px] flex items-center justify-between gap-3 lg:gap-4">
-        {/* Left: DuoKarma Logo & Wordmark */}
+        {/* Left: Standalone Champagne-Gold DK Monogram & DuoKarma Wordmark */}
         <a
           href="/"
           onClick={(e) => {
@@ -342,16 +342,24 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
           className="relative z-10 flex items-center gap-2.5 lg:gap-3 select-none group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] rounded-sm py-1 shrink-0 transition-opacity duration-300"
           style={{ touchAction: 'manipulation' }}
         >
-          <span className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 rounded-[7px] overflow-hidden ring-1 ring-[#B9A078]/25 group-hover:ring-[#B9A078]/55 transition-all duration-300 shrink-0 bg-[#191C22]">
-            <img
-              src="/duokarma-emblem.png"
-              alt="DuoKarma"
-              width={40}
-              height={40}
-              draggable={false}
-              className="w-full h-full object-cover scale-[1.12]"
-            />
-          </span>
+          <svg
+            viewBox="90 116 367 312"
+            aria-hidden="true"
+            className="w-7 h-6 sm:w-8 sm:h-7 lg:w-9 lg:h-[30px] shrink-0 transition-transform duration-300 group-hover:scale-[1.03]"
+          >
+            <defs>
+              <linearGradient id="dk-nav-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#E6D2AF" />
+                <stop offset="48%" stopColor="#C8A572" />
+                <stop offset="100%" stopColor="#9B7A4D" />
+              </linearGradient>
+            </defs>
+            <g fill="url(#dk-nav-gold)">
+              <path d="M 94 120 L 210 120 A 152 152 0 0 1 355.74 228.83 L 322 271.02 A 112 112 0 0 0 210 160 L 134 160 L 134 172 L 168 172 L 220 234 L 192 258 L 134 189 L 134 349 L 266 193 L 294 217 L 164 372 L 134 372 L 134 384 L 210 384 A 112 112 0 0 0 283.48 356.53 L 313.66 383.17 A 152 152 0 0 1 210 424 L 94 424 Z" />
+              <path d="M 453 120 L 396 120 A 152 152 0 0 0 307.73 148.25 L 334.18 178.6 A 112 112 0 0 1 396 160 L 414 160 L 414 166 Q 402 188 382 212 L 301 320 L 328 347 L 408 254 Q 453 200 453 152 Z" />
+              <path d="M 258 280 L 230 304 C 275 378 332 422 398 424 L 453 424 L 453 392 Q 446 324 398 280 L 372 304 Q 404 346 414 384 L 394 384 C 344 382 298 342 258 280 Z" />
+            </g>
+          </svg>
           <span
             style={{ fontFamily: "'Fraunces', serif" }}
             className="text-[1.2rem] sm:text-[1.4rem] lg:text-[1.5rem] xl:text-[1.65rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 text-[#F6F2E9] whitespace-nowrap"
