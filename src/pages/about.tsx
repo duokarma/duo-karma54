@@ -203,29 +203,13 @@ export function AboutPage() {
 
       <section className="px-[5%] py-14 sm:py-16 bg-[#EFE9DC]/45">
         <div className="max-w-[1100px] mx-auto">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div className="mb-6">
             <h2
               className="text-2xl font-normal text-[#191815]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               Core Services &amp; Production Systems
             </h2>
-            <div className="flex flex-wrap items-center gap-5">
-              <Link
-                to="/work"
-                className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#8C6F47] hover:text-[#191815]"
-              >
-                <span>View Case Studies</span>
-                <ArrowRight size={14} />
-              </Link>
-              <Link
-                to="/insights"
-                className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#8C6F47] hover:text-[#191815]"
-              >
-                <span>Engineering Insights</span>
-                <ArrowRight size={14} />
-              </Link>
-            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {SERVICE_PAGES.map((s) => (

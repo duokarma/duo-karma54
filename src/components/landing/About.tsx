@@ -4,34 +4,28 @@ import { Reveal } from './ui/Reveal';
 
 const APPROACH_PILLARS = [
   {
-    title: 'Reliable Engineering',
-    description:
-      'Production software built and tested for daily operational use, with predictable performance and zero guesswork.',
+    title: 'Reliable Software',
+    description: 'Tools your team can depend on every day.',
   },
   {
-    title: 'Scalable Architecture',
-    description:
-      'Clean data models and modular foundations designed to support higher volume, additional branches, and new capabilities.',
+    title: 'Ready to Grow',
+    description: 'Software that grows as your business expands.',
   },
   {
-    title: 'Secure Systems',
-    description:
-      'Role-based access controls, protected APIs, and structured data boundaries so sensitive business records stay private.',
+    title: 'Your Data Stays Safe',
+    description: 'Secure access and protection for business information.',
   },
   {
-    title: 'Maintainable Software',
-    description:
-      'Typed, well-structured codebases that keep future updates, integrations, and feature additions straightforward.',
+    title: 'Easy to Maintain',
+    description: "Clean, well-built software that's easier to update.",
   },
   {
-    title: 'Business-Focused Solutions',
-    description:
-      'Every screen and workflow is shaped around how your team actually operates—removing unnecessary steps and manual re-entry.',
+    title: 'Built Around Your Business',
+    description: 'Features designed around how your business actually works.',
   },
   {
-    title: 'Long-Term Product Evolution',
-    description:
-      'Work directly with our founding engineers from initial architecture through post-launch support and iteration.',
+    title: 'Support That Continues',
+    description: 'We help improve and maintain your software after launch.',
   },
 ];
 
@@ -39,31 +33,31 @@ export function About() {
   return (
     <section
       id="about"
-      className="px-[5%] py-24 sm:py-28 lg:py-36 border-b border-[#252830]"
+      className="px-[5%] py-16 sm:py-20 lg:py-24 border-b border-[#252830]"
       style={{ background: '#15171C' }}
     >
       <div className="max-w-[1200px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Sticky Editorial Header Column */}
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <Reveal>
               <Eyebrow accentColor="#B9A078">WHY DUOKARMA</Eyebrow>
               <h2
-                className="mb-5 font-normal text-[#F3F2EE]"
+                className="mb-4 font-normal text-[#F3F2EE]"
                 style={{
                   fontFamily: "'Fraunces', serif",
-                  fontSize: 'clamp(30px, 3.6vw, 46px)',
+                  fontSize: 'clamp(28px, 3.4vw, 42px)',
                   lineHeight: 1.12,
                   letterSpacing: '-0.02em',
                 }}
               >
-                Our engineering approach.
+                Technology that works for your business.
               </h2>
               <p
-                className="m-0 text-[15px] leading-[1.7] text-[#A2AAB7]"
+                className="m-0 text-[14.5px] leading-[1.65] text-[#A2AAB7]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
-                We partner directly with business owners and operations teams—replacing fragmented tools with reliable, purpose-built software.
+                We build reliable software that makes everyday business work simpler, faster, and more organized.
               </p>
               <Link
                 to="/about"
@@ -72,24 +66,32 @@ export function About() {
               >
                 About DuoKarma →
               </Link>
-              <div className="mt-6 w-14 h-[2px] bg-[#B9A078]/70" />
+              <div className="mt-5 w-12 h-[2px] bg-[#B9A078]/70" />
             </Reveal>
           </div>
 
-          {/* Right Ruled Architectural Pillar List (No Boxed Cards) */}
+          {/* Right Ruled Architectural Pillar List */}
           <div className="lg:col-span-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 lg:gap-x-10 gap-y-1">
               {APPROACH_PILLARS.map((pillar, i) => (
-                <Reveal key={pillar.title} delay={i * 0.05}>
-                  <div className="py-7 border-t border-[#282B34] flex flex-col">
-                    <h3
-                      className="mb-2.5 text-[21px] font-normal text-[#F3F2EE] leading-[1.25]"
-                      style={{ fontFamily: "'Fraunces', serif" }}
-                    >
-                      {pillar.title}
-                    </h3>
+                <Reveal key={pillar.title} delay={i * 0.04}>
+                  <div className="group py-5 border-t border-[#282B34] hover:border-[#B9A078]/45 transition-colors duration-200 flex flex-col">
+                    <div className="flex items-baseline gap-2.5 mb-1.5">
+                      <span
+                        className="text-[10.5px] tracking-[0.16em] text-[#B9A078]/80"
+                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      >
+                        0{i + 1}
+                      </span>
+                      <h3
+                        className="m-0 text-[19px] sm:text-[20px] font-normal text-[#F3F2EE] group-hover:text-[#DFC8A2] transition-colors duration-200 leading-[1.25]"
+                        style={{ fontFamily: "'Fraunces', serif" }}
+                      >
+                        {pillar.title}
+                      </h3>
+                    </div>
                     <p
-                      className="m-0 text-[15px] leading-[1.7] text-[#C5CCD6]"
+                      className="m-0 text-[14px] leading-[1.6] text-[#B8C0CC]"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
                       {pillar.description}

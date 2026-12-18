@@ -35,7 +35,7 @@ export function Founders() {
       <div className="relative z-10 max-w-[1200px] mx-auto">
         {/* Editorial Section Header */}
         <Reveal>
-          <div className="pb-10 sm:pb-14 border-b border-[#181715]/[0.1] flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="pb-10 sm:pb-14 border-b border-[#181715]/[0.1]">
             <div>
               <Eyebrow accentColor="#8C6F47">LEADERSHIP</Eyebrow>
               <h2
@@ -50,13 +50,6 @@ export function Founders() {
                 Meet the <span className="italic text-[#7A5E39]">Founders.</span>
               </h2>
             </div>
-
-            <p
-              className="m-0 max-w-[360px] text-[14.5px] leading-[1.68] text-[#575044]"
-              style={{ fontFamily: "'Inter', sans-serif" }}
-            >
-              Direct leadership from strategy to execution—built on clarity, accountability, and lasting craft.
-            </p>
           </div>
         </Reveal>
 

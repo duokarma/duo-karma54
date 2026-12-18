@@ -185,7 +185,7 @@ for (const route of ROUTES) {
   const safeDesc = escapeHtml(route.description);
 
   let html = templateHtml
-    .replace(/<title>.*?<\/title>/, `<title>${safeTitle}</title>`)
+    .replace(/<title>.*?<\/title>/, '<title>DuoKarma</title>')
     .replace(
       /<meta name="description" content="[^"]*"\s*\/>/,
       `<meta name="description" content="${safeDesc}" />`
