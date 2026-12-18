@@ -5,12 +5,13 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 
 type NavLinkId =
   | 'home'
+  | 'portfolio'
   | 'services'
   | 'work'
-  | 'portfolio'
   | 'process'
-  | 'founders'
   | 'about'
+  | 'founders'
+  | 'careers'
   | 'contact';
 
 interface NavLinkItem {
@@ -20,27 +21,24 @@ interface NavLinkItem {
   route?: string;
 }
 
+// Exact top-to-bottom section order from src/pages/landing.tsx
 const NAV_LINKS: NavLinkItem[] = [
   { id: 'home', label: 'Home', targetId: null },
+  { id: 'portfolio', label: 'Portfolio', targetId: 'folio' },
   { id: 'services', label: 'Services', targetId: 'services' },
   { id: 'work', label: 'Products', targetId: 'work' },
-  { id: 'portfolio', label: 'Portfolio', targetId: 'folio' },
   { id: 'process', label: 'Process', targetId: 'process' },
-  { id: 'founders', label: 'Founders', targetId: 'founders' },
   { id: 'about', label: 'About', targetId: 'about' },
+  { id: 'founders', label: 'Founders', targetId: 'founders' },
+  { id: 'careers', label: 'Careers', targetId: 'collaborate' },
   { id: 'contact', label: 'Contact', targetId: 'footer' },
 ];
 
-// Reverse DOM order matching landing.tsx section layout
-const SECTION_ORDER: { id: NavLinkId; elId: string }[] = [
-  { id: 'contact', elId: 'footer' },
-  { id: 'founders', elId: 'founders' },
-  { id: 'about', elId: 'about' },
-  { id: 'process', elId: 'process' },
-  { id: 'work', elId: 'work' },
-  { id: 'services', elId: 'services' },
-  { id: 'portfolio', elId: 'folio' },
-];
+// Reverse DOM order derived automatically from NAV_LINKS
+const SECTION_ORDER: { id: NavLinkId; elId: string }[] = [...NAV_LINKS]
+  .reverse()
+  .filter((item): item is NavLinkItem & { targetId: string } => item.targetId !== null)
+  .map((item) => ({ id: item.id, elId: item.targetId }));
 
 interface NavProps {
   introActive?: boolean;
