@@ -263,11 +263,11 @@ export function LandingPage() {
       <Suspense fallback={<SectionSkeleton height={500} />}>
         <GlobalPresence />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton height={220} />}>
-        <ContactSection />
-      </Suspense>
       <Suspense fallback={<SectionSkeleton height={340} />}>
         <FreelancerCollaboration />
+      </Suspense>
+      <Suspense fallback={<SectionSkeleton height={220} />}>
+        <ContactSection />
       </Suspense>
       <Suspense fallback={<SectionSkeleton height={120} />}>
         <FooterBar />
