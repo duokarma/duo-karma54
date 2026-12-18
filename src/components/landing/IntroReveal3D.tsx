@@ -7,7 +7,7 @@ interface IntroReveal3DProps {
 
 const CINEMATIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-type IntroPhase = 'initial' | 'logo' | 'wordmark' | 'exiting';
+type IntroPhase = 'initial' | 'emblem' | 'wordmark' | 'exiting';
 
 export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
   const [phase, setPhase] = useState<IntroPhase>('initial');
@@ -42,10 +42,10 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // Logo-first, name-second timeline (~2.8s total)
-    const t1 = window.setTimeout(() => setPhase('logo'), 80);
-    const t2 = window.setTimeout(() => setPhase('wordmark'), 1050);
-    const t3 = window.setTimeout(() => triggerExit(), 2250);
+    // Layered timeline (~2.73s total): emblem behind -> wordmark in front -> homepage
+    const t1 = window.setTimeout(() => setPhase('emblem'), 80);
+    const t2 = window.setTimeout(() => setPhase('wordmark'), 920);
+    const t3 = window.setTimeout(() => triggerExit(), 2150);
 
     return () => {
       document.body.style.overflow = '';
@@ -56,7 +56,7 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
     };
   }, []);
 
-  const showLogo = phase !== 'initial';
+  const showEmblem = phase !== 'initial';
   const showWordmark = phase === 'wordmark' || phase === 'exiting';
   const isExiting = phase === 'exiting';
 
@@ -74,19 +74,19 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
         pointerEvents: isExiting ? 'none' : 'auto',
       }}
     >
-      {/* Subtle champagne-gold ambient highlight */}
+      {/* Restrained champagne-gold ambient lighting */}
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{
-          opacity: showLogo ? 0.5 : 0,
-          scale: showLogo ? 1 : 0.9,
+          opacity: showEmblem ? 0.52 : 0,
+          scale: showEmblem ? 1 : 0.9,
         }}
-        transition={{ duration: 0.8, ease: CINEMATIC_EASE }}
-        className="pointer-events-none absolute w-[260px] h-[160px] sm:w-[400px] sm:h-[220px] rounded-full"
+        transition={{ duration: 0.85, ease: CINEMATIC_EASE }}
+        className="pointer-events-none absolute w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] rounded-full"
         style={{
           background:
-            'radial-gradient(ellipse at center, rgba(185, 160, 120, 0.14) 0%, rgba(185, 160, 120, 0.04) 50%, transparent 78%)',
-          filter: 'blur(26px)',
+            'radial-gradient(circle at center, rgba(185, 160, 120, 0.16) 0%, rgba(185, 160, 120, 0.04) 48%, transparent 74%)',
+          filter: 'blur(28px)',
         }}
       />
 
@@ -95,54 +95,69 @@ export function IntroReveal3D({ onComplete }: IntroReveal3DProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 75% 70% at 50% 50%, transparent 52%, rgba(4, 5, 9, 0.52) 100%)',
+            'radial-gradient(ellipse 75% 70% at 50% 50%, transparent 50%, rgba(4, 5, 9, 0.55) 100%)',
         }}
       />
 
-      {/* Stationary Center Emblem + Horizontal Wordmark Reveal to the Right */}
-      <div className="relative z-10 flex items-center justify-center">
-        {/* Centered Emblem Anchor */}
+      {/* Layered Brand Composition: Large Emblem Behind + Wordmark Superimposed in Front */}
+      <div className="relative flex items-center justify-center px-6">
+        {/* Background Layer (z-10): Large DK Emblem with subtle champagne-gold metallic finish */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.86 }}
+          initial={{ opacity: 0, scale: 0.9 }}
           animate={
-            showLogo
-              ? { opacity: 1, scale: 1 }
-              : { opacity: 0, scale: 0.86 }
+            showEmblem
+              ? {
+                  opacity: showWordmark ? 0.24 : 0.42,
+                  scale: 1,
+                }
+              : { opacity: 0, scale: 0.9 }
           }
-          transition={{ duration: 0.55, ease: CINEMATIC_EASE }}
-          className="relative flex items-center justify-center w-12 h-12 sm:w-15 sm:h-15 md:w-[68px] md:h-[68px] rounded-[11px] sm:rounded-[13px] overflow-hidden ring-1 ring-[#B9A078]/35 bg-[#121620] shrink-0"
+          transition={{ duration: 0.68, ease: CINEMATIC_EASE }}
+          className="relative z-10 flex items-center justify-center w-36 h-36 sm:w-48 sm:h-48 md:w-56 md:h-56 rounded-[24px] sm:rounded-[30px] overflow-hidden ring-1 ring-[#B9A078]/25 bg-[#0F131C]"
           style={{
             boxShadow:
-              '0 12px 32px -8px rgba(0, 0, 0, 0.65), 0 0 24px -6px rgba(185, 160, 120, 0.22)',
+              '0 20px 50px -12px rgba(0, 0, 0, 0.7), 0 0 36px -8px rgba(185, 160, 120, 0.18)',
           }}
         >
           <img
             src="/duokarma-emblem.png"
             alt="DuoKarma"
-            width={68}
-            height={68}
+            width={224}
+            height={224}
             draggable={false}
             className="w-full h-full object-cover scale-[1.12]"
+            style={{
+              filter: 'sepia(0.16) saturate(1.12) contrast(1.06)',
+            }}
+          />
+          {/* Subtle dark radial scrim to guarantee foreground wordmark legibility */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 85% 45% at 50% 50%, rgba(7, 9, 14, 0.45) 0%, transparent 100%)',
+            }}
           />
         </motion.div>
 
-        {/* Wordmark positioned to the right of the stationary emblem, revealed left-to-right */}
+        {/* Foreground Layer (z-20): Prominent DuoKarma Wordmark Superimposed Over Emblem */}
         <motion.div
-          initial={{ clipPath: 'inset(0 100% 0 0)', opacity: 0.2 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={
             showWordmark
-              ? { clipPath: 'inset(0 0% 0 0)', opacity: 1 }
-              : { clipPath: 'inset(0 100% 0 0)', opacity: 0.2 }
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: 12 }
           }
-          transition={{ duration: 0.68, ease: CINEMATIC_EASE }}
-          className="absolute left-full ml-3 sm:ml-4 md:ml-5 flex items-center whitespace-nowrap"
+          transition={{ duration: 0.62, ease: CINEMATIC_EASE }}
+          className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"
         >
           <span
             style={{
               fontFamily: "'Fraunces', serif",
-              textShadow: '0 0 24px rgba(185, 160, 120, 0.14)',
+              textShadow:
+                '0 4px 28px rgba(5, 7, 11, 0.9), 0 0 24px rgba(185, 160, 120, 0.16)',
             }}
-            className="text-[1.5rem] sm:text-[2.25rem] md:text-[2.75rem] font-normal tracking-[-0.02em] leading-none text-[#F6F2E9]"
+            className="text-[2.35rem] sm:text-[3.5rem] md:text-[4.25rem] font-normal tracking-[-0.02em] leading-none text-[#F6F2E9] whitespace-nowrap"
           >
             DuoKarma
           </span>
