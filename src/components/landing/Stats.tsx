@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -263,26 +262,13 @@ export function Stats() {
                   </div>
 
                   {/* Col 3: Concise Description */}
-                  <div className="md:col-span-4">
+                  <div className="md:col-span-5">
                     <p
                       className="m-0 text-[14px] leading-[1.65] text-[#B8C0CC]"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
                       {service.summary}
                     </p>
-                  </div>
-
-                  {/* Col 4: Refined Arrow Indicator */}
-                  <div className="hidden md:flex md:col-span-1 justify-end items-center">
-                    <span
-                      className={`inline-flex items-center justify-center w-9 h-9 rounded-full border transition-all duration-300 ${
-                        isHovered
-                          ? 'border-[#D4BE98]/60 text-[#D4BE98] translate-x-1'
-                          : 'border-white/[0.1] text-white/35 translate-x-0'
-                      }`}
-                    >
-                      <ArrowRight size={15} />
-                    </span>
                   </div>
                 </div>
               </div>
