@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   FOLIO_PROJECTS,
@@ -8,8 +9,57 @@ import { ArchivalPlate } from './ArchivalPlate';
 import './folio.css';
 
 const TOTAL_PROJECTS = FOLIO_PROJECTS.length; // 10
-const TOTAL_LEAVES = TOTAL_PROJECTS + 2; // 12 physical leaves (0 = Cover, 1 = TOC/P1L, 2..10 = P1R..P10L, 11 = P10R/Colophon)
+const TOTAL_LEAVES = TOTAL_PROJECTS + 2; // 12 physical leaves
 const MAX_SPREAD = TOTAL_LEAVES; // 12 = Closing colophon spread
+
+/* ── Bespoke Stamped DuoKarma Vector Crest (Foil-Pressed or Letterpress Ink) ── */
+
+function StampedMonogram({
+  variant = 'foil',
+  className = '',
+}: {
+  variant?: 'foil' | 'ink';
+  className?: string;
+}) {
+  const gradId = useId();
+  const isFoil = variant === 'foil';
+
+  return (
+    <svg viewBox="90 116 367 312" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          {isFoil ? (
+            <>
+              <stop offset="0%" stopColor="#7A5B2E" />
+              <stop offset="28%" stopColor="#DFC68E" />
+              <stop offset="52%" stopColor="#B89655" />
+              <stop offset="76%" stopColor="#F1E4C3" />
+              <stop offset="100%" stopColor="#6D5026" />
+            </>
+          ) : (
+            <>
+              <stop offset="0%" stopColor="#5C4426" />
+              <stop offset="50%" stopColor="#85653B" />
+              <stop offset="100%" stopColor="#3B2B17" />
+            </>
+          )}
+        </linearGradient>
+      </defs>
+      <g
+        fill={`url(#${gradId})`}
+        style={
+          isFoil
+            ? { filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.92))' }
+            : undefined
+        }
+      >
+        <path d="M 94 120 L 210 120 A 152 152 0 0 1 355.74 228.83 L 322 271.02 A 112 112 0 0 0 210 160 L 134 160 L 134 172 L 168 172 L 220 234 L 192 258 L 134 189 L 134 349 L 266 193 L 294 217 L 164 372 L 134 372 L 134 384 L 210 384 A 112 112 0 0 0 283.48 356.53 L 313.66 383.17 A 152 152 0 0 1 210 424 L 94 424 Z" />
+        <path d="M 453 120 L 396 120 A 152 152 0 0 0 307.73 148.25 L 334.18 178.6 A 112 112 0 0 1 396 160 L 414 160 L 414 166 Q 402 188 382 212 L 301 320 L 328 347 L 408 254 Q 453 200 453 152 Z" />
+        <path d="M 258 280 L 230 304 C 275 378 332 422 398 424 L 453 424 L 453 392 Q 446 324 398 280 L 372 304 Q 404 346 414 384 L 394 384 C 344 382 298 342 258 280 Z" />
+      </g>
+    </svg>
+  );
+}
 
 /* ── Printed Page Sub-Components (Editorial Print Hierarchy) ── */
 
@@ -25,14 +75,12 @@ function LeftFrontispiece() {
       </div>
 
       <div className="my-auto flex flex-col items-center py-2 text-center">
-        <img
-          src="/icon-192.png"
-          alt="DuoKarma Seal"
-          width={64}
-          height={64}
-          loading="lazy"
-          className="mb-[clamp(10px,2.8cqh,20px)] h-[clamp(42px,10.5cqh,64px)] w-[clamp(42px,10.5cqh,64px)] rounded-full border border-[#92774D]/55 object-cover shadow-md"
-        />
+        <div className="mb-[clamp(10px,2.8cqh,20px)] border border-[#92774D]/45 px-3.5 py-3 bg-[#F6EFE2]/60">
+          <StampedMonogram
+            variant="ink"
+            className="h-[clamp(30px,7.5cqh,46px)] w-auto"
+          />
+        </div>
 
         <div
           className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.3em] text-[#8A7047]"
@@ -358,6 +406,33 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
               </figcaption>
             </figure>
           )}
+
+          {/* Optional authentic project destination where publicly hosted */}
+          {(project.liveUrl || project.demoUrl) && (
+            <div className="mt-[clamp(4px,1cqh,8px)] flex justify-end">
+              {project.liveUrl ? (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(7.5px,1.5cqh,9.5px)] uppercase tracking-[0.16em] text-[#6A502C] hover:text-[#221912] transition-colors"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                >
+                  Visit Live Site ↗
+                </a>
+              ) : (
+                <Link
+                  to={project.demoUrl!}
+                  onClick={(e) => e.stopPropagation()}
+                  className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(7.5px,1.5cqh,9.5px)] uppercase tracking-[0.16em] text-[#6A502C] hover:text-[#221912] transition-colors"
+                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                >
+                  View Interactive Showcase ↗
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -418,9 +493,9 @@ function ClosingColophonLeft() {
 function InsideBackEndpaper() {
   return (
     <div className="dk-endpaper dk-page-scale flex h-full w-full flex-col items-center justify-center p-[clamp(18px,5cqh,34px)] text-center">
-      <div className="max-w-[330px] border border-[#B99A64]/28 px-[clamp(18px,5cqh,32px)] py-[clamp(20px,6cqh,44px)]">
+      <div className="max-w-[330px] border border-[#B99A5B]/30 px-[clamp(18px,5cqh,32px)] py-[clamp(20px,6cqh,44px)]">
         <div
-          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.3em] text-[#B99A64]"
+          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.3em] text-[#D7BD83]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           DuoKarma
@@ -460,61 +535,75 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
         }
       }}
     >
+      {/* Binding Spine Cord Hubs & Deep French Hinge Groove */}
       <div className="dk-cover-hinge" aria-hidden="true" />
       <span className="dk-spine-hub" style={{ top: '14%' }} aria-hidden="true" />
       <span className="dk-spine-hub" style={{ top: '32%' }} aria-hidden="true" />
       <span className="dk-spine-hub" style={{ top: '50%' }} aria-hidden="true" />
       <span className="dk-spine-hub" style={{ top: '68%' }} aria-hidden="true" />
       <span className="dk-spine-hub" style={{ top: '86%' }} aria-hidden="true" />
-      <div className="dk-cover-deboss-frame" aria-hidden="true" />
 
-      <div
-        className="relative z-10 pl-[4%] text-[clamp(8.5px,1.7cqh,10px)] uppercase tracking-[0.34em] text-[#B99A64]/80"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        Volume I
+      {/* Blind-Debossed Recessed Panel & Double Gold Tooling */}
+      <div className="dk-cover-deboss-frame" aria-hidden="true">
+        <span className="dk-cover-corner left-2.5 top-2.5 border-l border-t" />
+        <span className="dk-cover-corner right-2.5 top-2.5 border-r border-t" />
+        <span className="dk-cover-corner bottom-2.5 left-2.5 border-b border-l" />
+        <span className="dk-cover-corner bottom-2.5 right-2.5 border-b border-r" />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center pl-[4%]">
-        <div className="dk-crest-bezel mb-[clamp(14px,3.8cqh,28px)]">
-          <img
-            src="/icon-192.png"
-            alt="DuoKarma Embossed Crest"
-            width={104}
-            height={104}
-            className="h-[clamp(62px,15.5cqh,106px)] w-[clamp(62px,15.5cqh,106px)] rounded-full object-cover"
+      {/* Top Edition Stamping */}
+      <div
+        className="relative z-10 pl-[5%] text-[clamp(8px,1.55cqh,9.5px)] uppercase tracking-[0.34em] text-[#B99A5B]/85"
+        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+      >
+        Volume I · Selected Archive
+      </div>
+
+      {/* Center Debossed Plaque, Brand Foil Title & Publication Subtitle */}
+      <div className="relative z-10 flex flex-col items-center pl-[5%]">
+        <div className="dk-cover-emblem-well mb-[clamp(14px,3.8cqh,28px)]">
+          <StampedMonogram
+            variant="foil"
+            className="h-[clamp(36px,9.5cqh,62px)] w-auto"
           />
         </div>
 
         <h3
-          className="dk-foil-text text-[clamp(26px,6.8cqh,48px)] font-semibold leading-none tracking-[0.14em]"
+          className="dk-foil-text text-[clamp(24px,5.8cqh,42px)] font-semibold leading-none tracking-[0.18em]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           DUOKARMA
         </h3>
 
-        <div className="my-[clamp(8px,2.2cqh,16px)] h-px w-[clamp(64px,16cqw,104px)] bg-gradient-to-r from-transparent via-[#B99A64]/75 to-transparent" />
+        <div
+          className="my-[clamp(8px,2.2cqh,16px)] h-px w-[clamp(68px,18cqw,118px)]"
+          style={{
+            background:
+              'linear-gradient(90deg, transparent, #B99A5B, #E7D2A3, #B99A5B, transparent)',
+          }}
+        />
 
         <div
-          className="dk-foil-text text-[clamp(11px,2.4cqh,17px)] uppercase tracking-[0.28em]"
+          className="dk-foil-text text-[clamp(10px,2.1cqh,15px)] uppercase tracking-[0.3em]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Engineering Folio
         </div>
       </div>
 
-      <div className="relative z-10 space-y-1.5 pl-[4%]">
+      {/* Year & Location Foil Colophon */}
+      <div className="relative z-10 space-y-1 pl-[5%]">
         <div
-          className="text-[clamp(9.5px,1.9cqh,11.5px)] uppercase tracking-[0.32em] text-[#B99A64]/90"
+          className="dk-foil-text text-[clamp(10px,1.95cqh,12px)] uppercase tracking-[0.36em]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           2026
         </div>
         <div
-          className="text-[clamp(8px,1.55cqh,9.5px)] uppercase tracking-[0.26em] text-[#A49B8C]/75"
+          className="text-[clamp(7.5px,1.4cqh,9px)] uppercase tracking-[0.26em] text-[#B99A5B]/55"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
-          Select to Open
+          Software &amp; Systems
         </div>
       </div>
     </div>
@@ -539,7 +628,7 @@ export default function FolioSection() {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  // Notify Nexus concierge widget when #folio is in viewport or opened so greeting stays unobtrusive
+  // Keep Nexus chatbot greeting collapsed whenever #folio is in viewport or opened
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -583,15 +672,18 @@ export default function FolioSection() {
       clearTimers();
 
       const distance = Math.abs(clamped - spread);
-      if (prefersReducedMotion || distance === 1) {
+      const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+      const nextMobileTab: 'info' | 'plate' = clamped === 1 ? 'plate' : 'info';
+
+      if (prefersReducedMotion || isMobileViewport || distance === 1) {
         const leafIdx = clamped > spread ? spread : clamped;
         markTurning(leafIdx);
         setSpread(clamped);
-        setMobilePage('info');
+        setMobilePage(nextMobileTab);
         return;
       }
 
-      // Physical ripple flip when jumping across spreads (e.g. from Table of Contents)
+      // Physical ripple flip when jumping across spreads on desktop (e.g. from Table of Contents)
       const stepDir = clamped > spread ? 1 : -1;
       for (let i = 0; i < distance; i++) {
         const nextVal = spread + stepDir * (i + 1);
@@ -599,7 +691,7 @@ export default function FolioSection() {
         const tid = window.setTimeout(() => {
           setTurningLeaf(leafIdx);
           setSpread(nextVal);
-          setMobilePage('info');
+          setMobilePage(nextMobileTab);
         }, i * 75);
         timersRef.current.push(tid);
       }
@@ -639,7 +731,7 @@ export default function FolioSection() {
 
   const currentLabel =
     spread === 0
-      ? 'Closed Cover'
+      ? 'Closed Volume'
       : spread === 1
         ? 'Contents'
         : activeProject
@@ -657,27 +749,22 @@ export default function FolioSection() {
       ref={sectionRef}
       id="folio"
       aria-labelledby="folio-heading"
-      className="dk-folio-shell relative overflow-x-clip bg-[#090807] px-[4%] pt-[88px] pb-14 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
+      className="dk-folio-shell relative overflow-x-clip px-[4%] pt-[88px] pb-14 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
       style={{
-        borderTop: '1px solid rgba(185, 154, 100, 0.14)',
-        borderBottom: '1px solid rgba(185, 154, 100, 0.14)',
+        borderTop: '1px solid rgba(185, 154, 91, 0.16)',
+        borderBottom: '1px solid rgba(185, 154, 91, 0.16)',
       }}
     >
-      {/* Subtle architectural dark studio table & warm directional spotlight pool */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 62% 50% at 50% 52%, rgba(196, 156, 94, 0.085) 0%, rgba(28, 22, 16, 0.34) 48%, rgba(9, 8, 7, 0.96) 80%)',
-        }}
-      />
+      {/* Layered 5-Stage Architectural Environment: Panelling + Walnut Desk + Spotlight */}
+      <div className="dk-env-wall" aria-hidden="true" />
+      <div className="dk-env-walnut" aria-hidden="true" />
+      <div className="dk-env-spotlight" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto w-full max-w-[1200px]">
-        {/* Compact Restrained Editorial Heading */}
+        {/* Restrained Architectural Publication Title */}
         <header className="mx-auto mb-3 sm:mb-4 max-w-[600px] text-center">
           <div
-            className="text-[10px] uppercase tracking-[0.28em] text-[#B99A64]"
+            className="text-[10px] uppercase tracking-[0.3em] text-[#B99A5B]"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             Selected Work · Volume I
@@ -687,14 +774,15 @@ export default function FolioSection() {
             className="mt-1 text-[26px] sm:text-[32px] lg:text-[38px] font-normal leading-[1.08] text-[#F1E9DA]"
             style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
           >
-            Engineering <em className="text-[#B99A64]">Folio</em>
+            Engineering <em className="text-[#D7BD83]">Folio</em>
           </h2>
         </header>
 
         {/* ── DESKTOP & TABLET: TRUE CSS 3D PHYSICAL HARDCOVER BOOK (≥ 768px) ── */}
         <div className="hidden md:block dk-book-stage py-2">
           <div className={`dk-book-rig ${isOpen ? 'is-open' : 'is-closed'}`}>
-            {/* Grounded studio table contact & soft ambient shadows */}
+            {/* Grounded display plinth on walnut desk & studio occlusion shadows */}
+            <div className="dk-display-plinth" aria-hidden="true" />
             <div className="dk-book-contact-shadow" aria-hidden="true" />
             <div className="dk-book-drop-shadow" aria-hidden="true" />
 
@@ -798,7 +886,7 @@ export default function FolioSection() {
 
         {/* ── MOBILE: SINGLE-PAGE PHYSICAL READING EXPERIENCE (< 768px) ── */}
         <div className="md:hidden">
-          <div className="mx-auto max-w-[440px] overflow-hidden border border-[#92774D]/35 border-l-[6px] border-l-[#2B2118] shadow-[0_20px_48px_-18px_rgba(0,0,0,0.9)]">
+          <div className="mx-auto max-w-[440px] overflow-hidden border border-[#92774D]/45 border-l-[6px] border-l-[#2B2016] shadow-[0_24px_48px_-14px_rgba(0,0,0,0.94)]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${spread}-${mobilePage}`}
@@ -806,7 +894,7 @@ export default function FolioSection() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.22 }}
-                className="h-[520px]"
+                className="h-[510px]"
               >
                 {spread === 0 ? (
                   <HardcoverFrontFace onOpen={() => goToSpread(1)} />
@@ -841,7 +929,7 @@ export default function FolioSection() {
                 onClick={() => setMobilePage('info')}
                 className={`border-b pb-1 cursor-pointer ${
                   mobilePage === 'info'
-                    ? 'border-[#B99A64] text-[#F1E9DA]'
+                    ? 'border-[#D7BD83] text-[#F1E9DA]'
                     : 'border-transparent text-[#A49B8C]'
                 }`}
               >
@@ -852,7 +940,7 @@ export default function FolioSection() {
                 onClick={() => setMobilePage('plate')}
                 className={`border-b pb-1 cursor-pointer ${
                   mobilePage === 'plate'
-                    ? 'border-[#B99A64] text-[#F1E9DA]'
+                    ? 'border-[#D7BD83] text-[#F1E9DA]'
                     : 'border-transparent text-[#A49B8C]'
                 }`}
               >
@@ -862,51 +950,51 @@ export default function FolioSection() {
           )}
         </div>
 
-        {/* Minimal Plain Typographic Navigation Bar */}
+        {/* Deliberate Editorial Archive Control Ledger (Zero Pills) */}
         <nav
           aria-label="Engineering Folio navigation"
-          className="mt-4 flex items-center justify-center gap-6 sm:gap-10 border-t border-[#B99A64]/16 pt-3 text-[10.5px] uppercase tracking-[0.22em]"
+          className="mx-auto mt-6 flex max-w-[740px] items-center justify-between gap-2 border-t border-b border-[#B99A5B]/22 bg-[#12100D]/85 px-3 sm:px-5 py-2.5 text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.16em] sm:tracking-[0.22em]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           <button
             type="button"
             onClick={handlePrev}
             disabled={spread === 0}
-            className="text-[#E9E0D0] transition-colors hover:text-[#B99A64] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
+            className="shrink-0 whitespace-nowrap text-[#E9E0D0] transition-colors hover:text-[#D7BD83] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
           >
-            ← Previous
+            ← Prev
           </button>
 
-          <div className="flex items-center gap-3.5 text-[#A49B8C]">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3.5 text-[#A49B8C]">
             <button
               type="button"
               onClick={() => goToSpread(spread === 1 ? 0 : 1)}
-              className="transition-colors hover:text-[#F1E9DA] cursor-pointer"
+              className="shrink-0 whitespace-nowrap transition-colors hover:text-[#F1E9DA] cursor-pointer"
             >
-              {spread === 1 ? 'Close Cover' : 'Contents'}
+              {spread === 1 ? 'Close' : 'Contents'}
             </button>
-            <span aria-hidden="true" className="text-[#92774D]/50">
+            <span aria-hidden="true" className="text-[#60472A]">
               |
             </span>
-            <span className="min-w-[106px] text-center text-[#B99A64]">{currentLabel}</span>
+            <span className="truncate text-center text-[#D7BD83] sm:min-w-[112px]">{currentLabel}</span>
           </div>
 
           <button
             type="button"
             onClick={handleNext}
             disabled={spread === MAX_SPREAD}
-            className="text-[#E9E0D0] transition-colors hover:text-[#B99A64] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
+            className="shrink-0 whitespace-nowrap text-[#E9E0D0] transition-colors hover:text-[#D7BD83] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
           >
             {spread === 0 ? 'Open Book →' : 'Next →'}
           </button>
         </nav>
 
         <p
-          className="mt-1.5 text-center text-[9.5px] uppercase tracking-[0.22em] text-[#8E8271]"
+          className="mt-2 text-center text-[9.5px] uppercase tracking-[0.22em] text-[#9A8B76]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           {spread === 0
-            ? 'Click the cover to open'
+            ? 'Click cover to open volume'
             : 'Click any page or use arrow keys to turn'}
         </p>
 

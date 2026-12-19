@@ -41,7 +41,7 @@ export function WorkDetailPage() {
   useSeoMeta(
     project
       ? {
-          title: `${project.name} — ${project.category} Case Study | DuoKarma`,
+          title: `${project.name} — ${project.category} | DuoKarma`,
           description: project.overview,
           canonicalPath: `/work/${project.id}`,
           robots: 'index, follow',
@@ -49,7 +49,7 @@ export function WorkDetailPage() {
         }
       : {
           title: 'Project Not Found | DuoKarma',
-          description: 'The requested project case study was not found.',
+          description: 'The requested project was not found.',
           robots: 'noindex, nofollow',
         }
   );
@@ -193,7 +193,7 @@ export function WorkDetailPage() {
               className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[#8C6F47] hover:text-[#191815]"
             >
               <ArrowLeft size={15} />
-              <span>All Case Studies</span>
+              <span>All Selected Work</span>
             </Link>
             <div className="flex flex-wrap items-center gap-3">
               {project.demoUrl && (

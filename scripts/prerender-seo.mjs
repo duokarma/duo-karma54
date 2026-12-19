@@ -38,77 +38,77 @@ const ROUTES = [
   },
   {
     path: '/work',
-    title: 'Selected Work & Case Studies | DuoKarma',
+    title: 'Selected Work | DuoKarma',
     description:
       'Explore real production systems engineered by DuoKarma: salon operating systems, field sales PWAs, education consultancy portals, club terminals, and multi-branch dashboards.',
     type: 'CollectionPage',
   },
   {
     path: '/work/ten11',
-    title: 'TEN11 — Luxury Salon Operating System Case Study | DuoKarma',
+    title: 'TEN11 — Luxury Salon Operating System | DuoKarma',
     description:
       'Production salon administration system built for TEN11 to coordinate customers, staff schedules, inventory tracking, and branch finances in a secured dashboard.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/alvoun',
-    title: 'ALVOUN — Field Sales & Route Operations PWA Case Study | DuoKarma',
+    title: 'ALVOUN — Field Sales & Route Operations PWA | DuoKarma',
     description:
       'Installable Progressive Web App engineered for Alvoun to support field sales, distribution workflows, route operations, and offline-capable mobile sessions.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/pathway',
-    title: 'PATHWAY — Education Consultancy & Admin Suite Case Study | DuoKarma',
+    title: 'PATHWAY — Education Consultancy & Admin Suite | DuoKarma',
     description:
       'Public web presence and dedicated companion administration portal built for Pathway Education Consultancy in Dahod to manage admissions counselling and visa guidance.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/level-up',
-    title: 'LEVEL UP — Pool & Snooker Club Operations Case Study | DuoKarma',
+    title: 'LEVEL UP — Pool & Snooker Club Operations | DuoKarma',
     description:
       'Real-time arena management terminal engineered for Level Up Pool & Snooker Club featuring role-based floor manager & owner access, table timers, and F&B billing.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/wow-salon',
-    title: 'WOW SALON — Multi-Branch Web & Admin Portal Case Study | DuoKarma',
+    title: 'WOW SALON — Multi-Branch Web & Admin Portal | DuoKarma',
     description:
       'Public luxury grooming website and companion branch management console unifying stylist appointments, service catalogs, GST billing, and client history.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/al-sayab',
-    title: 'AL SAYAB CONCIERGE — WhatsApp Automation & CRM Suite Case Study | DuoKarma',
+    title: 'AL SAYAB CONCIERGE — WhatsApp Automation & CRM Suite | DuoKarma',
     description:
       'Interactive Dubai real-estate concierge and automated CRM workspace demonstrating live WhatsApp inquiry handling, brochure dispatch, and lead pipeline sync.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/al-bhurani',
-    title: 'AL-BHURANI — Franchise POS & Barcode Inventory Case Study | DuoKarma',
+    title: 'AL-BHURANI — Franchise POS & Barcode Inventory | DuoKarma',
     description:
       'Luxury black-and-gold POS billing, USB/webcam barcode scanning, thermal label printing, and stock management system engineered for AL-BHURANI Sweets & Dry Items.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/duokarma-gymos',
-    title: 'DUOKARMA GYMOS — Offline-First Gym Management OS Case Study | DuoKarma',
+    title: 'DUOKARMA GYMOS — Offline-First Gym Management OS | DuoKarma',
     description:
       'White-label, offline-first Windows desktop gym and fitness club management software with SQLite WAL storage, QR check-in, encrypted backups, and GST billing.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/vj-hair-salon',
-    title: 'VJ HAIR & BEAUTY — Salon Management & Billing Suite Case Study | DuoKarma',
+    title: 'VJ HAIR & BEAUTY — Salon Management & Billing Suite | DuoKarma',
     description:
       'Bespoke salon management and executive dashboard crafted for VJ Hair & Beauty Studio for appointments, client profiles, staff commissions, and PDF billing.',
     type: 'SoftwareApplication',
   },
   {
     path: '/work/evan-e-hakimi',
-    title: 'EVAN-E-HAKIMI — Banquet Venue & Hall Booking Web Case Study | DuoKarma',
+    title: 'EVAN-E-HAKIMI — Banquet Venue & Hall Booking Web | DuoKarma',
     description:
       'Digital venue platform built for Evan-e-Hakimi & Qadri Hall in Dahod presenting dual banquet halls, photography, availability checks, and direct contact.',
     type: 'SoftwareApplication',

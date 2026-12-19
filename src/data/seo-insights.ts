@@ -32,7 +32,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     relatedServicePath: '/#work',
     relatedServiceLabel: 'Explore Custom ERP & CRM Systems',
     relatedWorkPath: '/work/alvoun',
-    relatedWorkLabel: 'Case Study: Alvoun Field PWA',
+    relatedWorkLabel: 'Explore Alvoun Field PWA',
     sections: [
       {
         heading: 'Where Spreadsheets Start Costing Operational Time',
@@ -70,7 +70,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     relatedServicePath: '/#work',
     relatedServiceLabel: 'Explore Custom Admin Dashboards',
     relatedWorkPath: '/work/wow-salon',
-    relatedWorkLabel: 'Case Study: WOW Salon Portal',
+    relatedWorkLabel: 'Explore WOW Salon Portal',
     sections: [
       {
         heading: 'The Cost of Disconnected Website Enquiries',
@@ -101,7 +101,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     relatedServicePath: '/#work',
     relatedServiceLabel: 'Explore AI Assistants & Automation',
     relatedWorkPath: '/work/al-sayab',
-    relatedWorkLabel: 'Case Study: Al Sayab Concierge',
+    relatedWorkLabel: 'Explore Al Sayab Concierge',
     sections: [
       {
         heading: 'Moving Beyond Rule-Based Chat Trees',

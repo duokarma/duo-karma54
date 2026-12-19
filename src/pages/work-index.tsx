@@ -31,7 +31,7 @@ export function WorkIndexPage() {
   );
 
   useSeoMeta({
-    title: 'Selected Work & Case Studies | DuoKarma',
+    title: 'Selected Work | DuoKarma',
     description:
       'Explore real production systems engineered by DuoKarma: salon operating systems, field sales PWAs, education consultancy portals, club terminals, and multi-branch dashboards.',
     canonicalPath: '/work',
@@ -136,7 +136,7 @@ export function WorkIndexPage() {
                   to={`/work/${project.id}`}
                   className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#8C6F47] hover:text-[#191815] transition-colors"
                 >
-                  <span>Read Case Study</span>
+                  <span>Inspect Project</span>
                   <ArrowRight size={14} />
                 </Link>
               </div>
