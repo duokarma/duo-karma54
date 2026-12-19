@@ -9,18 +9,18 @@ type CurtainMode = 'auto' | 'drag' | 'open';
 const SEGMENTS = 28;
 
 function sampleAutoPull(t: number): number {
-  if (t < 0.45) return 0;
-  if (t < 0.85) {
-    const p = (t - 0.45) / 0.4;
+  if (t < 0.1) return 0;
+  if (t < 0.28) {
+    const p = (t - 0.1) / 0.18;
     return 0.08 * Math.sin(p * Math.PI * 0.5);
   }
-  if (t < 2.9) {
-    const p = (t - 0.85) / 2.05;
+  if (t < 1.15) {
+    const p = (t - 0.28) / 0.87;
     const ease = 1 - Math.pow(1 - p, 3.2);
     const ripple = Math.sin(p * Math.PI * 2.2) * 0.025 * (1 - p);
     return Math.min(1.02, 0.08 + ease * 0.9 + ripple);
   }
-  return 0.94 + Math.sin((t - 2.9) * 1.1) * 0.008;
+  return 0.96 + Math.sin((t - 1.15) * 1.1) * 0.008;
 }
 
 export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
@@ -59,7 +59,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     window.setTimeout(() => {
       document.body.style.overflow = '';
       onComplete();
-    }, 520);
+    }, 320);
   }, [onComplete]);
 
   useEffect(() => {
@@ -217,7 +217,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         s.targetProgress = sampleAutoPull(s.autoTime);
         s.targetGripY = 0.42 + Math.sin(s.autoTime * 1.7) * 0.04;
 
-        if (!s.userInteracted && !s.autoExitStarted && s.autoTime > 4.35) {
+        if (!s.userInteracted && !s.autoExitStarted && s.autoTime > 1.35) {
           dismissIntro();
         }
       }
@@ -230,10 +230,10 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       ) {
         exitTimerRef.current = window.setTimeout(() => {
           dismissIntro();
-        }, 900);
+        }, 350);
       }
 
-      const stiffness = s.isDragging ? 26 : 10;
+      const stiffness = s.isDragging ? 26 : s.mode === 'auto' ? 18 : 14;
       const damping = s.isDragging ? 0.68 : 0.78;
       s.velocity += (s.targetProgress - s.pullProgress) * stiffness * dt;
       s.velocity *= Math.pow(damping, dt * 60);
@@ -338,7 +338,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
   return (
     <div
       id="dk-silk-intro"
-      className={`fixed inset-0 z-[9999] transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[9999] transition-opacity duration-300 ${
         exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -397,8 +397,8 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.72));
           opacity: 0;
           transform: translateY(18px) scale(0.94);
-          transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1),
-                      transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+                      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
         }
         #dk-silk-intro .brand-lockup.revealed .emblem-wrap {
           opacity: 1;
@@ -417,8 +417,8 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           color: transparent;
           opacity: 0;
           transform: translateY(14px);
-          transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s,
-                      transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+          transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
+                      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
           animation: dkSilkShimmer 6s linear infinite;
         }
         #dk-silk-intro .brand-lockup.revealed .wordmark {
@@ -430,7 +430,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           height: 1px;
           margin: 18px 0 16px;
           background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
-          transition: width 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+          transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
         }
         #dk-silk-intro .brand-lockup.revealed .hairline {
           width: min(320px, 64vw);
@@ -445,8 +445,8 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           color: var(--text-muted);
           opacity: 0;
           transform: translateY(10px);
-          transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1) 0.45s,
-                      transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.45s;
+          transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.18s,
+                      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.18s;
         }
         #dk-silk-intro .brand-lockup.revealed .tagline {
           opacity: 1;
