@@ -210,9 +210,10 @@ export function createFolio(host: HTMLElement, opt: FolioOptions): FolioControll
       coverMat.needsUpdate = true;
     }
     if (sheen) {
+      sheen.scale.x = ((TX.epi.ruleW / TX.PW) * (W - 0.03)) / 1.18;
       sheen.position.set(
-        ((TX.PW / 2 + 12) / TX.PW) * (W - 0.03),
-        BT + 0.004,
+        (TX.epi.centerX / TX.PW) * (W - 0.03),
+        BT + 0.008,
         (TX.epi.ruleY / TX.PH - 0.5) * (H - 0.06)
       );
     }
@@ -307,17 +308,22 @@ export function createFolio(host: HTMLElement, opt: FolioOptions): FolioControll
     disposables.push(envRT);
     pm.dispose();
 
-    // Physically calibrated lighting
-    const sp = new THREE.SpotLight(0xffe4bc, 1.55 * PI, 0, 0.64, 0.85, 0);
+    // Physically calibrated lighting + grazing rim light to pop pebbled leather & gold foil
+    const sp = new THREE.SpotLight(0xffe6c2, 1.65 * PI, 0, 0.65, 0.85, 0);
     sp.position.set(-5.2, 10.5, 6.2);
     sp.castShadow = true;
     sp.shadow.mapSize.set(2048, 2048);
     sp.shadow.bias = -0.0004;
-    sp.shadow.normalBias = 0.025;
+    sp.shadow.normalBias = 0.028;
     sp.shadow.camera.near = 4;
     sp.shadow.camera.far = 28;
     scene.add(sp, sp.target);
-    scene.add(new THREE.HemisphereLight(0x705e48, 0x0b0a08, 0.52 * PI));
+
+    const rim = new THREE.DirectionalLight(0xffd79e, 0.42 * PI);
+    rim.position.set(7.5, 4.2, -5.0);
+    scene.add(rim);
+
+    scene.add(new THREE.HemisphereLight(0x76634c, 0x0b0a08, 0.55 * PI));
 
     // Walnut studio desk
     const deskTex = TX.buildDeskTexture(aniso);
@@ -343,12 +349,12 @@ export function createFolio(host: HTMLElement, opt: FolioOptions): FolioControll
     coverMat = new THREE.MeshStandardMaterial({
       map: activeCoverMaps.map,
       bumpMap: activeCoverMaps.bump,
-      bumpScale: 1.35,
+      bumpScale: 1.65,
       metalnessMap: activeCoverMaps.met,
       metalness: 1,
       roughnessMap: activeCoverMaps.rough,
       roughness: 1,
-      envMapIntensity: 1.15,
+      envMapIntensity: 1.25,
     });
     leatherMat = new THREE.MeshStandardMaterial({
       map: activeLeatherTile.map,
