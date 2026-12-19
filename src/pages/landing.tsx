@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
-import { useMotionValue, useSpring, useMotionTemplate, motion } from 'framer-motion';
+import { useMotionValue, useSpring, useMotionTemplate, m as motion } from 'framer-motion';
 import { Nav } from '@/components/landing/Nav';
 import { Hero } from '@/components/landing/Hero';
 import { Stats } from '@/components/landing/Stats';
@@ -57,6 +57,13 @@ const NexusWidget = React.lazy(() => import('@/components/nexus/NexusWidget').th
 const CommandPalette = React.lazy(() =>
   import('@/components/landing/CommandPalette').then((m) => ({ default: m.CommandPalette }))
 );
+const RenderDiagnosticsOverlay = import.meta.env.DEV
+  ? React.lazy(() =>
+      import('@/components/shared/RenderDiagnosticsOverlay').then((m) => ({
+        default: m.RenderDiagnosticsOverlay,
+      }))
+    )
+  : null;
 
 /** Minimal skeleton shown while each section loads */
 function SectionSkeleton({ height = 200 }: { height?: number }) {
@@ -169,8 +176,7 @@ export function LandingPage() {
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
           backgroundRepeat: 'repeat',
           backgroundSize: '180px',
-          opacity: 0.028,
-          mixBlendMode: 'overlay',
+          opacity: 0.022,
         }}
       />
 
@@ -255,6 +261,11 @@ export function LandingPage() {
       <Suspense fallback={null}>
         <NexusWidget onSendMessage={sendNexusMessage} />
       </Suspense>
+      {RenderDiagnosticsOverlay && (
+        <Suspense fallback={null}>
+          <RenderDiagnosticsOverlay />
+        </Suspense>
+      )}
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { recordRenderError, updateRenderDiagnostics } from '@/lib/render-diagnostics';
 
 interface SilkCurtainIntroProps {
   onComplete: () => void;
@@ -32,7 +33,10 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
   const [isDraggingUI, setIsDraggingUI] = useState(false);
   const [showDragHint, setShowDragHint] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [useCssFallback, setUseCssFallback] = useState(false);
+  const [cssOpened, setCssOpened] = useState(false);
   const exitTimerRef = useRef<number | null>(null);
+  const dismissTimerRef = useRef<number | null>(null);
 
   const stateRef = useRef({
     mode: 'auto' as CurtainMode,
@@ -55,8 +59,9 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
   const dismissIntro = useCallback(() => {
     if (stateRef.current.autoExitStarted) return;
     stateRef.current.autoExitStarted = true;
+    updateRenderDiagnostics({ silkCurtainStatus: 'completed' });
     setExiting(true);
-    window.setTimeout(() => {
+    dismissTimerRef.current = window.setTimeout(() => {
       document.body.style.overflow = '';
       onComplete();
     }, 320);
@@ -66,30 +71,96 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = '';
+      if (dismissTimerRef.current !== null) {
+        window.clearTimeout(dismissTimerRef.current);
+        dismissTimerRef.current = null;
+      }
     };
   }, []);
 
+  // Adaptive CSS fallback lifecycle when 2D canvas is unavailable or errors
   useEffect(() => {
+    if (!useCssFallback) return;
+    updateRenderDiagnostics({ silkCurtainStatus: 'css-fallback' });
+    const startRaf = requestAnimationFrame(() => {
+      setCssOpened(true);
+      stateRef.current.revealed = true;
+      setRevealed(true);
+    });
+    const doneTimer = window.setTimeout(() => {
+      dismissIntro();
+    }, 2800);
+    return () => {
+      cancelAnimationFrame(startRaf);
+      window.clearTimeout(doneTimer);
+    };
+  }, [useCssFallback, dismissIntro]);
+
+  useEffect(() => {
+    if (useCssFallback) return;
+
+    // Reset state cleanly for React StrictMode double-invocation
+    const s = stateRef.current;
+    s.mode = 'auto';
+    s.autoTime = 0;
+    s.pullProgress = 0;
+    s.targetProgress = 0;
+    s.velocity = 0;
+    s.gripY = 0.42;
+    s.targetGripY = 0.42;
+    s.isDragging = false;
+    s.revealed = false;
+    s.userInteracted = false;
+    s.autoExitStarted = false;
+    s.edgeOffsets.fill(0);
+    s.edgeVelocities.fill(0);
+    exitTimerRef.current = null;
+    setMode('auto');
+    setRevealed(false);
+
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!canvas) {
+      setUseCssFallback(true);
+      return;
+    }
+
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext('2d');
+    } catch (err) {
+      recordRenderError('SilkCurtain', err);
+      ctx = null;
+    }
+    if (!ctx) {
+      updateRenderDiagnostics({ silkCurtainStatus: 'css-fallback' });
+      setUseCssFallback(true);
+      return;
+    }
+
+    updateRenderDiagnostics({ silkCurtainStatus: 'canvas' });
 
     let W = 0;
     let H = 0;
-    const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * DPR;
-      canvas.height = H * DPR;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(1, window.innerWidth);
+      H = Math.max(1, window.innerHeight);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
       canvas.style.width = `${W}px`;
       canvas.style.height = `${H}px`;
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener('resize', resize);
+
+    // Safety guard: never leave visitor trapped if rAF is throttled/paused
+    const safetyTimer = window.setTimeout(() => {
+      if (!stateRef.current.userInteracted && !stateRef.current.autoExitStarted) {
+        dismissIntro();
+      }
+    }, 5500);
 
     const onWindowPointerMove = (e: PointerEvent) => {
       if (stateRef.current.isDragging || !brandLockupRef.current || W === 0 || H === 0) return;
@@ -179,14 +250,17 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
+      // Soft halo pass without expensive per-frame canvas shadowBlur
+      ctx.strokeStyle = 'rgba(240, 215, 162, 0.22)';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+
       const ribbonGrad = ctx.createLinearGradient(0, 0, 0, H);
       ribbonGrad.addColorStop(0, '#7c5f30');
       ribbonGrad.addColorStop(Math.max(0.05, Math.min(0.95, s.gripY)), '#f5dfa9');
       ribbonGrad.addColorStop(1, '#7c5f30');
       ctx.strokeStyle = ribbonGrad;
       ctx.lineWidth = 4;
-      ctx.shadowColor = 'rgba(240, 215, 162, 0.35)';
-      ctx.shadowBlur = 12;
       ctx.stroke();
       ctx.restore();
 
@@ -209,7 +283,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
 
     const animate = (now: number) => {
       const s = stateRef.current;
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
 
       if (s.mode === 'auto') {
@@ -271,7 +345,13 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         s.edgeOffsets[i] += s.edgeVelocities[i] * dt;
       }
 
-      drawCurtain(now);
+      try {
+        drawCurtain(now);
+      } catch (err) {
+        recordRenderError('SilkCurtain', err);
+        setUseCssFallback(true);
+        return;
+      }
       rafId = requestAnimationFrame(animate);
     };
 
@@ -279,13 +359,15 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.clearTimeout(safetyTimer);
       if (exitTimerRef.current !== null) {
         clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
       }
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onWindowPointerMove);
     };
-  }, [dismissIntro]);
+  }, [dismissIntro, useCssFallback]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = stateRef.current;
@@ -593,20 +675,36 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         </div>
       </div>
 
-      <canvas
-        ref={canvasRef}
-        className={`curtain-canvas draggable ${isDraggingUI ? 'dragging' : ''}`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-      />
+      {useCssFallback ? (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-10 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(90deg, #141312 0%, #0b0b0c 22%, #111011 58%, #080809 100%)',
+            borderLeft: '4px solid #c8a263',
+            boxShadow: '-18px 0 48px rgba(0, 0, 0, 0.72)',
+            transform: cssOpened ? 'translate3d(105%, 0, 0)' : 'translate3d(0, 0, 0)',
+            transition: 'transform 2.4s cubic-bezier(0.22, 1, 0.36, 1)',
+            willChange: 'transform',
+          }}
+        />
+      ) : (
+        <canvas
+          ref={canvasRef}
+          className={`curtain-canvas draggable ${isDraggingUI ? 'dragging' : ''}`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        />
+      )}
 
-      <div className={`drag-hint ${showDragHint ? 'visible' : ''}`}>
+      <div className={`drag-hint ${!useCssFallback && showDragHint ? 'visible' : ''}`}>
         Drag Curtain &rarr;
       </div>
 
-      {mode === 'auto' && (
+      {!useCssFallback && mode === 'auto' && (
         <button
           type="button"
           className="drag-opt-btn"

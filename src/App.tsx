@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Suspense, lazy, useEffect } from "react";
-import { MotionConfig, LazyMotion, domAnimation } from "framer-motion";
 import { PageLoader } from "@/components/shared/page-loader";
 import { ConsentProvider, useConsent } from "@/hooks/use-consent";
 import { CookieConsentManager } from "@/components/privacy/cookie-consent";
@@ -25,12 +24,6 @@ const CookiePolicyPage = lazy(() =>
 const DubaiRealEstateDemoPage = lazy(() =>
   import("@/pages/dubai-real-estate-demo").then((m) => ({
     default: m.DubaiRealEstateDemoPage,
-  }))
-);
-
-const ServiceDetailPage = lazy(() =>
-  import("@/pages/service-detail").then((m) => ({
-    default: m.ServiceDetailPage,
   }))
 );
 
@@ -133,40 +126,35 @@ function App() {
   }, []);
 
   return (
-    <LazyMotion features={domAnimation} strict={false}>
-      <MotionConfig reducedMotion="user">
-        <ConsentProvider>
-          <BrowserRouter>
-            <AnalyticsTracker />
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                {/* ── Public marketing routes ── */}
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/services/:slug" element={<ServiceDetailPage />} />
-                <Route path="/work" element={<WorkIndexPage />} />
-                <Route path="/work/:slug" element={<WorkDetailPage />} />
-                <Route path="/insights" element={<InsightsIndexPage />} />
-                <Route path="/insights/:slug" element={<InsightsDetailPage />} />
-                <Route path="/founders" element={<FoundersIndexPage />} />
-                <Route path="/founders/:slug" element={<FounderDetailPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/admin/applications" element={<FreelancerAdminPage />} />
-                <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-                <Route path="/cookie-policy" element={<CookiePolicyPage />} />
+    <ConsentProvider>
+      <BrowserRouter>
+        <AnalyticsTracker />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            {/* ── Public marketing routes ── */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/work" element={<WorkIndexPage />} />
+            <Route path="/work/:slug" element={<WorkDetailPage />} />
+            <Route path="/insights" element={<InsightsIndexPage />} />
+            <Route path="/insights/:slug" element={<InsightsDetailPage />} />
+            <Route path="/founders" element={<FoundersIndexPage />} />
+            <Route path="/founders/:slug" element={<FounderDetailPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/admin/applications" element={<FreelancerAdminPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/cookie-policy" element={<CookiePolicyPage />} />
 
-                {/* ── Public Dubai Real Estate Demo (canonical + permanent redirect from alias) ── */}
-                <Route path="/demo/dubai-real-estate" element={<DubaiRealEstateDemoPage />} />
-                <Route path="/demo/al-sayab" element={<Navigate to="/demo/dubai-real-estate" replace />} />
+            {/* ── Public Dubai Real Estate Demo (canonical + permanent redirect from alias) ── */}
+            <Route path="/demo/dubai-real-estate" element={<DubaiRealEstateDemoPage />} />
+            <Route path="/demo/al-sayab" element={<Navigate to="/demo/dubai-real-estate" replace />} />
 
-                {/* ── Fallback 404 ── */}
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-            <CookieConsentManager />
-          </BrowserRouter>
-        </ConsentProvider>
-      </MotionConfig>
-    </LazyMotion>
+            {/* ── Fallback 404 ── */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+        <CookieConsentManager />
+      </BrowserRouter>
+    </ConsentProvider>
   );
 }
 

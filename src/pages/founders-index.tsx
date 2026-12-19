@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { FOUNDER_PROFILES_LIST, buildFoundersIndexJsonLd } from '@/data/founders';
-import { SERVICE_PAGES } from '@/data/seo-services';
 import { useSeoMeta } from '@/lib/seo';
 
 export function FoundersIndexPage() {
@@ -153,13 +152,18 @@ export function FoundersIndexPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {SERVICE_PAGES.map((service) => (
+            {[
+              'Custom Software & Web Application Development',
+              'Custom ERP & CRM Software Development',
+              'Custom Admin Dashboards & SaaS Portals',
+              'AI Business Assistants & Workflow Automation',
+            ].map((title) => (
               <Link
-                key={service.slug}
-                to={service.path}
+                key={title}
+                to="/#services"
                 className="rounded-xl border border-[#DED6C5] bg-white p-4 hover:border-[#8C6F47] transition-colors"
               >
-                <div className="text-[14.5px] font-semibold text-[#191815]">{service.h1}</div>
+                <div className="text-[14.5px] font-semibold text-[#191815]">{title}</div>
               </Link>
             ))}
           </div>

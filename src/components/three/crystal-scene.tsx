@@ -1,7 +1,13 @@
-import { useRef, useMemo, Suspense, useEffect, useState } from "react";
+import React, { useRef, useMemo, Suspense, useEffect, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { MeshTransmissionMaterial, Float, Sparkles, Lightformer, Environment } from "@react-three/drei";
 import * as THREE from "three";
+import {
+  probeWebGLSupport,
+  recordRenderError,
+  recordWebGLContextEvent,
+  updateRenderDiagnostics,
+} from "@/lib/render-diagnostics";
 
 function CrystalCore() {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -82,24 +88,7 @@ function Lighting() {
  * R3F's useFrame receives the active flag and skips rendering when false —
  * this is the standard R3F pattern for pausing individual scenes.
  */
-function Scene({ active }: { active: boolean }) {
-  const { gl, scene, camera } = useThree();
-
-  // Pause the WebGL render loop when the canvas is off-screen.
-  // gl.setAnimationLoop(null) stops R3F's internal loop; restoring it
-  // is handled by toggling the `frameloop` prop on <Canvas> from the parent.
-  useEffect(() => {
-    if (!active) {
-      gl.setAnimationLoop(null);
-    } else {
-      // Resume: pass a no-op so R3F's own scheduler takes over on next tick.
-      // R3F overrides this with its own loop on the next render cycle.
-      gl.setAnimationLoop(() => {
-        gl.render(scene, camera);
-      });
-    }
-  }, [active, gl, scene, camera]);
-
+function Scene() {
   return (
     <>
       <StudioEnvironment />
@@ -110,38 +99,105 @@ function Scene({ active }: { active: boolean }) {
   );
 }
 
+class CrystalWebGLErrorBoundary extends React.Component<
+  { onError: () => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: unknown) {
+    recordRenderError("CrystalScene", error);
+    updateRenderDiagnostics({ crystalStatus: "error" });
+    this.props.onError();
+  }
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
 export function CrystalScene({ className }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const contextCleanupRef = useRef<(() => void) | null>(null);
   const [isVisible, setIsVisible] = useState(true);
+  const [webglSupported, setWebglSupported] = useState(true);
+  const [contextLost, setContextLost] = useState(false);
+
+  useEffect(() => {
+    const supported = probeWebGLSupport();
+    setWebglSupported(supported);
+    updateRenderDiagnostics({ crystalStatus: supported ? "webgl" : "fallback" });
+
+    return () => {
+      contextCleanupRef.current?.();
+      contextCleanupRef.current = null;
+    };
+  }, []);
 
   // Pause the render loop when the canvas is fully off-screen.
   // Resume instantly when any part of it re-enters the viewport.
-  // No visible difference while on-screen — pure GPU savings when scrolled away.
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
+      ([entry]) => setIsVisible(Boolean(entry?.isIntersecting)),
       { threshold: 0 }
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  if (!webglSupported || contextLost) {
+    return (
+      <div
+        ref={containerRef}
+        className={className}
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.22) 0%, rgba(34, 211, 238, 0.1) 45%, transparent 72%)",
+        }}
+      />
+    );
+  }
+
   return (
     <div ref={containerRef} className={className} aria-hidden="true">
-      <Canvas
-        camera={{ position: [0, 0, 5], fov: 40 }}
-        // Cap pixel ratio at 2× — pixels beyond 2× are not perceptible
-        // and cost proportionally more GPU memory and fill-rate
-        dpr={Math.min(window.devicePixelRatio, 2)}
-        gl={{ antialias: true, alpha: true }}
-      >
-        <Suspense fallback={null}>
-          <Scene active={isVisible} />
-        </Suspense>
-      </Canvas>
+      <CrystalWebGLErrorBoundary onError={() => setWebglSupported(false)}>
+        <Canvas
+          camera={{ position: [0, 0, 5], fov: 40 }}
+          frameloop={isVisible ? "always" : "never"}
+          dpr={[1, 2]}
+          gl={{ antialias: true, alpha: true, powerPreference: "default" }}
+          onCreated={({ gl }) => {
+            contextCleanupRef.current?.();
+            const dom = gl.domElement;
+            const onLost = (e: Event) => {
+              e.preventDefault();
+              recordWebGLContextEvent("CrystalScene", "lost");
+              updateRenderDiagnostics({ crystalStatus: "context-lost" });
+              setContextLost(true);
+            };
+            const onRestored = () => {
+              recordWebGLContextEvent("CrystalScene", "restored");
+              updateRenderDiagnostics({ crystalStatus: "webgl" });
+              setContextLost(false);
+            };
+            dom.addEventListener("webglcontextlost", onLost, false);
+            dom.addEventListener("webglcontextrestored", onRestored, false);
+            contextCleanupRef.current = () => {
+              dom.removeEventListener("webglcontextlost", onLost, false);
+              dom.removeEventListener("webglcontextrestored", onRestored, false);
+            };
+          }}
+        >
+          <Suspense fallback={null}>
+            <Scene />
+          </Suspense>
+        </Canvas>
+      </CrystalWebGLErrorBoundary>
     </div>
   );
 }

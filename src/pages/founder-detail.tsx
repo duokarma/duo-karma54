@@ -8,7 +8,6 @@ import {
   getFounderBySlug,
 } from '@/data/founders';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
-import { SERVICE_PAGES } from '@/data/seo-services';
 import { useSeoMeta } from '@/lib/seo';
 import { NotFoundPage } from '@/pages/not-found';
 
@@ -174,13 +173,18 @@ export function FounderDetailPage() {
                 DUOKARMA STUDIO SERVICES
               </div>
               <div className="space-y-2.5">
-                {SERVICE_PAGES.map((s) => (
+                {[
+                  'Custom Software & Web Application Development',
+                  'Custom ERP & CRM Software Development',
+                  'Custom Admin Dashboards & SaaS Portals',
+                  'AI Business Assistants & Workflow Automation',
+                ].map((title) => (
                   <Link
-                    key={s.slug}
-                    to={s.path}
+                    key={title}
+                    to="/#services"
                     className="block rounded-lg border border-[#DED6C5] bg-white px-4 py-3 text-[14px] font-medium text-[#191815] hover:border-[#8C6F47] transition-colors"
                   >
-                    {s.h1}
+                    {title}
                   </Link>
                 ))}
               </div>

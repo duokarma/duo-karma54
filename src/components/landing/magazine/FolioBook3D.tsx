@@ -5,6 +5,12 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, RotateCcw } from 'lucide-react';
 import { FOLIO_PROJECTS, type FolioProject } from './folio-projects';
 import {
+  probeWebGLSupport,
+  recordRenderError,
+  recordWebGLContextEvent,
+  updateRenderDiagnostics,
+} from '@/lib/render-diagnostics';
+import {
   TEX_PAGE_W,
   createHardcoverFrontTexture,
   createHardcoverBackTexture,
@@ -21,8 +27,8 @@ const PAGE_W = 2.65;
 const PAGE_H = 3.2;
 const COVER_W = 2.78;
 const COVER_H = 3.34;
-const BOARD_T = 0.044;
-const STACK_T = 0.088;
+const BOARD_T = 0.026;
+const STACK_T = 0.046;
 
 const CLOSING_SPREAD_INDEX = FOLIO_PROJECTS.length;
 const TOTAL_SPREADS = FOLIO_PROJECTS.length + 1;
@@ -277,8 +283,8 @@ function InteractiveBookScene({
     () =>
       new THREE.MeshStandardMaterial({
         map: frontCoverTex,
-        roughness: 0.44,
-        metalness: 0.34,
+        roughness: 0.36,
+        metalness: 0.48,
       }),
     [frontCoverTex]
   );
@@ -304,8 +310,8 @@ function InteractiveBookScene({
     () =>
       new THREE.MeshStandardMaterial({
         map: edgesTex,
-        roughness: 0.86,
-        metalness: 0.04,
+        roughness: 0.42,
+        metalness: 0.45,
       }),
     [edgesTex]
   );
@@ -471,12 +477,12 @@ function InteractiveBookScene({
     state.camera.position.z += (targetCamZ - state.camera.position.z) * Math.min(1, dt * 6);
     state.camera.lookAt(state.camera.position.x, -0.02, 0);
 
-    // Subtle float when closed; steady flat reading plane when open
+    // Rest upright on the stone pedestal when closed; steady flat reading plane when open
     if (rootRef.current) {
-      const floatY = reducedMotion ? 0 : Math.sin(t * 1.15) * 0.055 * (1 - openEased);
+      const floatY = 0;
       const closedRotY =
-        -0.34 + tiltRef.current.x * 0.28 + (reducedMotion ? 0 : Math.sin(t * 0.55) * 0.06);
-      const closedRotX = 0.14 - tiltRef.current.y * 0.16;
+        -0.32 + tiltRef.current.x * 0.24 + (reducedMotion ? 0 : Math.sin(t * 0.55) * 0.045);
+      const closedRotX = 0.08 - tiltRef.current.y * 0.12;
       const openRotY = tiltRef.current.x * 0.028;
       const openRotX = 0.042 - tiltRef.current.y * 0.022;
 
@@ -1320,6 +1326,24 @@ function Folio2DFallback({
   );
 }
 
+class FolioWebGLErrorBoundary extends React.Component<
+  { onError: () => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: unknown) {
+    recordRenderError('FolioBook3D', error);
+    updateRenderDiagnostics({ folio3dStatus: 'error' });
+    this.props.onError();
+  }
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
 export function FolioBook3D() {
   const [isOpen, setIsOpen] = useState(false);
   const [showUnavailable, setShowUnavailable] = useState(false);
@@ -1327,8 +1351,12 @@ export function FolioBook3D() {
   const [mobileSide, setMobileSide] = useState<'left' | 'right'>('left');
   const [isMobile, setIsMobile] = useState(false);
   const [webglSupported, setWebglSupported] = useState(true);
+  const [contextLost, setContextLost] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const contextCleanupRef = useRef<(() => void) | null>(null);
   const dragTurnOffsetRef = useRef(0);
   const tiltRef = useRef({ x: 0, y: 0 });
   const dragStartRef = useRef<{ x: number; y: number; active: boolean; lockedHorizontal: boolean }>({
@@ -1339,13 +1367,9 @@ export function FolioBook3D() {
   });
 
   useEffect(() => {
-    try {
-      const c = document.createElement('canvas');
-      const gl = c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl');
-      if (!gl) setWebglSupported(false);
-    } catch {
-      setWebglSupported(false);
-    }
+    const supported = probeWebGLSupport();
+    setWebglSupported(supported);
+    updateRenderDiagnostics({ folio3dStatus: supported ? 'webgl' : '2d-fallback' });
 
     const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReducedMotion(mqReduced.matches);
@@ -1360,8 +1384,24 @@ export function FolioBook3D() {
     return () => {
       mqReduced.removeEventListener('change', onReducedChange);
       mqMobile.removeEventListener('change', onMobileChange);
+      contextCleanupRef.current?.();
+      contextCleanupRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(Boolean(entry?.isIntersecting)),
+      { rootMargin: '120px 0px', threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [webglSupported, contextLost]);
 
   const isClosing = spreadIndex === CLOSING_SPREAD_INDEX;
   const currentProject: FolioProject | null = isClosing ? null : FOLIO_PROJECTS[spreadIndex];
@@ -1473,7 +1513,7 @@ export function FolioBook3D() {
     dragStartRef.current.lockedHorizontal = false;
   };
 
-  if (!webglSupported) {
+  if (!webglSupported || contextLost) {
     return (
       <Folio2DFallback
         isOpen={isOpen}
@@ -1567,6 +1607,7 @@ export function FolioBook3D() {
 
       {/* Centered 3D Hardcover Book Stage */}
       <div
+        ref={stageRef}
         role={!isOpen ? 'button' : undefined}
         tabIndex={!isOpen ? 0 : undefined}
         aria-label={!isOpen ? 'Open DuoKarma Engineering Book' : undefined}
@@ -1578,27 +1619,51 @@ export function FolioBook3D() {
         }}
         className="relative flex-1 min-h-0 w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4BE98]/60 rounded-xl"
       >
-        <Canvas
-          shadows="percentage"
-          dpr={[1, 2]}
-          camera={{ position: [0, -0.04, 7.8], fov: 38 }}
-          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-          className={`w-full h-full ${isOpen ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
-        >
-          <ambientLight intensity={1.35} color="#FFFBF4" />
-          <directionalLight position={[2.4, 4.5, 7.2]} intensity={1.7} color="#FFFDF8" castShadow />
-          <directionalLight position={[-4.2, 2.8, 4.5]} intensity={0.95} color="#E6D7BE" />
-          <directionalLight position={[0, -3.2, 3.8]} intensity={0.4} color="#EFE8DA" />
+        <FolioWebGLErrorBoundary onError={() => setWebglSupported(false)}>
+          <Canvas
+            shadows
+            dpr={[1, 2]}
+            frameloop={isInView ? 'always' : 'demand'}
+            camera={{ position: [0, -0.04, 7.8], fov: 38 }}
+            gl={{ antialias: true, alpha: true, powerPreference: 'default' }}
+            onCreated={({ gl }) => {
+              contextCleanupRef.current?.();
+              const dom = gl.domElement;
+              const onLost = (e: Event) => {
+                e.preventDefault();
+                recordWebGLContextEvent('FolioBook3D', 'lost');
+                updateRenderDiagnostics({ folio3dStatus: 'context-lost' });
+                setContextLost(true);
+              };
+              const onRestored = () => {
+                recordWebGLContextEvent('FolioBook3D', 'restored');
+                updateRenderDiagnostics({ folio3dStatus: 'webgl' });
+                setContextLost(false);
+              };
+              dom.addEventListener('webglcontextlost', onLost, false);
+              dom.addEventListener('webglcontextrestored', onRestored, false);
+              contextCleanupRef.current = () => {
+                dom.removeEventListener('webglcontextlost', onLost, false);
+                dom.removeEventListener('webglcontextrestored', onRestored, false);
+              };
+            }}
+            className={`w-full h-full ${isOpen ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+          >
+            <ambientLight intensity={1.2} color="#FFFBF4" />
+            <directionalLight position={[-3.4, 5.2, 6.8]} intensity={2.1} color="#FFEBCD" castShadow />
+            <directionalLight position={[4.0, 2.6, 4.2]} intensity={0.85} color="#DFC8A2" />
+            <directionalLight position={[0, -2.8, 3.6]} intensity={0.35} color="#EFE8DA" />
 
-          <InteractiveBookScene
-            isOpen={isOpen}
-            spreadIndex={spreadIndex}
-            dragTurnOffsetRef={dragTurnOffsetRef}
-            tiltRef={tiltRef}
-            reducedMotion={reducedMotion}
-            onBookClick={handleOpen}
-          />
-        </Canvas>
+            <InteractiveBookScene
+              isOpen={isOpen}
+              spreadIndex={spreadIndex}
+              dragTurnOffsetRef={dragTurnOffsetRef}
+              tiltRef={tiltRef}
+              reducedMotion={reducedMotion}
+              onBookClick={handleOpen}
+            />
+          </Canvas>
+        </FolioWebGLErrorBoundary>
       </div>
 
       <UnavailableOverlay

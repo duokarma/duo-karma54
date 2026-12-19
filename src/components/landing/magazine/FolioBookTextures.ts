@@ -127,77 +127,133 @@ export function createHardcoverFrontTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
 
-  let loadedLogo: HTMLImageElement | null = null;
-
   const draw = () => {
-    drawBuckramLinen(ctx, COVER_W, COVER_H, '#25231F', '#181614');
+    drawBuckramLinen(ctx, COVER_W, COVER_H, '#181A20', '#0E0F12');
 
     // Realistic spine crease indentation shadow
-    const spineGrad = ctx.createLinearGradient(0, 0, 52, 0);
-    spineGrad.addColorStop(0, 'rgba(0,0,0,0.55)');
-    spineGrad.addColorStop(0.38, 'rgba(181,155,116,0.12)');
-    spineGrad.addColorStop(0.66, 'rgba(0,0,0,0.35)');
+    const spineGrad = ctx.createLinearGradient(0, 0, 48, 0);
+    spineGrad.addColorStop(0, 'rgba(0,0,0,0.65)');
+    spineGrad.addColorStop(0.38, 'rgba(192,166,120,0.16)');
+    spineGrad.addColorStop(0.68, 'rgba(0,0,0,0.38)');
     spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = spineGrad;
-    ctx.fillRect(0, 0, 52, COVER_H);
+    ctx.fillRect(0, 0, 48, COVER_H);
 
-    // Single restrained debossed inset rule
-    ctx.strokeStyle = 'rgba(181,155,116,0.26)';
-    ctx.lineWidth = 1.4;
-    ctx.strokeRect(76, 68, COVER_W - 134, COVER_H - 136);
+    // Fine double-ruled gold-foil debossed border
+    ctx.strokeStyle = 'rgba(208,180,128,0.48)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(72, 60, COVER_W - 126, COVER_H - 120);
 
+    ctx.strokeStyle = 'rgba(208,180,128,0.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(84, 72, COVER_W - 150, COVER_H - 144);
+
+    // Gold-foil gradient for embossed typography & wireframe
+    const foilGrad = ctx.createLinearGradient(110, 110, COVER_W - 90, COVER_H - 110);
+    foilGrad.addColorStop(0, '#F0D7A2');
+    foilGrad.addColorStop(0.45, '#C8A572');
+    foilGrad.addColorStop(1, '#9A7846');
+
+    const leftX = 118;
     const midX = COVER_W * 0.52;
 
-    ctx.fillStyle = 'rgba(181,155,116,0.85)';
-    ctx.font = '500 16px "IBM Plex Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('SELECTED WORK', midX, 178);
+    // Top: Intertwined DK monogram mark + DUOKARMA embossed gold serif
+    ctx.save();
+    ctx.translate(leftX - 8, 128);
+    ctx.scale(0.145, 0.145);
+    ctx.translate(-90, -116);
+    ctx.fillStyle = foilGrad;
+    const p1 = new Path2D('M 94 120 L 210 120 A 152 152 0 0 1 355.74 228.83 L 322 271.02 A 112 112 0 0 0 210 160 L 134 160 L 134 172 L 168 172 L 220 234 L 192 258 L 134 189 L 134 349 L 266 193 L 294 217 L 164 372 L 134 372 L 134 384 L 210 384 A 112 112 0 0 0 283.48 356.53 L 313.66 383.17 A 152 152 0 0 1 210 424 L 94 424 Z');
+    const p2 = new Path2D('M 453 120 L 396 120 A 152 152 0 0 0 307.73 148.25 L 334.18 178.6 A 112 112 0 0 1 396 160 L 414 160 L 414 166 Q 402 188 382 212 L 301 320 L 328 347 L 408 254 Q 453 200 453 152 Z');
+    const p3 = new Path2D('M 258 280 L 230 304 C 275 378 332 422 398 424 L 453 424 L 453 392 Q 446 324 398 280 L 372 304 Q 404 346 414 384 L 394 384 C 344 382 298 342 258 280 Z');
+    ctx.fill(p1);
+    ctx.fill(p2);
+    ctx.fill(p3);
+    ctx.restore();
 
-    // Clean centered emblem without oversized ornamental frames
-    if (loadedLogo) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(midX - 44, 340, 88, 88, 12);
-      ctx.clip();
-      ctx.drawImage(loadedLogo, midX - 44, 340, 88, 88);
-      ctx.restore();
-    } else {
-      ctx.fillStyle = '#B59B74';
-      ctx.font = 'italic 500 46px "Fraunces", Georgia, serif';
-      ctx.fillText('DK', midX, 400);
-    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = foilGrad;
+    ctx.font = '500 42px "Fraunces", Georgia, serif';
+    ctx.fillText('DUOKARMA', leftX + 74, 166);
 
-    ctx.fillStyle = '#F5F1E8';
-    ctx.font = '400 66px "Fraunces", Georgia, serif';
-    ctx.fillText('DuoKarma', midX, 558);
+    ctx.fillStyle = 'rgba(223, 200, 162, 0.85)';
+    ctx.font = '500 13px "IBM Plex Mono", monospace';
+    ctx.fillText('SELECTED WORKS & DIGITAL ENGINEERING', leftX, 232);
 
-    ctx.strokeStyle = 'rgba(181,155,116,0.55)';
-    ctx.lineWidth = 1.4;
+    ctx.fillStyle = 'rgba(192, 166, 120, 0.62)';
+    ctx.font = '500 12px "IBM Plex Mono", monospace';
+    ctx.fillText('CASE STUDIES  •  VOLUME I', leftX, 258);
+
+    // Subtle divider line
+    ctx.strokeStyle = 'rgba(208,180,128,0.28)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(midX - 56, 600);
-    ctx.lineTo(midX + 56, 600);
+    ctx.moveTo(leftX, 304);
+    ctx.lineTo(COVER_W - 108, 304);
     ctx.stroke();
 
-    ctx.fillStyle = '#C6BEB0';
-    ctx.font = '400 22px "Inter", sans-serif';
-    ctx.fillText('Engineering Folio', midX, 652);
+    // Center-left: Gold-foiled project directory
+    ctx.fillStyle = 'rgba(208,180,128,0.85)';
+    ctx.font = '600 12px "IBM Plex Mono", monospace';
+    ctx.fillText('KEY PROJECTS:', leftX, 392);
 
-    ctx.fillStyle = 'rgba(181,155,116,0.68)';
-    ctx.font = '500 15px "IBM Plex Mono", monospace';
-    ctx.fillText('DUOKARMA STUDIO', midX, 992);
+    const directory = [
+      '01 / ENTERPRISE CRM & PIPELINES',
+      '02 / WEB & RESERVATION SYSTEMS',
+      '03 / AI & INTELLIGENT AUTOMATION',
+      '04 / BACKEND & API ENGINEERING',
+      '05 / CLOUD ARCHITECTURE & PLATFORMS',
+    ];
+    ctx.fillStyle = 'rgba(240, 224, 192, 0.88)';
+    ctx.font = '400 12.5px "IBM Plex Mono", monospace';
+    directory.forEach((line, idx) => {
+      ctx.fillText(line, leftX, 434 + idx * 34);
+    });
+
+    // Center-right: Delicate debossed metallic gold architectural wireframe
+    ctx.save();
+    ctx.translate(COVER_W - 196, 515);
+    ctx.strokeStyle = 'rgba(216, 188, 136, 0.42)';
+    ctx.lineWidth = 1.1;
+    [92, 66, 40].forEach((r) => {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.rect(-72, -72, 144, 144);
+    ctx.moveTo(-98, 0);
+    ctx.lineTo(98, 0);
+    ctx.moveTo(0, -98);
+    ctx.lineTo(0, 98);
+    ctx.moveTo(-72, -72);
+    ctx.lineTo(72, 72);
+    ctx.moveTo(72, -72);
+    ctx.lineTo(-72, 72);
+    ctx.stroke();
+    ctx.fillStyle = '#E6D2AF';
+    [
+      [0, 0],
+      [-72, -72],
+      [72, -72],
+      [72, 72],
+      [-72, 72],
+    ].forEach(([nx, ny]) => {
+      ctx.beginPath();
+      ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Bottom: Subtle foiled studio mark
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(208,180,128,0.72)';
+    ctx.font = '500 13.5px "IBM Plex Mono", monospace';
+    ctx.fillText('DUOKARMA STUDIO', midX, COVER_H - 102);
   };
 
   draw();
   repaintWhenFontsReady(draw, tex);
-
-  const logoImg = new Image();
-  logoImg.onload = () => {
-    loadedLogo = logoImg;
-    draw();
-    tex.needsUpdate = true;
-  };
-  logoImg.src = '/duokarma-emblem.png';
-
   return tex;
 }
 
@@ -265,15 +321,20 @@ export function createPageBlockEdgesTexture(): THREE.CanvasTexture {
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#F1F1EF';
+  // Gold-gilt paper block edges
+  const giltGrad = ctx.createLinearGradient(0, 0, 256, 512);
+  giltGrad.addColorStop(0, '#D4B886');
+  giltGrad.addColorStop(0.5, '#B89761');
+  giltGrad.addColorStop(1, '#9E7E4B');
+  ctx.fillStyle = giltGrad;
   ctx.fillRect(0, 0, 256, 512);
 
   for (let x = 0; x < 256; x += 3) {
-    ctx.fillStyle = x % 6 === 0 ? 'rgba(40,32,20,0.08)' : 'rgba(255,252,245,0.28)';
+    ctx.fillStyle = x % 6 === 0 ? 'rgba(30,22,12,0.12)' : 'rgba(255,244,218,0.22)';
     ctx.fillRect(x, 0, 1.5, 512);
   }
   for (let y = 0; y < 512; y += 4) {
-    ctx.fillStyle = y % 8 === 0 ? 'rgba(60,48,32,0.06)' : 'rgba(255,255,255,0.16)';
+    ctx.fillStyle = y % 8 === 0 ? 'rgba(40,30,15,0.08)' : 'rgba(255,248,230,0.14)';
     ctx.fillRect(0, y, 256, 1);
   }
 

@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -7,7 +5,6 @@ interface ServiceOffering {
   number: string;
   title: string;
   summary: string;
-  href?: string;
 }
 
 const CORE_SERVICES: ServiceOffering[] = [
@@ -16,42 +13,36 @@ const CORE_SERVICES: ServiceOffering[] = [
     title: 'Custom Software Development',
     summary:
       'Tailor-made business software, custom platforms, and workflow-specific applications engineered around your operational rules.',
-    href: '/services/custom-software',
   },
   {
     number: '02',
     title: 'Web Application Development',
     summary:
       'Responsive SaaS platforms, business web apps, and customer or employee portals connecting teams in one place.',
-    href: '/services/admin-dashboards',
   },
   {
     number: '03',
     title: 'Backend & API Engineering',
     summary:
       'Resilient server architecture, database engineering, REST APIs, authentication, and third-party integrations built to scale.',
-    href: '/services/custom-software',
   },
   {
     number: '04',
     title: 'Mobile App Development',
     summary:
       'Dependable Android and iOS applications plus business mobility solutions for field teams and everyday customer access.',
-    href: '/services/custom-software',
   },
   {
     number: '05',
     title: 'AI & Intelligent Automation',
     summary:
       'Practical AI assistants, agents, and intelligent workflow integrations that automate repetitive business processes.',
-    href: '/services/ai-automation',
   },
   {
     number: '06',
     title: 'Business Systems & Integrations',
     summary:
       'Unified CRM, ERP, inventory, billing, and reporting platforms connected into one operational system.',
-    href: '/services/erp-crm-systems',
   },
 ];
 
@@ -65,7 +56,6 @@ const GROWTH_SERVICES: ServiceOffering[] = [
     number: '02',
     title: 'Website Design & Development',
     summary: 'Editorial business websites, landing pages, and responsive builds.',
-    href: '/services/custom-software',
   },
   {
     number: '03',
@@ -87,22 +77,12 @@ const GROWTH_SERVICES: ServiceOffering[] = [
 const SURFACE_PANEL_CLASS =
   'rounded-[14px] bg-white border border-[rgba(23,22,20,0.09)] shadow-[0_1px_2px_rgba(23,22,20,0.03)] overflow-hidden';
 
-function ServiceCellHoverDecor({ showArrow = true }: { showArrow?: boolean }) {
+function ServiceCellHoverDecor() {
   return (
-    <>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-[#7A7265]/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-      />
-      {showArrow && (
-        <ArrowUpRight
-          aria-hidden="true"
-          size={15}
-          strokeWidth={1.75}
-          className="pointer-events-none absolute top-5 right-5 text-[#7A7265] opacity-0 -translate-x-1 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0"
-        />
-      )}
-    </>
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-[#7A7265]/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+    />
   );
 }
 
@@ -197,16 +177,7 @@ export function Stats() {
                       className="relative z-10 m-0 mb-2 text-[18px] sm:text-[19px] font-medium text-[#171614] leading-[1.25] tracking-[-0.015em]"
                       style={{ fontFamily: "'Fraunces', serif" }}
                     >
-                      {service.href ? (
-                        <Link
-                          to={service.href}
-                          className="after:absolute after:inset-0 hover:text-[#7A5E39] transition-colors duration-200 focus-visible:outline-none"
-                        >
-                          {service.title}
-                        </Link>
-                      ) : (
-                        service.title
-                      )}
+                      {service.title}
                     </h4>
 
                     <p
@@ -293,16 +264,7 @@ export function Stats() {
                       className="relative z-10 m-0 mb-2 text-[16px] font-medium text-[#171614] leading-[1.28] tracking-[-0.015em]"
                       style={{ fontFamily: "'Fraunces', serif" }}
                     >
-                      {service.href ? (
-                        <Link
-                          to={service.href}
-                          className="after:absolute after:inset-0 hover:text-[#7A5E39] transition-colors duration-200 focus-visible:outline-none"
-                        >
-                          {service.title}
-                        </Link>
-                      ) : (
-                        service.title
-                      )}
+                      {service.title}
                     </h4>
                     <p
                       className="relative z-10 m-0 text-[13px] leading-[1.55] text-[#45413B]"

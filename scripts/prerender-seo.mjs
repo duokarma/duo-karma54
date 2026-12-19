@@ -44,34 +44,6 @@ const ROUTES = [
     schemaId: `${SITE_URL}/#hatim-suttar`,
   },
   {
-    path: '/services/custom-software',
-    title: 'Custom Software & Web Application Development India | DuoKarma',
-    description:
-      'DuoKarma engineers bespoke web applications, customer portals, and business software in India for growing Indian and international companies.',
-    type: 'Service',
-  },
-  {
-    path: '/services/erp-crm-systems',
-    title: 'Custom ERP & CRM Software Development India | DuoKarma',
-    description:
-      'Unified custom ERP, CRM, inventory, GST billing, and business management software built in India by DuoKarma for multi-branch and operations-heavy teams.',
-    type: 'Service',
-  },
-  {
-    path: '/services/admin-dashboards',
-    title: 'Custom Admin Dashboards & SaaS Portals | DuoKarma',
-    description:
-      'Bespoke admin dashboards, SaaS interfaces, and real-time operations terminals for bookings, staff schedules, timers, and billing—engineered by DuoKarma.',
-    type: 'Service',
-  },
-  {
-    path: '/services/ai-automation',
-    title: 'AI Business Assistants & Workflow Automation India | DuoKarma',
-    description:
-      'Deploy custom AI website assistants, automated lead qualification, Google Meet booking, and WhatsApp workflow automation engineered by DuoKarma.',
-    type: 'Service',
-  },
-  {
     path: '/work',
     title: 'Selected Work & Case Studies | DuoKarma',
     description:

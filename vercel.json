@@ -60,10 +60,6 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/services/(.*)",
-      "destination": "/index.html"
-    },
-    {
       "source": "/work",
       "destination": "/index.html"
     },

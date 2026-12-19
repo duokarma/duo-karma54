@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
-import { SERVICE_PAGES } from '@/data/seo-services';
 import { SITE_URL, useSeoMeta } from '@/lib/seo';
 
 export function WorkIndexPage() {
@@ -134,13 +133,18 @@ export function WorkIndexPage() {
             EXPLORE SERVICES
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {SERVICE_PAGES.map((s) => (
+            {[
+              'Custom Software & Web Application Development',
+              'Custom ERP & CRM Software Development',
+              'Custom Admin Dashboards & SaaS Portals',
+              'AI Business Assistants & Workflow Automation',
+            ].map((title) => (
               <Link
-                key={s.slug}
-                to={s.path}
+                key={title}
+                to="/#services"
                 className="rounded-xl border border-[#DED6C5] bg-white p-4 hover:border-[#8C6F47] transition-colors"
               >
-                <div className="text-[14.5px] font-semibold text-[#191815]">{s.h1}</div>
+                <div className="text-[14.5px] font-semibold text-[#191815]">{title}</div>
               </Link>
             ))}
           </div>
