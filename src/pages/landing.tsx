@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useMotionValue, useSpring, useMotionTemplate, m as motion } from 'framer-motion';
 import { Nav } from '@/components/landing/Nav';
 import { Hero } from '@/components/landing/Hero';
-import { Stats } from '@/components/landing/Stats';
 import { WhatWeBuild } from '@/components/landing/WhatWeBuild';
 import { MagazineSection } from '@/components/landing/MagazineSection';
 import { COLORS } from '@/components/landing/ui/theme';
@@ -235,7 +234,6 @@ export function LandingPage() {
       <Hero />
 
       <MagazineSection />
-      <Stats />
       <WhatWeBuild />
       <Suspense fallback={<SectionSkeleton height={520} />}>
         <Process />

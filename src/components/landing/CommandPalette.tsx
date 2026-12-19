@@ -27,14 +27,6 @@ function makeItems(onClose: () => void): CommandItem[] {
       icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>,
     },
     {
-      id: 'services',
-      label: 'What we engineer',
-      description: 'Websites, dashboards, ERP/CRM & automation',
-      category: 'Navigate',
-      action: () => scrollTo('services'),
-      icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14" /></svg>,
-    },
-    {
       id: 'work',
       label: 'Nine business systems',
       description: 'Explore industry solutions in 3D carousel',

@@ -9,7 +9,6 @@ interface MarketingShellProps {
 
 const TOP_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/#services', label: 'Services' },
   { to: '/work', label: 'Work' },
   { to: '/insights', label: 'Insights' },
 ];

@@ -29,7 +29,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     readTime: '4 min read',
     summary:
       'Spreadsheets work well in the first months of a business, but multi-branch teams, field sales, and GST billing quickly expose version conflicts and blind spots.',
-    relatedServicePath: '/#services',
+    relatedServicePath: '/#work',
     relatedServiceLabel: 'Explore Custom ERP & CRM Systems',
     relatedWorkPath: '/work/alvoun',
     relatedWorkLabel: 'Case Study: Alvoun Field PWA',
@@ -67,7 +67,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     readTime: '4 min read',
     summary:
       'When your public website, front-desk calendar, and GST billing console share one database, multi-branch service businesses eliminate manual re-entry.',
-    relatedServicePath: '/#services',
+    relatedServicePath: '/#work',
     relatedServiceLabel: 'Explore Custom Admin Dashboards',
     relatedWorkPath: '/work/wow-salon',
     relatedWorkLabel: 'Case Study: WOW Salon Portal',
@@ -98,7 +98,7 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     readTime: '4 min read',
     summary:
       'Visitors rarely want to click through rigid 10-step button trees. Grounded AI assistants conduct natural conversations while enforcing strict backend validation.',
-    relatedServicePath: '/#services',
+    relatedServicePath: '/#work',
     relatedServiceLabel: 'Explore AI Assistants & Automation',
     relatedWorkPath: '/work/al-sayab',
     relatedWorkLabel: 'Case Study: Al Sayab Concierge',

@@ -181,7 +181,7 @@ export function FounderDetailPage() {
                 ].map((title) => (
                   <Link
                     key={title}
-                    to="/#services"
+                    to="/#work"
                     className="block rounded-lg border border-[#DED6C5] bg-white px-4 py-3 text-[14px] font-medium text-[#191815] hover:border-[#8C6F47] transition-colors"
                   >
                     {title}

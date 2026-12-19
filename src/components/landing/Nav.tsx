@@ -6,7 +6,6 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 type NavLinkId =
   | 'home'
   | 'portfolio'
-  | 'services'
   | 'work'
   | 'process'
   | 'about'
@@ -25,7 +24,6 @@ interface NavLinkItem {
 const NAV_LINKS: NavLinkItem[] = [
   { id: 'home', label: 'Home', targetId: null },
   { id: 'portfolio', label: 'Portfolio', targetId: 'folio' },
-  { id: 'services', label: 'Services', targetId: 'services' },
   { id: 'work', label: 'Products', targetId: 'work' },
   { id: 'process', label: 'Process', targetId: 'process' },
   { id: 'about', label: 'About', targetId: 'about' },
@@ -65,8 +63,6 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
   useEffect(() => {
     if (location.pathname.startsWith('/work')) {
       setActiveId('portfolio');
-    } else if (location.pathname.startsWith('/services')) {
-      setActiveId('services');
     }
   }, [location.pathname]);
 

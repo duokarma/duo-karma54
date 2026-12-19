@@ -219,7 +219,7 @@ export function AboutPage() {
             ].map((title) => (
               <Link
                 key={title}
-                to="/#services"
+                to="/#work"
                 className="rounded-xl border border-[#DED6C5] bg-white p-4 hover:border-[#8C6F47] transition-colors"
               >
                 <div className="text-[14.5px] font-semibold text-[#191815]">{title}</div>
