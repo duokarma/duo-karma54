@@ -251,8 +251,17 @@ function ParallaxCarouselCard({
   const opacity = useTransform(activeRotation, (rot) => {
     if (prefersReducedMotion) return 1;
     const d = Math.abs(normalizeAngleDelta(rot + angle));
-    if (d <= 40) return 1 - (d / 40) * 0.2;
-    return Math.max(0.38, 0.8 - ((d - 40) / 80) * 0.42);
+    if (d <= 25) return 1;
+    if (d <= 45) return 1 - ((d - 25) / 20) * 0.18;
+    return Math.max(0.35, 0.5 - ((d - 45) / 80) * 0.15);
+  });
+
+  const blurFilter = useTransform(activeRotation, (rot) => {
+    if (prefersReducedMotion) return 'blur(0px)';
+    const d = Math.abs(normalizeAngleDelta(rot + angle));
+    if (d <= 45) return 'blur(0px)';
+    const px = Math.min(2, 1 + ((d - 45) / 60) * 1);
+    return `blur(${px.toFixed(2)}px)`;
   });
 
   const parallaxX = useTransform(activeRotation, (rot) => {
@@ -288,13 +297,15 @@ function ParallaxCarouselCard({
         style={{
           scale,
           opacity,
+          filter: blurFilter,
           x: parallaxX,
           rotateZ,
-          background: '#F6F1E7',
-          border: '1px solid #D3C8B5',
-          borderLeft: '3px solid #8C6B43',
-          boxShadow: '0 18px 40px -16px rgba(42,35,24,0.16), inset 0 1px 0 rgba(255,255,255,0.65)',
-          willChange: 'transform, opacity',
+          background: '#F5F3EE',
+          border: '1px solid rgba(255, 255, 255, 0.45)',
+          borderLeft: '3px solid #9C7E54',
+          boxShadow:
+            '0 24px 56px -14px rgba(0, 0, 0, 0.55), 0 8px 20px -8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
+          willChange: 'transform, opacity, filter',
         }}
       >
         {/* Card Top Row: Sequence + Category */}
@@ -333,7 +344,7 @@ function ParallaxCarouselCard({
               fontFamily: "'Fraunces', serif",
               fontSize: isMobile ? 18 : 22,
               fontWeight: 400,
-              color: '#1E1B16',
+              color: '#1A1917',
               lineHeight: 1.2,
               marginBottom: 8,
             }}
@@ -345,7 +356,7 @@ function ParallaxCarouselCard({
             style={{
               fontFamily: "'Inter', sans-serif",
               fontSize: isMobile ? 12 : 13,
-              color: '#575044',
+              color: '#4A463F',
               lineHeight: 1.5,
             }}
             className="line-clamp-3"
@@ -529,8 +540,9 @@ export function WhatWeBuild() {
       ref={sectionRef}
       id="work"
       style={{
-        background: '#EAE2D3',
-        borderBottom: '1px solid #D5CBB8',
+        background: 'radial-gradient(circle at center, #26231E 0%, #161614 60%, #0E0E0C 100%)',
+        backgroundColor: '#161614',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         padding: usePinnedScroll ? 0 : isMobile ? '90px 0 70px' : '130px 0 100px',
         height: usePinnedScroll ? 'calc(100vh + 2200px)' : undefined,
         position: 'relative',
@@ -545,14 +557,14 @@ export function WhatWeBuild() {
             : 'relative w-full overflow-hidden'
         }
       >
-        {/* Layered Editorial Background Parallax (cream, champagne & taupe) */}
+        {/* Subtle Editorial Spotlight & Espresso Depth Parallax */}
         <motion.div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 -inset-x-[10%]"
           style={{
             x: prefersReducedMotion ? 0 : bgFarX,
             background:
-              'radial-gradient(ellipse 64% 52% at 32% 46%, rgba(207, 190, 162, 0.36) 0%, rgba(207, 190, 162, 0.1) 48%, transparent 76%)',
+              'radial-gradient(ellipse 62% 52% at 50% 56%, rgba(185, 160, 120, 0.09) 0%, rgba(38, 35, 30, 0.25) 48%, transparent 76%)',
             willChange: 'transform',
           }}
         />
@@ -562,7 +574,7 @@ export function WhatWeBuild() {
           style={{
             x: prefersReducedMotion ? 0 : bgMidX,
             background:
-              'radial-gradient(ellipse 52% 44% at 68% 58%, rgba(250, 245, 236, 0.58) 0%, rgba(244, 236, 223, 0.18) 50%, transparent 78%)',
+              'radial-gradient(ellipse 46% 40% at 50% 58%, rgba(245, 243, 238, 0.05) 0%, rgba(38, 35, 30, 0.14) 50%, transparent 78%)',
             willChange: 'transform',
           }}
         />
@@ -570,13 +582,13 @@ export function WhatWeBuild() {
       <div className={`relative z-10 max-w-[1240px] mx-auto px-6 text-center ${usePinnedScroll ? 'mb-4' : 'mb-8'}`}>
         <Reveal>
           <div className="flex flex-col items-center">
-            <Eyebrow accentColor="#8C6B43">What we build</Eyebrow>
+            <Eyebrow accentColor="#9C9488">What we build</Eyebrow>
             <h2
               style={{
                 fontFamily: "'Fraunces', serif",
                 fontWeight: 400,
                 fontSize: 'clamp(28px, 4vw, 52px)',
-                color: '#1E1B16',
+                color: '#F5F3EE',
                 lineHeight: 1.15,
                 marginTop: 16,
                 maxWidth: 720,
@@ -685,17 +697,17 @@ export function WhatWeBuild() {
           }
         }}
       >
-        {/* Edge Vignettes to blend side cards into Soft Sand */}
+        {/* Edge Vignettes to blend side cards into Dark Espresso */}
         <div
           className="absolute left-0 top-0 bottom-0 w-16 md:w-36 z-20 pointer-events-none"
           style={{
-            background: 'linear-gradient(to right, #EAE2D3 0%, rgba(234,226,211,0) 100%)',
+            background: 'linear-gradient(to right, #161614 0%, rgba(22,22,20,0) 100%)',
           }}
         />
         <div
           className="absolute right-0 top-0 bottom-0 w-16 md:w-36 z-20 pointer-events-none"
           style={{
-            background: 'linear-gradient(to left, #EAE2D3 0%, rgba(234,226,211,0) 100%)',
+            background: 'linear-gradient(to left, #161614 0%, rgba(22,22,20,0) 100%)',
           }}
         />
 
@@ -729,12 +741,12 @@ export function WhatWeBuild() {
       </div>
 
       {/* Carousel Controls */}
-      <div className="max-w-[1240px] mx-auto px-6 mt-4 flex items-center justify-center gap-3">
+      <div className="relative z-10 max-w-[1240px] mx-auto px-6 mt-4 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={handlePrev}
           aria-label="Rotate Previous System"
-          className="w-10 h-10 rounded-full flex items-center justify-center bg-[#F6F1E7] border border-[#D3C8B5] text-[#1E1B16] hover:border-[#8C6B43] hover:text-[#8C6B43] transition-colors cursor-pointer"
+          className="w-10 h-10 rounded-full flex items-center justify-center bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] text-[#F5F3EE] hover:bg-[rgba(255,255,255,0.16)] hover:border-[rgba(255,255,255,0.28)] hover:text-white transition-colors cursor-pointer"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
             <polyline points="15 18 9 12 15 6" />
@@ -745,7 +757,7 @@ export function WhatWeBuild() {
           type="button"
           onClick={handleNext}
           aria-label="Rotate Next System"
-          className="w-10 h-10 rounded-full flex items-center justify-center bg-[#F6F1E7] border border-[#D3C8B5] text-[#1E1B16] hover:border-[#8C6B43] hover:text-[#8C6B43] transition-colors cursor-pointer"
+          className="w-10 h-10 rounded-full flex items-center justify-center bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] text-[#F5F3EE] hover:bg-[rgba(255,255,255,0.16)] hover:border-[rgba(255,255,255,0.28)] hover:text-white transition-colors cursor-pointer"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
             <polyline points="9 18 15 12 9 6" />
