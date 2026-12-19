@@ -5,12 +5,14 @@ interface NexusAvatarProps {
   isOpen: boolean;
   onToggle: () => void;
   avatarSrc?: string;
+  compact?: boolean;
 }
 
 export function NexusAvatar({
   isOpen,
   onToggle,
   avatarSrc,
+  compact = false,
 }: NexusAvatarProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -27,7 +29,9 @@ export function NexusAvatar({
       whileHover={prefersReducedMotion ? undefined : { y: -2 }}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
       style={{ touchAction: 'manipulation' }}
-      className={`group relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full p-[2.5px] transition-shadow duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 ${
+      className={`group relative ${
+        compact ? 'w-11 h-11 md:w-[60px] md:h-[60px]' : 'w-14 h-14 sm:w-[60px] sm:h-[60px]'
+      } rounded-full p-[2.5px] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 ${
         isOpen
           ? 'bg-gradient-to-tr from-[#93C5FD] via-[#C4B5FD] to-[#FDA4AF] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.34)]'
           : 'bg-gradient-to-tr from-[#E2E8F0] via-[#C7D2FE] to-[#FBCFE8] shadow-[0_16px_36px_-12px_rgba(15,23,42,0.28)] hover:shadow-[0_20px_42px_-12px_rgba(15,23,42,0.38)]'

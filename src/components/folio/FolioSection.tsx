@@ -1,65 +1,18 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import {
   FOLIO_PROJECTS,
   type FolioProject,
 } from '@/components/landing/magazine/folio-projects';
 import { ArchivalPlate } from './ArchivalPlate';
+import { StampedMonogram } from './StampedMonogram';
+import { MobileFolio, type MobileSpreadTab } from './MobileFolio';
 import './folio.css';
 
 const TOTAL_PROJECTS = FOLIO_PROJECTS.length; // 10
 const TOTAL_LEAVES = TOTAL_PROJECTS + 2; // 12 physical leaves
 const MAX_SPREAD = TOTAL_LEAVES; // 12 = Closing colophon spread
-
-/* ── Bespoke Stamped DuoKarma Vector Crest (Foil-Pressed or Letterpress Ink) ── */
-
-function StampedMonogram({
-  variant = 'foil',
-  className = '',
-}: {
-  variant?: 'foil' | 'ink';
-  className?: string;
-}) {
-  const gradId = useId();
-  const isFoil = variant === 'foil';
-
-  return (
-    <svg viewBox="90 116 367 312" aria-hidden="true" className={className}>
-      <defs>
-        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          {isFoil ? (
-            <>
-              <stop offset="0%" stopColor="#7A5B2E" />
-              <stop offset="28%" stopColor="#DFC68E" />
-              <stop offset="52%" stopColor="#B89655" />
-              <stop offset="76%" stopColor="#F1E4C3" />
-              <stop offset="100%" stopColor="#6D5026" />
-            </>
-          ) : (
-            <>
-              <stop offset="0%" stopColor="#5C4426" />
-              <stop offset="50%" stopColor="#85653B" />
-              <stop offset="100%" stopColor="#3B2B17" />
-            </>
-          )}
-        </linearGradient>
-      </defs>
-      <g
-        fill={`url(#${gradId})`}
-        style={
-          isFoil
-            ? { filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.92))' }
-            : undefined
-        }
-      >
-        <path d="M 94 120 L 210 120 A 152 152 0 0 1 355.74 228.83 L 322 271.02 A 112 112 0 0 0 210 160 L 134 160 L 134 172 L 168 172 L 220 234 L 192 258 L 134 189 L 134 349 L 266 193 L 294 217 L 164 372 L 134 372 L 134 384 L 210 384 A 112 112 0 0 0 283.48 356.53 L 313.66 383.17 A 152 152 0 0 1 210 424 L 94 424 Z" />
-        <path d="M 453 120 L 396 120 A 152 152 0 0 0 307.73 148.25 L 334.18 178.6 A 112 112 0 0 1 396 160 L 414 160 L 414 166 Q 402 188 382 212 L 301 320 L 328 347 L 408 254 Q 453 200 453 152 Z" />
-        <path d="M 258 280 L 230 304 C 275 378 332 422 398 424 L 453 424 L 453 392 Q 446 324 398 280 L 372 304 Q 404 346 414 384 L 394 384 C 344 382 298 342 258 280 Z" />
-      </g>
-    </svg>
-  );
-}
 
 /* ── Printed Page Sub-Components (Editorial Print Hierarchy) ── */
 
@@ -615,7 +568,7 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
 export default function FolioSection() {
   const [spread, setSpread] = useState(0); // 0 = Closed cover, 1 = TOC, 2..11 = Projects 01..10, 12 = Colophon
   const [turningLeaf, setTurningLeaf] = useState<number | null>(null);
-  const [mobilePage, setMobilePage] = useState<'info' | 'plate'>('info');
+  const [mobileTab, setMobileTab] = useState<MobileSpreadTab>('contents');
   const [folioInView, setFolioInView] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const timersRef = useRef<number[]>([]);
@@ -673,13 +626,11 @@ export default function FolioSection() {
 
       const distance = Math.abs(clamped - spread);
       const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768;
-      const nextMobileTab: 'info' | 'plate' = clamped === 1 ? 'plate' : 'info';
 
       if (prefersReducedMotion || isMobileViewport || distance === 1) {
         const leafIdx = clamped > spread ? spread : clamped;
         markTurning(leafIdx);
         setSpread(clamped);
-        setMobilePage(nextMobileTab);
         return;
       }
 
@@ -691,7 +642,6 @@ export default function FolioSection() {
         const tid = window.setTimeout(() => {
           setTurningLeaf(leafIdx);
           setSpread(nextVal);
-          setMobilePage(nextMobileTab);
         }, i * 75);
         timersRef.current.push(tid);
       }
@@ -704,6 +654,16 @@ export default function FolioSection() {
   const handlePrev = useCallback(() => goToSpread(spread - 1), [goToSpread, spread]);
   const handleNext = useCallback(() => goToSpread(spread + 1), [goToSpread, spread]);
   const jumpToProject = useCallback((projectIdx: number) => goToSpread(projectIdx + 2), [goToSpread]);
+
+  const scrollToTopOfFolio = useCallback(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < 0) {
+      const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 68);
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -749,7 +709,7 @@ export default function FolioSection() {
       ref={sectionRef}
       id="folio"
       aria-labelledby="folio-heading"
-      className="dk-folio-shell relative overflow-x-clip px-[4%] pt-[88px] pb-14 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
+      className="dk-folio-shell relative overflow-x-clip px-[4%] pt-[74px] pb-20 md:pt-[88px] md:pb-14 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
       style={{
         borderTop: '1px solid rgba(185, 154, 91, 0.16)',
         borderBottom: '1px solid rgba(185, 154, 91, 0.16)',
@@ -884,76 +844,27 @@ export default function FolioSection() {
           </div>
         </div>
 
-        {/* ── MOBILE: SINGLE-PAGE PHYSICAL READING EXPERIENCE (< 768px) ── */}
-        <div className="md:hidden">
-          <div className="mx-auto max-w-[440px] overflow-hidden border border-[#92774D]/45 border-l-[6px] border-l-[#2B2016] shadow-[0_24px_48px_-14px_rgba(0,0,0,0.94)]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`${spread}-${mobilePage}`}
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.22 }}
-                className="h-[510px]"
-              >
-                {spread === 0 ? (
-                  <HardcoverFrontFace onOpen={() => goToSpread(1)} />
-                ) : spread === 1 ? (
-                  mobilePage === 'info' ? (
-                    <LeftFrontispiece />
-                  ) : (
-                    <RightTableOfContents onSelectProject={jumpToProject} />
-                  )
-                ) : activeProject ? (
-                  mobilePage === 'info' ? (
-                    <ProjectLeftPage project={activeProject} index={spread - 2} />
-                  ) : (
-                    <ProjectRightPage project={activeProject} index={spread - 2} />
-                  )
-                ) : mobilePage === 'info' ? (
-                  <ClosingColophonLeft />
-                ) : (
-                  <InsideBackEndpaper />
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
+        {/* ── MOBILE: DEDICATED PORTRAIT READING EXPERIENCE (< 768px) ── */}
+        <MobileFolio
+          spread={spread}
+          maxSpread={MAX_SPREAD}
+          tab={mobileTab}
+          onChangeTab={setMobileTab}
+          onGoToSpread={goToSpread}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onOpenBook={() => {
+            setMobileTab('contents');
+            goToSpread(1);
+          }}
+          onSelectProject={jumpToProject}
+          onScrollToTopOfFolio={scrollToTopOfFolio}
+        />
 
-          {spread > 0 && (
-            <div
-              className="mt-4 flex items-center justify-center gap-6 text-[11px] uppercase tracking-[0.2em]"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-            >
-              <button
-                type="button"
-                onClick={() => setMobilePage('info')}
-                className={`border-b pb-1 cursor-pointer ${
-                  mobilePage === 'info'
-                    ? 'border-[#D7BD83] text-[#F1E9DA]'
-                    : 'border-transparent text-[#A49B8C]'
-                }`}
-              >
-                {spread === 1 ? 'Foreword' : spread === MAX_SPREAD ? 'Colophon' : 'Details'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobilePage('plate')}
-                className={`border-b pb-1 cursor-pointer ${
-                  mobilePage === 'plate'
-                    ? 'border-[#D7BD83] text-[#F1E9DA]'
-                    : 'border-transparent text-[#A49B8C]'
-                }`}
-              >
-                {spread === 1 ? 'Contents' : spread === MAX_SPREAD ? 'Endpaper' : 'Plate'}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Deliberate Editorial Archive Control Ledger (Zero Pills) */}
+        {/* Desktop Editorial Archive Control Ledger (Hidden on mobile) */}
         <nav
           aria-label="Engineering Folio navigation"
-          className="mx-auto mt-6 flex max-w-[740px] items-center justify-between gap-2 border-t border-b border-[#B99A5B]/22 bg-[#12100D]/85 px-3 sm:px-5 py-2.5 text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.16em] sm:tracking-[0.22em]"
+          className="hidden md:flex mx-auto mt-6 max-w-[740px] items-center justify-between gap-2 border-t border-b border-[#B99A5B]/22 bg-[#12100D]/85 px-5 py-2.5 text-[10.5px] uppercase tracking-[0.22em]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           <button
@@ -965,7 +876,7 @@ export default function FolioSection() {
             ← Prev
           </button>
 
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3.5 text-[#A49B8C]">
+          <div className="flex min-w-0 items-center gap-3.5 text-[#A49B8C]">
             <button
               type="button"
               onClick={() => goToSpread(spread === 1 ? 0 : 1)}
@@ -976,7 +887,7 @@ export default function FolioSection() {
             <span aria-hidden="true" className="text-[#60472A]">
               |
             </span>
-            <span className="truncate text-center text-[#D7BD83] sm:min-w-[112px]">{currentLabel}</span>
+            <span className="truncate text-center text-[#D7BD83] min-w-[112px]">{currentLabel}</span>
           </div>
 
           <button
@@ -990,7 +901,7 @@ export default function FolioSection() {
         </nav>
 
         <p
-          className="mt-2 text-center text-[9.5px] uppercase tracking-[0.22em] text-[#9A8B76]"
+          className="hidden md:block mt-2 text-center text-[9.5px] uppercase tracking-[0.22em] text-[#9A8B76]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           {spread === 0
