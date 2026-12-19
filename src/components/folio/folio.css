@@ -1,0 +1,339 @@
+/* Pure CSS 3D Hardcover Engineering Folio — Zero WebGL, Zero Continuous Loops */
+
+.dk-book-stage {
+  perspective: 2400px;
+  perspective-origin: 50% 42%;
+}
+
+/* Smooth horizontal centering: when closed, center the front cover; when open, center the spine */
+.dk-book-rig {
+  position: relative;
+  width: min(1160px, 94vw);
+  aspect-ratio: 1.48 / 1;
+  max-height: 760px;
+  min-height: 540px;
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
+  will-change: transform;
+}
+
+.dk-book-rig.is-closed {
+  transform: translateX(-25%);
+}
+
+.dk-book-rig.is-open {
+  transform: translateX(0);
+}
+
+/* Grounded physical shadow beneath the manufactured book */
+.dk-book-shadow {
+  position: absolute;
+  bottom: -22px;
+  left: 0;
+  right: 0;
+  height: 44px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.45) 48%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  transition: opacity 0.7s ease, transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+.dk-book-rig.is-closed .dk-book-shadow {
+  left: 50%;
+  right: -2%;
+  opacity: 0.92;
+}
+
+/* Hardcover Boards — protruding slightly outside the paper block on top/bottom/fore-edge */
+.dk-board {
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  width: calc(50% + 12px);
+  pointer-events: none;
+  border-radius: 2px 4px 4px 2px;
+  background-color: #17130f;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)' opacity='0.18'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 35% 28%, rgba(185, 154, 100, 0.08), transparent 62%),
+    linear-gradient(155deg, #241b13 0%, #17130f 55%, #0f0c09 100%);
+  box-shadow:
+    0 24px 54px -18px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 232, 194, 0.11),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+}
+
+.dk-board-back-left {
+  left: -12px;
+  border-radius: 4px 1px 1px 4px;
+  border-left: 5px solid #2b2118;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.dk-book-rig.is-open .dk-board-back-left {
+  opacity: 1;
+}
+
+.dk-board-back-right {
+  right: -12px;
+  border-radius: 1px 4px 4px 1px;
+  border-right: 5px solid #2b2118;
+}
+
+/* Central Leather Spine Bridge */
+.dk-spine {
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  left: 50%;
+  width: 22px;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #120e0b 0%,
+    #261d15 24%,
+    #35291e 50%,
+    #261d15 76%,
+    #120e0b 100%
+  );
+  border-top: 2px solid #92774d;
+  border-bottom: 2px solid #92774d;
+  box-shadow:
+    inset 0 10px 18px rgba(0, 0, 0, 0.55),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.55);
+}
+
+/* Visible layered paper-edge thickness along fore-edges & bottom */
+.dk-edge-stack {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 11px;
+  pointer-events: none;
+  z-index: 3;
+  transition: width 0.55s ease, opacity 0.4s ease;
+  background-color: #d6cbb7;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #cfc2ab 0px,
+    #e9e0d0 1px,
+    #cfc2ab 2px,
+    #bfb199 3px
+  );
+}
+
+.dk-edge-stack-right {
+  right: -1px;
+  box-shadow:
+    inset 1px 0 3px rgba(42, 33, 24, 0.28),
+    2px 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.dk-edge-stack-left {
+  left: -1px;
+  box-shadow:
+    inset -1px 0 3px rgba(42, 33, 24, 0.28),
+    -2px 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Bottom visible paper thickness strip */
+.dk-edge-bottom {
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  right: 0;
+  height: 7px;
+  pointer-events: none;
+  z-index: 2;
+  background-image: repeating-linear-gradient(
+    180deg,
+    #e3d9c6 0px,
+    #c6b8a0 1px,
+    #eae2d2 2px,
+    #bfb096 3px
+  );
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.48);
+}
+
+.dk-book-rig.is-closed .dk-edge-bottom {
+  left: 50%;
+}
+
+/* Physical Page-Turn Leaf */
+.dk-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.82s cubic-bezier(0.645, 0.045, 0.355, 1);
+  will-change: transform;
+}
+
+.dk-leaf.is-cover {
+  top: -12px;
+  bottom: -12px;
+  width: calc(50% + 12px);
+}
+
+.dk-leaf.is-turned {
+  transform: rotateY(-180deg);
+}
+
+.dk-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.dk-face-front {
+  transform: rotateY(0deg);
+}
+
+.dk-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Espresso Leather Hardcover Material */
+.dk-leather-cover {
+  background-color: #17130f;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.24'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 68% 58% at 52% 38%, rgba(185, 154, 100, 0.11) 0%, rgba(23, 19, 15, 0.1) 52%, rgba(8, 6, 4, 0.58) 100%),
+    linear-gradient(148deg, #241b13 0%, #17130f 52%, #110d0a 100%);
+  border-radius: 1px 4px 4px 1px;
+  border-right: 4px solid #2b2118;
+  box-shadow:
+    inset 14px 0 24px -10px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(233, 214, 176, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* Subtle debossed spine hinge crease lines on front cover */
+.dk-cover-hinge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 24px;
+  width: 10px;
+  pointer-events: none;
+  border-left: 1px solid rgba(0, 0, 0, 0.75);
+  border-right: 1px solid rgba(185, 154, 100, 0.14);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.48), rgba(255, 224, 170, 0.05), rgba(0, 0, 0, 0.35));
+}
+
+/* Stitched perimeter hairline inside cover */
+.dk-cover-stitch {
+  position: absolute;
+  inset: 18px 20px 18px 46px;
+  pointer-events: none;
+  border: 1px solid rgba(185, 154, 100, 0.34);
+  box-shadow: inset 0 0 0 6px transparent, inset 0 0 0 7px rgba(146, 119, 77, 0.16);
+}
+
+/* Brushed Champagne-Gold Hot-Stamped Foil Text */
+.dk-foil-text {
+  background: linear-gradient(
+    135deg,
+    #8d6f3d 0%,
+    #dfc590 28%,
+    #b99a64 50%,
+    #ebd6aa 72%,
+    #7e6233 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.85));
+}
+
+/* Warm Ivory Cotton Paper Material */
+.dk-paper {
+  color: #2a2118;
+  background-color: #e9e0d0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='rag'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rag)' opacity='0.065'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      0deg,
+      rgba(110, 88, 56, 0.025) 0px,
+      rgba(110, 88, 56, 0.025) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  border-radius: 1px;
+}
+
+/* Physical Gutter Curvature Shading — Right Page */
+.dk-paper-right {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(34, 24, 14, 0.28) 0%,
+      rgba(42, 31, 20, 0.12) 4.5%,
+      rgba(241, 233, 218, 0.35) 14%,
+      rgba(241, 233, 218, 0.0) 58%,
+      rgba(66, 48, 28, 0.09) 96%,
+      rgba(42, 33, 24, 0.18) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='rag'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rag)' opacity='0.065'/%3E%3C/svg%3E");
+  border-right: 1px solid rgba(42, 33, 24, 0.18);
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.15);
+}
+
+/* Physical Gutter Curvature Shading — Left Page */
+.dk-paper-left {
+  background-image:
+    linear-gradient(
+      270deg,
+      rgba(34, 24, 14, 0.3) 0%,
+      rgba(42, 31, 20, 0.13) 4.5%,
+      rgba(241, 233, 218, 0.35) 14%,
+      rgba(241, 233, 218, 0.0) 58%,
+      rgba(66, 48, 28, 0.09) 96%,
+      rgba(42, 33, 24, 0.18) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='rag'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rag)' opacity='0.065'/%3E%3C/svg%3E");
+  border-left: 1px solid rgba(42, 33, 24, 0.18);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.15);
+}
+
+/* Static Espresso Endpaper inside back cover */
+.dk-endpaper {
+  background-color: #1f1711;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ep'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ep)' opacity='0.1'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(36, 27, 19, 0) 14%);
+  color: #e9e0d0;
+}
+
+/* Photographic plate mounting frame on printed page */
+.dk-plate-mount {
+  background: #f4eee2;
+  padding: 6px;
+  border: 1px solid rgba(42, 33, 24, 0.22);
+  box-shadow:
+    0 8px 18px -10px rgba(42, 33, 24, 0.45),
+    inset 0 0 0 1px rgba(255, 252, 245, 0.7);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .dk-book-rig,
+  .dk-leaf,
+  .dk-book-shadow,
+  .dk-edge-stack {
+    transition-duration: 0.01ms !important;
+  }
+}
