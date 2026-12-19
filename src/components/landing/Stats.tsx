@@ -5,7 +5,6 @@ import {
   useMotionValue,
   useSpring,
 } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from './ui/Reveal';
 
 interface LedgerService {
@@ -505,50 +504,13 @@ export function Stats() {
                     </div>
 
                     {/* Plain-English Summary (Desktop/Tablet) */}
-                    <div className="hidden md:block md:col-span-4">
+                    <div className="hidden md:block md:col-span-5">
                       <p
                         className="m-0 text-[13.5px] leading-[1.55] text-[#8E8D8A]"
                         style={{ fontFamily: "'Inter', sans-serif" }}
                       >
                         {service.summary}
                       </p>
-                    </div>
-
-                    {/* Kinetic Slot-Machine Arrow / Expand Indicator */}
-                    <div className="md:col-span-1 flex justify-end shrink-0">
-                      <span
-                        aria-hidden="true"
-                        className={`relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border overflow-hidden transition-colors duration-200 ${
-                          isHovered || isExpanded
-                            ? 'border-[#C8B392]/60 text-[#C8B392]'
-                            : 'border-white/[0.12] text-[#F4F2ED]/70'
-                        }`}
-                      >
-                        <span
-                          className={`inline-flex items-center justify-center transition-transform duration-300 ${
-                            isExpanded ? 'rotate-45' : 'rotate-0'
-                          }`}
-                        >
-                          <ArrowUpRight
-                            size={15}
-                            className={`transition-transform duration-300 ${
-                              isHovered && !isExpanded && !isMobile
-                                ? 'translate-x-4 -translate-y-4 opacity-0'
-                                : 'translate-x-0 translate-y-0 opacity-100'
-                            }`}
-                          />
-                          {!isExpanded && !isMobile && (
-                            <ArrowUpRight
-                              size={15}
-                              className={`absolute transition-transform duration-300 ${
-                                isHovered
-                                  ? 'translate-x-0 translate-y-0 opacity-100'
-                                  : '-translate-x-4 translate-y-4 opacity-0'
-                              }`}
-                            />
-                          )}
-                        </span>
-                      </span>
                     </div>
                   </div>
                 </button>
