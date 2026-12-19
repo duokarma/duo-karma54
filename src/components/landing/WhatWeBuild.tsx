@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   m as motion,
   AnimatePresence,
   useMotionValue,
+  useMotionValueEvent,
   useScroll,
   useTransform,
   useSpring,
@@ -214,168 +215,222 @@ const MODULES: SystemModule[] = [
   },
 ];
 
-interface ParallaxCarouselCardProps {
+interface RolodexCardProps {
   module: SystemModule;
-  angle: number;
-  cylinderRadius: number;
+  index: number;
+  total: number;
   cardWidth: number;
   cardHeight: number;
-  isMobile: boolean;
+  isCompact: boolean;
   prefersReducedMotion: boolean;
-  activeRotation: MotionValue<number>;
+  activeIndex: MotionValue<number>;
   onSelect: (m: SystemModule) => void;
 }
 
-function normalizeAngleDelta(deg: number): number {
-  return ((((deg % 360) + 540) % 360) - 180);
-}
+const ARCHITECTURAL_GRID_STYLE = {
+  backgroundColor: '#F5F3EE',
+  backgroundImage:
+    'linear-gradient(to right, rgba(26, 25, 23, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(26, 25, 23, 0.045) 1px, transparent 1px)',
+  backgroundSize: '28px 28px',
+};
 
-function ParallaxCarouselCard({
+function RolodexCard({
   module: m,
-  angle,
-  cylinderRadius,
+  index,
+  total,
   cardWidth,
   cardHeight,
-  isMobile,
+  isCompact,
   prefersReducedMotion,
-  activeRotation,
+  activeIndex,
   onSelect,
-}: ParallaxCarouselCardProps) {
-  const scale = useTransform(activeRotation, (rot) => {
-    if (prefersReducedMotion) return 1;
-    const d = Math.abs(normalizeAngleDelta(rot + angle));
-    if (d <= 40) return 1 - (d / 40) * 0.08;
-    return Math.max(0.84, 0.92 - ((d - 40) / 80) * 0.08);
+}: RolodexCardProps) {
+  const x = useTransform(activeIndex, (curr) => {
+    const offset = index - curr;
+    if (isCompact) {
+      if (offset < 0) return offset * 28;
+      return 0;
+    }
+    if (offset >= 0) return Math.min(offset, 3.5) * 22;
+    return offset * 30;
   });
 
-  const opacity = useTransform(activeRotation, (rot) => {
-    if (prefersReducedMotion) return 1;
-    const d = Math.abs(normalizeAngleDelta(rot + angle));
-    if (d <= 25) return 1;
-    if (d <= 45) return 1 - ((d - 25) / 20) * 0.18;
-    return Math.max(0.35, 0.5 - ((d - 45) / 80) * 0.15);
+  const y = useTransform(activeIndex, (curr) => {
+    const offset = index - curr;
+    if (offset >= 0) return -Math.min(offset, 3.5) * (isCompact ? 12 : 20);
+    return Math.abs(offset) * (isCompact ? 80 : 140);
   });
 
-  const blurFilter = useTransform(activeRotation, (rot) => {
+  const scale = useTransform(activeIndex, (curr) => {
+    if (prefersReducedMotion) return index === Math.round(curr) ? 1 : 0.94;
+    const offset = index - curr;
+    if (offset >= 0) return Math.max(0.76, 1 - offset * 0.06);
+    return 1 + Math.min(1, Math.abs(offset)) * 0.04;
+  });
+
+  const opacity = useTransform(activeIndex, (curr) => {
+    const offset = index - curr;
+    if (offset < 0) return Math.max(0, 1 - Math.abs(offset) * 1.45);
+    if (offset <= 1) return 1 - offset * 0.35;
+    if (offset <= 2) return 0.65 - (offset - 1) * 0.3;
+    return Math.max(0, 0.35 - (offset - 2) * 0.25);
+  });
+
+  const filter = useTransform(activeIndex, (curr) => {
     if (prefersReducedMotion) return 'blur(0px)';
-    const d = Math.abs(normalizeAngleDelta(rot + angle));
-    if (d <= 45) return 'blur(0px)';
-    const px = Math.min(2, 1 + ((d - 45) / 60) * 1);
-    return `blur(${px.toFixed(2)}px)`;
+    const offset = index - curr;
+    if (offset < 0) {
+      return `blur(${Math.min(3, Math.abs(offset) * 2.5).toFixed(2)}px)`;
+    }
+    if (offset <= 0.15) return 'blur(0px)';
+    if (offset <= 1) return `blur(${(offset * 1).toFixed(2)}px)`;
+    if (offset <= 2) return `blur(${(1 + (offset - 1) * 1.5).toFixed(2)}px)`;
+    return `blur(${Math.min(4, 2.5 + (offset - 2) * 1).toFixed(2)}px)`;
   });
 
-  const parallaxX = useTransform(activeRotation, (rot) => {
-    if (prefersReducedMotion) return 0;
-    const d = normalizeAngleDelta(rot + angle);
-    return d * (isMobile ? -0.25 : -0.45);
+  const rotateY = useTransform(activeIndex, (curr) => {
+    if (isCompact || prefersReducedMotion) return 0;
+    const offset = index - curr;
+    if (offset < 0) return -8 + Math.max(-6, offset * 6);
+    return -8;
   });
 
-  const rotateZ = useTransform(activeRotation, (rot) => {
-    if (prefersReducedMotion) return 0;
-    const d = normalizeAngleDelta(rot + angle);
-    return Math.max(-3.2, Math.min(3.2, d * 0.045));
+  const rotateX = useTransform(activeIndex, (curr) => {
+    if (isCompact || prefersReducedMotion) return 0;
+    const offset = index - curr;
+    if (offset < 0) return 4 - Math.min(12, Math.abs(offset) * 12);
+    return 4;
+  });
+
+  const zIndex = useTransform(activeIndex, (curr) => {
+    const offset = index - curr;
+    if (offset < -0.5) return total + Math.round(offset);
+    return total - Math.round(Math.max(0, offset));
+  });
+
+  const pointerEvents = useTransform(activeIndex, (curr) => {
+    const d = Math.abs(index - curr);
+    return d <= 0.4 ? 'auto' : 'none';
   });
 
   return (
-    <div
+    <motion.div
       role="button"
       tabIndex={0}
       aria-label={`Open details for ${m.name}`}
       onClick={() => onSelect(m)}
-      className="group absolute top-0 left-0 cursor-pointer"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(m);
+        }
+      }}
+      className="group absolute inset-0 m-auto cursor-pointer rounded-2xl p-6 md:p-8 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4B886]"
       style={{
-        width: `${cardWidth}px`,
-        height: `${cardHeight}px`,
-        transform: `rotateY(${angle}deg) translateZ(${cylinderRadius}px)`,
+        width: cardWidth,
+        height: cardHeight,
+        x,
+        y,
+        scale,
+        opacity,
+        filter,
+        rotateY,
+        rotateX,
+        zIndex,
+        pointerEvents,
+        ...ARCHITECTURAL_GRID_STYLE,
+        border: '1px solid rgba(255, 255, 255, 0.6)',
+        borderLeft: '3px solid #9C7E54',
+        boxShadow:
+          '0 32px 72px -16px rgba(0, 0, 0, 0.68), 0 12px 28px -8px rgba(0, 0, 0, 0.44), inset 0 0 0 1px rgba(255, 255, 255, 0.6)',
         transformStyle: 'preserve-3d',
-        backfaceVisibility: 'hidden',
-        WebkitBackfaceVisibility: 'hidden',
+        willChange: 'transform, opacity, filter',
       }}
     >
-      <motion.div
-        className="w-full h-full rounded-2xl p-5 md:p-6 flex flex-col justify-between transition-colors duration-200"
-        style={{
-          scale,
-          opacity,
-          filter: blurFilter,
-          x: parallaxX,
-          rotateZ,
-          background: '#F5F3EE',
-          border: '1px solid rgba(255, 255, 255, 0.45)',
-          borderLeft: '3px solid #9C7E54',
-          boxShadow:
-            '0 24px 56px -14px rgba(0, 0, 0, 0.55), 0 8px 20px -8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-          willChange: 'transform, opacity, filter',
-        }}
-      >
-        {/* Card Top Row: Sequence + Category */}
-        <div className="flex items-center justify-between pb-2.5 border-b border-[#DFD5C3]">
-          <div className="flex items-center gap-2">
-            <span
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 11.5,
-                letterSpacing: '0.12em',
-                color: '#8C6B43',
-                fontWeight: 600,
-              }}
-            >
-              {m.index}
-            </span>
-            <span className="text-[#C6BBA6]">/</span>
-            <span
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 9.5,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: '#6A6153',
-              }}
-            >
-              {m.category}
-            </span>
-          </div>
+      {/* Card Top Row: Sequence + Category */}
+      <div className="flex items-center justify-between pb-3 border-b border-[#DFD5C3]/90">
+        <div className="flex items-center gap-2">
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 12,
+              letterSpacing: '0.12em',
+              color: '#8C6B43',
+              fontWeight: 600,
+            }}
+          >
+            {m.index}
+          </span>
+          <span className="text-[#C6BBA6]">/</span>
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 10,
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: '#6A6153',
+            }}
+          >
+            {m.category}
+          </span>
         </div>
 
-        {/* Card Title & Benefit Summary */}
-        <div className="flex-1 flex flex-col justify-center py-2">
-          <h3
-            style={{
-              fontFamily: "'Fraunces', serif",
-              fontSize: isMobile ? 18 : 22,
-              fontWeight: 400,
-              color: '#1A1917',
-              lineHeight: 1.2,
-              marginBottom: 8,
-            }}
-            className="group-hover:text-[#7D5E38] transition-colors"
-          >
-            {m.name}
-          </h3>
-          <p
-            style={{
-              fontFamily: "'Inter', sans-serif",
-              fontSize: isMobile ? 12 : 13,
-              color: '#4A463F',
-              lineHeight: 1.5,
-            }}
-            className="line-clamp-3"
-          >
-            {m.summary}
-          </p>
-        </div>
-      </motion.div>
-    </div>
+        <span
+          className="text-[10px] font-mono uppercase tracking-wider text-[#8C6B43] opacity-75 group-hover:opacity-100 transition-opacity"
+        >
+          Inspect →
+        </span>
+      </div>
+
+      {/* Card Title & Benefit Summary */}
+      <div className="flex-1 flex flex-col justify-center py-3">
+        <h3
+          style={{
+            fontFamily: "'Fraunces', serif",
+            fontSize: isCompact ? 20 : 26,
+            fontWeight: 400,
+            color: '#171614',
+            lineHeight: 1.18,
+            marginBottom: 10,
+          }}
+          className="group-hover:text-[#7D5E38] transition-colors"
+        >
+          {m.name}
+        </h3>
+        <p
+          style={{
+            fontFamily: "'Inter', sans-serif",
+            fontSize: isCompact ? 13 : 14,
+            color: '#4A463F',
+            lineHeight: 1.55,
+          }}
+          className="line-clamp-3"
+        >
+          {m.summary}
+        </p>
+      </div>
+
+      {/* Card Bottom Meta */}
+      <div className="flex items-center justify-between pt-3 border-t border-[#DFD5C3]/70">
+        <span className="text-[11px] font-mono text-[#6A6153] truncate">
+          {m.client?.tag ?? 'Production Architecture'}
+        </span>
+        <span className="text-[11px] font-mono text-[#8C6B43]">
+          {m.deliverables.length} Modules
+        </span>
+      </div>
+    </motion.div>
   );
 }
 
 export function WhatWeBuild() {
   const [activeModule, setActiveModule] = useState<SystemModule | null>(null);
+  const [activeStep, setActiveStep] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [screenWidth, setScreenWidth] = useState(1200);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  const manualRotation = useMotionValue(0);
+  const manualIndex = useMotionValue(0);
   const activeAnimationRef = useRef<{ stop: () => void } | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const swipeStateRef = useRef<{
@@ -386,7 +441,7 @@ export function WhatWeBuild() {
     lastX: number;
     lastTime: number;
     vx: number;
-    startRotation: number;
+    startIndex: number;
     lockedAxis: 'x' | 'y' | null;
   }>({
     active: false,
@@ -396,7 +451,7 @@ export function WhatWeBuild() {
     lastX: 0,
     lastTime: 0,
     vx: 0,
-    startRotation: 0,
+    startIndex: 0,
     lockedAxis: null,
   });
 
@@ -417,93 +472,79 @@ export function WhatWeBuild() {
     };
   }, []);
 
-  const isMobile = screenWidth < 768;
-  const isTablet = screenWidth >= 768 && screenWidth < 1024;
-  const usePinnedScroll = !isMobile && !prefersReducedMotion;
+  const isCompact = screenWidth < 1024;
+  const usePinnedScroll = !isCompact && !prefersReducedMotion;
 
-  const faceCount = MODULES.length; // 9 cards
-  const stepAngle = 360 / faceCount; // 40 degrees
-  const totalRotationAngle = -(faceCount - 1) * stepAngle; // 0deg (card 1) -> -320deg (card 9)
-  const cardWidth = isMobile ? (screenWidth < 380 ? 232 : 260) : isTablet ? 320 : 360;
-  const cardHeight = isMobile ? (screenWidth < 380 ? 176 : 185) : isTablet ? 215 : 230;
+  const totalCards = MODULES.length; // 9 cards
+  const maxIndex = totalCards - 1;
+  const cardWidth = screenWidth < 400 ? 290 : screenWidth < 768 ? 330 : screenWidth < 1200 ? 400 : 440;
+  const cardHeight = screenWidth < 400 ? 240 : screenWidth < 768 ? 260 : 286;
 
-  // Regular polygon apothem radius formula: R = (w / 2) / sin(pi / n) + clearance
-  const cylinderRadius = useMemo(() => {
-    const halfAngleRad = Math.PI / faceCount;
-    const baseRadius = (cardWidth / 2) / Math.sin(halfAngleRad);
-    const clearance = isMobile ? 40 : isTablet ? 80 : 110;
-    return Math.round(baseRadius + clearance);
-  }, [cardWidth, faceCount, isMobile, isTablet]);
-
-  // Desktop sticky scroll-driven rotation: maps vertical page scroll through [0..1] to cards 1..9
+  // Desktop sticky scroll-driven scrub: maps vertical page scroll through [0..1] to card index [0..8]
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
   });
-  const mappedScrollAngle = useTransform(scrollYProgress, [0, 1], [0, totalRotationAngle]);
-  const smoothScrollAngle = useSpring(mappedScrollAngle, {
-    stiffness: 220,
+  const mappedScrollIndex = useTransform(scrollYProgress, [0, 1], [0, maxIndex]);
+  const smoothScrollIndex = useSpring(mappedScrollIndex, {
+    stiffness: 240,
     damping: 32,
-    mass: 0.45,
+    mass: 0.4,
   });
 
-  const activeRotation = usePinnedScroll ? smoothScrollAngle : manualRotation;
-  const bgFarX = useTransform(activeRotation, [0, totalRotationAngle], ['5%', '-5%']);
-  const bgMidX = useTransform(activeRotation, [0, totalRotationAngle], ['-4%', '8%']);
+  const activeIndex = usePinnedScroll ? smoothScrollIndex : manualIndex;
 
-  const rotateManualTo = useCallback(
-    (targetAngle: number) => {
+  useMotionValueEvent(activeIndex, 'change', (latest) => {
+    const rounded = Math.max(0, Math.min(maxIndex, Math.round(latest)));
+    setActiveStep((prev) => (prev === rounded ? prev : rounded));
+  });
+
+  const animateManualTo = useCallback(
+    (targetIdx: number) => {
+      const clamped = Math.max(0, Math.min(maxIndex, targetIdx));
       if (activeAnimationRef.current) {
         activeAnimationRef.current.stop();
       }
       if (prefersReducedMotion) {
-        manualRotation.set(targetAngle);
+        manualIndex.set(clamped);
         return;
       }
-      activeAnimationRef.current = animate(manualRotation, targetAngle, {
+      activeAnimationRef.current = animate(manualIndex, clamped, {
         type: 'spring',
-        stiffness: 140,
-        damping: 24,
-        mass: 0.5,
+        stiffness: 220,
+        damping: 28,
+        mass: 0.45,
       });
     },
-    [manualRotation, prefersReducedMotion]
+    [manualIndex, maxIndex, prefersReducedMotion]
   );
 
   const scrollToCardIndex = useCallback(
     (targetIndex: number) => {
+      const clamped = Math.max(0, Math.min(maxIndex, targetIndex));
+      if (!usePinnedScroll) {
+        animateManualTo(clamped);
+        return;
+      }
       const el = sectionRef.current;
       if (!el) return;
-      const clamped = Math.max(0, Math.min(faceCount - 1, targetIndex));
       const sectionTop = el.getBoundingClientRect().top + window.scrollY;
       const scrollableDistance = Math.max(1, el.offsetHeight - window.innerHeight);
-      const targetY = sectionTop + (clamped / (faceCount - 1)) * scrollableDistance;
+      const targetY = sectionTop + (clamped / maxIndex) * scrollableDistance;
       window.scrollTo({ top: targetY, behavior: 'smooth' });
     },
-    [faceCount]
+    [usePinnedScroll, maxIndex, animateManualTo]
   );
 
   const handleNext = useCallback(() => {
-    if (usePinnedScroll) {
-      const currentIndex = Math.round(scrollYProgress.get() * (faceCount - 1));
-      scrollToCardIndex(currentIndex + 1);
-      return;
-    }
-    const current = manualRotation.get();
-    const currentSnapped = Math.round(current / stepAngle) * stepAngle;
-    rotateManualTo(currentSnapped - stepAngle);
-  }, [usePinnedScroll, scrollYProgress, faceCount, scrollToCardIndex, manualRotation, stepAngle, rotateManualTo]);
+    const current = Math.round(activeIndex.get());
+    scrollToCardIndex(Math.min(maxIndex, current + 1));
+  }, [activeIndex, maxIndex, scrollToCardIndex]);
 
   const handlePrev = useCallback(() => {
-    if (usePinnedScroll) {
-      const currentIndex = Math.round(scrollYProgress.get() * (faceCount - 1));
-      scrollToCardIndex(currentIndex - 1);
-      return;
-    }
-    const current = manualRotation.get();
-    const currentSnapped = Math.round(current / stepAngle) * stepAngle;
-    rotateManualTo(currentSnapped + stepAngle);
-  }, [usePinnedScroll, scrollYProgress, faceCount, scrollToCardIndex, manualRotation, stepAngle, rotateManualTo]);
+    const current = Math.round(activeIndex.get());
+    scrollToCardIndex(Math.max(0, current - 1));
+  }, [activeIndex, scrollToCardIndex]);
 
   const handleCardClick = (m: SystemModule) => {
     if (!isDragging) {
@@ -522,12 +563,16 @@ export function WhatWeBuild() {
       if (e.key === 'Escape') {
         closeModal();
       } else if (!activeModule) {
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          handleNext();
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          handlePrev();
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          if (document.activeElement?.closest('#work')) {
+            e.preventDefault();
+            handleNext();
+          }
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          if (document.activeElement?.closest('#work')) {
+            e.preventDefault();
+            handlePrev();
+          }
         }
       }
     };
@@ -540,11 +585,12 @@ export function WhatWeBuild() {
       ref={sectionRef}
       id="work"
       style={{
-        background: 'radial-gradient(circle at center, #26231E 0%, #161614 60%, #0E0E0C 100%)',
-        backgroundColor: '#161614',
+        background:
+          'radial-gradient(ellipse 60% 50% at 68% 50%, rgba(198, 178, 145, 0.09) 0%, rgba(28, 26, 22, 0.4) 50%, rgba(17, 17, 15, 1) 100%)',
+        backgroundColor: '#11110F',
         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        padding: usePinnedScroll ? 0 : isMobile ? '90px 0 70px' : '130px 0 100px',
-        height: usePinnedScroll ? 'calc(100vh + 2200px)' : undefined,
+        padding: usePinnedScroll ? 0 : isCompact ? '84px 0 72px' : '110px 0 90px',
+        height: usePinnedScroll ? '380vh' : undefined,
         position: 'relative',
         overflowX: 'clip',
         userSelect: 'none',
@@ -553,217 +599,237 @@ export function WhatWeBuild() {
       <div
         className={
           usePinnedScroll
-            ? 'sticky top-0 h-screen w-full flex flex-col justify-center overflow-hidden pt-20 pb-6'
+            ? 'sticky top-0 h-screen w-full overflow-hidden flex items-center'
             : 'relative w-full overflow-hidden'
         }
       >
-        {/* Subtle Editorial Spotlight & Espresso Depth Parallax */}
-        <motion.div
+        {/* Architectural Vertical Hairline Gridlines with Radial Edge Fade */}
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 -inset-x-[10%]"
+          className="pointer-events-none absolute inset-0"
           style={{
-            x: prefersReducedMotion ? 0 : bgFarX,
-            background:
-              'radial-gradient(ellipse 62% 52% at 50% 56%, rgba(185, 160, 120, 0.09) 0%, rgba(38, 35, 30, 0.25) 48%, transparent 76%)',
-            willChange: 'transform',
-          }}
-        />
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 -inset-x-[10%]"
-          style={{
-            x: prefersReducedMotion ? 0 : bgMidX,
-            background:
-              'radial-gradient(ellipse 46% 40% at 50% 58%, rgba(245, 243, 238, 0.05) 0%, rgba(38, 35, 30, 0.14) 50%, transparent 78%)',
-            willChange: 'transform',
+            backgroundImage:
+              'linear-gradient(to right, rgba(245, 243, 238, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(245, 243, 238, 0.018) 1px, transparent 1px)',
+            backgroundSize: '88px 88px',
+            maskImage: 'radial-gradient(ellipse 78% 78% at 50% 50%, black 35%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 78% 78% at 50% 50%, black 35%, transparent 100%)',
           }}
         />
 
-      <div className={`relative z-10 max-w-[1240px] mx-auto px-6 text-center ${usePinnedScroll ? 'mb-4' : 'mb-8'}`}>
-        <Reveal>
-          <div className="flex flex-col items-center">
-            <Eyebrow accentColor="#9C9488">What we build</Eyebrow>
-            <h2
+        {/* Ultra-Faint Tactile Film Grain / Matte Paper Texture */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+          }}
+        />
+
+        <div className="relative z-10 max-w-[1240px] mx-auto px-6 lg:px-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+          {/* Left Column: Anchored Eyebrow & Serif Heading */}
+          <div className="lg:col-span-5 text-center lg:text-left flex flex-col items-center lg:items-start">
+            <Reveal>
+              <div className="flex flex-col items-center lg:items-start">
+                <Eyebrow accentColor="#A89E8D">What we build</Eyebrow>
+                <h2
+                  style={{
+                    fontFamily: "'Fraunces', serif",
+                    fontWeight: 400,
+                    fontSize: 'clamp(28px, 3.8vw, 50px)',
+                    color: '#F5F3EE',
+                    lineHeight: 1.14,
+                    marginTop: 14,
+                    maxWidth: 480,
+                  }}
+                >
+                  Different kinds of systems, one build quality.
+                </h2>
+              </div>
+            </Reveal>
+
+            <div className="mt-6 flex items-center gap-4">
+              <span
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                className="text-xs tracking-[0.16em] text-[#9C9488]"
+              >
+                {String(activeStep + 1).padStart(2, '0')} / {String(totalCards).padStart(2, '0')}
+              </span>
+              <span className="h-px w-8 bg-white/15" aria-hidden="true" />
+              <span className="text-xs text-[#9C9488]/90 truncate max-w-[220px]">
+                {MODULES[activeStep]?.name}
+              </span>
+            </div>
+
+            {/* Navigation Buttons (especially handy on mobile & reduced-motion) */}
+            <div className="mt-6 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={activeStep === 0}
+                aria-label="Previous System"
+                className="w-10 h-10 rounded-full flex items-center justify-center bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] text-[#F5F3EE] hover:bg-[rgba(255,255,255,0.16)] hover:border-[rgba(255,255,255,0.28)] hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={activeStep === maxIndex}
+                aria-label="Next System"
+                className="w-10 h-10 rounded-full flex items-center justify-center bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] text-[#F5F3EE] hover:bg-[rgba(255,255,255,0.16)] hover:border-[rgba(255,255,255,0.28)] hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column: 3D Stacked Card Deck + Vertical Progress Indicator */}
+          <div className="lg:col-span-7 flex items-center justify-center lg:justify-end gap-4 sm:gap-7">
+            <div
+              className={`relative flex items-center justify-center ${
+                isCompact ? 'cursor-grab active:cursor-grabbing' : ''
+              }`}
               style={{
-                fontFamily: "'Fraunces', serif",
-                fontWeight: 400,
-                fontSize: 'clamp(28px, 4vw, 52px)',
-                color: '#F5F3EE',
-                lineHeight: 1.15,
-                marginTop: 16,
-                maxWidth: 720,
+                width: isCompact ? cardWidth : cardWidth + 80,
+                height: cardHeight + (isCompact ? 48 : 96),
+                perspective: isCompact ? 'none' : '1200px',
+                touchAction: isCompact ? 'pan-y' : 'auto',
+              }}
+              onPointerDown={(e) => {
+                if (!isCompact) return;
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                if (activeAnimationRef.current) activeAnimationRef.current.stop();
+                const now = performance.now();
+                swipeStateRef.current = {
+                  active: true,
+                  pointerId: e.pointerId,
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  lastX: e.clientX,
+                  lastTime: now,
+                  vx: 0,
+                  startIndex: manualIndex.get(),
+                  lockedAxis: null,
+                };
+                try {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                } catch {
+                  // Ignore if pointer capture is unsupported
+                }
+              }}
+              onPointerMove={(e) => {
+                const s = swipeStateRef.current;
+                if (!isCompact || !s.active || s.pointerId !== e.pointerId) return;
+                const dx = e.clientX - s.startX;
+                const dy = e.clientY - s.startY;
+
+                if (!s.lockedAxis) {
+                  if (Math.hypot(dx, dy) < 6) return;
+                  if (Math.abs(dx) >= Math.abs(dy)) {
+                    s.lockedAxis = 'x';
+                    setIsDragging(true);
+                  } else {
+                    s.lockedAxis = 'y';
+                    s.active = false;
+                    return;
+                  }
+                }
+
+                if (s.lockedAxis === 'x') {
+                  const now = performance.now();
+                  const dt = Math.max(1, now - s.lastTime);
+                  s.vx = (e.clientX - s.lastX) / dt;
+                  s.lastX = e.clientX;
+                  s.lastTime = now;
+                  const next = Math.max(-0.25, Math.min(maxIndex + 0.25, s.startIndex - dx / 180));
+                  manualIndex.set(next);
+                }
+              }}
+              onPointerUp={(e) => {
+                const s = swipeStateRef.current;
+                if (!s.active || s.pointerId !== e.pointerId) return;
+                s.active = false;
+                try {
+                  if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                    e.currentTarget.releasePointerCapture(e.pointerId);
+                  }
+                } catch {
+                  // Ignore
+                }
+
+                if (s.lockedAxis === 'x') {
+                  setTimeout(() => setIsDragging(false), 60);
+                  const dx = e.clientX - s.startX;
+                  const current = manualIndex.get();
+                  const projected = current - s.vx * 0.45;
+                  let target = Math.round(projected);
+                  const snappedStart = Math.round(s.startIndex);
+
+                  if (target === snappedStart && (Math.abs(dx) > 28 || Math.abs(s.vx) > 0.25)) {
+                    target = snappedStart + (dx < 0 ? 1 : -1);
+                  }
+                  animateManualTo(target);
+                }
+              }}
+              onPointerCancel={(e) => {
+                const s = swipeStateRef.current;
+                if (!s.active || s.pointerId !== e.pointerId) return;
+                s.active = false;
+                if (s.lockedAxis === 'x') {
+                  setTimeout(() => setIsDragging(false), 60);
+                  animateManualTo(Math.round(manualIndex.get()));
+                }
               }}
             >
-              Different kinds of systems, one build quality.
-            </h2>
+              {MODULES.map((m, i) => (
+                <RolodexCard
+                  key={m.id}
+                  module={m}
+                  index={i}
+                  total={totalCards}
+                  cardWidth={cardWidth}
+                  cardHeight={cardHeight}
+                  isCompact={isCompact}
+                  prefersReducedMotion={prefersReducedMotion}
+                  activeIndex={activeIndex}
+                  onSelect={handleCardClick}
+                />
+              ))}
+            </div>
+
+            {/* Vertical Scroll-Progress Indicator (Dots / Active Pill Bar) */}
+            <div
+              role="tablist"
+              aria-label="System cards progress"
+              className="flex flex-col items-center gap-2.5 py-2 shrink-0"
+            >
+              {MODULES.map((m, i) => {
+                const isActive = i === activeStep;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`Jump to ${m.name}`}
+                    onClick={() => scrollToCardIndex(i)}
+                    className={`rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4B886] ${
+                      isActive
+                        ? 'w-1.5 h-7 bg-[#C8A572] shadow-[0_0_12px_rgba(200,165,114,0.45)]'
+                        : 'w-1.5 h-1.5 bg-white/25 hover:bg-white/55'
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
-        </Reveal>
-      </div>
-
-      {/* 3D Cylindrical Carousel Viewport */}
-      <div
-        className={`relative w-full overflow-hidden flex items-center justify-center ${
-          isMobile ? 'cursor-grab active:cursor-grabbing' : ''
-        }`}
-        style={{
-          height: isMobile ? 350 : isTablet ? 380 : 'clamp(330px, 46vh, 440px)',
-          perspective: isMobile ? '1000px' : '1300px',
-          touchAction: isMobile ? 'pan-y' : 'auto',
-        }}
-        onPointerDown={(e) => {
-          if (!isMobile) return;
-          if (e.button !== 0 && e.pointerType === 'mouse') return;
-          if (activeAnimationRef.current) activeAnimationRef.current.stop();
-          const now = performance.now();
-          swipeStateRef.current = {
-            active: true,
-            pointerId: e.pointerId,
-            startX: e.clientX,
-            startY: e.clientY,
-            lastX: e.clientX,
-            lastTime: now,
-            vx: 0,
-            startRotation: manualRotation.get(),
-            lockedAxis: null,
-          };
-          try {
-            e.currentTarget.setPointerCapture(e.pointerId);
-          } catch {
-            // Ignore if pointer capture is unsupported
-          }
-        }}
-        onPointerMove={(e) => {
-          const s = swipeStateRef.current;
-          if (!isMobile || !s.active || s.pointerId !== e.pointerId) return;
-          const dx = e.clientX - s.startX;
-          const dy = e.clientY - s.startY;
-
-          if (!s.lockedAxis) {
-            if (Math.hypot(dx, dy) < 6) return;
-            if (Math.abs(dx) >= Math.abs(dy)) {
-              s.lockedAxis = 'x';
-              setIsDragging(true);
-            } else {
-              s.lockedAxis = 'y';
-              s.active = false;
-              return;
-            }
-          }
-
-          if (s.lockedAxis === 'x') {
-            const now = performance.now();
-            const dt = Math.max(1, now - s.lastTime);
-            s.vx = (e.clientX - s.lastX) / dt;
-            s.lastX = e.clientX;
-            s.lastTime = now;
-            manualRotation.set(s.startRotation + dx * 0.28);
-          }
-        }}
-        onPointerUp={(e) => {
-          const s = swipeStateRef.current;
-          if (!s.active || s.pointerId !== e.pointerId) return;
-          s.active = false;
-          try {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-              e.currentTarget.releasePointerCapture(e.pointerId);
-            }
-          } catch {
-            // Ignore
-          }
-
-          if (s.lockedAxis === 'x') {
-            setTimeout(() => setIsDragging(false), 60);
-            const dx = e.clientX - s.startX;
-            const current = manualRotation.get();
-            const projected = current + s.vx * 110;
-            let target = Math.round(projected / stepAngle) * stepAngle;
-            const snappedStart = Math.round(s.startRotation / stepAngle) * stepAngle;
-
-            // Ensure intentional short flicks advance at least one card
-            if (target === snappedStart && (Math.abs(dx) > 28 || Math.abs(s.vx) > 0.25)) {
-              target = snappedStart + (dx > 0 ? stepAngle : -stepAngle);
-            }
-            rotateManualTo(target);
-          }
-        }}
-        onPointerCancel={(e) => {
-          const s = swipeStateRef.current;
-          if (!s.active || s.pointerId !== e.pointerId) return;
-          s.active = false;
-          if (s.lockedAxis === 'x') {
-            setTimeout(() => setIsDragging(false), 60);
-            const target = Math.round(manualRotation.get() / stepAngle) * stepAngle;
-            rotateManualTo(target);
-          }
-        }}
-      >
-        {/* Edge Vignettes to blend side cards into Dark Espresso */}
-        <div
-          className="absolute left-0 top-0 bottom-0 w-16 md:w-36 z-20 pointer-events-none"
-          style={{
-            background: 'linear-gradient(to right, #161614 0%, rgba(22,22,20,0) 100%)',
-          }}
-        />
-        <div
-          className="absolute right-0 top-0 bottom-0 w-16 md:w-36 z-20 pointer-events-none"
-          style={{
-            background: 'linear-gradient(to left, #161614 0%, rgba(22,22,20,0) 100%)',
-          }}
-        />
-
-        {/* 3D Rotating Cylinder with Layered Parallax Cards */}
-        <motion.div
-          className="relative flex items-center justify-center"
-          style={{
-            z: -cylinderRadius,
-            rotateY: activeRotation,
-            width: cardWidth,
-            height: cardHeight,
-            transformStyle: 'preserve-3d',
-            willChange: 'transform',
-          }}
-        >
-          {MODULES.map((m, i) => (
-            <ParallaxCarouselCard
-              key={m.id}
-              module={m}
-              angle={i * (360 / faceCount)}
-              cylinderRadius={cylinderRadius}
-              cardWidth={cardWidth}
-              cardHeight={cardHeight}
-              isMobile={isMobile}
-              prefersReducedMotion={prefersReducedMotion}
-              activeRotation={activeRotation}
-              onSelect={handleCardClick}
-            />
-          ))}
-        </motion.div>
-      </div>
-
-      {/* Carousel Controls */}
-      <div className="relative z-10 max-w-[1240px] mx-auto px-6 mt-4 flex items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={handlePrev}
-          aria-label="Rotate Previous System"
-          className="w-10 h-10 rounded-full flex items-center justify-center bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] text-[#F5F3EE] hover:bg-[rgba(255,255,255,0.16)] hover:border-[rgba(255,255,255,0.28)] hover:text-white transition-colors cursor-pointer"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleNext}
-          aria-label="Rotate Next System"
-          className="w-10 h-10 rounded-full flex items-center justify-center bg-[rgba(255,255,255,0.08)] border border-[rgba(255,255,255,0.15)] text-[#F5F3EE] hover:bg-[rgba(255,255,255,0.16)] hover:border-[rgba(255,255,255,0.28)] hover:text-white transition-colors cursor-pointer"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
-      </div>
+        </div>
       </div>
 
       {/* Click-to-Inspect Modal Portaled directly to body */}
