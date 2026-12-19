@@ -718,6 +718,13 @@ export default function FolioSection() {
 
     const dx = e.clientX - drag.startX;
     if (!drag.moved && Math.abs(dx) < 8) return;
+    if (!drag.moved) {
+      playPageTurnSound({
+        isCover: drag.leafIdx === 0,
+        direction: drag.direction,
+        volume: 0.28,
+      });
+    }
     drag.moved = true;
 
     const now = performance.now();
@@ -812,6 +819,31 @@ export default function FolioSection() {
     return 10 + (TOTAL_LEAVES - leafIdx);
   };
 
+  // Real-time 3D cast shadows projected onto stationary pages beneath a dragged leaf
+  const dragOpenProgress = dragState
+    ? dragState.direction === 'next'
+      ? dragState.progress
+      : 1 - dragState.progress
+    : null;
+  const dragArc = dragOpenProgress !== null ? Math.sin(dragOpenProgress * Math.PI) : 0;
+  const rightCastOpacity =
+    dragOpenProgress !== null
+      ? Math.max(0, Math.min(1, dragArc * (1 - Math.max(0, (dragOpenProgress - 0.5) * 2))))
+      : 0;
+  const leftCastOpacity =
+    dragOpenProgress !== null
+      ? Math.max(0, Math.min(1, dragArc * Math.min(1, Math.max(0, (dragOpenProgress - 0.35) * 2.2))))
+      : 0;
+
+  // Smoothly interpolate closed-to-open 3D book rig angle while dragging the front cover
+  const isDraggingCover = dragState?.leafIdx === 0 && dragOpenProgress !== null;
+  const rigDragStyle: React.CSSProperties | undefined = isDraggingCover
+    ? {
+        transition: 'none',
+        transform: `translateX(${(-25 * (1 - dragOpenProgress)).toFixed(2)}%) rotateX(${(6 - 2.5 * dragOpenProgress).toFixed(2)}deg) rotateY(${(-13 * (1 - dragOpenProgress)).toFixed(2)}deg)`,
+      }
+    : undefined;
+
   return (
     <section
       ref={sectionRef}
@@ -842,7 +874,11 @@ export default function FolioSection() {
 
         {/* ── DESKTOP & TABLET: TRUE CSS 3D PHYSICAL HARDCOVER BOOK (≥ 768px) ── */}
         <div className="hidden md:block dk-book-stage py-2">
-          <div ref={rigRef} className={`dk-book-rig ${isOpen ? 'is-open' : 'is-closed'}`}>
+          <div
+            ref={rigRef}
+            className={`dk-book-rig ${isOpen ? 'is-open' : 'is-closed'}`}
+            style={rigDragStyle}
+          >
             {/* Grounded display plinth on walnut desk & studio occlusion shadows */}
             <div className="dk-display-plinth" aria-hidden="true" />
             <div className="dk-book-contact-shadow" aria-hidden="true" />
@@ -879,6 +915,22 @@ export default function FolioSection() {
             <div className="absolute inset-y-0 right-0 z-[5] w-1/2 overflow-hidden">
               <InsideBackEndpaper />
             </div>
+
+            {/* Real-time soft cast shadows onto stationary pages beneath the turning leaf */}
+            {dragState && (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="dk-cast-shadow dk-cast-shadow-left"
+                  style={{ opacity: leftCastOpacity, transition: 'none' }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="dk-cast-shadow dk-cast-shadow-right"
+                  style={{ opacity: rightCastOpacity, transition: 'none' }}
+                />
+              </>
+            )}
 
             {/* Physical Rotating Leaves (0..11) */}
             {Array.from({ length: TOTAL_LEAVES }).map((_, leafIdx) => {
@@ -919,11 +971,14 @@ export default function FolioSection() {
               }
 
               const isDragging = dragState?.leafIdx === leafIdx;
-              const dragAngle = isDragging
+              const openP = isDragging
                 ? dragState.direction === 'next'
-                  ? -dragState.progress * 180
-                  : -(1 - dragState.progress) * 180
+                  ? dragState.progress
+                  : 1 - dragState.progress
                 : null;
+              const dragAngle = openP !== null ? -openP * 180 : null;
+              const leafArc = openP !== null ? Math.sin(openP * Math.PI) : 0;
+              const liftZ = leafArc * 28;
               const isFrontDraggable = leafIdx === spread && spread < MAX_SPREAD;
               const isBackDraggable = leafIdx === spread - 1 && spread > 0;
 
@@ -931,13 +986,20 @@ export default function FolioSection() {
                 <div
                   key={leafIdx}
                   className={`dk-leaf ${isCover ? 'is-cover' : ''} ${isTurned ? 'is-turned' : ''} ${isDragging ? 'is-dragging' : ''}`}
-                  style={{
-                    zIndex,
-                    transform: dragAngle !== null ? `rotateY(${dragAngle}deg)` : undefined,
-                  }}
+                  style={
+                    {
+                      zIndex,
+                      transform:
+                        dragAngle !== null
+                          ? `translateZ(${liftZ.toFixed(1)}px) rotateY(${dragAngle.toFixed(2)}deg)`
+                          : undefined,
+                      '--turn-arc': leafArc.toFixed(3),
+                    } as React.CSSProperties
+                  }
                 >
                   <div
                     className={`dk-face dk-face-front ${isFrontDraggable ? 'is-draggable' : ''}`}
+                    onDragStart={(e) => e.preventDefault()}
                     onPointerDown={(e) => handleFacePointerDown(e, leafIdx, 'front')}
                     onPointerMove={handleFacePointerMove}
                     onPointerUp={(e) => finishDrag(e, false)}
@@ -951,6 +1013,7 @@ export default function FolioSection() {
                   </div>
                   <div
                     className={`dk-face dk-face-back ${isBackDraggable ? 'is-draggable' : ''}`}
+                    onDragStart={(e) => e.preventDefault()}
                     onPointerDown={(e) => handleFacePointerDown(e, leafIdx, 'back')}
                     onPointerMove={handleFacePointerMove}
                     onPointerUp={(e) => finishDrag(e, false)}
