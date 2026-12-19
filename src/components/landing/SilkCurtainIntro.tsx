@@ -220,7 +220,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         if (
           !s.userInteracted &&
           !s.autoExitStarted &&
-          (s.pullProgress >= 0.99 || s.autoTime > 3.5)
+          (s.pullProgress >= 0.99 || s.autoTime > 4.5)
         ) {
           dismissIntro();
         }
@@ -237,7 +237,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         }, 250);
       }
 
-      const stiffness = s.isDragging ? 26 : s.mode === 'auto' ? 6 : 8;
+      const stiffness = s.isDragging ? 26 : s.mode === 'auto' ? 12 : 14;
       const damping = s.isDragging ? 0.68 : 0.78;
       s.velocity += (s.targetProgress - s.pullProgress) * stiffness * dt;
       s.velocity *= Math.pow(damping, dt * 60);
