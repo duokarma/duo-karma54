@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { X } from 'lucide-react';
 import {
   FOLIO_PROJECTS,
   type FolioProject,
@@ -12,35 +11,38 @@ const TOTAL_PROJECTS = FOLIO_PROJECTS.length; // 10
 const TOTAL_LEAVES = TOTAL_PROJECTS + 2; // 12 physical leaves (0 = Cover, 1 = TOC/P1L, 2..10 = P1R..P10L, 11 = P10R/Colophon)
 const MAX_SPREAD = TOTAL_LEAVES; // 12 = Closing colophon spread
 
-/* ── Printed Page Sub-Components ── */
+/* ── Printed Page Sub-Components (Editorial Print Hierarchy) ── */
 
 function LeftFrontispiece() {
   return (
-    <div className="dk-paper dk-paper-left flex h-full w-full flex-col justify-between p-6 sm:p-8 lg:p-10 select-text">
-      <div className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-2 text-[10px] uppercase tracking-[0.22em] text-[#7A6240]" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(16px,4.5cqh,38px)] select-text">
+      <div
+        className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(5px,1.1cqh,8px)] text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.22em] text-[#7A6240]"
+        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+      >
         <span>Volume I</span>
         <span>Gandhinagar · India</span>
       </div>
 
-      <div className="my-auto py-4 text-center flex flex-col items-center">
+      <div className="my-auto flex flex-col items-center py-2 text-center">
         <img
           src="/icon-192.png"
           alt="DuoKarma Seal"
           width={64}
           height={64}
           loading="lazy"
-          className="h-14 w-14 lg:h-16 lg:w-16 rounded-full border border-[#92774D]/55 object-cover shadow-md mb-5"
+          className="mb-[clamp(10px,2.8cqh,20px)] h-[clamp(42px,10.5cqh,64px)] w-[clamp(42px,10.5cqh,64px)] rounded-full border border-[#92774D]/55 object-cover shadow-md"
         />
 
         <div
-          className="text-[10px] uppercase tracking-[0.3em] text-[#8A7047]"
+          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.3em] text-[#8A7047]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           DuoKarma Studio
         </div>
 
         <h3
-          className="mt-2.5 text-[28px] lg:text-[36px] font-medium leading-[1.08] tracking-[0.02em] text-[#221912]"
+          className="mt-[clamp(4px,1.2cqh,10px)] text-[clamp(22px,5.2cqh,36px)] font-medium leading-[1.06] tracking-[0.02em] text-[#221912]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Engineering
@@ -48,27 +50,33 @@ function LeftFrontispiece() {
           <em className="font-normal text-[#7B5E32]">Folio</em>
         </h3>
 
-        <div className="my-4 h-px w-16 bg-[#92774D]/60" />
+        <div className="my-[clamp(8px,2.2cqh,16px)] h-px w-14 bg-[#92774D]/60" />
 
-        <p className="max-w-[300px] text-[12.5px] lg:text-[13.5px] leading-[1.7] text-[#3F3327]">
+        <p className="max-w-[290px] text-[clamp(10.5px,2.15cqh,13.5px)] leading-[1.65] text-[#3F3327]">
           A printed record of custom software, operating systems, web platforms, and automation engineered for real businesses.
         </p>
 
-        <div className="mt-6 space-y-1 text-[11px] lg:text-[12px] text-[#5B4B39]">
+        <div className="mt-[clamp(10px,3cqh,22px)] space-y-1 text-[clamp(9.5px,1.9cqh,12px)] text-[#5B4B39]">
           <div>
-            <span className="italic text-[#8A7047]" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>
+            <span
+              className="italic text-[#8A7047]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
               Founders —{' '}
             </span>
             Moiz Dheela &amp; Hatim Suttar
           </div>
-          <div className="text-[10px] uppercase tracking-[0.18em] text-[#7A6240]" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+          <div
+            className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.18em] text-[#7A6240]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
             Edition I · 2026
           </div>
         </div>
       </div>
 
       <div
-        className="border-t border-[#2A2118]/15 pt-2 text-center text-[10px] tracking-[0.22em] text-[#7A6240]"
+        className="border-t border-[#2A2118]/15 pt-[clamp(4px,1cqh,8px)] text-center text-[clamp(8.5px,1.65cqh,10px)] tracking-[0.22em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         i
@@ -79,10 +87,10 @@ function LeftFrontispiece() {
 
 function RightTableOfContents({ onSelectProject }: { onSelectProject: (projectIdx: number) => void }) {
   return (
-    <div className="dk-paper dk-paper-right flex h-full w-full flex-col justify-between p-6 sm:p-8 lg:p-10 select-text">
-      <div>
+    <div className="dk-paper dk-paper-right dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(16px,4.5cqh,38px)] select-text">
+      <div className="min-h-0 flex-1 flex flex-col">
         <div
-          className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-2 text-[10px] uppercase tracking-[0.22em] text-[#7A6240]"
+          className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(5px,1.1cqh,8px)] text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.22em] text-[#7A6240]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           <span>Table of Contents</span>
@@ -90,13 +98,13 @@ function RightTableOfContents({ onSelectProject }: { onSelectProject: (projectId
         </div>
 
         <h3
-          className="mt-4 mb-3 text-[24px] lg:text-[28px] font-medium tracking-[0.01em] text-[#221912]"
+          className="mt-[clamp(8px,2.2cqh,16px)] mb-[clamp(6px,1.6cqh,12px)] text-[clamp(19px,4.3cqh,28px)] font-medium tracking-[0.01em] text-[#221912]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Contents
         </h3>
 
-        <ol className="space-y-1.5 lg:space-y-2">
+        <ol className="flex-1 flex flex-col justify-center space-y-[clamp(2px,0.85cqh,7px)]">
           {FOLIO_PROJECTS.map((project, idx) => {
             const pageNum = String(idx * 2 + 1).padStart(2, '0');
             return (
@@ -107,34 +115,34 @@ function RightTableOfContents({ onSelectProject }: { onSelectProject: (projectId
                     e.stopPropagation();
                     onSelectProject(idx);
                   }}
-                  className="group flex w-full items-baseline gap-2 py-0.5 text-left transition-colors hover:text-[#7B5E32] cursor-pointer"
+                  className="group flex w-full items-baseline gap-2 py-[clamp(1px,0.35cqh,3px)] text-left transition-colors hover:text-[#7B5E32] cursor-pointer"
                 >
                   <span
-                    className="shrink-0 text-[10px] text-[#8A7047]"
+                    className="shrink-0 text-[clamp(8.5px,1.65cqh,10px)] text-[#8A7047]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
                     {project.number}
                   </span>
                   <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
                     <span
-                      className="shrink-0 text-[15px] lg:text-[17px] font-medium leading-tight text-[#231B14] group-hover:text-[#7B5E32]"
+                      className="shrink-0 text-[clamp(11.5px,2.45cqh,16.5px)] font-medium leading-tight text-[#231B14] group-hover:text-[#7B5E32]"
                       style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                     >
                       {project.name}
                     </span>
                     <span
-                      className="hidden sm:inline shrink truncate text-[10px] text-[#7A6954]"
+                      className="hidden sm:inline shrink truncate text-[clamp(7px,1.28cqh,9.5px)] text-[#7A6954]"
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                     >
                       — {project.sector}
                     </span>
                     <span
                       aria-hidden="true"
-                      className="flex-1 border-b border-dotted border-[#2A2118]/28 mx-1 -translate-y-[3px]"
+                      className="mx-1 flex-1 -translate-y-[3px] border-b border-dotted border-[#2A2118]/28"
                     />
                   </div>
                   <span
-                    className="shrink-0 text-[10.5px] text-[#6A5740] group-hover:text-[#231B14]"
+                    className="shrink-0 text-[clamp(9px,1.7cqh,10.5px)] text-[#6A5740] group-hover:text-[#231B14]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
                     {pageNum}
@@ -147,7 +155,7 @@ function RightTableOfContents({ onSelectProject }: { onSelectProject: (projectId
       </div>
 
       <div
-        className="border-t border-[#2A2118]/15 pt-2 flex items-center justify-between text-[10px] tracking-[0.2em] text-[#7A6240]"
+        className="border-t border-[#2A2118]/15 pt-[clamp(4px,1cqh,8px)] flex items-center justify-between text-[clamp(8.5px,1.65cqh,10px)] tracking-[0.2em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span>DUOKARMA</span>
@@ -162,11 +170,11 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
   const romans = ['i', 'ii', 'iii', 'iv'];
 
   return (
-    <div className="dk-paper dk-paper-left flex h-full w-full flex-col justify-between p-6 sm:p-8 lg:p-9 select-text">
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(12px,3.8cqh,34px)] select-text">
+      <div className="min-h-0 flex-1 overflow-hidden">
         {/* Running Head */}
         <div
-          className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-2 text-[9.5px] lg:text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
+          className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-[clamp(3px,0.85cqh,8px)] text-[clamp(7.5px,1.5cqh,10px)] uppercase tracking-[0.18em] text-[#7A6240]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           <span>Project {project.number}</span>
@@ -175,40 +183,40 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
 
         {/* Category & Prominent Serif Title */}
         <div
-          className="mt-3.5 text-[9.5px] lg:text-[10px] uppercase tracking-[0.18em] text-[#8A7047]"
+          className="mt-[clamp(4px,1.5cqh,13px)] text-[clamp(7.5px,1.45cqh,9.5px)] uppercase tracking-[0.18em] text-[#8A7047]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           {project.category}
         </div>
         <h3
-          className="mt-1 text-[28px] lg:text-[34px] font-semibold leading-[1.06] tracking-[-0.015em] text-[#221912]"
+          className="mt-[clamp(1px,0.35cqh,4px)] text-[clamp(19px,4.5cqh,34px)] font-semibold leading-[1.04] tracking-[-0.015em] text-[#221912]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           {project.name}
         </h3>
 
-        <div className="mt-2.5 h-px w-12 bg-[#92774D]" />
+        <div className="mt-[clamp(4px,1cqh,9px)] h-px w-10 bg-[#92774D]" />
 
         {/* Overview */}
-        <p className="mt-3 text-[12px] lg:text-[13px] leading-[1.6] text-[#2F251B]">
+        <p className="mt-[clamp(4px,1.3cqh,11px)] text-[clamp(9px,1.95cqh,13px)] leading-[1.42] text-[#2F251B]">
           {project.overview}
         </p>
 
-        {/* Typeset Requirement & Approach (NO grey boxes!) */}
-        <div className="mt-3.5 space-y-2 border-l border-[#92774D]/55 pl-3">
-          <p className="text-[11.5px] lg:text-[12px] leading-[1.52] text-[#3B2F23]">
+        {/* Typeset Requirement & Approach (Pure editorial typography, zero grey boxes) */}
+        <div className="mt-[clamp(5px,1.4cqh,12px)] space-y-[clamp(3px,0.75cqh,7px)] border-l border-[#92774D]/55 pl-2.5">
+          <p className="text-[clamp(8.5px,1.8cqh,12px)] leading-[1.36] text-[#3B2F23]">
             <span
               className="italic font-medium text-[#7A5E34]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '13.5px' }}
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.12em' }}
             >
               Requirement:{' '}
             </span>
             {project.challenge}
           </p>
-          <p className="text-[11.5px] lg:text-[12px] leading-[1.52] text-[#3B2F23]">
+          <p className="text-[clamp(8.5px,1.8cqh,12px)] leading-[1.36] text-[#3B2F23]">
             <span
               className="italic font-medium text-[#7A5E34]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '13.5px' }}
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.12em' }}
             >
               Approach:{' '}
             </span>
@@ -217,21 +225,21 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
         </div>
 
         {/* Capabilities — Roman Numerals */}
-        <div className="mt-3.5">
+        <div className="mt-[clamp(5px,1.4cqh,12px)]">
           <div
-            className="text-[9.5px] uppercase tracking-[0.2em] text-[#7A6240] mb-1.5"
+            className="mb-[clamp(2px,0.65cqh,5px)] text-[clamp(7.5px,1.45cqh,9.5px)] uppercase tracking-[0.2em] text-[#7A6240]"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             Key Capabilities
           </div>
-          <ul className="space-y-1">
+          <ul className="space-y-[clamp(1.5px,0.5cqh,4px)]">
             {project.features.slice(0, 4).map((feat, idx) => (
               <li
                 key={feat}
-                className="flex items-start gap-2 text-[11.5px] lg:text-[12px] leading-[1.45] text-[#2A2118]"
+                className="flex items-start gap-1.5 text-[clamp(8.5px,1.8cqh,12px)] leading-[1.32] text-[#2A2118]"
               >
                 <span
-                  className="shrink-0 w-3.5 italic text-[#8A7047]"
+                  className="w-3 shrink-0 italic text-[#8A7047]"
                   style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                 >
                   {romans[idx] ?? '·'}
@@ -242,10 +250,10 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
           </ul>
         </div>
 
-        {/* Inline Typography Stack Credit (NO pills!) */}
-        <div className="mt-3.5 border-t border-[#2A2118]/14 pt-2.5 text-[10.5px] lg:text-[11px] leading-[1.5] text-[#5C4C39]">
+        {/* Inline Typography Stack Credit */}
+        <div className="mt-[clamp(4px,1.3cqh,11px)] border-t border-[#2A2118]/14 pt-[clamp(3px,0.9cqh,8px)] text-[clamp(8px,1.65cqh,11px)] leading-[1.35] text-[#5C4C39]">
           <span
-            className="uppercase tracking-[0.16em] text-[#8A7047] mr-2 text-[9px]"
+            className="mr-2 text-[clamp(7px,1.35cqh,9px)] uppercase tracking-[0.16em] text-[#8A7047]"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             Stack
@@ -256,57 +264,49 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
 
       {/* Bottom Printed Folio */}
       <div
-        className="mt-2 border-t border-[#2A2118]/15 pt-2 flex items-center justify-between text-[9.5px] lg:text-[10px] tracking-[0.18em] text-[#7A6240]"
+        className="mt-[clamp(3px,0.8cqh,7px)] border-t border-[#2A2118]/15 pt-[clamp(3px,0.8cqh,7px)] flex items-center justify-between text-[clamp(7.5px,1.5cqh,10px)] tracking-[0.18em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span>{pageNum}</span>
-        <span className="truncate ml-2">{project.sector}</span>
+        <span className="ml-2 truncate">{project.sector}</span>
       </div>
     </div>
   );
 }
 
-function ProjectRightPage({
-  project,
-  index,
-  onZoom,
-}: {
-  project: FolioProject;
-  index: number;
-  onZoom: (src: string, alt: string) => void;
-}) {
+function ProjectRightPage({ project, index }: { project: FolioProject; index: number }) {
   const pageNum = String(index * 2 + 2).padStart(2, '0');
   const hasMultiple = project.screenshots.length >= 2;
 
   return (
-    <div className="dk-paper dk-paper-right flex h-full w-full flex-col justify-between p-6 sm:p-8 lg:p-9 select-text">
+    <div className="dk-paper dk-paper-right dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(14px,4.2cqh,36px)] select-text">
       <div className="min-h-0 flex-1 flex flex-col">
         {/* Running Head */}
         <div
-          className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-2 text-[9.5px] lg:text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
+          className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-[clamp(4px,1cqh,8px)] text-[clamp(8px,1.6cqh,10px)] uppercase tracking-[0.18em] text-[#7A6240]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           <span>Plate {project.number}</span>
           <span className="truncate">{project.name}</span>
         </div>
 
-        {/* Photographic Plate Area */}
-        <div className="my-auto py-3">
+        {/* Printed Photographic Plate Composition (Non-interactive printed images, zero zoom/lightbox) */}
+        <div className="my-auto py-[clamp(4px,1.4cqh,12px)]">
           {project.screenshots.length === 0 ? (
-            <ArchivalPlate project={project} />
+            <>
+              <ArchivalPlate project={project} />
+              <p
+                className="mt-[clamp(6px,1.4cqh,10px)] text-[clamp(9.5px,1.8cqh,11px)] italic text-[#4E4031]"
+                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+              >
+                Fig. {project.number} — System plate summarizing {project.name} ({project.platform}).
+              </p>
+            </>
           ) : hasMultiple ? (
-            <div className="space-y-3">
+            <div className="space-y-[clamp(6px,1.7cqh,14px)]">
               {project.screenshots.slice(0, 2).map((src, sIdx) => (
-                <figure key={src} className="m-0">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onZoom(src, `${project.name} view ${sIdx + 1}`);
-                    }}
-                    className="dk-plate-mount block w-full cursor-zoom-in text-left"
-                    aria-label={`Inspect ${project.name} view ${sIdx + 1}`}
-                  >
+                <figure key={src} className="m-0 mx-auto w-fit max-w-full">
+                  <div className="dk-plate-mount mx-auto w-fit max-w-full">
                     <img
                       src={src}
                       alt={`${project.name} interface view ${sIdx + 1}`}
@@ -314,11 +314,12 @@ function ProjectRightPage({
                       height={750}
                       loading="lazy"
                       decoding="async"
-                      className="block max-h-[168px] lg:max-h-[195px] w-full object-contain bg-[#17130F]"
+                      draggable={false}
+                      className="block h-auto w-auto max-w-full max-h-[clamp(108px,28.5cqh,190px)]"
                     />
-                  </button>
+                  </div>
                   <figcaption
-                    className="mt-1 text-[9.5px] italic text-[#5C4C39]"
+                    className="mt-[clamp(2px,0.7cqh,5px)] text-[clamp(8.5px,1.6cqh,10px)] italic text-[#5C4C39]"
                     style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                   >
                     Fig. {project.number}.{sIdx + 1} —{' '}
@@ -328,16 +329,8 @@ function ProjectRightPage({
               ))}
             </div>
           ) : (
-            <figure className="m-0">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onZoom(project.screenshots[0], `${project.name} — ${project.category}`);
-                }}
-                className="dk-plate-mount block w-full cursor-zoom-in text-left"
-                aria-label={`Inspect ${project.name} screenshot`}
-              >
+            <figure className="m-0 mx-auto w-fit max-w-full">
+              <div className="dk-plate-mount mx-auto w-fit max-w-full">
                 <img
                   src={project.screenshots[0]}
                   alt={`${project.name} — ${project.category}`}
@@ -345,43 +338,35 @@ function ProjectRightPage({
                   height={860}
                   loading="lazy"
                   decoding="async"
-                  className="block max-h-[340px] lg:max-h-[410px] w-full object-contain bg-[#14110D]"
+                  draggable={false}
+                  className="block h-auto w-auto max-w-full max-h-[clamp(205px,58cqh,400px)]"
                 />
-              </button>
+              </div>
               <figcaption
-                className="mt-2.5 flex items-baseline justify-between gap-2 text-[11px] italic text-[#4E4031]"
+                className="mt-[clamp(6px,1.6cqh,12px)] flex items-baseline justify-between gap-3 text-[clamp(9.5px,1.85cqh,11.5px)] italic text-[#4E4031]"
                 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
               >
                 <span>
                   Fig. {project.number} — {project.name}, {project.category}.
                 </span>
                 <span
-                  className="not-italic text-[9px] uppercase tracking-[0.14em] text-[#8A7047] shrink-0"
+                  className="shrink-0 not-italic text-[clamp(7.5px,1.45cqh,9px)] uppercase tracking-[0.14em] text-[#8A7047]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
-                  Click to enlarge
+                  {project.status}
                 </span>
               </figcaption>
             </figure>
-          )}
-
-          {project.screenshots.length === 0 && (
-            <p
-              className="mt-2.5 text-[11px] italic text-[#4E4031]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-            >
-              Fig. {project.number} — Architecture plate summarizing {project.name} ({project.platform}).
-            </p>
           )}
         </div>
       </div>
 
       {/* Bottom Printed Folio */}
       <div
-        className="mt-2 border-t border-[#2A2118]/15 pt-2 flex items-center justify-between text-[9.5px] lg:text-[10px] tracking-[0.18em] text-[#7A6240]"
+        className="mt-[clamp(4px,1cqh,8px)] border-t border-[#2A2118]/15 pt-[clamp(4px,1cqh,8px)] flex items-center justify-between text-[clamp(8px,1.6cqh,10px)] tracking-[0.18em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
-        <span className="truncate mr-2">{project.platform}</span>
+        <span className="mr-2 truncate">{project.platform}</span>
         <span>{pageNum}</span>
       </div>
     </div>
@@ -390,9 +375,9 @@ function ProjectRightPage({
 
 function ClosingColophonLeft() {
   return (
-    <div className="dk-paper dk-paper-left flex h-full w-full flex-col justify-between p-6 sm:p-8 lg:p-10 select-text">
+    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(16px,4.5cqh,38px)] select-text">
       <div
-        className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-2 text-[10px] uppercase tracking-[0.22em] text-[#7A6240]"
+        className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(5px,1.1cqh,8px)] text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.22em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span>Colophon</span>
@@ -401,27 +386,27 @@ function ClosingColophonLeft() {
 
       <div className="my-auto text-center">
         <div
-          className="text-[10px] uppercase tracking-[0.28em] text-[#8A7047]"
+          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.28em] text-[#8A7047]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           End of Volume I
         </div>
         <h3
-          className="mt-3 text-[28px] lg:text-[36px] font-medium leading-[1.15] text-[#221912]"
+          className="mt-[clamp(8px,2cqh,14px)] text-[clamp(22px,5cqh,36px)] font-medium leading-[1.15] text-[#221912]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           The next chapter is
           <br />
           <em className="text-[#7B5E32]">being engineered.</em>
         </h3>
-        <div className="mx-auto my-5 h-px w-16 bg-[#92774D]/70" />
-        <p className="mx-auto max-w-[300px] text-[13px] leading-[1.7] text-[#3F3327]">
+        <div className="mx-auto my-[clamp(10px,2.5cqh,20px)] h-px w-14 bg-[#92774D]/70" />
+        <p className="mx-auto max-w-[290px] text-[clamp(10.5px,2.1cqh,13px)] leading-[1.68] text-[#3F3327]">
           Every project inside this volume was built directly by founders Moiz Dheela and Hatim Suttar for real operating businesses.
         </p>
       </div>
 
       <div
-        className="border-t border-[#2A2118]/15 pt-2 text-center text-[10px] tracking-[0.2em] text-[#7A6240]"
+        className="border-t border-[#2A2118]/15 pt-[clamp(4px,1cqh,8px)] text-center text-[clamp(8.5px,1.65cqh,10px)] tracking-[0.2em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         {String(TOTAL_PROJECTS * 2 + 1).padStart(2, '0')}
@@ -432,23 +417,23 @@ function ClosingColophonLeft() {
 
 function InsideBackEndpaper() {
   return (
-    <div className="dk-endpaper flex h-full w-full flex-col items-center justify-center p-8 text-center">
-      <div className="border border-[#B99A64]/28 px-8 py-12 max-w-[340px]">
+    <div className="dk-endpaper dk-page-scale flex h-full w-full flex-col items-center justify-center p-[clamp(18px,5cqh,34px)] text-center">
+      <div className="max-w-[330px] border border-[#B99A64]/28 px-[clamp(18px,5cqh,32px)] py-[clamp(20px,6cqh,44px)]">
         <div
-          className="text-[10px] uppercase tracking-[0.3em] text-[#B99A64]"
+          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.3em] text-[#B99A64]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           DuoKarma
         </div>
         <div
-          className="mt-3 text-[26px] italic text-[#E9E0D0]"
+          className="mt-[clamp(6px,1.8cqh,12px)] text-[clamp(18px,3.8cqh,26px)] italic text-[#E9E0D0]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Your Vision, Engineered.
         </div>
-        <div className="mx-auto my-5 h-px w-12 bg-[#92774D]/60" />
+        <div className="mx-auto my-[clamp(10px,2.5cqh,20px)] h-px w-12 bg-[#92774D]/60" />
         <div
-          className="text-[10px] uppercase tracking-[0.2em] text-[#A49B8C] space-y-1.5"
+          className="space-y-1 text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.2em] text-[#A49B8C]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           <div>Gandhinagar · Gujarat · India</div>
@@ -463,7 +448,7 @@ function InsideBackEndpaper() {
 function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
   return (
     <div
-      className="dk-leather-cover flex h-full w-full flex-col items-center justify-between p-10 lg:p-14 text-center cursor-pointer"
+      className="dk-leather-cover dk-page-scale flex h-full w-full flex-col items-center justify-between p-[clamp(22px,6cqh,54px)] text-center cursor-pointer"
       onClick={onOpen}
       role="button"
       tabIndex={0}
@@ -476,52 +461,57 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
       }}
     >
       <div className="dk-cover-hinge" aria-hidden="true" />
-      <div className="dk-cover-stitch" aria-hidden="true" />
+      <span className="dk-spine-hub" style={{ top: '14%' }} aria-hidden="true" />
+      <span className="dk-spine-hub" style={{ top: '32%' }} aria-hidden="true" />
+      <span className="dk-spine-hub" style={{ top: '50%' }} aria-hidden="true" />
+      <span className="dk-spine-hub" style={{ top: '68%' }} aria-hidden="true" />
+      <span className="dk-spine-hub" style={{ top: '86%' }} aria-hidden="true" />
+      <div className="dk-cover-deboss-frame" aria-hidden="true" />
 
       <div
-        className="relative z-10 text-[10px] uppercase tracking-[0.34em] text-[#B99A64]/80 pl-5"
+        className="relative z-10 pl-[4%] text-[clamp(8.5px,1.7cqh,10px)] uppercase tracking-[0.34em] text-[#B99A64]/80"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         Volume I
       </div>
 
-      <div className="relative z-10 flex flex-col items-center pl-5">
-        <div className="mb-7 rounded-full border border-[#B99A64]/55 p-1 shadow-[0_10px_24px_rgba(0,0,0,0.75)]">
+      <div className="relative z-10 flex flex-col items-center pl-[4%]">
+        <div className="dk-crest-bezel mb-[clamp(14px,3.8cqh,28px)]">
           <img
             src="/icon-192.png"
             alt="DuoKarma Embossed Crest"
             width={104}
             height={104}
-            className="h-24 w-24 lg:h-28 lg:w-28 rounded-full object-cover"
+            className="h-[clamp(62px,15.5cqh,106px)] w-[clamp(62px,15.5cqh,106px)] rounded-full object-cover"
           />
         </div>
 
         <h3
-          className="dk-foil-text text-[40px] lg:text-[52px] font-semibold tracking-[0.14em] leading-none"
+          className="dk-foil-text text-[clamp(26px,6.8cqh,48px)] font-semibold leading-none tracking-[0.14em]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           DUOKARMA
         </h3>
 
-        <div className="my-4 h-px w-24 bg-gradient-to-r from-transparent via-[#B99A64]/70 to-transparent" />
+        <div className="my-[clamp(8px,2.2cqh,16px)] h-px w-[clamp(64px,16cqw,104px)] bg-gradient-to-r from-transparent via-[#B99A64]/75 to-transparent" />
 
         <div
-          className="dk-foil-text text-[14px] lg:text-[17px] uppercase tracking-[0.28em]"
+          className="dk-foil-text text-[clamp(11px,2.4cqh,17px)] uppercase tracking-[0.28em]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Engineering Folio
         </div>
       </div>
 
-      <div className="relative z-10 pl-5 space-y-2">
+      <div className="relative z-10 space-y-1.5 pl-[4%]">
         <div
-          className="text-[11px] uppercase tracking-[0.32em] text-[#B99A64]/85"
+          className="text-[clamp(9.5px,1.9cqh,11.5px)] uppercase tracking-[0.32em] text-[#B99A64]/90"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           2026
         </div>
         <div
-          className="text-[9.5px] uppercase tracking-[0.26em] text-[#A49B8C]/75"
+          className="text-[clamp(8px,1.55cqh,9.5px)] uppercase tracking-[0.26em] text-[#A49B8C]/75"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           Select to Open
@@ -536,8 +526,9 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
 export default function FolioSection() {
   const [spread, setSpread] = useState(0); // 0 = Closed cover, 1 = TOC, 2..11 = Projects 01..10, 12 = Colophon
   const [turningLeaf, setTurningLeaf] = useState<number | null>(null);
-  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
   const [mobilePage, setMobilePage] = useState<'info' | 'plate'>('info');
+  const [folioInView, setFolioInView] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const timersRef = useRef<number[]>([]);
   const prefersReducedMotion = useReducedMotion();
 
@@ -548,16 +539,42 @@ export default function FolioSection() {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  const markTurning = useCallback(
-    (leafIdx: number) => {
-      setTurningLeaf(leafIdx);
-      const tid = window.setTimeout(() => {
-        setTurningLeaf((curr) => (curr === leafIdx ? null : curr));
-      }, 840);
-      timersRef.current.push(tid);
-    },
-    []
-  );
+  // Notify Nexus concierge widget when #folio is in viewport or opened so greeting stays unobtrusive
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setFolioInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('duokarma:folio-state', {
+        detail: { inView: folioInView, isOpen: spread > 0 },
+      })
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent('duokarma:folio-state', {
+          detail: { inView: false, isOpen: false },
+        })
+      );
+    };
+  }, [folioInView, spread]);
+
+  const markTurning = useCallback((leafIdx: number) => {
+    setTurningLeaf(leafIdx);
+    const tid = window.setTimeout(() => {
+      setTurningLeaf((curr) => (curr === leafIdx ? null : curr));
+    }, 740);
+    timersRef.current.push(tid);
+  }, []);
 
   const goToSpread = useCallback(
     (target: number) => {
@@ -574,7 +591,7 @@ export default function FolioSection() {
         return;
       }
 
-      // Physical ripple flip when jumping across multiple spreads (e.g. from Table of Contents)
+      // Physical ripple flip when jumping across spreads (e.g. from Table of Contents)
       const stepDir = clamped > spread ? 1 : -1;
       for (let i = 0; i < distance; i++) {
         const nextVal = spread + stepDir * (i + 1);
@@ -583,10 +600,10 @@ export default function FolioSection() {
           setTurningLeaf(leafIdx);
           setSpread(nextVal);
           setMobilePage('info');
-        }, i * 85);
+        }, i * 75);
         timersRef.current.push(tid);
       }
-      const endTid = window.setTimeout(() => setTurningLeaf(null), distance * 85 + 820);
+      const endTid = window.setTimeout(() => setTurningLeaf(null), distance * 75 + 720);
       timersRef.current.push(endTid);
     },
     [clearTimers, markTurning, prefersReducedMotion, spread]
@@ -598,13 +615,9 @@ export default function FolioSection() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (lightbox) {
-        if (e.key === 'Escape') setLightbox(null);
-        return;
-      }
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      const el = document.getElementById('folio');
+      const el = sectionRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       if (!(rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.25)) return;
@@ -615,14 +628,14 @@ export default function FolioSection() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goToSpread, handleNext, handlePrev, lightbox]);
+  }, [goToSpread, handleNext, handlePrev]);
 
   const activeProject: FolioProject | null =
     spread >= 2 && spread <= TOTAL_PROJECTS + 1 ? FOLIO_PROJECTS[spread - 2] : null;
 
   const isOpen = spread > 0;
-  const leftStackWidth = Math.round(3 + (Math.max(0, spread - 1) / MAX_SPREAD) * 11);
-  const rightStackWidth = Math.round(3 + (Math.max(0, MAX_SPREAD - spread) / MAX_SPREAD) * 11);
+  const leftStackWidth = Math.round(5 + (Math.max(0, spread - 1) / MAX_SPREAD) * 11);
+  const rightStackWidth = Math.round(5 + (Math.max(0, MAX_SPREAD - spread) / MAX_SPREAD) * 11);
 
   const currentLabel =
     spread === 0
@@ -641,36 +654,37 @@ export default function FolioSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="folio"
       aria-labelledby="folio-heading"
-      className="relative overflow-x-clip bg-[#0A0908] px-[4%] py-20 sm:py-24 lg:py-28 text-[#E9E0D0]"
+      className="dk-folio-shell relative overflow-x-clip bg-[#090807] px-[4%] pt-[88px] pb-14 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
       style={{
         borderTop: '1px solid rgba(185, 154, 100, 0.14)',
         borderBottom: '1px solid rgba(185, 154, 100, 0.14)',
       }}
     >
-      {/* Subtle static ambient light pool on obsidian surface */}
+      {/* Subtle architectural dark studio table & warm directional spotlight pool */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 68% 52% at 50% 54%, rgba(185, 154, 100, 0.075) 0%, rgba(18, 15, 12, 0.35) 52%, transparent 80%)',
+            'radial-gradient(ellipse 62% 50% at 50% 52%, rgba(196, 156, 94, 0.085) 0%, rgba(28, 22, 16, 0.34) 48%, rgba(9, 8, 7, 0.96) 80%)',
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-[1260px]">
-        {/* Restrained Editorial Section Heading */}
-        <header className="mx-auto max-w-[600px] text-center mb-10 sm:mb-12">
+      <div className="relative z-10 mx-auto w-full max-w-[1200px]">
+        {/* Compact Restrained Editorial Heading */}
+        <header className="mx-auto mb-3 sm:mb-4 max-w-[600px] text-center">
           <div
-            className="text-[10.5px] uppercase tracking-[0.28em] text-[#B99A64]"
+            className="text-[10px] uppercase tracking-[0.28em] text-[#B99A64]"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             Selected Work · Volume I
           </div>
           <h2
             id="folio-heading"
-            className="mt-3 text-[34px] sm:text-[42px] lg:text-[48px] font-normal leading-[1.1] text-[#F1E9DA]"
+            className="mt-1 text-[26px] sm:text-[32px] lg:text-[38px] font-normal leading-[1.08] text-[#F1E9DA]"
             style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
           >
             Engineering <em className="text-[#B99A64]">Folio</em>
@@ -678,35 +692,41 @@ export default function FolioSection() {
         </header>
 
         {/* ── DESKTOP & TABLET: TRUE CSS 3D PHYSICAL HARDCOVER BOOK (≥ 768px) ── */}
-        <div className="hidden md:block dk-book-stage py-4">
+        <div className="hidden md:block dk-book-stage py-2">
           <div className={`dk-book-rig ${isOpen ? 'is-open' : 'is-closed'}`}>
-            {/* Grounded shadow */}
-            <div className="dk-book-shadow" aria-hidden="true" />
+            {/* Grounded studio table contact & soft ambient shadows */}
+            <div className="dk-book-contact-shadow" aria-hidden="true" />
+            <div className="dk-book-drop-shadow" aria-hidden="true" />
 
-            {/* Protruding hardcover boards */}
+            {/* Recessed overhanging hardcover back boards */}
             <div className="dk-board dk-board-back-left" aria-hidden="true" />
             <div className="dk-board dk-board-back-right" aria-hidden="true" />
 
-            {/* Visible bottom paper block thickness */}
-            <div className="dk-edge-bottom" aria-hidden="true" />
+            {/* Closed-book true 3D ivory paper block */}
+            <div className="dk-closed-block" aria-hidden="true">
+              <div className="dk-closed-fore-edge" />
+              <div className="dk-closed-bottom-edge" />
+            </div>
 
-            {/* Dynamic stacked paper edges (left & right fore-edges) */}
+            {/* Open-book spine channel, woven bands & stepped fore-edge paper layers */}
+            <div className="dk-spine" aria-hidden="true" />
+            <div className="dk-headband" aria-hidden="true" />
+            <div className="dk-tailband" aria-hidden="true" />
+            <div className="dk-open-bottom-edge" aria-hidden="true" />
+
             <div
-              className="dk-edge-stack dk-edge-stack-left"
+              className="dk-open-stack dk-open-stack-left"
               style={{ width: `${leftStackWidth}px`, opacity: spread > 1 ? 1 : 0 }}
               aria-hidden="true"
             />
             <div
-              className="dk-edge-stack dk-edge-stack-right"
+              className="dk-open-stack dk-open-stack-right"
               style={{ width: `${rightStackWidth}px`, opacity: spread < MAX_SPREAD ? 1 : 0 }}
               aria-hidden="true"
             />
 
-            {/* Central stitched leather spine */}
-            <div className="dk-spine" aria-hidden="true" />
-
             {/* Static Inside Back Hardcover Endpaper */}
-            <div className="absolute inset-y-0 right-0 w-1/2 overflow-hidden z-[5]">
+            <div className="absolute inset-y-0 right-0 z-[5] w-1/2 overflow-hidden">
               <InsideBackEndpaper />
             </div>
 
@@ -716,8 +736,8 @@ export default function FolioSection() {
               const isCover = leafIdx === 0;
               const zIndex = getLeafZIndex(leafIdx);
 
-              let frontContent: React.ReactNode = null;
-              let backContent: React.ReactNode = null;
+              let frontContent: ReactNode = null;
+              let backContent: ReactNode = null;
 
               if (leafIdx === 0) {
                 frontContent = <HardcoverFrontFace onOpen={() => goToSpread(1)} />;
@@ -730,7 +750,6 @@ export default function FolioSection() {
                   <ProjectRightPage
                     project={FOLIO_PROJECTS[leafIdx - 2]}
                     index={leafIdx - 2}
-                    onZoom={(src, alt) => setLightbox({ src, alt })}
                   />
                 );
                 backContent = (
@@ -740,12 +759,10 @@ export default function FolioSection() {
                   />
                 );
               } else {
-                // Leaf 11 (last leaf): Project 10 Right Plate / Colophon Left
                 frontContent = (
                   <ProjectRightPage
                     project={FOLIO_PROJECTS[TOTAL_PROJECTS - 1]}
                     index={TOTAL_PROJECTS - 1}
-                    onZoom={(src, alt) => setLightbox({ src, alt })}
                   />
                 );
                 backContent = <ClosingColophonLeft />;
@@ -781,7 +798,7 @@ export default function FolioSection() {
 
         {/* ── MOBILE: SINGLE-PAGE PHYSICAL READING EXPERIENCE (< 768px) ── */}
         <div className="md:hidden">
-          <div className="mx-auto max-w-[460px] border-l-[6px] border-l-[#2B2118] border border-[#92774D]/35 shadow-[0_20px_48px_-18px_rgba(0,0,0,0.9)] overflow-hidden">
+          <div className="mx-auto max-w-[440px] overflow-hidden border border-[#92774D]/35 border-l-[6px] border-l-[#2B2118] shadow-[0_20px_48px_-18px_rgba(0,0,0,0.9)]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${spread}-${mobilePage}`}
@@ -789,12 +806,10 @@ export default function FolioSection() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.22 }}
-                className="min-h-[520px]"
+                className="h-[520px]"
               >
                 {spread === 0 ? (
-                  <div className="h-[520px]">
-                    <HardcoverFrontFace onOpen={() => goToSpread(1)} />
-                  </div>
+                  <HardcoverFrontFace onOpen={() => goToSpread(1)} />
                 ) : spread === 1 ? (
                   mobilePage === 'info' ? (
                     <LeftFrontispiece />
@@ -805,11 +820,7 @@ export default function FolioSection() {
                   mobilePage === 'info' ? (
                     <ProjectLeftPage project={activeProject} index={spread - 2} />
                   ) : (
-                    <ProjectRightPage
-                      project={activeProject}
-                      index={spread - 2}
-                      onZoom={(src, alt) => setLightbox({ src, alt })}
-                    />
+                    <ProjectRightPage project={activeProject} index={spread - 2} />
                   )
                 ) : mobilePage === 'info' ? (
                   <ClosingColophonLeft />
@@ -821,11 +832,14 @@ export default function FolioSection() {
           </div>
 
           {spread > 0 && (
-            <div className="mt-4 flex items-center justify-center gap-6 text-[11px] uppercase tracking-[0.2em]" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+            <div
+              className="mt-4 flex items-center justify-center gap-6 text-[11px] uppercase tracking-[0.2em]"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
               <button
                 type="button"
                 onClick={() => setMobilePage('info')}
-                className={`pb-1 border-b cursor-pointer ${
+                className={`border-b pb-1 cursor-pointer ${
                   mobilePage === 'info'
                     ? 'border-[#B99A64] text-[#F1E9DA]'
                     : 'border-transparent text-[#A49B8C]'
@@ -836,7 +850,7 @@ export default function FolioSection() {
               <button
                 type="button"
                 onClick={() => setMobilePage('plate')}
-                className={`pb-1 border-b cursor-pointer ${
+                className={`border-b pb-1 cursor-pointer ${
                   mobilePage === 'plate'
                     ? 'border-[#B99A64] text-[#F1E9DA]'
                     : 'border-transparent text-[#A49B8C]'
@@ -848,48 +862,47 @@ export default function FolioSection() {
           )}
         </div>
 
-        {/* Minimal Plain Typographic Navigation Bar (NO pills, NO dashboard buttons!) */}
+        {/* Minimal Plain Typographic Navigation Bar */}
         <nav
           aria-label="Engineering Folio navigation"
-          className="mt-10 flex items-center justify-center gap-8 sm:gap-12 border-t border-[#B99A64]/16 pt-5 text-[11px] uppercase tracking-[0.22em]"
+          className="mt-4 flex items-center justify-center gap-6 sm:gap-10 border-t border-[#B99A64]/16 pt-3 text-[10.5px] uppercase tracking-[0.22em]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           <button
             type="button"
             onClick={handlePrev}
             disabled={spread === 0}
-            className="text-[#E9E0D0] hover:text-[#B99A64] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="text-[#E9E0D0] transition-colors hover:text-[#B99A64] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
           >
             ← Previous
           </button>
 
-          <div className="flex items-center gap-4 text-[#A49B8C]">
+          <div className="flex items-center gap-3.5 text-[#A49B8C]">
             <button
               type="button"
               onClick={() => goToSpread(spread === 1 ? 0 : 1)}
-              className="hover:text-[#F1E9DA] transition-colors cursor-pointer"
+              className="transition-colors hover:text-[#F1E9DA] cursor-pointer"
             >
               {spread === 1 ? 'Close Cover' : 'Contents'}
             </button>
             <span aria-hidden="true" className="text-[#92774D]/50">
               |
             </span>
-            <span className="text-[#B99A64] min-w-[110px] text-center">{currentLabel}</span>
+            <span className="min-w-[106px] text-center text-[#B99A64]">{currentLabel}</span>
           </div>
 
           <button
             type="button"
             onClick={handleNext}
             disabled={spread === MAX_SPREAD}
-            className="text-[#E9E0D0] hover:text-[#B99A64] disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="text-[#E9E0D0] transition-colors hover:text-[#B99A64] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
           >
             {spread === 0 ? 'Open Book →' : 'Next →'}
           </button>
         </nav>
 
-        {/* Quiet usage note */}
         <p
-          className="mt-3 text-center text-[10px] uppercase tracking-[0.22em] text-[#8E8271]"
+          className="mt-1.5 text-center text-[9.5px] uppercase tracking-[0.22em] text-[#8E8271]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           {spread === 0
@@ -909,38 +922,6 @@ export default function FolioSection() {
           </ol>
         </div>
       </div>
-
-      {/* Full-Resolution Screenshot Inspection Lightbox */}
-      <AnimatePresence>
-        {lightbox && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={lightbox.alt}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            onClick={() => setLightbox(null)}
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 sm:p-8"
-          >
-            <button
-              type="button"
-              onClick={() => setLightbox(null)}
-              aria-label="Close enlarged screenshot"
-              className="absolute right-4 top-4 sm:right-6 sm:top-6 grid h-10 w-10 place-items-center border border-[#B99A64]/45 bg-[#17130F] text-[#F1E9DA] hover:border-[#B99A64] cursor-pointer"
-            >
-              <X size={18} />
-            </button>
-            <img
-              src={lightbox.src}
-              alt={lightbox.alt}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[88vh] max-w-[94vw] border border-[#B99A64]/35 bg-[#0A0908] object-contain"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

@@ -6,10 +6,10 @@ function FolioPlaceholder() {
   return (
     <section
       id="folio"
-      className="relative bg-[#0A0908] text-[#E9E0D0] min-h-[680px] flex flex-col items-center justify-center"
+      className="relative bg-[#090807] text-[#E9E0D0] min-h-[100svh] flex flex-col items-center justify-center"
       style={{
-        borderTop: '1px solid rgba(197, 164, 109, 0.16)',
-        borderBottom: '1px solid rgba(197, 164, 109, 0.16)',
+        borderTop: '1px solid rgba(197, 164, 109, 0.14)',
+        borderBottom: '1px solid rgba(197, 164, 109, 0.14)',
       }}
       aria-label="Loading DuoKarma Engineering Folio"
     >

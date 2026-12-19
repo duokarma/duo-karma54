@@ -17,9 +17,20 @@ export function NexusWidget({
 }: NexusWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
+  const [folioObstructing, setFolioObstructing] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState<NexusMessage[]>([]);
   const prefersReducedMotion = useReducedMotion();
+
+  // Keep greeting bubble collapsed whenever Engineering Folio is in view or open
+  useEffect(() => {
+    const onFolioState = (e: Event) => {
+      const detail = (e as CustomEvent<{ inView?: boolean; isOpen?: boolean }>).detail;
+      setFolioObstructing(Boolean(detail?.inView || detail?.isOpen));
+    };
+    window.addEventListener('duokarma:folio-state', onFolioState);
+    return () => window.removeEventListener('duokarma:folio-state', onFolioState);
+  }, []);
 
   // Show dismissible greeting once on first visit after initial page settle
   useEffect(() => {
@@ -153,7 +164,7 @@ export function NexusWidget({
       <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[110] flex flex-col items-end gap-3 pointer-events-none">
         <div className="pointer-events-auto">
           <NexusGreeting
-            visible={showGreeting && !isOpen}
+            visible={showGreeting && !isOpen && !folioObstructing}
             onDismiss={dismissGreeting}
             onOpenChat={handleOpen}
           />
