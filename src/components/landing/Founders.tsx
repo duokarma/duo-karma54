@@ -1,25 +1,80 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { m as motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 import { FOUNDER_PROFILES } from '@/data/founders';
 
+function useIsCompactViewport() {
+  const [isCompact, setIsCompact] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const update = () => setIsCompact(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  return isCompact;
+}
+
+function useChapterParallax(
+  targetRef: RefObject<HTMLDivElement | null>,
+  isCompact: boolean,
+  prefersReducedMotion: boolean | null
+) {
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start end', 'end start'],
+  });
+
+  // Layer 1: Oversized CO-FOUNDER typography moves slower than normal scroll (lags behind)
+  const backdropY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion || isCompact ? [0, 0] : [-34, 34]
+  );
+
+  // Layer 2: Founder portrait glides on a distinct foreground plane with a gentle scale arc
+  const portraitY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : isCompact ? [10, -10] : [22, -22]
+  );
+  const portraitScale = useTransform(
+    scrollYProgress,
+    [0, 0.45, 0.55, 1],
+    prefersReducedMotion
+      ? [1, 1, 1, 1]
+      : isCompact
+        ? [0.98, 1.005, 1.005, 0.985]
+        : [0.965, 1.015, 1.015, 0.975]
+  );
+
+  // Layer 3: Founder info moves at its own subtle rate with a smooth entry opacity transition
+  const infoY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : isCompact ? [5, -5] : [10, -10]
+  );
+  const infoOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.22, 0.84, 1],
+    prefersReducedMotion ? [1, 1, 1, 1] : [0.28, 1, 1, 0.48]
+  );
+
+  return { backdropY, portraitY, portraitScale, infoY, infoOpacity };
+}
+
 export function Founders() {
   const prefersReducedMotion = useReducedMotion();
+  const isCompact = useIsCompactViewport();
   const moizRef = useRef<HTMLDivElement>(null);
   const hatimRef = useRef<HTMLDivElement>(null);
 
-  const { scrollYProgress: moizScroll } = useScroll({
-    target: moizRef,
-    offset: ['start end', 'end start'],
-  });
-  const { scrollYProgress: hatimScroll } = useScroll({
-    target: hatimRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const moizPortraitY = useTransform(moizScroll, [0, 1], [18, -18]);
-  const hatimPortraitY = useTransform(hatimScroll, [0, 1], [20, -20]);
+  const moizParallax = useChapterParallax(moizRef, isCompact, prefersReducedMotion);
+  const hatimParallax = useChapterParallax(hatimRef, isCompact, prefersReducedMotion);
 
   const { moiz, hatim } = FOUNDER_PROFILES;
 
@@ -58,27 +113,32 @@ export function Founders() {
           ref={moizRef}
           className="relative py-16 sm:py-24 lg:py-28 border-b border-[#181715]/[0.1]"
         >
-          <span
+          <motion.span
             aria-hidden="true"
             className="pointer-events-none select-none hidden lg:block absolute right-0 top-10 font-bold uppercase tracking-[-0.04em] text-[#181715]/[0.09]"
             style={{
               fontFamily: "'Inter', sans-serif",
               fontSize: 'clamp(5rem, 11vw, 9.5rem)',
               lineHeight: 0.9,
+              ...(prefersReducedMotion ? undefined : { y: moizParallax.backdropY, willChange: 'transform' }),
             }}
           >
             {moiz.backdrop}
-          </span>
+          </motion.span>
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-            {/* 1. Portrait reveals first */}
+            {/* 1. Portrait layer */}
             <div className="lg:col-span-6 flex justify-center lg:justify-start">
               <motion.div
-                style={prefersReducedMotion ? undefined : { y: moizPortraitY }}
-                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : {
+                        y: moizParallax.portraitY,
+                        scale: moizParallax.portraitScale,
+                        willChange: 'transform',
+                      }
+                }
                 className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[400px] aspect-square"
               >
                 <div className="w-full h-full rounded-full p-2.5 border border-[#8C6F47]/30 bg-[#FAF7F0]/70 shadow-[0_28px_60px_-28px_rgba(24,23,21,0.24)]">
@@ -97,14 +157,20 @@ export function Founders() {
               </motion.div>
             </div>
 
-            {/* 2. Name, Role & Bio follow */}
-            <div className="lg:col-span-6 lg:pl-4">
-              <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              >
+            {/* 2. Name, Role & Bio layer */}
+            <motion.div
+              className="lg:col-span-6 lg:pl-4"
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      y: moizParallax.infoY,
+                      opacity: moizParallax.infoOpacity,
+                      willChange: 'transform, opacity',
+                    }
+              }
+            >
+              <div>
                 <div className="flex items-center gap-3 mb-4">
                   <span
                     className="text-[11px] font-semibold tracking-[0.2em] text-[#8C6F47]"
@@ -139,15 +205,9 @@ export function Founders() {
                     {moiz.name}
                   </a>
                 </h3>
-              </motion.div>
+              </div>
 
-              <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.65, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-7 pt-7 border-t border-[#181715]/[0.12] max-w-[480px]"
-              >
+              <div className="mt-7 pt-7 border-t border-[#181715]/[0.12] max-w-[480px]">
                 <p
                   className="m-0 text-[16px] sm:text-[18px] leading-[1.72] text-[#2F2B24]"
                   style={{ fontFamily: "'Inter', sans-serif" }}
@@ -161,34 +221,39 @@ export function Founders() {
                 >
                   DuoKarma
                 </div>
-              </motion.div>
-            </div>
+              </div>
+            </motion.div>
           </div>
         </div>
 
         {/* Chapter 02 — Hatim (Asymmetric Tall Architectural Portrait Right, Typography Left) */}
         <div ref={hatimRef} className="relative pt-16 sm:pt-24 lg:pt-28">
-          <span
+          <motion.span
             aria-hidden="true"
             className="pointer-events-none select-none hidden lg:block absolute left-0 top-12 font-bold uppercase tracking-[-0.04em] text-[#181715]/[0.09]"
             style={{
               fontFamily: "'Inter', sans-serif",
               fontSize: 'clamp(4.5rem, 9.5vw, 8.25rem)',
               lineHeight: 0.9,
+              ...(prefersReducedMotion ? undefined : { y: hatimParallax.backdropY, willChange: 'transform' }),
             }}
           >
             {hatim.backdrop}
-          </span>
+          </motion.span>
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-            {/* 1. Portrait reveals first (Right on desktop, first on mobile) */}
+            {/* 1. Portrait layer (Right on desktop, first on mobile) */}
             <div className="lg:col-span-6 lg:order-2 flex justify-center lg:justify-end">
               <motion.div
-                style={prefersReducedMotion ? undefined : { y: hatimPortraitY }}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.98 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : {
+                        y: hatimParallax.portraitY,
+                        scale: hatimParallax.portraitScale,
+                        willChange: 'transform',
+                      }
+                }
                 className="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[400px] aspect-square"
               >
                 <div className="w-full h-full rounded-full p-2.5 border border-[#181715]/[0.16] bg-[#FAF7F0] shadow-[0_32px_64px_-28px_rgba(24,23,21,0.22)]">
@@ -207,14 +272,20 @@ export function Founders() {
               </motion.div>
             </div>
 
-            {/* 2. Name, Role & Bio follow (Left on desktop, second on mobile) */}
-            <div className="lg:col-span-6 lg:order-1 lg:pr-6">
-              <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              >
+            {/* 2. Name, Role & Bio layer (Left on desktop, second on mobile) */}
+            <motion.div
+              className="lg:col-span-6 lg:order-1 lg:pr-6"
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      y: hatimParallax.infoY,
+                      opacity: hatimParallax.infoOpacity,
+                      willChange: 'transform, opacity',
+                    }
+              }
+            >
+              <div>
                 <div className="flex items-center gap-3 mb-4">
                   <span
                     className="text-[11px] font-semibold tracking-[0.2em] text-[#8C6F47]"
@@ -249,15 +320,9 @@ export function Founders() {
                     {hatim.name}
                   </a>
                 </h3>
-              </motion.div>
+              </div>
 
-              <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.65, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-7 pt-7 border-t border-[#181715]/[0.12] max-w-[480px]"
-              >
+              <div className="mt-7 pt-7 border-t border-[#181715]/[0.12] max-w-[480px]">
                 <p
                   className="m-0 text-[16px] sm:text-[18px] leading-[1.72] text-[#2F2B24]"
                   style={{ fontFamily: "'Inter', sans-serif" }}
@@ -271,8 +336,8 @@ export function Founders() {
                 >
                   DuoKarma
                 </div>
-              </motion.div>
-            </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </div>
