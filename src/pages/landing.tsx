@@ -39,9 +39,10 @@ class IntroErrorBoundary extends React.Component<
   }
 }
 
-// Detect touch/mobile devices — module-level, no re-renders
-const isTouchDevice =
-  typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
+// Initial fine-pointer check — dynamically enabled on mouse pointermove for Windows touch laptops
+function getInitialFinePointer(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches;
+}
 
 // Lazy load below-the-fold sections (Stats, WhatWeBuild & MagazineSection stay eager so #services / #work / #folio targets are immediate)
 const GlobalPresence = React.lazy(() => import('@/components/landing/GlobalPresence').then((m) => ({ default: m.GlobalPresence })));
@@ -81,6 +82,7 @@ export function LandingPage() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdMounted, setCmdMounted] = useState(false);
   const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntro());
+  const [hasFinePointer, setHasFinePointer] = useState<boolean>(() => getInitialFinePointer());
   const { setLoadingBlocked } = useConsent();
 
   useEffect(() => {
@@ -96,13 +98,27 @@ export function LandingPage() {
 
   useEffect(() => {
     if (!showIntro) return;
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionMq.matches) {
+      handleIntroComplete();
+      return;
+    }
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        handleIntroComplete();
+      }
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleIntroComplete();
       }
     };
+    motionMq.addEventListener('change', onMotionChange);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      motionMq.removeEventListener('change', onMotionChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [showIntro, handleIntroComplete]);
 
   // ── Mouse-light tracking — only on desktop ──────────────────────────────────
@@ -118,14 +134,25 @@ export function LandingPage() {
   const background = useMotionTemplate`radial-gradient(500px circle at ${smoothX}px ${smoothY}px, rgba(170,180,194,0.04) 0%, transparent 70%)`;
 
   useEffect(() => {
-    if (isTouchDevice) return; // Skip on mobile — no mouse to track
-    const onMove = (e: MouseEvent) => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') {
+        setHasFinePointer((prev) => (prev ? prev : true));
+        rawX.set(e.clientX);
+        rawY.set(e.clientY);
+      }
+    };
+    const onMouseMove = (e: MouseEvent) => {
+      if (!hasFinePointer) return;
       rawX.set(e.clientX);
       rawY.set(e.clientY);
     };
-    window.addEventListener('mousemove', onMove, { passive: true });
-    return () => window.removeEventListener('mousemove', onMove);
-  }, [rawX, rawY]);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('mousemove', onMouseMove);
+    };
+  }, [hasFinePointer, rawX, rawY]);
 
   useEffect(() => {
     if ('scrollRestoration' in history) {
@@ -192,8 +219,8 @@ export function LandingPage() {
         }}
       />
 
-      {/* Mouse light — desktop only, zero re-renders via motion values */}
-      {!isTouchDevice && (
+      {/* Mouse light — fine-pointer / mouse active, zero re-renders via motion values */}
+      {hasFinePointer && (
         <motion.div
           aria-hidden="true"
           style={{

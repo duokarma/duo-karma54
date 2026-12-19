@@ -4,7 +4,6 @@ import { ArrowRight } from 'lucide-react';
 export const Hero = React.memo(function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const hasLoadedRef = useRef(false);
 
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
@@ -40,20 +39,41 @@ export const Hero = React.memo(function Hero() {
 
     video.defaultMuted = true;
     video.muted = true;
-    hasLoadedRef.current = false;
+    video.setAttribute('muted', '');
     setVideoReady(false);
 
-    const startOrPlay = () => {
-      if (!hasLoadedRef.current) {
-        hasLoadedRef.current = true;
-        video.load();
-      }
+    let interactionBound = false;
+    const removeInteractionRetry = () => {
+      if (!interactionBound) return;
+      interactionBound = false;
+      window.removeEventListener('pointerdown', retryPlay);
+      window.removeEventListener('scroll', retryPlay);
+    };
+
+    const retryPlay = () => {
+      removeInteractionRetry();
+      video.muted = true;
       video.play().catch(() => {});
     };
 
+    const attemptPlay = () => {
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (!interactionBound) {
+            interactionBound = true;
+            window.addEventListener('pointerdown', retryPlay, { once: true, passive: true });
+            window.addEventListener('scroll', retryPlay, { once: true, passive: true });
+          }
+        });
+      }
+    };
+
+    attemptPlay();
+
     if (typeof IntersectionObserver === 'undefined') {
-      startOrPlay();
-      return;
+      return () => removeInteractionRetry();
     }
 
     const observer = new IntersectionObserver(
@@ -61,7 +81,7 @@ export const Hero = React.memo(function Hero() {
         const entry = entries[0];
         if (!entry) return;
         if (entry.isIntersecting) {
-          startOrPlay();
+          attemptPlay();
         } else {
           video.pause();
         }
@@ -70,7 +90,10 @@ export const Hero = React.memo(function Hero() {
     );
 
     observer.observe(section);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      removeInteractionRetry();
+    };
   }, [videoSrc, prefersReducedMotion, videoFailed]);
 
   const scrollToSection = (id: string) => {
@@ -83,8 +106,17 @@ export const Hero = React.memo(function Hero() {
       className="relative w-full min-h-[100dvh] overflow-hidden flex items-center bg-[#090E1A] border-b border-white/[0.08]"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
-      {/* Full-Bleed Background Media Layer (Poster Fallback + Lazy Video) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      {/* Full-Bleed Background Media Layer (CSS + Poster Fallback + Video) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#090E1A]"
+        style={{
+          backgroundImage: "url('/homepage-poster.webp')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      >
         <img
           src="/homepage-poster.webp"
           alt=""
@@ -101,7 +133,7 @@ export const Hero = React.memo(function Hero() {
             ref={videoRef}
             key={videoSrc}
             poster="/homepage-poster.webp"
-            preload="none"
+            preload="auto"
             autoPlay
             loop
             muted
@@ -109,6 +141,7 @@ export const Hero = React.memo(function Hero() {
             disablePictureInPicture
             onCanPlay={() => setVideoReady(true)}
             onError={() => setVideoFailed(true)}
+            style={{ transform: 'translateZ(0)' }}
             className={`absolute inset-0 w-full h-full object-cover object-center lg:object-[58%_50%] transition-opacity duration-500 ${
               videoReady ? 'opacity-100' : 'opacity-0'
             }`}

@@ -56,27 +56,50 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     edgeVelocities: new Array<number>(SEGMENTS + 1).fill(0),
   });
 
-  const dismissIntro = useCallback(() => {
-    if (stateRef.current.autoExitStarted) return;
-    stateRef.current.autoExitStarted = true;
-    updateRenderDiagnostics({ silkCurtainStatus: 'completed' });
-    setExiting(true);
-    dismissTimerRef.current = window.setTimeout(() => {
-      document.body.style.overflow = '';
-      onComplete();
-    }, 320);
-  }, [onComplete]);
+  const dismissIntro = useCallback(
+    (immediate = false) => {
+      if (stateRef.current.autoExitStarted) return;
+      stateRef.current.autoExitStarted = true;
+      updateRenderDiagnostics({ silkCurtainStatus: 'completed' });
+      setExiting(true);
+      const delay = immediate ? 0 : 320;
+      dismissTimerRef.current = window.setTimeout(() => {
+        document.body.style.overflow = '';
+        onComplete();
+      }, delay);
+    },
+    [onComplete]
+  );
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
+
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionMq.matches) {
+      dismissIntro(true);
+    }
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        dismissIntro(true);
+      }
+    };
+    motionMq.addEventListener('change', onMotionChange);
+
+    // Hard fallback timeout (2.5s): always clear loader even if rAF/CSS animations are paused or skipped
+    const hardFallbackTimer = window.setTimeout(() => {
+      dismissIntro();
+    }, 2500);
+
     return () => {
       document.body.style.overflow = '';
+      motionMq.removeEventListener('change', onMotionChange);
+      window.clearTimeout(hardFallbackTimer);
       if (dismissTimerRef.current !== null) {
         window.clearTimeout(dismissTimerRef.current);
         dismissTimerRef.current = null;
       }
     };
-  }, []);
+  }, [dismissIntro]);
 
   // Adaptive CSS fallback lifecycle when 2D canvas is unavailable or errors
   useEffect(() => {
@@ -89,7 +112,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     });
     const doneTimer = window.setTimeout(() => {
       dismissIntro();
-    }, 2800);
+    }, 2100);
     return () => {
       cancelAnimationFrame(startRaf);
       window.clearTimeout(doneTimer);
@@ -157,10 +180,10 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
 
     // Safety guard: never leave visitor trapped if rAF is throttled/paused
     const safetyTimer = window.setTimeout(() => {
-      if (!stateRef.current.userInteracted && !stateRef.current.autoExitStarted) {
+      if (!stateRef.current.autoExitStarted) {
         dismissIntro();
       }
-    }, 5500);
+    }, 2500);
 
     const onWindowPointerMove = (e: PointerEvent) => {
       if (stateRef.current.isDragging || !brandLockupRef.current || W === 0 || H === 0) return;
