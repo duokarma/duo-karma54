@@ -9,6 +9,8 @@ export interface FolioProject {
   platform: string;
   status: string;
   overview: string;
+  challenge: string;
+  engineered: string;
   features: string[];
   stack: string[];
   accentColor: string;
@@ -30,17 +32,21 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Web Admin Portal',
     status: 'Production',
     overview:
-      'Production salon administration system engineered for TEN11 to coordinate customers, staff schedules, inventory tracking, QR receipts, and daily branch finances inside a secured obsidian-and-gold dashboard.',
+      'Production salon administration system coordinating customers, staff schedules, product inventory, QR receipts, and daily branch finances inside a secured workspace.',
+    challenge:
+      'Daily client visits, stylist records, stock usage, and branch finances needed to move out of scattered records into one reliable, protected operating portal.',
+    engineered:
+      'A role-secured React and Supabase administration platform with real-time branch overview, automated PDF GST invoicing, QR receipt verification, and daily expense ledgers.',
     features: [
-      'Smart operational dashboard with real-time branch overview',
+      'Real-time branch dashboard with daily revenue & visit tracking',
       'Customer visit records, packages & staff schedule management',
       'Product inventory tracking & automated PDF GST invoices',
       'Daily expense ledgers, accounts & revenue reporting',
     ],
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'jsPDF'],
-    accentColor: '#C9A45C',
-    bg: '#1A1408',
-    screenshots: ['/folio/ten11-1.jpg'],
+    accentColor: '#C5A46D',
+    bg: '#14120F',
+    screenshots: ['/folio/ten11-1.webp'],
     logoUrl: '/apps/ten11-logo.jpg',
   },
   {
@@ -52,7 +58,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Next.js Installable PWA',
     status: 'Production',
     overview:
-      'Installable Progressive Web App engineered for Alvoun field teams to run route operations, customer billing, procurement batches, dues tracking, and territory maps across mobile and desktop.',
+      'Installable Progressive Web App engineered for field sales teams to manage route operations, customer billing, procurement batches, dues tracking, and territory maps across mobile and desktop.',
+    challenge:
+      'Distributed field sales reps and office staff needed fast mobile access to route assignments, billing, and stock batches without maintaining separate native apps.',
+    engineered:
+      'A Next.js installable PWA backed by Prisma and LibSQL with encrypted session auth, interactive Leaflet territory maps, Excel exports, and offline-friendly field workflows.',
     features: [
       'Encrypted role-based authentication for field sales teams',
       'Installable offline-capable PWA with fast mobile workflows',
@@ -60,9 +70,9 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'Daily sales, receivables, stock batches & Excel reporting',
     ],
     stack: ['Next.js', 'TypeScript', 'Prisma', 'LibSQL', 'Leaflet'],
-    accentColor: '#1F7A74',
-    bg: '#E4DCC8',
-    screenshots: ['/folio/alvoun-1.jpg'],
+    accentColor: '#2B8A82',
+    bg: '#181C1B',
+    screenshots: ['/folio/alvoun-1.webp'],
     logoUrl: '/apps/alvoun-logo.png',
   },
   {
@@ -74,7 +84,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Public Website + Admin CRM',
     status: 'Production',
     overview:
-      'Editorial public web presence paired with a dedicated Next.js Admin CRM built for Pathway Education Consultancy in Dahod to manage admissions counselling, visa timelines, document uploads, and push alerts.',
+      'Editorial public web presence paired with a dedicated Next.js Admin CRM built for Pathway Education Consultancy in Dahod to manage admissions counselling, visa timelines, and student inquiries.',
+    challenge:
+      'Students needed clear guidance on exam dates, intakes, and visa steps while counsellors needed a centralized CRM to organize inquiries and student documents.',
+    engineered:
+      'Two connected web applications: a refined public showcase with live intake tickers and consultation booking, synced to an internal CRM with Cloudflare R2 vault storage and push alerts.',
     features: [
       'Editorial brand showcase paired with internal Admin CRM',
       'Live ticker for exam dates, university intakes & visa timelines',
@@ -82,9 +96,9 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'Structured consultation flows, analytics & inquiry routing',
     ],
     stack: ['Next.js', 'TypeScript', 'Supabase', 'Recharts', 'Cloudflare R2'],
-    accentColor: '#E0A43A',
-    bg: '#10243D',
-    screenshots: ['/folio/pathway-1.jpg', '/folio/pathway-2.jpg'],
+    accentColor: '#C5A46D',
+    bg: '#121821',
+    screenshots: ['/folio/pathway-1.webp', '/folio/pathway-2.webp'],
     logoUrl: '/apps/pathway-logo.png',
   },
   {
@@ -96,7 +110,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Real-Time Operations Terminal',
     status: 'Production',
     overview:
-      'Real-time arena management terminal engineered for Level Up Pool & Snooker Club featuring role-scoped Floor Manager & Owner access, live table timers, udhar tracking, and F&B billing.',
+      'Real-time arena management terminal for Level Up Pool & Snooker Club featuring role-scoped Floor Manager and Owner access, live table session timers, udhar tracking, and F&B billing.',
+    challenge:
+      'Tracking simultaneous pool and snooker tables, hourly rates, snack add-ons, and pending player balances manually created billing friction during peak hours.',
+    engineered:
+      'A responsive Next.js operations terminal with Supabase persistence, strict role-scoped access for floor managers and owners, live timer billing, and daily collection ledgers.',
     features: [
       'Role-scoped terminal access (Floor Manager & Club Owner)',
       'Live snooker & pool table session timers with custom rates',
@@ -104,9 +122,9 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'Daily collections, expense tracking & staff shift overview',
     ],
     stack: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS'],
-    accentColor: '#3FBF7F',
-    bg: '#0C1A14',
-    screenshots: ['/folio/levelup-1.jpg'],
+    accentColor: '#4BA87A',
+    bg: '#0E1713',
+    screenshots: ['/folio/levelup-1.webp'],
     logoUrl: '/apps/levelup-logo.svg',
   },
   {
@@ -118,7 +136,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Customer Site + Admin Suite',
     status: 'Production',
     overview:
-      'Public luxury grooming website with GSAP/Lenis motion paired with a dedicated multi-branch administration console unifying stylist appointments, service catalogs, GST PDF billing, and client history.',
+      'Public luxury grooming website paired with a multi-branch administration console unifying stylist appointments, service catalogs, GST PDF billing, and digital client history.',
+    challenge:
+      'Multiple busy salon branches relied on calls and paper ledgers, separating customer discovery from stylist scheduling and financial reporting.',
+    engineered:
+      'A motion-choreographed marketing site (GSAP + Lenis) paired with a dedicated Supabase-powered branch management console for appointments, commissions, and GST invoicing.',
     features: [
       'Luxury customer website integrated with branch admin portal',
       'Unified stylist scheduling, commissions & service catalogs',
@@ -126,9 +148,9 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'Real-time branch analytics & expense reporting charts',
     ],
     stack: ['React', 'TypeScript', 'GSAP', 'Supabase', 'jsPDF'],
-    accentColor: '#D9A0A8',
-    bg: '#241418',
-    screenshots: ['/folio/wow-salon-1.jpg', '/folio/wow-salon-2.jpg'],
+    accentColor: '#C5A46D',
+    bg: '#1A1416',
+    screenshots: ['/folio/wow-salon-1.webp', '/folio/wow-salon-2.webp'],
     logoUrl: '/apps/wow-salon-logo.webp',
   },
   {
@@ -140,7 +162,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'POS & Barcode Web App',
     status: 'Production Build',
     overview:
-      'Luxury black-and-gold POS billing and inventory system built for AL-BHURANI Sweets & Dry Items outlets featuring plug-and-play USB/webcam barcode scanning, thermal label printing, and daily accounts.',
+      'Black-and-gold POS billing and inventory system built for AL-BHURANI Sweets & Dry Items outlets featuring plug-and-play USB/webcam barcode scanning, thermal labels, and daily accounts.',
+    challenge:
+      'High-volume sweets and packaged dry-item counters needed rapid barcode scanning, batch/expiry labeling, and GST receipt printing without complex driver setup.',
+    engineered:
+      'A fast React + LibSQL retail terminal supporting HID barcode guns and browser cameras, CODE128 thermal label generation (50mm × 35mm), and 80mm split-payment GST receipts.',
     features: [
       'USB scanner & live webcam barcode scanning with POS audio chime',
       'In-house CODE128 thermal sticker generator (50mm × 35mm labels)',
@@ -148,8 +174,8 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'Real-time stock deduction, batch tracking & low-stock alerts',
     ],
     stack: ['React', 'TypeScript', 'LibSQL', 'JsBarcode', 'html5-qrcode'],
-    accentColor: '#D4AF37',
-    bg: '#16120B',
+    accentColor: '#C5A46D',
+    bg: '#15120D',
     screenshots: [],
     mockupKind: 'pos-barcode',
   },
@@ -162,7 +188,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Windows Desktop App (.exe)',
     status: 'Flagship Product',
     overview:
-      'White-label, offline-first gym and fitness club desktop suite packaged for Windows. Each gym runs with an isolated local SQLite database, encrypted backups, QR check-in, and optional multi-device cloud sync.',
+      'White-label, offline-first gym and fitness club desktop suite packaged for Windows. Each gym runs an isolated SQLite database with encrypted backups, QR check-in, and optional cloud sync.',
+    challenge:
+      'Gyms cannot afford front-desk downtime during internet outages and require strict isolation of member records, payments, and branding per location.',
+    engineered:
+      'An Electron + React desktop application running SQLite in WAL mode with Kysely, hardware QR/RFID check-in, AES-256-GCM encrypted backups, RBAC, and Ed25519 offline licensing.',
     features: [
       '100% offline SQLite (WAL) operations with isolated gym data',
       'Hardware QR/RFID & webcam member attendance check-in/out',
@@ -170,8 +200,8 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'GST billing, thermal receipts, WhatsApp links & analytics charts',
     ],
     stack: ['Electron', 'React', 'TypeScript', 'SQLite', 'Kysely'],
-    accentColor: '#38BDF8',
-    bg: '#0E1726',
+    accentColor: '#C5A46D',
+    bg: '#12151B',
     screenshots: [],
     mockupKind: 'gymos',
   },
@@ -185,6 +215,10 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     status: 'Production',
     overview:
       'Bespoke salon management and executive dashboard crafted for VJ Hair & Beauty Studio to streamline daily appointments, client profiles, package tracking, staff commissions, and PDF billing.',
+    challenge:
+      'The studio needed a clean, branded portal uniting daily appointment calendars, recurring service packages, staff payouts, and client history.',
+    engineered:
+      'A custom React, TypeScript, and Supabase administration suite with appointment scheduling, inventory alerts, automated jsPDF billing, and owner expense visibility.',
     features: [
       'Dedicated appointment calendar & service package console',
       'Customer history tracking with repeat-visit insights',
@@ -192,8 +226,8 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'Instant PDF invoices, inventory control & account ledgers',
     ],
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'jsPDF'],
-    accentColor: '#C5A267',
-    bg: '#1B1612',
+    accentColor: '#C5A46D',
+    bg: '#161310',
     screenshots: [],
     mockupKind: 'salon-studio',
   },
@@ -206,7 +240,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Interactive Demo & CRM',
     status: 'Live Showcase',
     overview:
-      'Interactive Dubai real-estate concierge and automated CRM workspace demonstrating live WhatsApp inquiry qualification, instant brochure dispatch, payment-plan cards, and 4-stage pipeline sync.',
+      'Interactive Dubai real-estate concierge and automated CRM workspace demonstrating live WhatsApp inquiry qualification, instant brochure dispatch, payment-plan cards, and pipeline sync.',
+    challenge:
+      'International property buyers inquire after hours across time zones and expect instant brochures, pricing clarity, and fast broker routing.',
+    engineered:
+      'An interactive web showcase simulating an automated WhatsApp Business concierge connected to a live 4-stage agency CRM pipeline with buyer scoring and handover workflows.',
     features: [
       'Interactive WhatsApp Business AI concierge conversation flow',
       'Automated property brochure & payment-plan card dispatch',
@@ -214,10 +252,10 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'Instant buyer scoring & broker handover simulation',
     ],
     stack: ['React', 'TypeScript', 'Framer Motion', 'Tailwind CSS'],
-    accentColor: '#4F9CF0',
-    bg: '#0F1A2A',
+    accentColor: '#C5A46D',
+    bg: '#12161C',
     demoUrl: '/demo/dubai-real-estate',
-    screenshots: ['/folio/al-sayab-1.jpg'],
+    screenshots: ['/folio/al-sayab-1.webp'],
   },
   {
     id: 'evan-e-hakimi',
@@ -228,7 +266,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Public Venue Website',
     status: 'Live Website',
     overview:
-      'Elegant digital venue platform built for Evan-e-Hakimi & Qadri Hall in Dahod, presenting dual banquet halls, photography galleries, instant hall availability checks, and direct management contact.',
+      'Editorial venue platform built for Evan-e-Hakimi & Qadri Hall in Dahod, presenting dual banquet halls, photography galleries, instant hall availability checks, and direct management contact.',
+    challenge:
+      'Families booking event dates needed a dignified digital showcase to compare both halls, check availability, and reach venue management directly.',
+    engineered:
+      'A responsive gold-and-ivory web showcase featuring dual-hall navigation, clear availability enquiry flows, and one-tap call coordination.',
     features: [
       'Dual-venue showcase for Evan-e-Hakimi & Qadri Hall',
       'Direct check-hall-availability enquiry flow',
@@ -236,8 +278,8 @@ export const FOLIO_PROJECTS: FolioProject[] = [
       'Refined gold-and-ivory editorial visual presentation',
     ],
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
-    accentColor: '#D4B478',
-    bg: '#1C1915',
-    screenshots: ['/folio/hakimi-1.jpg'],
+    accentColor: '#C5A46D',
+    bg: '#171511',
+    screenshots: ['/folio/hakimi-1.webp'],
   },
 ];
