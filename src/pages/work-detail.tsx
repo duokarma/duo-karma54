@@ -139,29 +139,52 @@ export function WorkDetailPage() {
             >
               Production Interface Showcase
             </h2>
-            <div className="grid grid-cols-1 gap-6">
-              {project.screenshots.map((src, idx) => (
-                <figure
-                  key={src}
-                  className="rounded-2xl border border-[#DED6C5] bg-white p-3 sm:p-4 shadow-sm"
-                >
-                  <img
-                    src={src}
-                    alt={`${project.name} production interface screenshot ${idx + 1}`}
-                    width={1200}
-                    height={750}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    className="w-full h-auto rounded-xl object-contain"
-                  />
-                  <figcaption
-                    className="mt-3 text-[12px] text-[#575147]"
-                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            {project.screenshots.length > 0 ? (
+              <div className="grid grid-cols-1 gap-6">
+                {project.screenshots.map((src, idx) => (
+                  <figure
+                    key={src}
+                    className="rounded-2xl border border-[#DED6C5] bg-white p-3 sm:p-4 shadow-sm"
                   >
-                    FIG. {project.number}.{idx + 1} — {project.name} ({project.category})
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+                    <img
+                      src={src}
+                      alt={`${project.name} production interface screenshot ${idx + 1}`}
+                      width={1200}
+                      height={750}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      className="w-full h-auto rounded-xl object-contain"
+                    />
+                    <figcaption
+                      className="mt-3 text-[12px] text-[#575147]"
+                      style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                    >
+                      FIG. {project.number}.{idx + 1} — {project.name} ({project.category})
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            ) : (
+              <div
+                className="rounded-2xl border border-[#DED6C5] p-10 sm:p-14 text-center"
+                style={{ backgroundColor: project.bg }}
+              >
+                <div
+                  className="text-[11px] uppercase tracking-[0.22em] mb-3"
+                  style={{ color: project.accentColor, fontFamily: "'IBM Plex Mono', monospace" }}
+                >
+                  {project.platform} · {project.sector}
+                </div>
+                <div
+                  className="text-3xl sm:text-4xl text-[#F5F1E8] mb-3"
+                  style={{ fontFamily: "'Fraunces', serif" }}
+                >
+                  {project.name}
+                </div>
+                <p className="text-[14.5px] text-[#C6CEDB] max-w-xl mx-auto">
+                  Dedicated client deployment ({project.status}). Book a walkthrough to view the full live system privately.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
@@ -173,12 +196,12 @@ export function WorkDetailPage() {
               <span>All Case Studies</span>
             </Link>
             <div className="flex flex-wrap items-center gap-3">
-              {project.id === 'al-sayab' && (
+              {project.demoUrl && (
                 <Link
-                  to="/demo/dubai-real-estate"
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full border border-[#8C6F47] text-[#8C6F47] text-[13.5px] font-semibold hover:bg-[#8C6F47] hover:text-[#FAF8F2] transition-colors"
+                  to={project.demoUrl}
+                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full border border-[#8C6F47] text-[#8C6F47] text-[13.5px] font-medium hover:bg-[#8C6F47] hover:text-white transition-colors"
                 >
-                  <span>Open Interactive Demo</span>
+                  <span>Try Live Demo</span>
                 </Link>
               )}
               <a

@@ -75,14 +75,35 @@ export function WorkIndexPage() {
               className="rounded-2xl border border-[#DED6C5] bg-white overflow-hidden flex flex-col"
             >
               <Link to={`/work/${project.id}`} className="block aspect-[16/10] bg-[#15171C] overflow-hidden">
-                <img
-                  src={project.screenshots[0]}
-                  alt={`${project.name} — ${project.category}`}
-                  width={800}
-                  height={500}
-                  loading="lazy"
-                  className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
-                />
+                {project.screenshots[0] ? (
+                  <img
+                    src={project.screenshots[0]}
+                    alt={`${project.name} — ${project.category}`}
+                    width={800}
+                    height={500}
+                    loading="lazy"
+                    className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full flex flex-col items-center justify-center p-6 text-center transition-transform duration-300 hover:scale-[1.02]"
+                    style={{ backgroundColor: project.bg }}
+                  >
+                    <span
+                      className="text-[10.5px] uppercase tracking-[0.22em] mb-2"
+                      style={{ color: project.accentColor, fontFamily: "'IBM Plex Mono', monospace" }}
+                    >
+                      {project.platform}
+                    </span>
+                    <span
+                      className="text-3xl font-normal text-[#F5F1E8]"
+                      style={{ fontFamily: "'Fraunces', serif" }}
+                    >
+                      {project.name}
+                    </span>
+                    <span className="mt-2 text-xs text-[#C6CEDB]/80">{project.sector}</span>
+                  </div>
+                )}
               </Link>
               <div className="p-6 sm:p-7 flex-1 flex flex-col">
                 <div

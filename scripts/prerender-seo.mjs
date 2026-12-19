@@ -93,6 +93,34 @@ const ROUTES = [
     type: 'SoftwareApplication',
   },
   {
+    path: '/work/al-bhurani',
+    title: 'AL-BHURANI — Franchise POS & Barcode Inventory Case Study | DuoKarma',
+    description:
+      'Luxury black-and-gold POS billing, USB/webcam barcode scanning, thermal label printing, and stock management system engineered for AL-BHURANI Sweets & Dry Items.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/work/duokarma-gymos',
+    title: 'DUOKARMA GYMOS — Offline-First Gym Management OS Case Study | DuoKarma',
+    description:
+      'White-label, offline-first Windows desktop gym and fitness club management software with SQLite WAL storage, QR check-in, encrypted backups, and GST billing.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/work/vj-hair-salon',
+    title: 'VJ HAIR & BEAUTY — Salon Management & Billing Suite Case Study | DuoKarma',
+    description:
+      'Bespoke salon management and executive dashboard crafted for VJ Hair & Beauty Studio for appointments, client profiles, staff commissions, and PDF billing.',
+    type: 'SoftwareApplication',
+  },
+  {
+    path: '/work/evan-e-hakimi',
+    title: 'EVAN-E-HAKIMI — Banquet Venue & Hall Booking Web Case Study | DuoKarma',
+    description:
+      'Digital venue platform built for Evan-e-Hakimi & Qadri Hall in Dahod presenting dual banquet halls, photography, availability checks, and direct contact.',
+    type: 'SoftwareApplication',
+  },
+  {
     path: '/insights',
     title: 'Engineering Insights & Guides | DuoKarma',
     description:
