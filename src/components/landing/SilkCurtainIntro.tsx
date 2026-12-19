@@ -85,15 +85,9 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     };
     motionMq.addEventListener('change', onMotionChange);
 
-    // Hard fallback timeout (2.5s): always clear loader even if rAF/CSS animations are paused or skipped
-    const hardFallbackTimer = window.setTimeout(() => {
-      dismissIntro();
-    }, 2500);
-
     return () => {
       document.body.style.overflow = '';
       motionMq.removeEventListener('change', onMotionChange);
-      window.clearTimeout(hardFallbackTimer);
       if (dismissTimerRef.current !== null) {
         window.clearTimeout(dismissTimerRef.current);
         dismissTimerRef.current = null;
@@ -112,7 +106,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     });
     const doneTimer = window.setTimeout(() => {
       dismissIntro();
-    }, 2100);
+    }, 2800);
     return () => {
       cancelAnimationFrame(startRaf);
       window.clearTimeout(doneTimer);
@@ -178,12 +172,12 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     resize();
     window.addEventListener('resize', resize);
 
-    // Safety guard: never leave visitor trapped if rAF is throttled/paused
+    // Safety guard: never leave visitor trapped if rAF is throttled/paused (never interrupt manual drag)
     const safetyTimer = window.setTimeout(() => {
-      if (!stateRef.current.autoExitStarted) {
+      if (!stateRef.current.userInteracted && !stateRef.current.autoExitStarted) {
         dismissIntro();
       }
-    }, 2500);
+    }, 5500);
 
     const onWindowPointerMove = (e: PointerEvent) => {
       if (stateRef.current.isDragging || !brandLockupRef.current || W === 0 || H === 0) return;
