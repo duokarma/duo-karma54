@@ -460,12 +460,31 @@
   transform: rotateY(-180deg);
 }
 
+.dk-leaf.is-dragging {
+  transition: none !important;
+}
+
+.dk-leaf.is-dragging .dk-face {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .dk-face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
+}
+
+.dk-face.is-draggable {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.dk-face.is-draggable:active {
+  cursor: grabbing;
 }
 
 .dk-face-front {

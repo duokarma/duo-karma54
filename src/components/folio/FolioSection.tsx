@@ -8,6 +8,7 @@ import {
 import { ArchivalPlate } from './ArchivalPlate';
 import { StampedMonogram } from './StampedMonogram';
 import { MobileFolio, type MobileSpreadTab } from './MobileFolio';
+import { playPageTurnSound } from './pageTurnSound';
 import './folio.css';
 
 const TOTAL_PROJECTS = FOLIO_PROJECTS.length; // 10
@@ -20,10 +21,9 @@ function LeftFrontispiece() {
   return (
     <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(16px,4.5cqh,38px)] select-text">
       <div
-        className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(5px,1.1cqh,8px)] text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.22em] text-[#7A6240]"
+        className="flex items-baseline justify-end border-b border-[#2A2118]/20 pb-[clamp(5px,1.1cqh,8px)] text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.22em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
-        <span>Volume I</span>
         <span>Gandhinagar · India</span>
       </div>
 
@@ -409,18 +409,11 @@ function ClosingColophonLeft() {
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span>Colophon</span>
-        <span>Volume I</span>
       </div>
 
       <div className="my-auto text-center">
-        <div
-          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.28em] text-[#8A7047]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          End of Volume I
-        </div>
         <h3
-          className="mt-[clamp(8px,2cqh,14px)] text-[clamp(22px,5cqh,36px)] font-medium leading-[1.15] text-[#221912]"
+          className="text-[clamp(22px,5cqh,36px)] font-medium leading-[1.15] text-[#221912]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           The next chapter is
@@ -429,7 +422,7 @@ function ClosingColophonLeft() {
         </h3>
         <div className="mx-auto my-[clamp(10px,2.5cqh,20px)] h-px w-14 bg-[#92774D]/70" />
         <p className="mx-auto max-w-[290px] text-[clamp(10.5px,2.1cqh,13px)] leading-[1.68] text-[#3F3327]">
-          Every project inside this volume was built directly by founders Moiz Dheela and Hatim Suttar for real operating businesses.
+          Every project inside this folio was built directly by founders Moiz Dheela and Hatim Suttar for real operating businesses.
         </p>
       </div>
 
@@ -504,13 +497,8 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
         <span className="dk-cover-corner bottom-2.5 right-2.5 border-b border-r" />
       </div>
 
-      {/* Top Edition Stamping */}
-      <div
-        className="relative z-10 pl-[5%] text-[clamp(8px,1.55cqh,9.5px)] uppercase tracking-[0.34em] text-[#B99A5B]/85"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        Volume I · Selected Archive
-      </div>
+      {/* Top spacer to keep center emblem balanced */}
+      <div className="relative z-10 pl-[5%]" aria-hidden="true" />
 
       {/* Center Debossed Plaque, Brand Foil Title & Publication Subtitle */}
       <div className="relative z-10 flex flex-col items-center pl-[5%]">
@@ -571,6 +559,24 @@ export default function FolioSection() {
   const [mobileTab, setMobileTab] = useState<MobileSpreadTab>('contents');
   const [folioInView, setFolioInView] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const [dragState, setDragState] = useState<{
+    leafIdx: number;
+    direction: 'next' | 'prev';
+    progress: number;
+  } | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    leafIdx: number;
+    direction: 'next' | 'prev';
+    startX: number;
+    lastX: number;
+    lastTime: number;
+    velocity: number;
+    width: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+  const rigRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<number[]>([]);
   const prefersReducedMotion = useReducedMotion();
 
@@ -625,22 +631,29 @@ export default function FolioSection() {
       clearTimers();
 
       const distance = Math.abs(clamped - spread);
+      const direction: 'next' | 'prev' = clamped > spread ? 'next' : 'prev';
       const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768;
 
       if (prefersReducedMotion || isMobileViewport || distance === 1) {
-        const leafIdx = clamped > spread ? spread : clamped;
+        const leafIdx = direction === 'next' ? spread : clamped;
         markTurning(leafIdx);
+        playPageTurnSound({ isCover: leafIdx === 0, direction });
         setSpread(clamped);
         return;
       }
 
       // Physical ripple flip when jumping across spreads on desktop (e.g. from Table of Contents)
-      const stepDir = clamped > spread ? 1 : -1;
+      const stepDir = direction === 'next' ? 1 : -1;
       for (let i = 0; i < distance; i++) {
         const nextVal = spread + stepDir * (i + 1);
         const leafIdx = stepDir > 0 ? nextVal - 1 : nextVal;
         const tid = window.setTimeout(() => {
           setTurningLeaf(leafIdx);
+          playPageTurnSound({
+            isCover: leafIdx === 0,
+            direction,
+            volume: i === 0 ? 0.9 : 0.45,
+          });
           setSpread(nextVal);
         }, i * 75);
         timersRef.current.push(tid);
@@ -664,6 +677,100 @@ export default function FolioSection() {
       window.scrollTo({ top: targetY, behavior: 'smooth' });
     }
   }, []);
+
+  const handleFacePointerDown = useCallback(
+    (
+      e: React.PointerEvent<HTMLDivElement>,
+      leafIdx: number,
+      side: 'front' | 'back'
+    ) => {
+      if (e.button !== 0 || prefersReducedMotion) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a, input, textarea, [data-no-drag]')) return;
+
+      const isDraggable =
+        (side === 'front' && leafIdx === spread && spread < MAX_SPREAD) ||
+        (side === 'back' && leafIdx === spread - 1 && spread > 0);
+      if (!isDraggable) return;
+
+      const rigWidth = rigRef.current?.getBoundingClientRect().width || 900;
+      const direction: 'next' | 'prev' = side === 'front' ? 'next' : 'prev';
+
+      dragRef.current = {
+        pointerId: e.pointerId,
+        leafIdx,
+        direction,
+        startX: e.clientX,
+        lastX: e.clientX,
+        lastTime: performance.now(),
+        velocity: 0,
+        width: Math.max(240, rigWidth * 0.45),
+        moved: false,
+      };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    [prefersReducedMotion, spread]
+  );
+
+  const handleFacePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) < 8) return;
+    drag.moved = true;
+
+    const now = performance.now();
+    const dt = Math.max(1, now - drag.lastTime);
+    drag.velocity = (e.clientX - drag.lastX) / dt;
+    drag.lastX = e.clientX;
+    drag.lastTime = now;
+
+    const raw = drag.direction === 'next' ? -dx / drag.width : dx / drag.width;
+    const progress = Math.max(0, Math.min(1, raw));
+    setDragState({ leafIdx: drag.leafIdx, direction: drag.direction, progress });
+  }, []);
+
+  const finishDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== e.pointerId) return;
+
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore capture release errors
+      }
+
+      const dx = e.clientX - drag.startX;
+      const raw = drag.direction === 'next' ? -dx / drag.width : dx / drag.width;
+      const progress = Math.max(0, Math.min(1, raw));
+      const fastFlick =
+        drag.direction === 'next' ? drag.velocity < -0.45 : drag.velocity > 0.45;
+      const shouldCommit = !cancelled && drag.moved && (progress >= 0.22 || fastFlick);
+
+      if (drag.moved) {
+        suppressClickRef.current = true;
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 60);
+      }
+
+      dragRef.current = null;
+      setDragState(null);
+
+      if (shouldCommit) {
+        if (drag.direction === 'next') {
+          goToSpread(spread + 1);
+        } else {
+          goToSpread(spread - 1);
+        }
+      }
+    },
+    [goToSpread, spread]
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -699,6 +806,7 @@ export default function FolioSection() {
           : 'Colophon';
 
   const getLeafZIndex = (leafIdx: number) => {
+    if (dragState?.leafIdx === leafIdx) return 65;
     if (turningLeaf === leafIdx) return 60;
     if (leafIdx < spread) return 10 + leafIdx;
     return 10 + (TOTAL_LEAVES - leafIdx);
@@ -723,15 +831,9 @@ export default function FolioSection() {
       <div className="relative z-10 mx-auto w-full max-w-[1200px]">
         {/* Restrained Architectural Publication Title */}
         <header className="mx-auto mb-3 sm:mb-4 max-w-[600px] text-center">
-          <div
-            className="text-[10px] uppercase tracking-[0.3em] text-[#B99A5B]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            Selected Work · Volume I
-          </div>
           <h2
             id="folio-heading"
-            className="mt-1 text-[26px] sm:text-[32px] lg:text-[38px] font-normal leading-[1.08] text-[#F1E9DA]"
+            className="text-[26px] sm:text-[32px] lg:text-[38px] font-normal leading-[1.08] text-[#F1E9DA]"
             style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
           >
             Engineering <em className="text-[#D7BD83]">Folio</em>
@@ -740,7 +842,7 @@ export default function FolioSection() {
 
         {/* ── DESKTOP & TABLET: TRUE CSS 3D PHYSICAL HARDCOVER BOOK (≥ 768px) ── */}
         <div className="hidden md:block dk-book-stage py-2">
-          <div className={`dk-book-rig ${isOpen ? 'is-open' : 'is-closed'}`}>
+          <div ref={rigRef} className={`dk-book-rig ${isOpen ? 'is-open' : 'is-closed'}`}>
             {/* Grounded display plinth on walnut desk & studio occlusion shadows */}
             <div className="dk-display-plinth" aria-hidden="true" />
             <div className="dk-book-contact-shadow" aria-hidden="true" />
@@ -816,23 +918,45 @@ export default function FolioSection() {
                 backContent = <ClosingColophonLeft />;
               }
 
+              const isDragging = dragState?.leafIdx === leafIdx;
+              const dragAngle = isDragging
+                ? dragState.direction === 'next'
+                  ? -dragState.progress * 180
+                  : -(1 - dragState.progress) * 180
+                : null;
+              const isFrontDraggable = leafIdx === spread && spread < MAX_SPREAD;
+              const isBackDraggable = leafIdx === spread - 1 && spread > 0;
+
               return (
                 <div
                   key={leafIdx}
-                  className={`dk-leaf ${isCover ? 'is-cover' : ''} ${isTurned ? 'is-turned' : ''}`}
-                  style={{ zIndex }}
+                  className={`dk-leaf ${isCover ? 'is-cover' : ''} ${isTurned ? 'is-turned' : ''} ${isDragging ? 'is-dragging' : ''}`}
+                  style={{
+                    zIndex,
+                    transform: dragAngle !== null ? `rotateY(${dragAngle}deg)` : undefined,
+                  }}
                 >
                   <div
-                    className="dk-face dk-face-front"
+                    className={`dk-face dk-face-front ${isFrontDraggable ? 'is-draggable' : ''}`}
+                    onPointerDown={(e) => handleFacePointerDown(e, leafIdx, 'front')}
+                    onPointerMove={handleFacePointerMove}
+                    onPointerUp={(e) => finishDrag(e, false)}
+                    onPointerCancel={(e) => finishDrag(e, true)}
                     onClick={() => {
+                      if (suppressClickRef.current) return;
                       if (!isCover) handleNext();
                     }}
                   >
                     {frontContent}
                   </div>
                   <div
-                    className="dk-face dk-face-back"
+                    className={`dk-face dk-face-back ${isBackDraggable ? 'is-draggable' : ''}`}
+                    onPointerDown={(e) => handleFacePointerDown(e, leafIdx, 'back')}
+                    onPointerMove={handleFacePointerMove}
+                    onPointerUp={(e) => finishDrag(e, false)}
+                    onPointerCancel={(e) => finishDrag(e, true)}
                     onClick={() => {
+                      if (suppressClickRef.current) return;
                       if (spread > 0) handlePrev();
                     }}
                   >
@@ -899,15 +1023,6 @@ export default function FolioSection() {
             {spread === 0 ? 'Open Book →' : 'Next →'}
           </button>
         </nav>
-
-        <p
-          className="hidden md:block mt-2 text-center text-[9.5px] uppercase tracking-[0.22em] text-[#9A8B76]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          {spread === 0
-            ? 'Click cover to open volume'
-            : 'Click any page or use arrow keys to turn'}
-        </p>
 
         {/* Semantic Screen-Reader / SEO Record of All 10 Projects */}
         <div className="sr-only">
