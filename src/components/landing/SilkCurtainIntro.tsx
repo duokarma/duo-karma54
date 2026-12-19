@@ -9,18 +9,18 @@ type CurtainMode = 'auto' | 'drag' | 'open';
 const SEGMENTS = 28;
 
 function sampleAutoPull(t: number): number {
-  if (t < 0.1) return 0;
-  if (t < 0.28) {
-    const p = (t - 0.1) / 0.18;
-    return 0.08 * Math.sin(p * Math.PI * 0.5);
+  if (t < 0.08) return 0;
+  if (t < 0.25) {
+    const p = (t - 0.08) / 0.17;
+    return 0.06 * Math.sin(p * Math.PI * 0.5);
   }
-  if (t < 1.15) {
-    const p = (t - 0.28) / 0.87;
-    const ease = 1 - Math.pow(1 - p, 3.2);
-    const ripple = Math.sin(p * Math.PI * 2.2) * 0.025 * (1 - p);
-    return Math.min(1.02, 0.08 + ease * 0.9 + ripple);
+  if (t < 1.45) {
+    const p = (t - 0.25) / 1.2;
+    const ease = 1 - Math.pow(1 - p, 2.8);
+    const ripple = Math.sin(p * Math.PI * 2.0) * 0.02 * (1 - p);
+    return Math.min(1.05, 0.06 + ease * 0.99 + ripple);
   }
-  return 0.96 + Math.sin((t - 1.15) * 1.1) * 0.008;
+  return 1.05;
 }
 
 export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
@@ -106,7 +106,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       const s = stateRef.current;
       ctx.clearRect(0, 0, W, H);
 
-      const baseLeftX = s.pullProgress * (W - 22);
+      const baseLeftX = s.pullProgress * (W + 20);
 
       // 1. Soft diagonal cast shadow onto the revealed brand lockup
       ctx.save();
@@ -217,7 +217,11 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         s.targetProgress = sampleAutoPull(s.autoTime);
         s.targetGripY = 0.42 + Math.sin(s.autoTime * 1.7) * 0.04;
 
-        if (!s.userInteracted && !s.autoExitStarted && s.autoTime > 1.35) {
+        if (
+          !s.userInteracted &&
+          !s.autoExitStarted &&
+          (s.pullProgress >= 0.99 || s.autoTime > 1.75)
+        ) {
           dismissIntro();
         }
       }
@@ -225,15 +229,15 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       if (
         s.mode === 'open' &&
         !s.autoExitStarted &&
-        s.pullProgress > 0.92 &&
+        s.pullProgress >= 0.99 &&
         exitTimerRef.current === null
       ) {
         exitTimerRef.current = window.setTimeout(() => {
           dismissIntro();
-        }, 350);
+        }, 250);
       }
 
-      const stiffness = s.isDragging ? 26 : s.mode === 'auto' ? 18 : 14;
+      const stiffness = s.isDragging ? 26 : s.mode === 'auto' ? 12 : 14;
       const damping = s.isDragging ? 0.68 : 0.78;
       s.velocity += (s.targetProgress - s.pullProgress) * stiffness * dt;
       s.velocity *= Math.pow(damping, dt * 60);
@@ -319,7 +323,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     if (s.pullProgress > 0.45) {
       s.mode = 'open';
       setMode('open');
-      s.targetProgress = 1.0;
+      s.targetProgress = 1.05;
     } else {
       s.targetProgress = 0;
       setShowDragHint(true);
