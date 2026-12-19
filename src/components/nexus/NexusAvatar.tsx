@@ -1,4 +1,5 @@
 import { m as motion, useReducedMotion } from 'framer-motion';
+import { DkMonogram } from '@/components/shared/DkMonogram';
 
 interface NexusAvatarProps {
   isOpen: boolean;
@@ -9,7 +10,7 @@ interface NexusAvatarProps {
 export function NexusAvatar({
   isOpen,
   onToggle,
-  avatarSrc = '/nexus-avatar.jpg',
+  avatarSrc,
 }: NexusAvatarProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -32,15 +33,19 @@ export function NexusAvatar({
           : 'bg-gradient-to-tr from-[#E2E8F0] via-[#C7D2FE] to-[#FBCFE8] shadow-[0_16px_36px_-12px_rgba(15,23,42,0.28)] hover:shadow-[0_20px_42px_-12px_rgba(15,23,42,0.38)]'
       }`}
     >
-      <span className="block w-full h-full rounded-full overflow-hidden bg-[#151618] ring-2 ring-white/85">
-        <img
-          src={avatarSrc}
-          alt="Nexus — DuoKarma AI Assistant"
-          width={60}
-          height={60}
-          draggable={false}
-          className="w-full h-full object-cover object-center select-none transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-        />
+      <span className="flex items-center justify-center w-full h-full rounded-full overflow-hidden bg-[#151618] ring-2 ring-white/85">
+        {avatarSrc ? (
+          <img
+            src={avatarSrc}
+            alt="Nexus — DuoKarma AI Assistant"
+            width={60}
+            height={60}
+            draggable={false}
+            className="w-full h-full object-cover object-center select-none transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          />
+        ) : (
+          <DkMonogram className="w-7 h-6 sm:w-8 sm:h-[26px] transition-transform duration-300 ease-out group-hover:scale-110" />
+        )}
       </span>
 
       {/* Subtle Online Status Indicator */}

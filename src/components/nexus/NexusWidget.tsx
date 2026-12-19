@@ -13,7 +13,7 @@ const GREETING_STORAGE_KEY = 'dk_nexus_greeting_dismissed';
 
 export function NexusWidget({
   onSendMessage = sendNexusMessage,
-  avatarSrc = '/nexus-avatar.jpg',
+  avatarSrc,
 }: NexusWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);

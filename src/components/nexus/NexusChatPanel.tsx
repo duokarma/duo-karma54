@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowUp, ArrowUpRight, X } from 'lucide-react';
+import { DkMonogram } from '@/components/shared/DkMonogram';
 import { renderFormattedMessage } from './formatMessage';
 import {
   NEXUS_DEFAULT_PROMPTS,
@@ -29,7 +30,7 @@ export function NexusChatPanel({
   messages,
   isTyping,
   onSend,
-  avatarSrc = '/nexus-avatar.jpg',
+  avatarSrc,
 }: NexusChatPanelProps) {
   const [input, setInput] = useState('');
   const [forceRtl, setForceRtl] = useState(false);
@@ -110,14 +111,20 @@ export function NexusChatPanel({
           <header className="px-4 sm:px-5 py-3.5 bg-white/25 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 border-b border-black/[0.07]">
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-tr from-[#BFDBFE] via-[#DDD6FE] to-[#FBCFE8] shrink-0">
-                <img
-                  src={avatarSrc}
-                  alt="Nexus"
-                  width={36}
-                  height={36}
-                  draggable={false}
-                  className="w-full h-full rounded-full object-cover object-center select-none ring-1 ring-white/80 bg-[#151618]"
-                />
+                <div className="w-full h-full rounded-full flex items-center justify-center ring-1 ring-white/80 bg-[#151618] overflow-hidden">
+                  {avatarSrc ? (
+                    <img
+                      src={avatarSrc}
+                      alt="Nexus"
+                      width={36}
+                      height={36}
+                      draggable={false}
+                      className="w-full h-full object-cover object-center select-none"
+                    />
+                  ) : (
+                    <DkMonogram className="w-5 h-[17px]" />
+                  )}
+                </div>
               </div>
 
               <div className="min-w-0">
