@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -59,13 +58,6 @@ export function About() {
               >
                 We build reliable software that makes everyday business work simpler, faster, and more organized.
               </p>
-              <Link
-                to="/about"
-                className="inline-block mt-4 text-[13px] font-medium text-[#DFC8A2] hover:text-[#FAF8F2] transition-colors"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                About DuoKarma →
-              </Link>
               <div className="mt-5 w-12 h-[2px] bg-[#B9A078]/70" />
             </Reveal>
           </div>

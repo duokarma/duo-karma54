@@ -63,12 +63,6 @@ const FounderDetailPage = lazy(() =>
   }))
 );
 
-const AboutPage = lazy(() =>
-  import("@/pages/about").then((m) => ({
-    default: m.AboutPage,
-  }))
-);
-
 const FreelancerAdminPage = lazy(() =>
   import("@/pages/freelancer-admin").then((m) => ({
     default: m.FreelancerAdminPage,
@@ -139,7 +133,6 @@ function App() {
             <Route path="/insights/:slug" element={<InsightsDetailPage />} />
             <Route path="/founders" element={<FoundersIndexPage />} />
             <Route path="/founders/:slug" element={<FounderDetailPage />} />
-            <Route path="/about" element={<AboutPage />} />
             <Route path="/admin/applications" element={<FreelancerAdminPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/cookie-policy" element={<CookiePolicyPage />} />

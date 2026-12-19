@@ -14,13 +14,6 @@ const SITE_URL = 'https://duokarma.in';
 
 const ROUTES = [
   {
-    path: '/about',
-    title: 'About DuoKarma | Software Engineering & AI Agency',
-    description:
-      'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar, building custom software, web apps, and AI automation.',
-    type: 'AboutPage',
-  },
-  {
     path: '/founders',
     title: 'DuoKarma Founders | Moiz Dheela & Hatim Suttar',
     description:
@@ -291,7 +284,7 @@ for (const route of ROUTES) {
             {
               '@type': 'ListItem',
               position: 2,
-              name: route.path === '/about' ? 'About' : 'Founders',
+              name: 'Founders',
               item: canonical,
             },
           ],
