@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import {
   FOLIO_PROJECTS,
@@ -66,12 +65,6 @@ function LeftFrontispiece() {
               Founders —{' '}
             </span>
             Moiz Dheela &amp; Hatim Suttar
-          </div>
-          <div
-            className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.18em] text-[#7A6240]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            Edition I · 2026
           </div>
         </div>
       </div>
@@ -250,17 +243,6 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
             ))}
           </ul>
         </div>
-
-        {/* Inline Typography Stack Credit */}
-        <div className="mt-[clamp(4px,1.3cqh,11px)] border-t border-[#2A2118]/14 pt-[clamp(3px,0.9cqh,8px)] text-[clamp(8px,1.65cqh,11px)] leading-[1.35] text-[#5C4C39]">
-          <span
-            className="mr-2 text-[clamp(7px,1.35cqh,9px)] uppercase tracking-[0.16em] text-[#8A7047]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            Stack
-          </span>
-          {project.stack.join('  ·  ')}
-        </div>
       </div>
 
       {/* Bottom Printed Folio */}
@@ -287,22 +269,14 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
           className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-[clamp(4px,1cqh,8px)] text-[clamp(8px,1.6cqh,10px)] uppercase tracking-[0.18em] text-[#7A6240]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
-          <span>Plate {project.number}</span>
+          <span>Visuals {project.number}</span>
           <span className="truncate">{project.name}</span>
         </div>
 
         {/* Printed Photographic Plate Composition (Non-interactive printed images, zero zoom/lightbox) */}
         <div className="my-auto py-[clamp(4px,1.4cqh,12px)]">
           {project.screenshots.length === 0 ? (
-            <>
-              <ArchivalPlate project={project} />
-              <p
-                className="mt-[clamp(6px,1.4cqh,10px)] text-[clamp(9.5px,1.8cqh,11px)] italic text-[#4E4031]"
-                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              >
-                Fig. {project.number} — System plate summarizing {project.name} ({project.platform}).
-              </p>
-            </>
+            <ArchivalPlate project={project} />
           ) : hasMultiple ? (
             <div className="space-y-[clamp(6px,1.7cqh,14px)]">
               {project.screenshots.slice(0, 2).map((src, sIdx) => (
@@ -319,13 +293,6 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
                       className="block h-auto w-auto max-w-full max-h-[clamp(108px,28.5cqh,190px)]"
                     />
                   </div>
-                  <figcaption
-                    className="mt-[clamp(2px,0.7cqh,5px)] text-[clamp(8.5px,1.6cqh,10px)] italic text-[#5C4C39]"
-                    style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-                  >
-                    Fig. {project.number}.{sIdx + 1} —{' '}
-                    {sIdx === 0 ? 'Primary Public Presentation' : 'Companion Interior View'}
-                  </figcaption>
                 </figure>
               ))}
             </div>
@@ -343,47 +310,22 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
                   className="block h-auto w-auto max-w-full max-h-[clamp(205px,58cqh,400px)]"
                 />
               </div>
-              <figcaption
-                className="mt-[clamp(6px,1.6cqh,12px)] flex items-baseline justify-between gap-3 text-[clamp(9.5px,1.85cqh,11.5px)] italic text-[#4E4031]"
-                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              >
-                <span>
-                  Fig. {project.number} — {project.name}, {project.category}.
-                </span>
-                <span
-                  className="shrink-0 not-italic text-[clamp(7.5px,1.45cqh,9px)] uppercase tracking-[0.14em] text-[#8A7047]"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  {project.status}
-                </span>
-              </figcaption>
             </figure>
           )}
 
           {/* Optional authentic project destination where publicly hosted */}
-          {(project.liveUrl || project.demoUrl) && (
+          {project.liveUrl && (
             <div className="mt-[clamp(4px,1cqh,8px)] flex justify-end">
-              {project.liveUrl ? (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(7.5px,1.5cqh,9.5px)] uppercase tracking-[0.16em] text-[#6A502C] hover:text-[#221912] transition-colors"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  Visit Live Site ↗
-                </a>
-              ) : (
-                <Link
-                  to={project.demoUrl!}
-                  onClick={(e) => e.stopPropagation()}
-                  className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(7.5px,1.5cqh,9.5px)] uppercase tracking-[0.16em] text-[#6A502C] hover:text-[#221912] transition-colors"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  View Interactive Showcase ↗
-                </Link>
-              )}
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(7.5px,1.5cqh,9.5px)] uppercase tracking-[0.16em] text-[#6A502C] hover:text-[#221912] transition-colors"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                Visit Live Site ↗
+              </a>
             </div>
           )}
         </div>
@@ -459,7 +401,6 @@ function InsideBackEndpaper() {
         >
           <div>Gandhinagar · Gujarat · India</div>
           <div>Moiz Dheela · Hatim Suttar</div>
-          <div>2026 Edition</div>
         </div>
       </div>
     </div>
