@@ -119,7 +119,8 @@
   aspect-ratio: 1.62 / 1;
   margin: 0 auto;
   transform-style: preserve-3d;
-  transition: transform 0.68s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: transform 0.78s cubic-bezier(0.645, 0.045, 0.355, 1);
+  will-change: transform;
 }
 
 /* Closed book: subtle 3D studio angle revealing sculpted spine, overhanging boards & 26px ivory page block */
@@ -445,10 +446,7 @@
   width: 50%;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition: transform 0.62s cubic-bezier(0.645, 0.045, 0.355, 1);
-}
-
-.dk-leaf.is-active-turn {
+  transition: transform 0.72s cubic-bezier(0.645, 0.045, 0.355, 1);
   will-change: transform;
 }
 
@@ -970,7 +968,7 @@
 
 .dk-curl-seg-root {
   left: 0;
-  width: var(--curl-seg-w, 25%);
+  width: calc(100% / 6);
 }
 
 .dk-curl-seg-child {
@@ -987,7 +985,6 @@
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  contain: layout style paint;
 }
 
 .dk-curl-slice-front {
@@ -1005,47 +1002,11 @@
   pointer-events: none;
 }
 
-/* Static GPU-composited directional shade gradients (only opacity animates per frame) */
 .dk-curl-shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 5;
-  opacity: 0;
-  will-change: opacity;
-}
-
-.dk-curl-shade-front {
-  background: linear-gradient(
-    90deg,
-    rgba(16, 10, 5, 0.52) 0%,
-    rgba(24, 16, 8, 0.2) 30%,
-    rgba(16, 10, 5, 0.36) 100%
-  );
-}
-
-.dk-curl-shade-back {
-  background: linear-gradient(
-    270deg,
-    rgba(16, 10, 5, 0.52) 0%,
-    rgba(24, 16, 8, 0.2) 30%,
-    rgba(16, 10, 5, 0.36) 100%
-  );
-}
-
-.dk-curl-highlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
-  opacity: 0;
-  will-change: opacity;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 248, 232, 0) 0%,
-    rgba(255, 248, 232, 0.28) 50%,
-    rgba(255, 248, 232, 0) 100%
-  );
 }
 
 .dk-curl-outer-edge {
