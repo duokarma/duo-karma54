@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   FOLIO_PROJECTS,
@@ -51,7 +52,12 @@ function MobileClosedCover({ onOpen }: { onOpen: () => void }) {
 
           <span className="dk-cover-deboss-frame" aria-hidden="true" />
 
-          <span className="relative z-10 pl-[5%]" aria-hidden="true" />
+          <span
+            className="relative z-10 pl-[5%] text-[8.5px] uppercase tracking-[0.24em] text-[#D7BE88]/90"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            Volume I · 2026
+          </span>
 
           <span className="relative z-10 flex flex-col items-center pl-[5%]">
             <span className="dk-cover-emblem-well mb-[clamp(10px,3cqh,18px)]">
@@ -77,7 +83,7 @@ function MobileClosedCover({ onOpen }: { onOpen: () => void }) {
             />
 
             <span
-              className="dk-foil-text block text-[clamp(9px,2.2cqh,12px)] uppercase tracking-[0.24em]"
+              className="dk-foil-text block text-[clamp(9.5px,2.3cqh,12.5px)] font-medium uppercase tracking-[0.22em]"
               style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
             >
               Engineering Folio
@@ -108,11 +114,12 @@ function MobileClosedCover({ onOpen }: { onOpen: () => void }) {
 function MobileForewordPage() {
   return (
     <article className="dk-paper dk-mobile-page px-5 py-5 select-text">
-      {/* Geography */}
+      {/* Volume + Geography */}
       <div
-        className="flex items-baseline justify-end gap-2 border-b border-[#2A2118]/18 pb-2.5 text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
+        className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/18 pb-2.5 text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
+        <span>Volume I</span>
         <span>Gandhinagar · India</span>
       </div>
 
@@ -157,6 +164,12 @@ function MobileForewordPage() {
               Co-Founders —{' '}
             </span>
             Moiz Dheela &amp; Hatim Suttar
+          </div>
+          <div
+            className="text-[10.5px] text-[#6C5840]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.1em' }}
+          >
+            First Edition · 2026
           </div>
         </div>
       </div>
@@ -300,7 +313,15 @@ function MobileProjectPage({
       {/* Prominent Full-Width Visual Plate (NO zoom, NO lightbox, NO hover scale) */}
       <div className="mt-4">
         {project.screenshots.length === 0 ? (
-          <ArchivalPlate project={project} mode="mobile" />
+          <div>
+            <ArchivalPlate project={project} mode="mobile" />
+            <p
+              className="mt-2 text-[11.5px] italic text-[#46392B]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              Fig. {project.number} — System plate summarizing {project.name} ({project.platform}).
+            </p>
+          </div>
         ) : (
           <figure className="m-0 w-full">
             <div className="dk-plate-mount w-full">
@@ -315,6 +336,21 @@ function MobileProjectPage({
                 className="block h-auto w-full object-contain"
               />
             </div>
+            <figcaption
+              className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11.5px] italic text-[#46392B]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              <span>
+                Fig. {project.number}
+                {project.screenshots.length > 1 ? '.1' : ''} — {project.name}
+              </span>
+              <span
+                className="not-italic text-[9.5px] uppercase tracking-[0.12em] text-[#7D6239]"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                {project.platform}
+              </span>
+            </figcaption>
           </figure>
         )}
       </div>
@@ -363,6 +399,12 @@ function MobileProjectPage({
                 className="block h-auto w-full object-contain"
               />
             </div>
+            <figcaption
+              className="mt-1.5 text-[11.5px] italic text-[#46392B]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              Fig. {project.number}.2 — Companion Interior Presentation
+            </figcaption>
           </figure>
         </div>
       )}
@@ -393,17 +435,40 @@ function MobileProjectPage({
         </ul>
       </div>
 
-      {project.liveUrl && (
+      {/* Verified Technology Stack & Optional External Link */}
+      <div className="mt-4 border-t border-[#2A2118]/14 pt-3 text-[11.5px] leading-[1.55] text-[#4C3E2F]">
+        <span
+          className="mr-2 text-[9.5px] font-medium uppercase tracking-[0.14em] text-[#7D6239]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          Technology
+        </span>
+        <span style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+          {project.stack.join(' · ')}
+        </span>
+      </div>
+
+      {(project.liveUrl || project.demoUrl) && (
         <div className="mt-3">
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block border-b border-[#92774D]/55 pb-0.5 text-[10.5px] uppercase tracking-[0.14em] text-[#6A502C]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            Visit Live Site ↗
-          </a>
+          {project.liveUrl ? (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block border-b border-[#92774D]/55 pb-0.5 text-[10.5px] font-medium text-[#6A502C]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              Visit Live Website ↗
+            </a>
+          ) : (
+            <Link
+              to={project.demoUrl!}
+              className="inline-block border-b border-[#92774D]/55 pb-0.5 text-[10.5px] font-medium text-[#6A502C]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              Open Interactive Showcase ↗
+            </Link>
+          )}
         </div>
       )}
 
@@ -430,18 +495,25 @@ function MobileColophonPage({ totalProjects }: { totalProjects: number }) {
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span>Colophon</span>
+        <span>Volume I</span>
       </div>
 
       <div className="py-7">
+        <div
+          className="text-[10px] uppercase tracking-[0.22em] text-[#8A7047]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          End of Volume I
+        </div>
         <h3
-          className="text-[28px] font-medium leading-[1.15] text-[#221912]"
+          className="mt-3 text-[28px] font-medium leading-[1.15] text-[#221912]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           The next chapter is <em className="text-[#7B5E32]">being engineered.</em>
         </h3>
         <div className="mx-auto my-5 h-px w-14 bg-[#92774D]/70" />
         <p className="mx-auto max-w-[300px] text-[13.5px] leading-[1.65] text-[#3F3327]">
-          Every project inside this folio was built directly by founders Moiz Dheela and Hatim Suttar for real operating businesses.
+          Every project inside this volume was built directly by founders Moiz Dheela and Hatim Suttar for real operating businesses.
         </p>
         <div
           className="mt-5 text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
@@ -483,14 +555,14 @@ export function MobileFolio({
 
   const statusText =
     spread === 0
-      ? 'CLOSED COVER'
+      ? 'CLOSED VOLUME · VOL. I'
       : spread === 1
         ? tab === 'foreword'
           ? 'FOREWORD · PAGE i'
           : 'CONTENTS · 10 WORKS'
         : activeProject
           ? `${activeProject.number} · ${activeProject.name}`
-          : 'COLOPHON';
+          : 'COLOPHON · END OF VOL. I';
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     const t = e.touches[0];
@@ -525,7 +597,7 @@ export function MobileFolio({
   };
 
   return (
-    <div className="md:hidden pb-[max(18px,env(safe-area-inset-bottom))]">
+    <div className="md:hidden pb-[max(72px,calc(env(safe-area-inset-bottom)+60px))]">
       {/* Swipeable Book Container */}
       <div
         onTouchStart={handleTouchStart}
