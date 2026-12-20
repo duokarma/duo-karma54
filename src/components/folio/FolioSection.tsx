@@ -470,7 +470,6 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
   return (
     <div
       className="dk-leather-cover dk-page-scale flex h-full w-full flex-col items-center justify-between p-[clamp(22px,6cqh,54px)] text-center cursor-pointer"
-      onClick={onOpen}
       role="button"
       tabIndex={0}
       aria-label="Open DuoKarma Engineering Folio"
@@ -796,21 +795,9 @@ export default function FolioSection() {
     return () => window.removeEventListener('keydown', onKey);
   }, [goToSpread, handleNext, handlePrev]);
 
-  const activeProject: FolioProject | null =
-    spread >= 2 && spread <= TOTAL_PROJECTS + 1 ? FOLIO_PROJECTS[spread - 2] : null;
-
   const isOpen = spread > 0;
   const leftStackWidth = Math.round(5 + (Math.max(0, spread - 1) / MAX_SPREAD) * 11);
   const rightStackWidth = Math.round(5 + (Math.max(0, MAX_SPREAD - spread) / MAX_SPREAD) * 11);
-
-  const currentLabel =
-    spread === 0
-      ? 'Closed Volume'
-      : spread === 1
-        ? 'Contents'
-        : activeProject
-          ? `${activeProject.number} · ${activeProject.name}`
-          : 'Colophon';
 
   const getLeafZIndex = (leafIdx: number) => {
     if (dragState?.leafIdx === leafIdx) return 65;
@@ -1006,7 +993,11 @@ export default function FolioSection() {
                     onPointerCancel={(e) => finishDrag(e, true)}
                     onClick={() => {
                       if (suppressClickRef.current) return;
-                      if (!isCover) handleNext();
+                      if (isCover) {
+                        goToSpread(1);
+                      } else {
+                        handleNext();
+                      }
                     }}
                   >
                     {frontContent}
@@ -1047,45 +1038,6 @@ export default function FolioSection() {
           onSelectProject={jumpToProject}
           onScrollToTopOfFolio={scrollToTopOfFolio}
         />
-
-        {/* Desktop Editorial Archive Control Ledger (Hidden on mobile) */}
-        <nav
-          aria-label="Engineering Folio navigation"
-          className="hidden md:flex mx-auto mt-6 max-w-[740px] items-center justify-between gap-2 border-t border-b border-[#B99A5B]/22 bg-[#12100D]/85 px-5 py-2.5 text-[10.5px] uppercase tracking-[0.22em]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={spread === 0}
-            className="shrink-0 whitespace-nowrap text-[#E9E0D0] transition-colors hover:text-[#D7BD83] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
-          >
-            ← Prev
-          </button>
-
-          <div className="flex min-w-0 items-center gap-3.5 text-[#A49B8C]">
-            <button
-              type="button"
-              onClick={() => goToSpread(spread === 1 ? 0 : 1)}
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-[#F1E9DA] cursor-pointer"
-            >
-              {spread === 1 ? 'Close' : 'Contents'}
-            </button>
-            <span aria-hidden="true" className="text-[#60472A]">
-              |
-            </span>
-            <span className="truncate text-center text-[#D7BD83] min-w-[112px]">{currentLabel}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            disabled={spread === MAX_SPREAD}
-            className="shrink-0 whitespace-nowrap text-[#E9E0D0] transition-colors hover:text-[#D7BD83] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
-          >
-            {spread === 0 ? 'Open Book →' : 'Next →'}
-          </button>
-        </nav>
 
         {/* Semantic Screen-Reader / SEO Record of All 10 Projects */}
         <div className="sr-only">
