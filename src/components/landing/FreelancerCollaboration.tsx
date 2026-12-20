@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { m as motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   FileText,
+  Pencil,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
+import { DkMonogram } from '@/components/shared/DkMonogram';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -143,7 +145,9 @@ export function FreelancerCollaboration() {
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
+  const prefersReducedMotion = useReducedMotion();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
   const idempotencyKeyRef = useRef<string>(
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
@@ -294,6 +298,17 @@ export function FreelancerCollaboration() {
     updateField('step', Math.max(1, draft.step - 1));
   };
 
+  const goToStep = (targetStep: number) => {
+    setErrors({});
+    updateField('step', Math.min(4, Math.max(1, targetStep)));
+  };
+
+  useEffect(() => {
+    if (bodyScrollRef.current) {
+      bodyScrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [draft.step, modalOpen, submittedRef]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -366,9 +381,15 @@ export function FreelancerCollaboration() {
     }
   };
 
-  const inputClass =
-    'w-full rounded-md bg-[#121419] border border-white/[0.12] px-4 py-3 text-[16px] sm:text-[14.5px] text-[#F5F2EB] placeholder:text-[#6E7685] transition-colors focus:outline-none focus:border-[#B9A078]/75 focus:ring-1 focus:ring-[#B9A078]/35';
-  const labelClass = 'block mb-2 text-[13px] font-medium text-[#E6E2D8] tracking-[0.005em]';
+  const baseInputClass =
+    'w-full rounded-[12px] bg-white/[0.035] border px-4 py-3 text-[16px] sm:text-[14.5px] text-[#F3F0E9] placeholder:text-[#77777D] shadow-[inset_0_1px_1px_rgba(255,255,255,0.04)] transition-all duration-200 focus:outline-none focus:bg-white/[0.055]';
+  const fieldClass = (hasError?: boolean) =>
+    `${baseInputClass} ${
+      hasError
+        ? 'border-[#E5989B]/65 focus:border-[#E5989B]/85 focus:shadow-[0_0_0_3px_rgba(229,152,155,0.12)]'
+        : 'border-white/[0.12] hover:border-white/[0.22] hover:bg-white/[0.045] focus:border-[#C6AD7A]/70 focus:shadow-[0_0_0_3px_rgba(198,173,122,0.14),inset_0_1px_1px_rgba(255,255,255,0.06)]'
+    }`;
+  const labelClass = 'block mb-2 text-[13px] font-medium text-[#F3F0E9]/90 tracking-[0.005em]';
 
   return (
     <>
@@ -431,34 +452,79 @@ export function FreelancerCollaboration() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="application-modal-title"
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-[#0B0D11]/82 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.24 }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !submitting) {
+                setModalOpen(false);
+              }
+            }}
+            className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] overflow-y-auto"
+            style={{
+              backgroundColor: 'rgba(9, 9, 12, 0.56)',
+              backdropFilter: 'blur(20px) saturate(135%)',
+              WebkitBackdropFilter: 'blur(20px) saturate(135%)',
+            }}
           >
+            {/* Ambient champagne illumination behind floating glass */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0"
+              style={{
+                background:
+                  'radial-gradient(760px circle at 50% 42%, rgba(198, 173, 122, 0.12), rgba(198, 173, 122, 0.03) 42%, transparent 72%)',
+              }}
+            />
+
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-[820px] my-auto rounded-xl border border-white/[0.12] bg-[#161920] shadow-[0_32px_90px_rgba(0,0,0,0.65)] overflow-hidden"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[900px] max-h-[88dvh] my-auto flex flex-col rounded-[22px] border border-[#C6AD7A]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_32px_96px_rgba(0,0,0,0.68)] overflow-hidden"
+              style={{
+                background:
+                  'linear-gradient(155deg, rgba(30, 30, 36, 0.72) 0%, rgba(18, 18, 22, 0.66) 100%)',
+                backdropFilter: 'blur(28px) saturate(145%)',
+                WebkitBackdropFilter: 'blur(28px) saturate(145%)',
+              }}
             >
-              {/* Top Modal Header */}
-              <div className="px-6 sm:px-9 py-5 border-b border-white/[0.08] flex items-center justify-between gap-4 bg-[#13151B]">
-                <div>
-                  <div
-                    className="text-[10.5px] uppercase tracking-[0.2em] text-[#B9A078]"
-                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                  >
-                    FREELANCER APPLICATION
+              {/* Subtle top specular glass reflection */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-28"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%)',
+                }}
+              />
+
+              {/* Premium Liquid Glass Header */}
+              <div className="relative shrink-0 px-5 sm:px-9 py-4 sm:py-5 border-b border-white/[0.08] flex items-start justify-between gap-4 bg-white/[0.02]">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="hidden sm:flex w-10 h-10 rounded-[12px] border border-[#C6AD7A]/30 bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] items-center justify-center shrink-0 mt-0.5">
+                    <DkMonogram className="w-5 h-5" />
                   </div>
-                  <div
-                    id="application-modal-title"
-                    className="mt-0.5 text-[15px] text-[#F5F2EB] font-medium"
-                    style={{ fontFamily: "'Inter', sans-serif" }}
-                  >
-                    DuoKarma Independent Network
+                  <div className="min-w-0">
+                    <div
+                      className="text-[10px] sm:text-[10.5px] uppercase tracking-[0.22em] text-[#C6AD7A]"
+                      style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                    >
+                      DUOKARMA INDEPENDENT NETWORK
+                    </div>
+                    <h2
+                      id="application-modal-title"
+                      className="mt-1 m-0 text-[21px] sm:text-[24px] leading-[1.15] text-[#F3F0E9] font-normal tracking-[-0.015em]"
+                      style={{ fontFamily: "'Fraunces', serif" }}
+                    >
+                      Freelancer Application
+                    </h2>
+                    <p className="mt-1 mb-0 text-[12.5px] sm:text-[13px] leading-[1.45] text-[#A4A1A0] max-w-[540px]">
+                      Join our independent network of specialists and collaborate with DuoKarma on meaningful digital projects.
+                    </p>
                   </div>
                 </div>
 
@@ -467,76 +533,137 @@ export function FreelancerCollaboration() {
                   disabled={submitting}
                   onClick={() => setModalOpen(false)}
                   aria-label="Close application"
-                  className="p-2 rounded-full border border-white/[0.12] text-[#A2AAB7] hover:text-[#F5F2EB] hover:border-white/25 transition-colors cursor-pointer disabled:opacity-40"
+                  className="w-9 h-9 rounded-full border border-white/[0.14] bg-white/[0.04] backdrop-blur-md flex items-center justify-center text-[#A4A1A0] hover:text-[#F3F0E9] hover:bg-white/[0.09] hover:border-[#C6AD7A]/45 transition-all duration-200 cursor-pointer shrink-0 disabled:opacity-40"
                 >
                   <X size={16} />
                 </button>
               </div>
 
-              {/* Progress Indicator */}
+              {/* Four-Step Liquid Glass Progress Stepper */}
               {!submittedRef && (
-                <div className="px-6 sm:px-9 py-4 border-b border-white/[0.07] bg-[#14171D]">
-                  <div className="grid grid-cols-4 gap-2 sm:gap-4">
+                <div className="relative shrink-0 px-5 sm:px-9 py-3.5 sm:py-4 border-b border-white/[0.08] bg-white/[0.015]">
+                  {/* Mobile compact glass indicator */}
+                  <div className="sm:hidden space-y-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span
+                        className="text-[10.5px] uppercase tracking-[0.18em] text-[#C6AD7A]"
+                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      >
+                        STEP {STEPS[draft.step - 1].num} OF 04
+                      </span>
+                      <span className="text-[13px] font-medium text-[#F3F0E9]">
+                        {STEPS[draft.step - 1].label}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2">
+                      {STEPS.map((s, idx) => {
+                        const stepNum = idx + 1;
+                        const isCurrent = draft.step === stepNum;
+                        const isCompleted = draft.step > stepNum;
+                        return (
+                          <div
+                            key={s.num}
+                            className={`h-[3px] rounded-full transition-all duration-300 ${
+                              isCurrent
+                                ? 'bg-gradient-to-r from-[#C6AD7A] to-[#E0CCA0] shadow-[0_0_10px_rgba(198,173,122,0.45)]'
+                                : isCompleted
+                                  ? 'bg-[#C6AD7A]/70'
+                                  : 'bg-white/[0.1]'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Desktop & Tablet 4-stage glass stepper */}
+                  <div className="hidden sm:grid grid-cols-4 gap-3.5">
                     {STEPS.map((s, idx) => {
                       const stepNum = idx + 1;
                       const isCurrent = draft.step === stepNum;
                       const isCompleted = draft.step > stepNum;
                       return (
-                        <div key={s.num} className="flex flex-col gap-1.5">
+                        <button
+                          key={s.num}
+                          type="button"
+                          disabled={!isCompleted || submitting}
+                          onClick={() => {
+                            if (isCompleted && !submitting) goToStep(stepNum);
+                          }}
+                          className={`group text-left flex flex-col gap-2 transition-opacity ${
+                            isCompleted ? 'cursor-pointer' : 'cursor-default'
+                          }`}
+                        >
                           <div
-                            className={`h-[2px] w-full rounded-full transition-colors duration-300 ${
-                              isCurrent || isCompleted ? 'bg-[#B9A078]' : 'bg-white/[0.12]'
+                            className={`h-[3px] w-full rounded-full transition-all duration-300 ${
+                              isCurrent
+                                ? 'bg-gradient-to-r from-[#C6AD7A] to-[#E0CCA0] shadow-[0_0_12px_rgba(198,173,122,0.45)]'
+                                : isCompleted
+                                  ? 'bg-[#C6AD7A]/70'
+                                  : 'bg-white/[0.1]'
                             }`}
                           />
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-2 min-w-0">
                             <span
-                              className={`text-[10px] tracking-[0.14em] ${
+                              className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] shrink-0 transition-all duration-200 ${
                                 isCurrent
-                                  ? 'text-[#DFC8A2]'
+                                  ? 'border-[#E0CCA0]/75 bg-[#C6AD7A]/20 text-[#E0CCA0] shadow-[0_0_10px_rgba(198,173,122,0.22)]'
                                   : isCompleted
-                                    ? 'text-[#B9A078]'
-                                    : 'text-[#6E7685]'
+                                    ? 'border-[#C6AD7A]/55 bg-[#C6AD7A]/15 text-[#C6AD7A] group-hover:bg-[#C6AD7A]/25'
+                                    : 'border-white/[0.14] bg-white/[0.03] text-[#77777D]'
                               }`}
                               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                             >
-                              {s.num}
+                              {isCompleted ? <Check size={10} strokeWidth={2.6} /> : s.num}
                             </span>
                             <span
-                              className={`hidden sm:inline text-[11.5px] truncate ${
-                                isCurrent ? 'text-[#F5F2EB] font-medium' : 'text-[#8E96A4]'
+                              className={`text-[12px] truncate transition-colors ${
+                                isCurrent
+                                  ? 'text-[#F3F0E9] font-medium'
+                                  : isCompleted
+                                    ? 'text-[#C6AD7A] group-hover:text-[#E0CCA0]'
+                                    : 'text-[#77777D]'
                               }`}
                             >
                               {s.label}
                             </span>
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
                 </div>
               )}
 
-              {/* Body */}
-              <div className="px-6 sm:px-9 py-7 sm:py-8 max-h-[75dvh] overflow-y-auto">
+              {/* Scrollable Glass Body */}
+              <div
+                ref={bodyScrollRef}
+                className="relative flex-1 min-h-0 px-5 sm:px-9 py-6 sm:py-8 overflow-y-auto overscroll-contain"
+              >
                 {submittedRef ? (
-                  <div className="py-10 text-center max-w-[520px] mx-auto">
-                    <div className="mx-auto mb-5 w-12 h-12 rounded-full border border-[#B9A078]/45 bg-[#B9A078]/15 flex items-center justify-center text-[#DFC8A2]">
-                      <Check size={22} />
+                  <motion.div
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.25 }}
+                    className="py-8 sm:py-10 text-center max-w-[520px] mx-auto"
+                  >
+                    <div className="mx-auto mb-5 w-14 h-14 rounded-full border border-[#C6AD7A]/50 bg-[#C6AD7A]/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_12px_32px_rgba(198,173,122,0.16)] flex items-center justify-center text-[#E0CCA0]">
+                      <Check size={24} strokeWidth={2.2} />
                     </div>
                     <h3
-                      className="m-0 mb-3 text-[28px] font-normal text-[#F5F2EB]"
+                      className="m-0 mb-3 text-[28px] sm:text-[32px] font-normal text-[#F3F0E9]"
                       style={{ fontFamily: "'Fraunces', serif" }}
                     >
-                      Application Submitted
+                      Application Received.
                     </h3>
                     <p
-                      className="m-0 mb-6 text-[15px] leading-[1.7] text-[#B7BECA]"
+                      className="m-0 mb-6 text-[14.5px] sm:text-[15px] leading-[1.7] text-[#A4A1A0]"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
                       Thank you for sharing your background with DuoKarma. Our team will review your application and reach out if there is an upcoming project fit.
                     </p>
                     <div
-                      className="inline-block px-4 py-1.5 rounded-full border border-white/[0.12] bg-white/[0.04] text-[11px] text-[#C2C9D6]"
+                      className="inline-block px-4 py-1.5 rounded-full border border-white/[0.14] bg-white/[0.045] backdrop-blur-md text-[11px] tracking-[0.08em] text-[#E0CCA0]"
                       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                     >
                       APPLICATION ID · {submittedRef}
@@ -545,551 +672,712 @@ export function FreelancerCollaboration() {
                       <button
                         type="button"
                         onClick={() => setModalOpen(false)}
-                        className="px-6 py-2.5 rounded-full bg-[#F6F2E9] hover:bg-white text-[#181715] text-[13.5px] font-medium transition-colors cursor-pointer"
+                        className="px-7 py-3 rounded-full text-[13.5px] font-medium text-[#0B0B0D] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_28px_rgba(198,173,122,0.24)] hover:brightness-105 transition-all cursor-pointer"
+                        style={{
+                          background: 'linear-gradient(135deg, #E0CCA0 0%, #C6AD7A 60%, #B49661 100%)',
+                        }}
                       >
                         Return to Website
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate>
-                    {draft.step === 1 && (
-                      <div className="space-y-6">
-                        <div>
-                          <h3
-                            className="m-0 text-[26px] sm:text-[30px] font-normal text-[#F5F2EB]"
-                            style={{ fontFamily: "'Fraunces', serif" }}
-                          >
-                            Let&apos;s Get to Know You.
-                          </h3>
-                          <p className="mt-1.5 mb-0 text-[14px] text-[#9AA3B2]">
-                            Basic contact details so we can reach you regarding project opportunities.
-                          </p>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <AnimatePresence mode="wait">
+                      {draft.step === 1 && (
+                        <motion.div
+                          key="step-1"
+                          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                          transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+                          className="space-y-6"
+                        >
                           <div>
-                            <label htmlFor="fl-first-name" className={labelClass}>
-                              First Name <span className="text-[#B9A078]">*</span>
+                            <h3
+                              className="m-0 text-[25px] sm:text-[30px] font-normal text-[#F3F0E9]"
+                              style={{ fontFamily: "'Fraunces', serif" }}
+                            >
+                              Let&apos;s Get to Know You.
+                            </h3>
+                            <p className="mt-1.5 mb-0 text-[14px] text-[#A4A1A0]">
+                              Basic contact details so we can reach you regarding project opportunities.
+                            </p>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                            <div>
+                              <label htmlFor="fl-first-name" className={labelClass}>
+                                First Name <span className="text-[#C6AD7A]">*</span>
+                              </label>
+                              <input
+                                id="fl-first-name"
+                                type="text"
+                                required
+                                maxLength={80}
+                                value={draft.firstName}
+                                onChange={(e) => updateField('firstName', e.target.value)}
+                                placeholder="Enter your first name"
+                                className={fieldClass(Boolean(errors.firstName))}
+                              />
+                              {errors.firstName && (
+                                <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.firstName}</p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label htmlFor="fl-last-name" className={labelClass}>
+                                Last Name <span className="text-[#C6AD7A]">*</span>
+                              </label>
+                              <input
+                                id="fl-last-name"
+                                type="text"
+                                required
+                                maxLength={80}
+                                value={draft.lastName}
+                                onChange={(e) => updateField('lastName', e.target.value)}
+                                placeholder="Enter your last name"
+                                className={fieldClass(Boolean(errors.lastName))}
+                              />
+                              {errors.lastName && (
+                                <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.lastName}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                            <div>
+                              <label htmlFor="fl-email" className={labelClass}>
+                                Professional Email Address <span className="text-[#C6AD7A]">*</span>
+                              </label>
+                              <input
+                                id="fl-email"
+                                type="email"
+                                required
+                                maxLength={254}
+                                value={draft.email}
+                                onChange={(e) => updateField('email', e.target.value)}
+                                placeholder="name@domain.com"
+                                className={fieldClass(Boolean(errors.email))}
+                              />
+                              {errors.email && (
+                                <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.email}</p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label htmlFor="fl-phone" className={labelClass}>
+                                Phone Number <span className="text-[#77777D] font-normal">(Optional)</span>
+                              </label>
+                              <input
+                                id="fl-phone"
+                                type="tel"
+                                maxLength={30}
+                                value={draft.phone}
+                                onChange={(e) => updateField('phone', e.target.value)}
+                                placeholder="+91 98765 43210"
+                                className={fieldClass(false)}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                            <div>
+                              <label htmlFor="fl-location" className={labelClass}>
+                                Country / Location <span className="text-[#C6AD7A]">*</span>
+                              </label>
+                              <input
+                                id="fl-location"
+                                type="text"
+                                required
+                                maxLength={120}
+                                value={draft.location}
+                                onChange={(e) => updateField('location', e.target.value)}
+                                placeholder="City, Country"
+                                className={fieldClass(Boolean(errors.location))}
+                              />
+                              {errors.location && (
+                                <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.location}</p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label htmlFor="fl-linkedin" className={labelClass}>
+                                LinkedIn Profile <span className="text-[#77777D] font-normal">(Optional)</span>
+                              </label>
+                              <input
+                                id="fl-linkedin"
+                                type="url"
+                                maxLength={500}
+                                value={draft.linkedinUrl}
+                                onChange={(e) => updateField('linkedinUrl', e.target.value)}
+                                placeholder="https://linkedin.com/in/username"
+                                className={fieldClass(Boolean(errors.linkedinUrl))}
+                              />
+                              {errors.linkedinUrl && (
+                                <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.linkedinUrl}</p>
+                              )}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {draft.step === 2 && (
+                        <motion.div
+                          key="step-2"
+                          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                          transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+                          className="space-y-6"
+                        >
+                          <div>
+                            <h3
+                              className="m-0 text-[25px] sm:text-[30px] font-normal text-[#F3F0E9]"
+                              style={{ fontFamily: "'Fraunces', serif" }}
+                            >
+                              Where Does Your Expertise Lie?
+                            </h3>
+                            <p className="mt-1.5 mb-0 text-[14px] text-[#A4A1A0]">
+                              Select all disciplines you actively practice and can deliver independently.
+                            </p>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {INTEREST_OPTIONS.map((option) => {
+                              const selected = draft.interests.includes(option);
+                              return (
+                                <button
+                                  key={option}
+                                  type="button"
+                                  onClick={() => toggleInterest(option)}
+                                  aria-pressed={selected}
+                                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-[12px] border text-left text-[13.5px] backdrop-blur-sm transition-all duration-200 cursor-pointer ${
+                                    selected
+                                      ? 'bg-[#C6AD7A]/[0.14] border-[#C6AD7A]/65 text-[#F3F0E9] shadow-[inset_0_1px_0_rgba(224,204,160,0.22),0_6px_18px_rgba(198,173,122,0.08)]'
+                                      : 'bg-white/[0.03] border-white/[0.11] text-[#A4A1A0] hover:bg-white/[0.055] hover:border-white/[0.22] hover:text-[#F3F0E9]'
+                                  }`}
+                                >
+                                  <span className={selected ? 'font-medium text-[#F3F0E9]' : ''}>
+                                    {option}
+                                  </span>
+                                  <span
+                                    className={`w-[18px] h-[18px] rounded-[5px] border flex items-center justify-center shrink-0 transition-all duration-200 ${
+                                      selected
+                                        ? 'border-[#E0CCA0] bg-[#C6AD7A] text-[#0B0B0D]'
+                                        : 'border-white/25 bg-white/[0.03]'
+                                    }`}
+                                  >
+                                    {selected && <Check size={11} strokeWidth={2.7} />}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {errors.interests && (
+                            <p className="text-[12.5px] text-[#E5989B]">{errors.interests}</p>
+                          )}
+
+                          {draft.interests.includes('Other') && (
+                            <div>
+                              <label htmlFor="fl-other-spec" className={labelClass}>
+                                Specify Your Specialization <span className="text-[#C6AD7A]">*</span>
+                              </label>
+                              <input
+                                id="fl-other-spec"
+                                type="text"
+                                maxLength={160}
+                                value={draft.otherSpecialization}
+                                onChange={(e) => updateField('otherSpecialization', e.target.value)}
+                                placeholder="Enter your specialization"
+                                className={fieldClass(Boolean(errors.otherSpecialization))}
+                              />
+                              {errors.otherSpecialization && (
+                                <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.otherSpecialization}</p>
+                              )}
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+
+                      {draft.step === 3 && (
+                        <motion.div
+                          key="step-3"
+                          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                          transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+                          className="space-y-6"
+                        >
+                          <div>
+                            <h3
+                              className="m-0 text-[25px] sm:text-[30px] font-normal text-[#F3F0E9]"
+                              style={{ fontFamily: "'Fraunces', serif" }}
+                            >
+                              Tell Us About Your Experience.
+                            </h3>
+                            <p className="mt-1.5 mb-0 text-[14px] text-[#A4A1A0]">
+                              Help us understand your technical depth, work links, and preferred engagement.
+                            </p>
+                          </div>
+
+                          <div>
+                            <span className={labelClass}>
+                              Professional Experience <span className="text-[#C6AD7A]">*</span>
+                            </span>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                              {EXPERIENCE_LEVELS.map((lvl) => {
+                                const active = draft.experienceLevel === lvl;
+                                return (
+                                  <button
+                                    key={lvl}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => updateField('experienceLevel', lvl)}
+                                    className={`px-3.5 py-2.5 rounded-[12px] border text-[13px] backdrop-blur-sm transition-all duration-200 cursor-pointer ${
+                                      active
+                                        ? 'bg-[#C6AD7A]/[0.14] border-[#C6AD7A]/65 text-[#F3F0E9] font-medium shadow-[inset_0_1px_0_rgba(224,204,160,0.22)]'
+                                        : 'bg-white/[0.03] border-white/[0.11] text-[#A4A1A0] hover:bg-white/[0.055] hover:border-white/[0.22] hover:text-[#F3F0E9]'
+                                    }`}
+                                  >
+                                    {lvl}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {errors.experienceLevel && (
+                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.experienceLevel}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label htmlFor="fl-skills" className={labelClass}>
+                              Primary Skills <span className="text-[#C6AD7A]">*</span>
                             </label>
                             <input
-                              id="fl-first-name"
+                              id="fl-skills"
                               type="text"
                               required
-                              maxLength={80}
-                              value={draft.firstName}
-                              onChange={(e) => updateField('firstName', e.target.value)}
-                              placeholder="Enter your first name"
-                              className={inputClass}
+                              maxLength={400}
+                              value={draft.primarySkills}
+                              onChange={(e) => updateField('primarySkills', e.target.value)}
+                              placeholder="TypeScript, React, Next.js, Node.js, PostgreSQL..."
+                              className={fieldClass(Boolean(errors.primarySkills))}
                             />
-                            {errors.firstName && (
-                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.firstName}</p>
+                            {errors.primarySkills && (
+                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.primarySkills}</p>
                             )}
                           </div>
 
                           <div>
-                            <label htmlFor="fl-last-name" className={labelClass}>
-                              Last Name <span className="text-[#B9A078]">*</span>
+                            <label htmlFor="fl-intro" className={labelClass}>
+                              Brief Professional Introduction <span className="text-[#C6AD7A]">*</span>
                             </label>
-                            <input
-                              id="fl-last-name"
-                              type="text"
+                            <textarea
+                              id="fl-intro"
+                              rows={4}
                               required
-                              maxLength={80}
-                              value={draft.lastName}
-                              onChange={(e) => updateField('lastName', e.target.value)}
-                              placeholder="Enter your last name"
-                              className={inputClass}
+                              maxLength={2500}
+                              value={draft.introduction}
+                              onChange={(e) => updateField('introduction', e.target.value)}
+                              placeholder="Summarize the systems, products, or client work you've delivered..."
+                              className={fieldClass(Boolean(errors.introduction))}
                             />
-                            {errors.lastName && (
-                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.lastName}</p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                          <div>
-                            <label htmlFor="fl-email" className={labelClass}>
-                              Professional Email Address <span className="text-[#B9A078]">*</span>
-                            </label>
-                            <input
-                              id="fl-email"
-                              type="email"
-                              required
-                              maxLength={254}
-                              value={draft.email}
-                              onChange={(e) => updateField('email', e.target.value)}
-                              placeholder="name@domain.com"
-                              className={inputClass}
-                            />
-                            {errors.email && (
-                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.email}</p>
+                            {errors.introduction && (
+                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.introduction}</p>
                             )}
                           </div>
 
-                          <div>
-                            <label htmlFor="fl-phone" className={labelClass}>
-                              Phone Number <span className="text-[#6E7685] font-normal">(Optional)</span>
-                            </label>
-                            <input
-                              id="fl-phone"
-                              type="tel"
-                              maxLength={30}
-                              value={draft.phone}
-                              onChange={(e) => updateField('phone', e.target.value)}
-                              placeholder="Enter your phone number"
-                              className={inputClass}
-                            />
-                          </div>
-                        </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                            <div>
+                              <label htmlFor="fl-portfolio" className={labelClass}>
+                                Portfolio / Personal Website <span className="text-[#77777D] font-normal">(Optional)</span>
+                              </label>
+                              <input
+                                id="fl-portfolio"
+                                type="url"
+                                maxLength={500}
+                                value={draft.portfolioUrl}
+                                onChange={(e) => updateField('portfolioUrl', e.target.value)}
+                                placeholder="https://yoursite.com"
+                                className={fieldClass(Boolean(errors.portfolioUrl))}
+                              />
+                              {errors.portfolioUrl && (
+                                <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.portfolioUrl}</p>
+                              )}
+                            </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                              <label htmlFor="fl-github" className={labelClass}>
+                                GitHub Profile <span className="text-[#77777D] font-normal">(Optional)</span>
+                              </label>
+                              <input
+                                id="fl-github"
+                                type="url"
+                                maxLength={500}
+                                value={draft.githubUrl}
+                                onChange={(e) => updateField('githubUrl', e.target.value)}
+                                placeholder="https://github.com/username"
+                                className={fieldClass(Boolean(errors.githubUrl))}
+                              />
+                              {errors.githubUrl && (
+                                <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.githubUrl}</p>
+                              )}
+                            </div>
+                          </div>
+
                           <div>
-                            <label htmlFor="fl-location" className={labelClass}>
-                              Country / Location <span className="text-[#B9A078]">*</span>
-                            </label>
-                            <input
-                              id="fl-location"
-                              type="text"
-                              required
-                              maxLength={120}
-                              value={draft.location}
-                              onChange={(e) => updateField('location', e.target.value)}
-                              placeholder="Enter your city, country"
-                              className={inputClass}
-                            />
-                            {errors.location && (
-                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.location}</p>
+                            <span className={labelClass}>
+                              Preferred Engagement <span className="text-[#C6AD7A]">*</span>
+                            </span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              {ENGAGEMENT_OPTIONS.map((eng) => {
+                                const active = draft.preferredEngagement === eng;
+                                return (
+                                  <button
+                                    key={eng}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => updateField('preferredEngagement', eng)}
+                                    className={`flex items-center justify-between gap-3 px-4 py-3 rounded-[12px] border text-left text-[13.5px] backdrop-blur-sm transition-all duration-200 cursor-pointer ${
+                                      active
+                                        ? 'bg-[#C6AD7A]/[0.14] border-[#C6AD7A]/65 text-[#F3F0E9] font-medium shadow-[inset_0_1px_0_rgba(224,204,160,0.22)]'
+                                        : 'bg-white/[0.03] border-white/[0.11] text-[#A4A1A0] hover:bg-white/[0.055] hover:border-white/[0.22] hover:text-[#F3F0E9]'
+                                    }`}
+                                  >
+                                    <span>{eng}</span>
+                                    <span
+                                      className={`w-[16px] h-[16px] rounded-full border flex items-center justify-center shrink-0 transition-all duration-200 ${
+                                        active
+                                          ? 'border-[#E0CCA0] bg-[#C6AD7A]'
+                                          : 'border-white/25 bg-white/[0.03]'
+                                      }`}
+                                    >
+                                      {active && <span className="w-1.5 h-1.5 rounded-full bg-[#0B0B0D]" />}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {errors.preferredEngagement && (
+                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.preferredEngagement}</p>
                             )}
                           </div>
+                        </motion.div>
+                      )}
 
+                      {draft.step === 4 && (
+                        <motion.div
+                          key="step-4"
+                          initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                          transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+                          className="space-y-6"
+                        >
                           <div>
-                            <label htmlFor="fl-linkedin" className={labelClass}>
-                              LinkedIn Profile <span className="text-[#6E7685] font-normal">(Optional)</span>
-                            </label>
-                            <input
-                              id="fl-linkedin"
-                              type="url"
-                              maxLength={500}
-                              value={draft.linkedinUrl}
-                              onChange={(e) => updateField('linkedinUrl', e.target.value)}
-                              placeholder="https://linkedin.com/in/username"
-                              className={inputClass}
-                            />
-                            {errors.linkedinUrl && (
-                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.linkedinUrl}</p>
-                            )}
+                            <h3
+                              className="m-0 text-[25px] sm:text-[30px] font-normal text-[#F3F0E9]"
+                              style={{ fontFamily: "'Fraunces', serif" }}
+                            >
+                              Your Profile, In Your Words.
+                            </h3>
+                            <p className="mt-1.5 mb-0 text-[14px] text-[#A4A1A0]">
+                              Attach your CV (optional) and review your details before submitting.
+                            </p>
                           </div>
-                        </div>
-                      </div>
-                    )}
 
-                    {draft.step === 2 && (
-                      <div className="space-y-6">
-                        <div>
-                          <h3
-                            className="m-0 text-[26px] sm:text-[30px] font-normal text-[#F5F2EB]"
-                            style={{ fontFamily: "'Fraunces', serif" }}
-                          >
-                            Where Does Your Expertise Lie?
-                          </h3>
-                          <p className="mt-1.5 mb-0 text-[14px] text-[#9AA3B2]">
-                            Select all disciplines you actively practice and can deliver independently.
-                          </p>
-                        </div>
+                          {/* Frosted Glass CV Upload */}
+                          <div>
+                            <span className={labelClass}>
+                              CV / Resume <span className="text-[#77777D] font-normal">(Optional · PDF only · Max 5 MB)</span>
+                            </span>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {INTEREST_OPTIONS.map((option) => {
-                            const selected = draft.interests.includes(option);
-                            return (
-                              <button
-                                key={option}
-                                type="button"
-                                onClick={() => toggleInterest(option)}
-                                aria-pressed={selected}
-                                className={`flex items-center justify-between gap-3 px-4 py-3 rounded-md border text-left text-[13.5px] transition-colors cursor-pointer ${
-                                  selected
-                                    ? 'bg-[#B9A078]/15 border-[#B9A078]/65 text-[#F5F2EB]'
-                                    : 'bg-[#121419] border-white/[0.1] text-[#B7BECA] hover:border-white/25 hover:text-[#F5F2EB]'
+                            <input
+                              ref={fileInputRef}
+                              type="file"
+                              accept="application/pdf,.pdf"
+                              className="hidden"
+                              onChange={(e) => {
+                                handleCvSelection(e.target.files?.[0]);
+                                e.target.value = '';
+                              }}
+                            />
+
+                            {cvFile ? (
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[14px] border border-[#C6AD7A]/40 bg-white/[0.04] px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="w-9 h-9 rounded-[10px] bg-[#C6AD7A]/15 border border-[#C6AD7A]/35 flex items-center justify-center text-[#E0CCA0] shrink-0">
+                                    <FileText size={17} />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="text-[13.5px] font-medium text-[#F3F0E9] truncate">
+                                      {cvFile.filename}
+                                    </div>
+                                    <div
+                                      className="text-[11px] text-[#A4A1A0]"
+                                      style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                                    >
+                                      PDF · {formatFileSize(cvFile.sizeBytes)}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="px-3 py-1.5 rounded-[9px] border border-white/[0.14] bg-white/[0.04] text-[12px] text-[#F3F0E9] hover:border-white/30 hover:bg-white/[0.08] transition-colors cursor-pointer"
+                                  >
+                                    Replace
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCvFile(null);
+                                      setCvError(null);
+                                    }}
+                                    aria-label="Remove CV"
+                                    className="p-1.5 rounded-[9px] border border-white/[0.14] bg-white/[0.04] text-[#A4A1A0] hover:text-[#E5989B] hover:border-[#E5989B]/40 transition-colors cursor-pointer"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div
+                                onDragOver={(e) => {
+                                  e.preventDefault();
+                                  setIsDragging(true);
+                                }}
+                                onDragLeave={() => setIsDragging(false)}
+                                onDrop={(e) => {
+                                  e.preventDefault();
+                                  setIsDragging(false);
+                                  handleCvSelection(e.dataTransfer.files?.[0]);
+                                }}
+                                className={`rounded-[14px] border border-dashed px-5 py-6 text-center transition-all duration-200 ${
+                                  isDragging
+                                    ? 'border-[#C6AD7A] bg-[#C6AD7A]/10'
+                                    : 'border-white/[0.16] bg-white/[0.03] hover:border-white/[0.28] hover:bg-white/[0.045]'
                                 }`}
                               >
-                                <span>{option}</span>
-                                <span
-                                  className={`w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 ${
-                                    selected
-                                      ? 'border-[#B9A078] bg-[#B9A078] text-[#14171D]'
-                                      : 'border-white/25'
-                                  }`}
-                                >
-                                  {selected && <Check size={11} strokeWidth={2.5} />}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {errors.interests && (
-                          <p className="text-[12.5px] text-[#E5989B]">{errors.interests}</p>
-                        )}
-
-                        {draft.interests.includes('Other') && (
-                          <div>
-                            <label htmlFor="fl-other-spec" className={labelClass}>
-                              Specify Your Specialization <span className="text-[#B9A078]">*</span>
-                            </label>
-                            <input
-                              id="fl-other-spec"
-                              type="text"
-                              maxLength={160}
-                              value={draft.otherSpecialization}
-                              onChange={(e) => updateField('otherSpecialization', e.target.value)}
-                              placeholder="Enter your specialization"
-                              className={inputClass}
-                            />
-                            {errors.otherSpecialization && (
-                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.otherSpecialization}</p>
+                                <Upload size={20} className="mx-auto mb-2.5 text-[#C6AD7A]" />
+                                <p className="m-0 text-[13.5px] text-[#F3F0E9]">
+                                  Drag and drop your PDF resume here, or{' '}
+                                  <button
+                                    type="button"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="text-[#E0CCA0] underline underline-offset-4 hover:text-white cursor-pointer"
+                                  >
+                                    browse files
+                                  </button>
+                                </p>
+                                <p className="mt-1 mb-0 text-[12px] text-[#77777D]">
+                                  Stored privately upon final submission. Maximum 5 MB.
+                                </p>
+                              </div>
                             )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {draft.step === 3 && (
-                      <div className="space-y-6">
-                        <div>
-                          <h3
-                            className="m-0 text-[26px] sm:text-[30px] font-normal text-[#F5F2EB]"
-                            style={{ fontFamily: "'Fraunces', serif" }}
-                          >
-                            Tell Us About Your Experience.
-                          </h3>
-                          <p className="mt-1.5 mb-0 text-[14px] text-[#9AA3B2]">
-                            Help us understand your technical depth, work links, and preferred engagement.
-                          </p>
-                        </div>
-
-                        <div>
-                          <span className={labelClass}>
-                            Professional Experience <span className="text-[#B9A078]">*</span>
-                          </span>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                            {EXPERIENCE_LEVELS.map((lvl) => {
-                              const active = draft.experienceLevel === lvl;
-                              return (
-                                <button
-                                  key={lvl}
-                                  type="button"
-                                  onClick={() => updateField('experienceLevel', lvl)}
-                                  className={`px-3.5 py-2.5 rounded-md border text-[13px] transition-colors cursor-pointer ${
-                                    active
-                                      ? 'bg-[#B9A078]/15 border-[#B9A078]/65 text-[#F5F2EB] font-medium'
-                                      : 'bg-[#121419] border-white/[0.1] text-[#B7BECA] hover:border-white/25'
-                                  }`}
-                                >
-                                  {lvl}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          {errors.experienceLevel && (
-                            <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.experienceLevel}</p>
-                          )}
-                        </div>
-
-                        <div>
-                          <label htmlFor="fl-skills" className={labelClass}>
-                            Primary Skills <span className="text-[#B9A078]">*</span>
-                          </label>
-                          <input
-                            id="fl-skills"
-                            type="text"
-                            required
-                            maxLength={400}
-                            value={draft.primarySkills}
-                            onChange={(e) => updateField('primarySkills', e.target.value)}
-                            placeholder="List your primary skills"
-                            className={inputClass}
-                          />
-                          {errors.primarySkills && (
-                            <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.primarySkills}</p>
-                          )}
-                        </div>
-
-                        <div>
-                          <label htmlFor="fl-intro" className={labelClass}>
-                            Brief Professional Introduction <span className="text-[#B9A078]">*</span>
-                          </label>
-                          <textarea
-                            id="fl-intro"
-                            rows={4}
-                            required
-                            maxLength={2500}
-                            value={draft.introduction}
-                            onChange={(e) => updateField('introduction', e.target.value)}
-                            placeholder="Summarize the systems, products, or client work you've delivered..."
-                            className={inputClass}
-                          />
-                          {errors.introduction && (
-                            <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.introduction}</p>
-                          )}
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                          <div>
-                            <label htmlFor="fl-portfolio" className={labelClass}>
-                              Portfolio / Personal Website <span className="text-[#6E7685] font-normal">(Optional)</span>
-                            </label>
-                            <input
-                              id="fl-portfolio"
-                              type="url"
-                              maxLength={500}
-                              value={draft.portfolioUrl}
-                              onChange={(e) => updateField('portfolioUrl', e.target.value)}
-                              placeholder="https://yoursite.com"
-                              className={inputClass}
-                            />
-                            {errors.portfolioUrl && (
-                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.portfolioUrl}</p>
-                            )}
+                            {cvError && <p className="mt-1.5 text-[12px] text-[#E5989B]">{cvError}</p>}
                           </div>
 
-                          <div>
-                            <label htmlFor="fl-github" className={labelClass}>
-                              GitHub Profile <span className="text-[#6E7685] font-normal">(Optional)</span>
-                            </label>
-                            <input
-                              id="fl-github"
-                              type="url"
-                              maxLength={500}
-                              value={draft.githubUrl}
-                              onChange={(e) => updateField('githubUrl', e.target.value)}
-                              placeholder="https://github.com/username"
-                              className={inputClass}
-                            />
-                            {errors.githubUrl && (
-                              <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.githubUrl}</p>
-                            )}
-                          </div>
-                        </div>
+                          {/* Categorized Glass Review Cards */}
+                          <div className="space-y-3.5">
+                            <div
+                              className="text-[10.5px] uppercase tracking-[0.2em] text-[#C6AD7A]"
+                              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                            >
+                              APPLICATION SUMMARY
+                            </div>
 
-                        <div>
-                          <span className={labelClass}>
-                            Preferred Engagement <span className="text-[#B9A078]">*</span>
-                          </span>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            {ENGAGEMENT_OPTIONS.map((eng) => {
-                              const active = draft.preferredEngagement === eng;
-                              return (
-                                <button
-                                  key={eng}
-                                  type="button"
-                                  onClick={() => updateField('preferredEngagement', eng)}
-                                  className={`px-4 py-2.5 rounded-md border text-left text-[13.5px] transition-colors cursor-pointer ${
-                                    active
-                                      ? 'bg-[#B9A078]/15 border-[#B9A078]/65 text-[#F5F2EB] font-medium'
-                                      : 'bg-[#121419] border-white/[0.1] text-[#B7BECA] hover:border-white/25'
-                                  }`}
-                                >
-                                  {eng}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          {errors.preferredEngagement && (
-                            <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.preferredEngagement}</p>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {draft.step === 4 && (
-                      <div className="space-y-6">
-                        <div>
-                          <h3
-                            className="m-0 text-[26px] sm:text-[30px] font-normal text-[#F5F2EB]"
-                            style={{ fontFamily: "'Fraunces', serif" }}
-                          >
-                            Your Profile, In Your Words.
-                          </h3>
-                          <p className="mt-1.5 mb-0 text-[14px] text-[#9AA3B2]">
-                            Attach your CV (optional) and review your details before submitting.
-                          </p>
-                        </div>
-
-                        {/* CV Upload */}
-                        <div>
-                          <span className={labelClass}>
-                            CV / Resume <span className="text-[#6E7685] font-normal">(Optional · PDF only · Max 5 MB)</span>
-                          </span>
-
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="application/pdf,.pdf"
-                            className="hidden"
-                            onChange={(e) => {
-                              handleCvSelection(e.target.files?.[0]);
-                              e.target.value = '';
-                            }}
-                          />
-
-                          {cvFile ? (
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[#B9A078]/40 bg-[#121419] px-4 py-3.5">
-                              <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-9 h-9 rounded-md bg-[#B9A078]/15 border border-[#B9A078]/30 flex items-center justify-center text-[#DFC8A2] shrink-0">
-                                  <FileText size={17} />
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="text-[13.5px] font-medium text-[#F5F2EB] truncate">
-                                    {cvFile.filename}
-                                  </div>
-                                  <div
-                                    className="text-[11px] text-[#9AA3B2]"
+                            {/* 01 Personal Information */}
+                            <div className="rounded-[14px] border border-white/[0.11] bg-white/[0.035] p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] space-y-3.5">
+                              <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/[0.07]">
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className="text-[10.5px] text-[#C6AD7A] tracking-[0.14em]"
                                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                                   >
-                                    PDF · {formatFileSize(cvFile.sizeBytes)}
+                                    01
+                                  </span>
+                                  <span className="text-[13px] font-medium text-[#F3F0E9]">
+                                    Personal Information
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => goToStep(1)}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/[0.12] bg-white/[0.04] text-[11.5px] text-[#E0CCA0] hover:bg-white/[0.08] hover:border-[#C6AD7A]/45 transition-colors cursor-pointer"
+                                >
+                                  <Pencil size={11} />
+                                  <span>Edit</span>
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-[13px]">
+                                <div>
+                                  <div className="text-[#77777D] text-[12px]">Full Name</div>
+                                  <div className="mt-0.5 text-[#F3F0E9] font-medium">
+                                    {draft.firstName} {draft.lastName}
                                   </div>
                                 </div>
-                              </div>
-                              <div className="flex items-center gap-2 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => fileInputRef.current?.click()}
-                                  className="px-3 py-1.5 rounded-md border border-white/[0.14] text-[12px] text-[#E6E2D8] hover:border-white/30 transition-colors cursor-pointer"
-                                >
-                                  Replace
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setCvFile(null);
-                                    setCvError(null);
-                                  }}
-                                  aria-label="Remove CV"
-                                  className="p-1.5 rounded-md border border-white/[0.14] text-[#A2AAB7] hover:text-[#E5989B] hover:border-[#E5989B]/40 transition-colors cursor-pointer"
-                                >
-                                  <Trash2 size={14} />
-                                </button>
+                                <div>
+                                  <div className="text-[#77777D] text-[12px]">Email &amp; Location</div>
+                                  <div className="mt-0.5 text-[#F3F0E9] break-words">
+                                    {[draft.email, draft.location].filter(Boolean).join(' · ')}
+                                  </div>
+                                </div>
+                                {(draft.phone.trim() || draft.linkedinUrl.trim()) && (
+                                  <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    {draft.phone.trim() && (
+                                      <div>
+                                        <div className="text-[#77777D] text-[12px]">Phone</div>
+                                        <div className="mt-0.5 text-[#F3F0E9]">{draft.phone.trim()}</div>
+                                      </div>
+                                    )}
+                                    {draft.linkedinUrl.trim() && (
+                                      <div>
+                                        <div className="text-[#77777D] text-[12px]">LinkedIn</div>
+                                        <div className="mt-0.5 text-[#A4A1A0] truncate">{draft.linkedinUrl.trim()}</div>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             </div>
-                          ) : (
+
+                            {/* 02 Expertise */}
+                            <div className="rounded-[14px] border border-white/[0.11] bg-white/[0.035] p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] space-y-3">
+                              <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/[0.07]">
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className="text-[10.5px] text-[#C6AD7A] tracking-[0.14em]"
+                                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                                  >
+                                    02
+                                  </span>
+                                  <span className="text-[13px] font-medium text-[#F3F0E9]">
+                                    Expertise
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => goToStep(2)}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/[0.12] bg-white/[0.04] text-[11.5px] text-[#E0CCA0] hover:bg-white/[0.08] hover:border-[#C6AD7A]/45 transition-colors cursor-pointer"
+                                >
+                                  <Pencil size={11} />
+                                  <span>Edit</span>
+                                </button>
+                              </div>
+
+                              <div className="flex flex-wrap gap-2">
+                                {draft.interests.map((item) => (
+                                  <span
+                                    key={item}
+                                    className="px-3 py-1 rounded-full border border-[#C6AD7A]/35 bg-[#C6AD7A]/10 text-[12px] text-[#F3F0E9]"
+                                  >
+                                    {item === 'Other' && draft.otherSpecialization.trim()
+                                      ? `Other: ${draft.otherSpecialization.trim()}`
+                                      : item}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* 03 Professional Background */}
+                            <div className="rounded-[14px] border border-white/[0.11] bg-white/[0.035] p-4 sm:p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] space-y-3.5">
+                              <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/[0.07]">
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className="text-[10.5px] text-[#C6AD7A] tracking-[0.14em]"
+                                    style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                                  >
+                                    03
+                                  </span>
+                                  <span className="text-[13px] font-medium text-[#F3F0E9]">
+                                    Professional Background
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => goToStep(3)}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/[0.12] bg-white/[0.04] text-[11.5px] text-[#E0CCA0] hover:bg-white/[0.08] hover:border-[#C6AD7A]/45 transition-colors cursor-pointer"
+                                >
+                                  <Pencil size={11} />
+                                  <span>Edit</span>
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-[13px]">
+                                <div>
+                                  <div className="text-[#77777D] text-[12px]">Experience Level</div>
+                                  <div className="mt-0.5 text-[#F3F0E9]">{draft.experienceLevel}</div>
+                                </div>
+                                <div>
+                                  <div className="text-[#77777D] text-[12px]">Preferred Engagement</div>
+                                  <div className="mt-0.5 text-[#F3F0E9]">{draft.preferredEngagement}</div>
+                                </div>
+                                <div className="sm:col-span-2">
+                                  <div className="text-[#77777D] text-[12px]">Primary Skills</div>
+                                  <div className="mt-0.5 text-[#F3F0E9]">{draft.primarySkills}</div>
+                                </div>
+                                {(draft.portfolioUrl.trim() || draft.githubUrl.trim()) && (
+                                  <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    {draft.portfolioUrl.trim() && (
+                                      <div>
+                                        <div className="text-[#77777D] text-[12px]">Portfolio</div>
+                                        <div className="mt-0.5 text-[#A4A1A0] truncate">{draft.portfolioUrl.trim()}</div>
+                                      </div>
+                                    )}
+                                    {draft.githubUrl.trim() && (
+                                      <div>
+                                        <div className="text-[#77777D] text-[12px]">GitHub</div>
+                                        <div className="mt-0.5 text-[#A4A1A0] truncate">{draft.githubUrl.trim()}</div>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Required Consent */}
+                          <div className="rounded-[12px] border border-white/[0.1] bg-white/[0.025] px-4 py-3.5">
+                            <label className="flex items-start gap-3 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={draft.consentAccepted}
+                                onChange={(e) => updateField('consentAccepted', e.target.checked)}
+                                className="mt-1 h-4 w-4 rounded border-white/25 bg-white/[0.05] accent-[#C6AD7A] shrink-0"
+                              />
+                              <span className="text-[13px] leading-[1.6] text-[#F3F0E9]/85">
+                                I confirm that the information provided is accurate and agree to be contacted by DuoKarma regarding freelance opportunities.
+                              </span>
+                            </label>
+                            {errors.consentAccepted && (
+                              <p className="mt-2 text-[12px] text-[#E5989B]">{errors.consentAccepted}</p>
+                            )}
+                          </div>
+
+                          {submitError && (
                             <div
-                              onDragOver={(e) => {
-                                e.preventDefault();
-                                setIsDragging(true);
-                              }}
-                              onDragLeave={() => setIsDragging(false)}
-                              onDrop={(e) => {
-                                e.preventDefault();
-                                setIsDragging(false);
-                                handleCvSelection(e.dataTransfer.files?.[0]);
-                              }}
-                              className={`rounded-lg border border-dashed px-5 py-7 text-center transition-colors ${
-                                isDragging
-                                  ? 'border-[#B9A078] bg-[#B9A078]/10'
-                                  : 'border-white/[0.18] bg-[#121419] hover:border-white/30'
-                              }`}
+                              role="alert"
+                              className="rounded-[12px] border border-[#E5989B]/35 bg-[#E5989B]/10 px-4 py-3 text-[13px] text-[#F2C6C8]"
                             >
-                              <Upload size={20} className="mx-auto mb-2.5 text-[#B9A078]" />
-                              <p className="m-0 text-[13.5px] text-[#E6E2D8]">
-                                Drag and drop your PDF resume here, or{' '}
-                                <button
-                                  type="button"
-                                  onClick={() => fileInputRef.current?.click()}
-                                  className="text-[#DFC8A2] underline underline-offset-4 hover:text-white cursor-pointer"
-                                >
-                                  browse files
-                                </button>
-                              </p>
-                              <p className="mt-1 mb-0 text-[12px] text-[#7D8696]">
-                                Stored privately upon final submission. Maximum 5 MB.
-                              </p>
+                              {submitError}
                             </div>
                           )}
-                          {cvError && <p className="mt-1.5 text-[12px] text-[#E5989B]">{cvError}</p>}
-                        </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
-                        {/* Review Summary */}
-                        <div className="rounded-lg border border-white/[0.1] bg-[#121419] p-5 space-y-4">
-                          <div
-                            className="text-[10.5px] uppercase tracking-[0.18em] text-[#B9A078]"
-                            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                          >
-                            APPLICATION REVIEW
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
-                            <div>
-                              <div className="text-[#7D8696]">Applicant</div>
-                              <div className="text-[#F5F2EB] font-medium">
-                                {draft.firstName} {draft.lastName}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-[#7D8696]">Email &amp; Location</div>
-                              <div className="text-[#F5F2EB]">
-                                {[draft.email, draft.location].filter(Boolean).join(' · ')}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-[#7D8696]">Areas of Interest</div>
-                              <div className="text-[#F5F2EB]">
-                                {draft.interests.join(', ')}
-                                {draft.interests.includes('Other') && draft.otherSpecialization
-                                  ? ` (${draft.otherSpecialization})`
-                                  : ''}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-[#7D8696]">Experience &amp; Engagement</div>
-                              <div className="text-[#F5F2EB]">
-                                {[draft.experienceLevel, draft.preferredEngagement]
-                                  .filter(Boolean)
-                                  .join(' · ')}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="pt-3 border-t border-white/[0.07] text-[13px]">
-                            <div className="text-[#7D8696]">Primary Skills</div>
-                            <div className="text-[#E6E2D8]">{draft.primarySkills}</div>
-                          </div>
-                        </div>
-
-                        {/* Required Consent */}
-                        <div>
-                          <label className="flex items-start gap-3 cursor-pointer select-none">
-                            <input
-                              type="checkbox"
-                              checked={draft.consentAccepted}
-                              onChange={(e) => updateField('consentAccepted', e.target.checked)}
-                              className="mt-1 h-4 w-4 rounded border-white/25 bg-[#121419] accent-[#B9A078]"
-                            />
-                            <span className="text-[13px] leading-[1.6] text-[#C2C9D6]">
-                              I confirm that the information provided is accurate and agree to be contacted by DuoKarma regarding freelance opportunities.
-                            </span>
-                          </label>
-                          {errors.consentAccepted && (
-                            <p className="mt-1.5 text-[12px] text-[#E5989B]">{errors.consentAccepted}</p>
-                          )}
-                        </div>
-
-                        {submitError && (
-                          <div
-                            role="alert"
-                            className="rounded-md border border-[#E5989B]/35 bg-[#E5989B]/10 px-4 py-3 text-[13px] text-[#F2C6C8]"
-                          >
-                            {submitError}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Modal Footer Controls */}
-                    <div className="mt-8 pt-5 border-t border-white/[0.08] flex items-center justify-between gap-4">
+                    {/* Glass Modal Footer Controls */}
+                    <div className="mt-8 pt-5 border-t border-white/[0.08] flex items-center justify-between gap-3 sm:gap-4">
                       {draft.step > 1 ? (
                         <button
                           type="button"
                           disabled={submitting}
                           onClick={handlePrev}
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/[0.14] text-[13px] text-[#D3D8D4] hover:text-white hover:border-white/30 transition-colors cursor-pointer disabled:opacity-40"
+                          className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full border border-white/[0.14] bg-white/[0.04] backdrop-blur-md text-[13px] text-[#F3F0E9]/90 hover:text-white hover:bg-white/[0.09] hover:border-white/[0.26] transition-all cursor-pointer disabled:opacity-40"
                         >
                           <ArrowLeft size={14} />
                           <span>Back</span>
@@ -1102,7 +1390,10 @@ export function FreelancerCollaboration() {
                         <button
                           type="button"
                           onClick={handleNext}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#F6F2E9] hover:bg-white text-[#181715] text-[13.5px] font-medium transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-[13.5px] font-medium text-[#0B0B0D] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_24px_rgba(198,173,122,0.22)] hover:brightness-105 transition-all cursor-pointer"
+                          style={{
+                            background: 'linear-gradient(135deg, #E0CCA0 0%, #C6AD7A 60%, #B49661 100%)',
+                          }}
                         >
                           <span>Continue</span>
                           <ArrowRight size={14} />
@@ -1111,7 +1402,10 @@ export function FreelancerCollaboration() {
                         <button
                           type="submit"
                           disabled={submitting}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#F6F2E9] hover:bg-white disabled:opacity-60 text-[#181715] text-[13.5px] font-medium transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full disabled:opacity-60 text-[13.5px] font-medium text-[#0B0B0D] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_24px_rgba(198,173,122,0.22)] hover:brightness-105 transition-all cursor-pointer disabled:cursor-not-allowed"
+                          style={{
+                            background: 'linear-gradient(135deg, #E0CCA0 0%, #C6AD7A 60%, #B49661 100%)',
+                          }}
                         >
                           <span>{submitting ? 'Submitting...' : 'Submit Application'}</span>
                           <ArrowRight size={14} />
