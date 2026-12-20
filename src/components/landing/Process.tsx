@@ -89,16 +89,19 @@ function StageSwipe({
   children: React.ReactNode;
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const isNarrow =
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false;
   if (prefersReducedMotion) {
     return <>{children}</>;
   }
-  const initialX = direction === 'left' ? -72 : 72;
+  const initialX = isNarrow ? 0 : direction === 'left' ? -72 : 72;
+  const initialY = isNarrow ? 16 : 0;
   return (
     <motion.div
-      initial={{ opacity: 0, x: initialX }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: isNarrow ? 0.25 : 0, x: initialX, y: initialY }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, amount: isNarrow ? 0.08 : 0.18 }}
+      transition={{ duration: isNarrow ? 0.45 : 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

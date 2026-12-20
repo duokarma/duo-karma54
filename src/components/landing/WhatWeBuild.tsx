@@ -411,11 +411,11 @@ function RolodexCard({
       </div>
 
       {/* Card Bottom Meta */}
-      <div className="flex items-center justify-between pt-3 border-t border-[#DFD5C3]/70">
-        <span className="text-[11px] font-mono text-[#6A6153] truncate">
+      <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#DFD5C3]/70">
+        <span className="min-w-0 text-[11px] font-mono text-[#6A6153] truncate">
           {m.client?.tag ?? 'Production Architecture'}
         </span>
-        <span className="text-[11px] font-mono text-[#8C6B43]">
+        <span className="shrink-0 whitespace-nowrap text-[11px] font-mono text-[#8C6B43]">
           {m.deliverables.length} Modules
         </span>
       </div>
@@ -477,8 +477,17 @@ export function WhatWeBuild() {
 
   const totalCards = MODULES.length; // 9 cards
   const maxIndex = totalCards - 1;
-  const cardWidth = screenWidth < 400 ? 290 : screenWidth < 768 ? 330 : screenWidth < 1200 ? 400 : 440;
-  const cardHeight = screenWidth < 400 ? 240 : screenWidth < 768 ? 260 : 286;
+  const cardWidth =
+    screenWidth < 360
+      ? 248
+      : screenWidth < 400
+        ? 276
+        : screenWidth < 768
+          ? 320
+          : screenWidth < 1200
+            ? 400
+            : 440;
+  const cardHeight = screenWidth < 400 ? 286 : screenWidth < 768 ? 292 : 292;
 
   // Desktop sticky scroll-driven scrub: maps vertical page scroll through [0..1] to card index [0..8]
   const { scrollYProgress } = useScroll({

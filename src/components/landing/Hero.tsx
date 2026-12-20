@@ -30,9 +30,9 @@ export const Hero = React.memo(function Hero() {
     };
   }, []);
 
-  const videoSrc = isMobile ? '/homepage-mobile.mp4' : '/homepage.mp4';
-
+  // Desktop-only video playback — mobile renders a fast, deliberate static showcase (zero slideshow, zero 10 MB video download)
   useEffect(() => {
+    if (isMobile) return;
     const video = videoRef.current;
     const section = sectionRef.current;
     if (!video || !section || prefersReducedMotion || videoFailed) return;
@@ -94,7 +94,7 @@ export const Hero = React.memo(function Hero() {
       observer.disconnect();
       removeInteractionRetry();
     };
-  }, [videoSrc, prefersReducedMotion, videoFailed]);
+  }, [isMobile, prefersReducedMotion, videoFailed]);
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -103,13 +103,13 @@ export const Hero = React.memo(function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full min-h-[100dvh] overflow-hidden flex items-center bg-[#090E1A] border-b border-white/[0.08]"
+      className="relative w-full md:min-h-[100dvh] overflow-hidden flex items-center bg-[#0B0D12] border-b border-white/[0.08]"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
-      {/* Full-Bleed Background Media Layer (CSS + Poster Fallback + Video) */}
+      {/* ── DESKTOP BACKGROUND MEDIA (>= 768px) — Preserved unchanged ── */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#090E1A]"
+        className="hidden md:block pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#090E1A]"
         style={{
           backgroundImage: "url('/homepage-poster.webp')",
           backgroundSize: 'cover',
@@ -128,10 +128,9 @@ export const Hero = React.memo(function Hero() {
           className="absolute inset-0 w-full h-full object-cover object-center select-none"
         />
 
-        {!prefersReducedMotion && !videoFailed && (
+        {!isMobile && !prefersReducedMotion && !videoFailed && (
           <video
             ref={videoRef}
-            key={videoSrc}
             poster="/homepage-poster.webp"
             preload="auto"
             autoPlay
@@ -146,11 +145,10 @@ export const Hero = React.memo(function Hero() {
               videoReady ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <source src={videoSrc} type="video/mp4" />
+            <source src="/homepage.mp4" type="video/mp4" />
           </video>
         )}
 
-        {/* Subtle dark-blue directional scrim: crisp headline contrast without muddying the footage */}
         <div
           className="absolute inset-0"
           style={{
@@ -167,8 +165,110 @@ export const Hero = React.memo(function Hero() {
         />
       </div>
 
-      {/* Foreground Editorial Content */}
-      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-5 sm:px-10 md:px-14 pt-32 pb-20 sm:pt-36 sm:pb-24">
+      {/* ── MOBILE SUBTLE ARCHITECTURAL SURFACE (< 768px) — Zero video, zero slideshow ── */}
+      <div
+        aria-hidden="true"
+        className="md:hidden pointer-events-none absolute inset-0 z-0"
+        style={{
+          background:
+            'linear-gradient(180deg, #13110E 0%, #0C0E13 42%, #090B0F 100%)',
+        }}
+      />
+
+      {/* ── MOBILE EDITORIAL HERO (< 768px) — Typography-led with one static genuine showcase ── */}
+      <div className="md:hidden relative z-10 w-full px-5 pt-[88px] pb-12">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-block w-5 h-px bg-[#C8A572]/80 shrink-0" aria-hidden="true" />
+          <p
+            className="m-0 text-[10px] font-medium tracking-[0.18em] uppercase text-[#D7BD83]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            DuoKarma — Software Engineering &amp; AI
+          </p>
+        </div>
+
+        <h1
+          style={{
+            fontFamily: "'Fraunces', serif",
+            fontSize: 'clamp(1.95rem, 8.6vw, 2.75rem)',
+            lineHeight: 1.07,
+            letterSpacing: '-0.025em',
+          }}
+          className="mt-4 text-[#FAF8F2] font-normal"
+        >
+          We build products.
+          <span className="block italic font-light text-[#DFC8A2] mt-1">
+            We engineer possibilities.
+          </span>
+        </h1>
+
+        <p className="mt-4 text-[14.5px] leading-[1.62] text-[#CFD5DF] max-w-[46ch]">
+          As a software engineering and AI agency, we design, develop and scale digital products alongside complete business management systems built around real operations.
+        </p>
+
+        {/* Compact Mobile CTAs */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button
+            type="button"
+            onClick={() => scrollToSection('folio')}
+            style={{ touchAction: 'manipulation' }}
+            className="group inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 rounded-full bg-[#FAF8F2] active:bg-[#EFE9DC] text-[#111520] text-[13.5px] font-semibold tracking-[0.01em] transition-colors cursor-pointer"
+          >
+            <span>Explore Our Work</span>
+            <ArrowRight size={15} strokeWidth={1.75} className="text-[#7A5E39]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection('footer')}
+            style={{ touchAction: 'manipulation' }}
+            className="inline-flex items-center gap-2 min-h-[44px] py-2 text-[13.5px] font-medium text-[#FAF8F2] border-b border-white/30 active:border-[#DFC8A2] transition-colors cursor-pointer"
+          >
+            <span>Start a Conversation</span>
+            <ArrowRight size={14} strokeWidth={1.65} className="text-[#DFC8A2]" />
+          </button>
+        </div>
+
+        <p
+          className="mt-6 text-[10.5px] font-medium tracking-[0.22em] uppercase text-[#C8A572]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        >
+          Your Vision, Engineered.
+        </p>
+
+        {/* Single Static Genuine Product Showcase (TEN11 — 41.6 KB WebP, zero rotation, zero crop distortion) */}
+        <figure className="mt-7 m-0">
+          <div className="overflow-hidden border border-[#C8A572]/25 bg-[#12110F] shadow-[0_20px_48px_-18px_rgba(0,0,0,0.85)]">
+            <img
+              src="/folio/ten11-1.webp"
+              alt="TEN11 — Luxury Salon Operating System built by DuoKarma"
+              width={1280}
+              height={860}
+              decoding="async"
+              fetchPriority="high"
+              draggable={false}
+              className="block w-full h-auto aspect-[16/10.75] object-cover object-center"
+            />
+          </div>
+          <figcaption className="mt-2.5 pr-14 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[10.5px] text-[#9BA3B0]">
+            <span
+              className="italic text-[#DFC8A2]/90"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '12.5px' }}
+            >
+              TEN11 — Luxury Salon Operating System
+            </span>
+            <span
+              className="shrink-0 uppercase tracking-[0.12em] text-[#8E8B82]"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              · Production
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+
+      {/* ── DESKTOP FOREGROUND EDITORIAL CONTENT (>= 768px) — Preserved unchanged ── */}
+      <div className="hidden md:block relative z-10 w-full max-w-[1320px] mx-auto px-10 lg:px-14 pt-36 pb-24">
         <div className="max-w-[660px]">
           <h1
             style={{
@@ -185,12 +285,11 @@ export const Hero = React.memo(function Hero() {
             </span>
           </h1>
 
-          <p className="mt-6 sm:mt-7 text-[15.5px] sm:text-[17.5px] text-[#D7DCE4] leading-[1.72] font-normal max-w-[540px]">
+          <p className="mt-7 text-[17.5px] text-[#D7DCE4] leading-[1.72] font-normal max-w-[540px]">
             As a software engineering and AI agency, we design, develop and scale digital products alongside complete business management systems built around real operations.
           </p>
 
-          {/* Editorial CTAs */}
-          <div className="mt-9 sm:mt-11 flex flex-wrap items-center gap-5 sm:gap-8">
+          <div className="mt-11 flex flex-wrap items-center gap-8">
             <button
               type="button"
               onClick={() => scrollToSection('folio')}
@@ -224,7 +323,7 @@ export const Hero = React.memo(function Hero() {
               aria-hidden="true"
             />
             <p
-              className="text-[12px] sm:text-[13px] font-medium tracking-[0.26em] uppercase text-[#DFC8A2]"
+              className="text-[13px] font-medium tracking-[0.26em] uppercase text-[#DFC8A2]"
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
                 textShadow: '0 0 18px rgba(223, 200, 162, 0.25)',

@@ -43,6 +43,17 @@ export function NexusChatPanel({
     hasArabicScript(input) ||
     messages.some((m) => hasArabicScript(m.content));
 
+  // Prevent background scroll behind open mobile chat dialog
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+    if (!window.matchMedia('(max-width: 639px)').matches) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     if (isOpen) {
       scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -100,7 +111,7 @@ export function NexusChatPanel({
               : { opacity: 0, y: 12, scale: 0.97 }
           }
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-x-3 bottom-3 top-14 pb-[env(safe-area-inset-bottom)] sm:pb-0 sm:inset-auto sm:bottom-[104px] sm:right-6 z-[115] sm:w-[400px] sm:h-[min(600px,calc(100dvh-132px))] flex flex-col rounded-[26px] backdrop-blur-2xl backdrop-saturate-150 border border-white/45 ring-1 ring-black/[0.08] shadow-[0_28px_72px_-16px_rgba(11,13,17,0.46),inset_0_1px_0_rgba(255,255,255,0.75)] overflow-hidden"
+          className="fixed inset-x-3 top-[max(12px,env(safe-area-inset-top))] bottom-[max(12px,env(safe-area-inset-bottom))] max-h-[calc(100dvh-24px)] sm:max-h-none sm:inset-auto sm:bottom-[104px] sm:right-6 z-[115] sm:w-[400px] sm:h-[min(600px,calc(100dvh-132px))] flex flex-col rounded-[26px] backdrop-blur-2xl backdrop-saturate-150 border border-white/45 ring-1 ring-black/[0.08] shadow-[0_28px_72px_-16px_rgba(11,13,17,0.46),inset_0_1px_0_rgba(255,255,255,0.75)] overflow-hidden"
           style={{
             fontFamily: "'Inter', sans-serif",
             background:
@@ -164,7 +175,7 @@ export function NexusChatPanel({
           </header>
 
           {/* Conversation Area */}
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-5 py-5 bg-transparent">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-4 sm:px-5 py-5 bg-transparent">
             {isEmptyState ? (
               <div className="h-full flex flex-col items-center justify-center text-center px-2">
                 {/* Softly Glowing AI Orb */}
@@ -289,7 +300,7 @@ export function NexusChatPanel({
                 onKeyDown={handleKeyDown}
                 placeholder={isRtl ? 'رسالة إلى Nexus...' : 'Message'}
                 aria-label="Message Nexus"
-                className="flex-1 min-w-0 resize-none bg-transparent text-[13.5px] leading-[1.45] text-[#111827] placeholder:text-[#6B7280] focus:outline-none py-1 max-h-[120px]"
+                className="flex-1 min-w-0 resize-none bg-transparent text-[16px] sm:text-[13.5px] leading-[1.45] text-[#111827] placeholder:text-[#6B7280] focus:outline-none py-1 max-h-[120px]"
               />
               <button
                 type="submit"

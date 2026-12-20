@@ -30,7 +30,7 @@ export function NexusAvatar({
       whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
       style={{ touchAction: 'manipulation' }}
       className={`group relative ${
-        compact ? 'w-11 h-11 md:w-[60px] md:h-[60px]' : 'w-14 h-14 sm:w-[60px] sm:h-[60px]'
+        compact ? 'w-11 h-11 md:w-[60px] md:h-[60px]' : 'w-12 h-12 sm:w-[60px] sm:h-[60px]'
       } rounded-full p-[2.5px] transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]/50 ${
         isOpen
           ? 'bg-gradient-to-tr from-[#93C5FD] via-[#C4B5FD] to-[#FDA4AF] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.34)]'

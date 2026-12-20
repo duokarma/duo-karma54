@@ -68,6 +68,16 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
     }
   }, [location.pathname]);
 
+  // Lock background scroll while mobile navigation drawer is open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
   const releaseScrollLock = useCallback(() => {
     manualScrollLockRef.current = false;
     if (scrollLockTimerRef.current !== null) {
@@ -512,7 +522,7 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
                     onClick={() => navigateTo(item)}
                     aria-current={isActive ? 'page' : undefined}
                     style={{ touchAction: 'manipulation' }}
-                    className={`relative w-full text-left px-4 py-2.5 rounded-full text-[14px] transition-all duration-300 cursor-pointer overflow-hidden ${
+                    className={`relative w-full min-h-[44px] flex items-center text-left px-4 py-2.5 rounded-full text-[14px] transition-all duration-300 cursor-pointer overflow-hidden ${
                       isActive
                         ? 'text-white font-medium bg-white/[0.08] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
                         : 'text-[#8B929E] hover:text-[#E2E6EE] font-normal border border-transparent'

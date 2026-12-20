@@ -367,7 +367,7 @@ export function FreelancerCollaboration() {
   };
 
   const inputClass =
-    'w-full rounded-md bg-[#121419] border border-white/[0.12] px-4 py-3 text-[14.5px] text-[#F5F2EB] placeholder:text-[#6E7685] transition-colors focus:outline-none focus:border-[#B9A078]/75 focus:ring-1 focus:ring-[#B9A078]/35';
+    'w-full rounded-md bg-[#121419] border border-white/[0.12] px-4 py-3 text-[16px] sm:text-[14.5px] text-[#F5F2EB] placeholder:text-[#6E7685] transition-colors focus:outline-none focus:border-[#B9A078]/75 focus:ring-1 focus:ring-[#B9A078]/35';
   const labelClass = 'block mb-2 text-[13px] font-medium text-[#E6E2D8] tracking-[0.005em]';
 
   return (

@@ -32,8 +32,15 @@ export function NexusWidget({
     return () => window.removeEventListener('duokarma:folio-state', onFolioState);
   }, []);
 
-  // Show dismissible greeting once on first visit after initial page settle
+  // Show dismissible greeting once on desktop only — never obstruct mobile screens with an auto popup
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const desktopMq = window.matchMedia('(min-width: 768px)');
+    if (!desktopMq.matches) {
+      setShowGreeting(false);
+      return;
+    }
+
     try {
       if (window.sessionStorage.getItem(GREETING_STORAGE_KEY) === '1') {
         return;
@@ -43,10 +50,18 @@ export function NexusWidget({
     }
 
     const timer = window.setTimeout(() => {
-      setShowGreeting(true);
+      if (desktopMq.matches) setShowGreeting(true);
     }, 1600);
 
-    return () => window.clearTimeout(timer);
+    const onChange = (e: MediaQueryListEvent) => {
+      if (!e.matches) setShowGreeting(false);
+    };
+    desktopMq.addEventListener('change', onChange);
+
+    return () => {
+      window.clearTimeout(timer);
+      desktopMq.removeEventListener('change', onChange);
+    };
   }, []);
 
   // Close panel on Escape key without interfering with other modals
