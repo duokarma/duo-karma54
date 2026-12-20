@@ -1,218 +1,118 @@
-/* Pure CSS 3D Hardcover Engineering Folio — Architectural Walnut Studio & Handcrafted Leather */
+/* Pure CSS 3D Hardcover Engineering Folio — Photorealistic Walnut Studio, Calfskin Leather & Cotton Rag */
 
 .dk-folio-shell {
-  /* Strict viewport-fit height budget across 1280x720, 1366x768, 1440x900, and 1920x1080 */
-  --folio-max-h: clamp(350px, calc(100svh - 286px), 660px);
-  --folio-open-ratio: 1.62;
-  background-color: #0b0a08;
-  background-image: linear-gradient(180deg, #090807 0%, #12100d 46%, #0e0b08 74%, #070605 100%);
+  /* Viewport-aware prominence across 1366x768, 1440x900, 1600x900, and 1920x1080 */
+  --folio-max-h: clamp(430px, calc(100svh - 232px), 780px);
+  --folio-open-ratio: 1.66;
+  background-color: #0b0907;
 }
 
-/* ── Layer A/B: Architectural Fluted Gallery Wall (Upper 63%) ── */
-.dk-env-wall {
+/* ── Photorealistic Architectural Walnut Panelled Studio & Tabletop ── */
+.dk-env-backdrop {
   position: absolute;
-  inset: 0 0 36% 0;
+  inset: 0;
   pointer-events: none;
-  background-image:
-    /* Central gallery alcove depth falloff */
-    linear-gradient(
-      90deg,
-      rgba(5, 4, 3, 0.86) 0%,
-      rgba(16, 13, 10, 0.28) 22%,
-      rgba(24, 19, 14, 0) 50%,
-      rgba(16, 13, 10, 0.28) 78%,
-      rgba(5, 4, 3, 0.86) 100%
-    ),
-    /* Architectural dark espresso timber panelling seams */
-    repeating-linear-gradient(
-      90deg,
-      rgba(235, 210, 165, 0.014) 0px,
-      rgba(235, 210, 165, 0.014) 1px,
-      transparent 1px,
-      transparent 108px,
-      rgba(0, 0, 0, 0.34) 108px,
-      rgba(0, 0, 0, 0.34) 111px
-    ),
-    /* Restrained mineral plaster micro-texture */
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='wall'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.58' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23wall)' opacity='0.03'/%3E%3C/svg%3E");
+  background-color: #0b0907;
+  background-image: url('/folio/studio-backdrop.webp');
+  background-size: cover;
+  background-position: center 62%;
+  background-repeat: no-repeat;
 }
 
-/* Studio overhead warm spotlight & restrained bronze edge separation behind the archive */
-.dk-env-spotlight {
+@media (max-width: 767px) {
+  .dk-env-backdrop {
+    background-position: center 58%;
+  }
+}
+
+/* Restrained directional studio falloff keeping the center naturally lit & corners grounded */
+.dk-env-vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(
-      ellipse 44% 56% at 50% 42%,
-      rgba(185, 148, 88, 0.13) 0%,
-      rgba(96, 71, 42, 0.055) 44%,
-      rgba(11, 10, 8, 0) 76%
-    ),
-    radial-gradient(
-      ellipse 68% 68% at 50% 46%,
-      transparent 48%,
-      rgba(4, 3, 2, 0.72) 100%
-    );
-}
-
-/* ── Layer D: Polished Dark Walnut Display Surface & Dado Rear Sill (Lower 36%) ── */
-.dk-env-walnut {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 64%;
-  bottom: 0;
-  pointer-events: none;
-  background-color: #16100a;
-  background-image:
-    /* Overhead light reflection fan on polished walnut directly below the volume */
-    radial-gradient(
-      ellipse 50% 72% at 50% 24%,
-      rgba(185, 154, 91, 0.13) 0%,
-      rgba(96, 71, 42, 0.05) 52%,
-      rgba(8, 6, 4, 0.85) 100%
-    ),
-    /* Outer corner walnut falloff */
-    linear-gradient(
-      90deg,
-      rgba(5, 4, 3, 0.9) 0%,
-      transparent 20%,
-      transparent 80%,
-      rgba(5, 4, 3, 0.9) 100%
-    ),
-    /* Longitudinal dark walnut wood-grain streaks */
-    repeating-linear-gradient(
-      180deg,
-      rgba(255, 224, 175, 0.012) 0px,
-      rgba(255, 224, 175, 0.012) 2px,
-      transparent 2px,
-      transparent 11px,
-      rgba(5, 3, 2, 0.24) 11px,
-      rgba(5, 3, 2, 0.24) 14px,
-      transparent 14px,
-      transparent 29px
-    ),
-    /* Organic heartwood tonal flow */
-    linear-gradient(
-      180deg,
-      #1d150e 0%,
-      #21180f 28%,
-      #150f0a 72%,
-      #0a0806 100%
-    );
-  border-top: 1px solid rgba(185, 154, 91, 0.24);
-  box-shadow:
-    inset 0 18px 34px rgba(0, 0, 0, 0.65),
-    0 -14px 28px rgba(0, 0, 0, 0.72);
+    linear-gradient(180deg, rgba(6, 5, 4, 0.42) 0%, rgba(6, 5, 4, 0.08) 28%, rgba(6, 5, 4, 0.04) 68%, rgba(5, 4, 3, 0.62) 100%),
+    radial-gradient(ellipse 72% 70% at 50% 48%, rgba(0, 0, 0, 0) 42%, rgba(4, 3, 2, 0.56) 100%);
 }
 
 .dk-book-stage {
-  perspective: 2200px;
-  perspective-origin: 50% 42%;
+  perspective: 2400px;
+  perspective-origin: 50% 46%;
 }
 
-/* Proportionally sized hardcover rig that fits comfortably inside all laptop viewports */
+/* Responsive desktop book rig scaling proportionally to available viewport width & height */
 .dk-book-rig {
   position: relative;
-  width: min(90vw, 1080px, calc(var(--folio-max-h) * var(--folio-open-ratio)));
-  aspect-ratio: 1.62 / 1;
+  width: min(92vw, 1320px, calc(var(--folio-max-h) * var(--folio-open-ratio)));
+  aspect-ratio: 1.66 / 1;
   margin: 0 auto;
   transform-style: preserve-3d;
-  transition: transform 0.78s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: transform 0.72s cubic-bezier(0.645, 0.045, 0.355, 1);
   will-change: transform;
 }
 
-/* Closed book: subtle 3D studio angle revealing sculpted spine, overhanging boards & 26px ivory page block */
+/* Closed book: restrained resting studio angle exposing sculpted spine, overhanging boards & page block */
 .dk-book-rig.is-closed {
-  transform: translateX(-25%) rotateX(6deg) rotateY(-13deg);
+  transform: translateX(-25%) translateY(8px) rotateX(4.5deg) rotateY(-10deg) scale(0.89);
 }
 
-/* Open book: centered across the spine with gentle lectern elevation */
+/* Open book: centered across spine with gentle reading pitch */
 .dk-book-rig.is-open {
-  transform: translateX(0) rotateX(3.5deg) rotateY(0deg);
+  transform: translateX(0) rotateX(2.5deg) rotateY(0deg);
 }
 
-/* Architectural brushed-slate & brass bevel plinth resting beneath the book on walnut desk */
-.dk-display-plinth {
-  position: absolute;
-  bottom: -18px;
-  left: -32px;
-  right: -32px;
-  height: 15px;
-  pointer-events: none;
-  transform: translateZ(-35px);
-  background: linear-gradient(
-    180deg,
-    #1c1712 0%,
-    #120f0c 58%,
-    #090705 100%
-  );
-  border-top: 1px solid rgba(185, 154, 91, 0.24);
-  border-left: 1px solid rgba(96, 71, 42, 0.22);
-  border-right: 1px solid rgba(96, 71, 42, 0.22);
-  box-shadow:
-    0 16px 30px rgba(0, 0, 0, 0.92),
-    inset 0 1px 0 rgba(215, 189, 131, 0.14);
-  transition: all 0.78s cubic-bezier(0.645, 0.045, 0.355, 1);
-}
-
-.dk-book-rig.is-closed .dk-display-plinth {
-  left: 44%;
-  right: -34px;
-}
-
-/* Container-aware page scaling so print typography & margins scale cleanly from 720p to 1080p */
+/* Container-aware page scaling so editorial typography scales gracefully from 768p to 1080p */
 .dk-page-scale {
   container-type: size;
   container-name: folio-page;
 }
 
-/* Grounded directional studio shadow (top-left key light casting lower-right tabletop shadow) */
+/* Natural grounded contact occlusion shadow sitting directly on the photographed satin walnut surface */
 .dk-book-contact-shadow {
   position: absolute;
-  inset: -4px -10px -10px -2px;
+  inset: 0 -18px -18px 0;
   pointer-events: none;
   transform: translateZ(-32px);
-  transition: all 0.78s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: all 0.72s cubic-bezier(0.645, 0.045, 0.355, 1);
   background: radial-gradient(
-    ellipse 88% 68% at 52% 56%,
-    rgba(0, 0, 0, 0.96) 0%,
-    rgba(0, 0, 0, 0.72) 52%,
+    ellipse 92% 78% at 54% 58%,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.58) 54%,
     rgba(0, 0, 0, 0) 82%
   );
 }
 
 .dk-book-rig.is-closed .dk-book-contact-shadow {
   left: 48%;
-  right: -20px;
-  top: -4px;
-  bottom: -16px;
+  right: -28px;
+  top: 2px;
+  bottom: -22px;
 }
 
+/* Subtle cast shadow fanning forward across the walnut tabletop */
 .dk-book-drop-shadow {
   position: absolute;
   bottom: -36px;
-  left: -28px;
-  right: -32px;
-  height: 58px;
+  left: -26px;
+  right: -36px;
+  height: 54px;
   pointer-events: none;
   transform: translateZ(-34px);
   background: radial-gradient(
-    ellipse 58% 45% at 52% 35%,
-    rgba(0, 0, 0, 0.94) 0%,
-    rgba(0, 0, 0, 0.48) 54%,
+    ellipse 58% 48% at 52% 32%,
+    rgba(0, 0, 0, 0.86) 0%,
+    rgba(0, 0, 0, 0.38) 56%,
     rgba(0, 0, 0, 0) 84%
   );
-  transition: all 0.78s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: all 0.72s cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
 .dk-book-rig.is-closed .dk-book-drop-shadow {
   left: 45%;
-  right: -34px;
+  right: -40px;
 }
 
-/* ── Protruding Hardcover Back Boards (clear espresso hide frame around open & closed book) ── */
+/* ── Protruding Handcrafted Espresso Hardcover Back Boards ── */
 .dk-board {
   position: absolute;
   top: -11px;
@@ -221,22 +121,23 @@
   pointer-events: none;
   transform-style: preserve-3d;
   transform: translateZ(-28px);
-  background-color: #211710;
+  background-color: #19110c;
   background-image:
-    radial-gradient(ellipse 80% 70% at 32% 24%, rgba(210, 174, 114, 0.12), transparent 62%),
-    linear-gradient(155deg, #2d2016 0%, #1d150f 55%, #120c08 100%);
-  border: 1px solid #59432d;
+    linear-gradient(155deg, rgba(44, 31, 21, 0.7) 0%, rgba(22, 15, 10, 0.84) 58%, rgba(12, 8, 6, 0.92) 100%),
+    url('/folio/leather-cover.webp');
+  background-size: cover;
+  border: 1px solid #4a3726;
   box-shadow:
-    0 20px 44px -10px rgba(0, 0, 0, 0.95),
-    inset 0 1px 0 rgba(235, 204, 154, 0.24),
+    0 22px 46px -10px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(226, 198, 150, 0.18),
     inset 0 -1px 0 rgba(0, 0, 0, 0.85);
-  transition: opacity 0.42s ease, transform 0.78s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: opacity 0.4s ease, transform 0.72s cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
 .dk-board-back-left {
   left: -12px;
   border-radius: 4px 1px 1px 4px;
-  border-left: 5px solid #3c2c1e;
+  border-left: 5px solid #35271b;
   opacity: 0;
 }
 
@@ -247,10 +148,10 @@
 .dk-board-back-right {
   right: -12px;
   border-radius: 1px 4px 4px 1px;
-  border-right: 5px solid #3c2c1e;
+  border-right: 5px solid #35271b;
 }
 
-/* Closed Book 3D Paper Block (tucked neatly inside overhanging front & back leather boards) */
+/* Closed Book 3D Ivory Page Block (recessed cleanly inside overhanging boards) */
 .dk-closed-block {
   position: absolute;
   top: 4px;
@@ -268,7 +169,6 @@
   visibility: hidden;
 }
 
-/* Right Fore-Edge Ivory Paper Stack (26px thick extruded in Z) */
 .dk-closed-fore-edge {
   position: absolute;
   top: 0;
@@ -279,7 +179,7 @@
   transform: rotateY(90deg);
   background-color: #dcd0ba;
   background-image:
-    linear-gradient(90deg, rgba(18, 12, 7, 0.44) 0%, rgba(255, 250, 240, 0.2) 38%, rgba(22, 15, 9, 0.36) 100%),
+    linear-gradient(90deg, rgba(18, 12, 7, 0.44) 0%, rgba(255, 250, 240, 0.18) 38%, rgba(22, 15, 9, 0.36) 100%),
     repeating-linear-gradient(
       90deg,
       #cfbfa6 0px,
@@ -287,10 +187,9 @@
       #cbbba0 2px,
       #bcac91 3px
     );
-  box-shadow: inset 0 8px 14px rgba(24, 17, 10, 0.4), inset 0 -8px 14px rgba(24, 17, 10, 0.4);
+  box-shadow: inset 0 8px 14px rgba(24, 17, 10, 0.38), inset 0 -8px 14px rgba(24, 17, 10, 0.38);
 }
 
-/* Bottom Paper Block Thickness Edge */
 .dk-closed-bottom-edge {
   position: absolute;
   left: 0;
@@ -301,7 +200,7 @@
   transform: rotateX(-90deg);
   background-color: #d2c5ad;
   background-image:
-    linear-gradient(180deg, rgba(18, 12, 7, 0.45) 0%, rgba(248, 242, 230, 0.16) 45%, rgba(18, 12, 7, 0.4) 100%),
+    linear-gradient(180deg, rgba(18, 12, 7, 0.45) 0%, rgba(248, 242, 230, 0.14) 45%, rgba(18, 12, 7, 0.4) 100%),
     repeating-linear-gradient(
       180deg,
       #e1d6c2 0px,
@@ -331,8 +230,8 @@
     #281d14 76%,
     #110c09 100%
   );
-  border-top: 2px solid #b99a5b;
-  border-bottom: 2px solid #b99a5b;
+  border-top: 2px solid #a98b52;
+  border-bottom: 2px solid #a98b52;
   box-shadow:
     inset 0 14px 20px rgba(0, 0, 0, 0.65),
     inset 0 -14px 20px rgba(0, 0, 0, 0.65);
@@ -342,7 +241,6 @@
   opacity: 1;
 }
 
-/* Woven bookbinding head & tail bands visible at top & bottom of open gutter */
 .dk-headband,
 .dk-tailband {
   position: absolute;
@@ -356,8 +254,8 @@
   transition: opacity 0.4s ease;
   background: repeating-linear-gradient(
     90deg,
-    #d7bd83 0px,
-    #d7bd83 2px,
+    #c8aa70 0px,
+    #c8aa70 2px,
     #2a1f16 2px,
     #2a1f16 4px
   );
@@ -377,7 +275,6 @@
   opacity: 1;
 }
 
-/* Multi-layered stepped fore-edge paper block visible inside overhanging open boards */
 .dk-open-stack {
   position: absolute;
   top: 2px;
@@ -400,18 +297,17 @@
 .dk-open-stack-left {
   left: -3px;
   box-shadow:
-    inset -2px 0 4px rgba(34, 24, 14, 0.38),
-    -4px 0 8px rgba(0, 0, 0, 0.72);
+    inset -2px 0 4px rgba(34, 24, 14, 0.36),
+    -4px 0 8px rgba(0, 0, 0, 0.68);
 }
 
 .dk-open-stack-right {
   right: -3px;
   box-shadow:
-    inset 2px 0 4px rgba(34, 24, 14, 0.38),
-    4px 0 8px rgba(0, 0, 0, 0.72);
+    inset 2px 0 4px rgba(34, 24, 14, 0.36),
+    4px 0 8px rgba(0, 0, 0, 0.68);
 }
 
-/* Visible bottom edge step beneath open spread */
 .dk-open-bottom-edge {
   position: absolute;
   bottom: -6px;
@@ -446,7 +342,7 @@
   width: 50%;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition: transform 0.72s cubic-bezier(0.645, 0.045, 0.355, 1);
+  transition: transform 0.68s cubic-bezier(0.645, 0.045, 0.355, 1);
   will-change: transform;
 }
 
@@ -476,56 +372,56 @@
   transform: rotateY(180deg);
 }
 
-/* ── Bespoke Handcrafted Dark Espresso Saddlery Leather Cover ── */
+/* ── Genuine Matte Moroccan Calfskin Leather Cover ── */
 .dk-leather-cover {
   position: relative;
   overflow: hidden;
   background-color: #19120c;
   background-image:
-    /* Sculpted 3D cylindrical leather spine curve along left 7.4% edge */
+    /* Sculpted 3D cylindrical spine roll & dark turn-under along left 7.4% edge */
     linear-gradient(
       90deg,
-      rgba(8, 5, 3, 0.94) 0%,
-      rgba(62, 46, 32, 0.62) 2.2%,
-      rgba(215, 189, 131, 0.16) 3.8%,
-      rgba(32, 23, 15, 0.68) 6%,
-      rgba(7, 5, 3, 0.82) 7.2%,
-      transparent 9.5%
+      rgba(6, 4, 2, 0.92) 0%,
+      rgba(56, 40, 27, 0.42) 2.2%,
+      rgba(215, 189, 131, 0.09) 3.8%,
+      rgba(26, 18, 12, 0.56) 6%,
+      rgba(5, 3, 2, 0.84) 7.2%,
+      rgba(0, 0, 0, 0) 9.6%
     ),
-    /* Warm directional studio key sheen across upper-left hide surface */
+    /* Restrained directional studio falloff (matte finish — no glossy plastic hotspot) */
     radial-gradient(
-      ellipse 72% 62% at 34% 25%,
-      rgba(215, 189, 131, 0.16) 0%,
-      rgba(162, 126, 76, 0.05) 45%,
-      transparent 74%
+      ellipse 80% 72% at 32% 20%,
+      rgba(205, 174, 122, 0.09) 0%,
+      rgba(0, 0, 0, 0) 56%,
+      rgba(6, 4, 2, 0.54) 100%
     ),
-    /* Subtle hand-burnished darkened edges around board perimeter */
+    /* Hand-burnished matte edge vignette */
     radial-gradient(
-      ellipse 86% 84% at 50% 50%,
-      transparent 58%,
-      rgba(6, 4, 2, 0.62) 100%
+      ellipse 88% 86% at 50% 50%,
+      rgba(0, 0, 0, 0) 55%,
+      rgba(5, 3, 2, 0.56) 100%
     ),
-    /* Fine dual-scale organic Moroccan leather grain (subtle tactile depth, not harsh noise) */
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='morocco'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52' numOctaves='4' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23morocco)' opacity='0.075'/%3E%3C/svg%3E"),
-    /* Deep organic espresso hide base gradient */
-    linear-gradient(144deg, #2b2016 0%, #1c140e 48%, #100b08 100%);
+    /* Macro Moroccan calfskin leather photograph */
+    url('/folio/leather-cover.webp');
+  background-size: auto, auto, auto, cover;
+  background-position: center;
   border-radius: 5px 4px 4px 5px;
-  border-right: 3px solid #3c2c1e;
-  border-top: 1px solid rgba(215, 189, 131, 0.22);
+  border-right: 3px solid #35271a;
+  border-top: 1px solid rgba(208, 180, 132, 0.16);
   border-bottom: 2px solid #090604;
   box-shadow:
-    inset -3px 0 7px rgba(0, 0, 0, 0.72),
-    inset 0 2px 3px rgba(255, 234, 196, 0.1),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.85),
-    inset 0 0 36px rgba(6, 4, 2, 0.78);
+    inset -3px 0 8px rgba(0, 0, 0, 0.72),
+    inset 0 2px 3px rgba(242, 218, 176, 0.07),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.82),
+    inset 0 0 38px rgba(6, 4, 2, 0.68);
   transition: filter 0.35s ease;
 }
 
 .dk-leather-cover:hover {
-  filter: brightness(1.04);
+  filter: brightness(1.045);
 }
 
-/* Raised leather cord ribs across left spine bulge with subtle antique gold fillet lines */
+/* Raised matte leather spine cords with subtle blind-tooled gold fillets */
 .dk-spine-hub {
   position: absolute;
   left: 0;
@@ -534,16 +430,16 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(215, 189, 131, 0.36) 0%,
-    rgba(60, 44, 29, 0.94) 42%,
-    rgba(7, 5, 3, 0.96) 100%
+    rgba(205, 176, 122, 0.28) 0%,
+    rgba(46, 33, 22, 0.92) 44%,
+    rgba(6, 4, 2, 0.96) 100%
   );
-  border-top: 1px solid rgba(185, 154, 91, 0.38);
-  border-bottom: 1px solid rgba(185, 154, 91, 0.24);
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.82);
+  border-top: 1px solid rgba(185, 154, 91, 0.3);
+  border-bottom: 1px solid rgba(185, 154, 91, 0.18);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.84);
 }
 
-/* Deep French-groove binding hinge channel next to spine */
+/* Deep French-groove binding hinge channel */
 .dk-cover-hinge {
   position: absolute;
   top: 0;
@@ -552,120 +448,117 @@
   width: 9px;
   pointer-events: none;
   border-left: 1px solid rgba(0, 0, 0, 0.9);
-  border-right: 1px solid rgba(185, 154, 91, 0.22);
+  border-right: 1px solid rgba(185, 154, 91, 0.18);
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.72) 0%,
-    rgba(215, 189, 131, 0.08) 48%,
+    rgba(0, 0, 0, 0.76) 0%,
+    rgba(208, 180, 132, 0.06) 48%,
     rgba(0, 0, 0, 0.5) 100%
   );
 }
 
-/* Blind-debossed recessed inner panel framed with double-line antique-gold tooling */
+/* Blind-debossed inner cover panel with restrained double-line antique-gold tooling */
 .dk-cover-deboss-frame {
   position: absolute;
   inset: 5.5% 6.8% 5.5% 12.8%;
   pointer-events: none;
-  border: 1px solid rgba(185, 154, 91, 0.44);
+  border: 1px solid rgba(185, 154, 91, 0.42);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.88),
-    inset 0 -1px 0 rgba(215, 189, 131, 0.1),
-    0 1px 0 rgba(215, 189, 131, 0.12),
+    inset 0 2px 8px rgba(0, 0, 0, 0.85),
+    inset 0 -1px 0 rgba(215, 189, 131, 0.09),
+    0 1px 0 rgba(215, 189, 131, 0.1),
     inset 0 0 0 6px transparent,
-    inset 0 0 0 7px rgba(185, 154, 91, 0.2);
+    inset 0 0 0 7px rgba(185, 154, 91, 0.18);
 }
 
-/* Architectural chamfered corner brass rules inside the double-tooled border */
-.dk-cover-corner {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-  border-color: rgba(215, 189, 131, 0.45);
-}
-
-/* Deeply debossed architectural emblem plaque — rectangular inset (zero circular UI badge) */
+/* Recessed architectural debossed plaque holding the stamped metallic monogram */
 .dk-cover-emblem-well {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(12px, 3cqh, 20px) clamp(15px, 3.6cqw, 26px);
-  background: linear-gradient(155deg, #100c08 0%, #17110c 52%, #0b0806 100%);
-  border: 1px solid rgba(185, 154, 91, 0.46);
+  padding: clamp(14px, 3.2cqh, 24px) clamp(18px, 3.8cqw, 30px);
+  background: linear-gradient(155deg, rgba(12, 9, 6, 0.88) 0%, rgba(20, 14, 10, 0.78) 54%, rgba(8, 6, 4, 0.92) 100%);
+  border: 1px solid rgba(185, 154, 91, 0.4);
   box-shadow:
-    inset 0 4px 12px rgba(0, 0, 0, 0.94),
+    inset 0 5px 14px rgba(0, 0, 0, 0.92),
     inset 0 -1px 0 rgba(215, 189, 131, 0.14),
-    0 1px 0 rgba(215, 189, 131, 0.12),
-    0 12px 22px -12px rgba(0, 0, 0, 0.9);
+    0 1px 0 rgba(215, 189, 131, 0.1),
+    0 12px 24px -14px rgba(0, 0, 0, 0.9);
 }
 
 .dk-cover-emblem-well::before {
   content: '';
   position: absolute;
   inset: 4px;
-  border: 1px solid rgba(185, 154, 91, 0.22);
+  border: 1px solid rgba(185, 154, 91, 0.2);
   pointer-events: none;
 }
 
-/* Authentic Brushed Antique/Champagne-Gold Hot-Foil Stamping */
+/* Restrained Brushed Antique-Gold Hot-Foil Stamping */
 .dk-foil-text {
   background: linear-gradient(
     132deg,
-    #77592d 0%,
-    #d7bd83 24%,
-    #b29050 48%,
-    #efe1be 70%,
-    #6d5127 100%
+    #7f6132 0%,
+    #d6bc84 26%,
+    #ad8b4c 50%,
+    #e9d8b2 72%,
+    #705429 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.95));
+  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.94));
 }
 
-/* ── Warm Ivory Cotton Rag Paper with Natural Archival Curvature ── */
+/* ── Real Warm Ivory Archival Cotton Rag Paper ── */
 .dk-paper {
-  color: #2a2118;
-  background-color: #ebe2d2;
+  color: #261d15;
+  background-color: #ece3d2;
   border-radius: 1px;
 }
 
+/* Facing-page asymmetric overhead studio lighting (right page slightly warmer, left slightly shaded) */
 .dk-paper-right {
   background-image:
     linear-gradient(
       90deg,
-      rgba(24, 17, 10, 0.44) 0%,
-      rgba(36, 26, 16, 0.21) 3.5%,
-      rgba(48, 36, 22, 0.08) 8.5%,
-      rgba(250, 245, 236, 0.44) 22%,
-      rgba(246, 239, 226, 0.14) 55%,
-      rgba(74, 54, 32, 0.05) 94%,
+      rgba(24, 17, 10, 0.4) 0%,
+      rgba(36, 26, 16, 0.18) 3.5%,
+      rgba(48, 36, 22, 0.06) 8.5%,
+      rgba(255, 250, 240, 0.36) 24%,
+      rgba(252, 245, 232, 0.1) 58%,
+      rgba(74, 54, 32, 0.06) 94%,
       rgba(34, 24, 14, 0.22) 100%
     ),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)' opacity='0.032'/%3E%3C/svg%3E");
-  border-right: 1px solid rgba(42, 33, 24, 0.24);
-  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 252, 245, 0.55);
+    url('/folio/paper-grain.webp');
+  background-size: auto, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  border-right: 1px solid rgba(42, 33, 24, 0.22);
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 252, 245, 0.5);
 }
 
 .dk-paper-left {
   background-image:
     linear-gradient(
       270deg,
-      rgba(24, 17, 10, 0.46) 0%,
-      rgba(36, 26, 16, 0.22) 3.5%,
-      rgba(48, 36, 22, 0.08) 8.5%,
-      rgba(250, 245, 236, 0.44) 22%,
-      rgba(246, 239, 226, 0.14) 55%,
-      rgba(74, 54, 32, 0.05) 94%,
+      rgba(22, 16, 9, 0.46) 0%,
+      rgba(34, 24, 14, 0.22) 3.5%,
+      rgba(48, 36, 22, 0.09) 9%,
+      rgba(252, 246, 234, 0.26) 24%,
+      rgba(42, 31, 20, 0.04) 68%,
       rgba(34, 24, 14, 0.22) 100%
     ),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)' opacity='0.032'/%3E%3C/svg%3E");
-  border-left: 1px solid rgba(42, 33, 24, 0.24);
-  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 252, 245, 0.55);
+    url('/folio/paper-grain.webp');
+  background-size: auto, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  border-left: 1px solid rgba(42, 33, 24, 0.22);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 252, 245, 0.45);
 }
 
-/* Subtle interactive corner curl indicator when hovering outer edge of open page */
+/* Subtle corner curl cue on hover */
 .dk-page-corner-hint {
   position: relative;
 }
@@ -683,12 +576,12 @@
 
 .dk-paper-right.dk-page-corner-hint::after {
   right: 0;
-  background: linear-gradient(135deg, transparent 50%, rgba(146, 119, 77, 0.24) 52%, rgba(42, 33, 24, 0.18) 100%);
+  background: linear-gradient(135deg, transparent 50%, rgba(146, 119, 77, 0.22) 52%, rgba(42, 33, 24, 0.16) 100%);
 }
 
 .dk-paper-left.dk-page-corner-hint::after {
   left: 0;
-  background: linear-gradient(225deg, transparent 50%, rgba(146, 119, 77, 0.24) 52%, rgba(42, 33, 24, 0.18) 100%);
+  background: linear-gradient(225deg, transparent 50%, rgba(146, 119, 77, 0.22) 52%, rgba(42, 33, 24, 0.16) 100%);
 }
 
 .dk-face:hover .dk-page-corner-hint::after {
@@ -697,21 +590,22 @@
 
 /* Static Espresso Endpaper inside back cover */
 .dk-endpaper {
-  background-color: #1c1510;
+  background-color: #18110c;
   background-image:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(36, 27, 19, 0.15) 14%, transparent 32%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ep'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ep)' opacity='0.055'/%3E%3C/svg%3E");
+    linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(28, 20, 14, 0.56) 24%, rgba(24, 17, 12, 0.72) 100%),
+    url('/folio/leather-cover.webp');
+  background-size: auto, cover;
   color: #e9e0d0;
 }
 
-/* Snug photographic mat hugging exact image aspect ratio (no zoom, no pillarbox bars) */
+/* Refined printed plate frame hugging screenshot aspect ratio (no zoom/hover enlarge) */
 .dk-plate-mount {
-  background: #f5efe4;
-  padding: clamp(3px, 0.7cqh, 5px);
-  border: 1px solid rgba(42, 33, 24, 0.22);
+  background: #f6f0e6;
+  padding: clamp(4px, 0.85cqh, 7px);
+  border: 1px solid rgba(42, 33, 24, 0.2);
   box-shadow:
-    0 6px 14px -8px rgba(42, 33, 24, 0.44),
-    inset 0 0 0 1px rgba(255, 252, 245, 0.75);
+    0 8px 18px -10px rgba(42, 33, 24, 0.42),
+    inset 0 0 0 1px rgba(255, 252, 245, 0.72);
 }
 
 /* Respect reduced motion */
@@ -720,7 +614,6 @@
   .dk-leaf,
   .dk-book-contact-shadow,
   .dk-book-drop-shadow,
-  .dk-display-plinth,
   .dk-open-stack {
     transition-duration: 0.01ms !important;
   }
@@ -728,16 +621,16 @@
 
 /* ── Dedicated Mobile Hardcover Cover & Natural Archival Page Styling (< 768px) ── */
 .dk-mobile-cover-wrap {
-  width: min(72vw, calc((100dvh - 262px) * 0.7), 292px);
+  width: min(72vw, calc((100dvh - 252px) * 0.7), 292px);
   aspect-ratio: 0.7 / 1;
 }
 
 .dk-mobile-cover-shadow {
   position: absolute;
-  left: -10px;
-  right: -14px;
-  bottom: -16px;
-  height: 28px;
+  left: -14px;
+  right: -18px;
+  bottom: -18px;
+  height: 30px;
   pointer-events: none;
   background: radial-gradient(
     ellipse 68% 48% at 52% 40%,
@@ -745,18 +638,6 @@
     rgba(0, 0, 0, 0.45) 56%,
     transparent 84%
   );
-}
-
-.dk-mobile-cover-plinth {
-  position: absolute;
-  left: -12px;
-  right: -14px;
-  bottom: -11px;
-  height: 12px;
-  pointer-events: none;
-  background: linear-gradient(180deg, #1d1712 0%, #110d0a 65%, #090705 100%);
-  border-top: 1px solid rgba(185, 154, 91, 0.24);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.92);
 }
 
 .dk-mobile-back-board {
@@ -805,7 +686,6 @@
   );
 }
 
-/* Mobile Single-Page Cream Archival Frame with Spine Bind & Layered Edge Depth */
 .dk-mobile-book-shell {
   position: relative;
   border-left: 6px solid #261b12;
@@ -823,14 +703,17 @@
     linear-gradient(
       90deg,
       rgba(26, 18, 10, 0.28) 0%,
-      rgba(42, 31, 20, 0.09) 4.5%,
-      rgba(250, 245, 236, 0.36) 18%,
-      rgba(246, 239, 226, 0.06) 65%,
+      rgba(42, 31, 20, 0.08) 4.5%,
+      rgba(255, 250, 240, 0.3) 20%,
+      rgba(246, 239, 226, 0.04) 65%,
       rgba(42, 33, 24, 0.14) 100%
     ),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)' opacity='0.032'/%3E%3C/svg%3E");
+    url('/folio/paper-grain.webp');
+  background-size: auto, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
   box-shadow:
-    inset 0 1px 0 rgba(255, 252, 245, 0.55),
+    inset 0 1px 0 rgba(255, 252, 245, 0.5),
     3px 3px 0 0 #d4c7b0,
     4px 4px 0 0 #b8a78c;
 }

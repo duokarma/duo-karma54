@@ -14,36 +14,49 @@ const TOTAL_PROJECTS = FOLIO_PROJECTS.length; // 10
 const TOTAL_LEAVES = TOTAL_PROJECTS + 2; // 12 physical leaves
 const MAX_SPREAD = TOTAL_LEAVES; // 12 = Closing colophon spread
 
-/* ── Printed Page Sub-Components (Editorial Print Hierarchy) ── */
+/* ── Three-Part Editorial Typography:
+ * Serif  — Cormorant Garamond (display headings, titles, captions)
+ * Sans   — Inter (descriptions, prose, capabilities, industry labels)
+ * Mono   — IBM Plex Mono (strictly plate/page numbers, year, short codes)
+ * ── */
 
 function LeftFrontispiece() {
   return (
-    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(16px,4.5cqh,38px)] select-text">
-      <div
-        className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(5px,1.1cqh,8px)] text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.22em] text-[#7A6240]"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        <span>Volume I</span>
-        <span>Gandhinagar · India</span>
+    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(22px,5cqh,46px)] select-text">
+      {/* Top Publication Masthead */}
+      <div className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(6px,1.2cqh,10px)]">
+        <span
+          className="text-[clamp(10px,1.7cqh,12px)] text-[#6C5435]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.14em' }}
+        >
+          Volume I
+        </span>
+        <span
+          className="text-[clamp(10.5px,1.75cqh,12.5px)] text-[#5C4A36]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          Gandhinagar, India
+        </span>
       </div>
 
-      <div className="my-auto flex flex-col items-center py-2 text-center">
-        <div className="mb-[clamp(10px,2.8cqh,20px)] border border-[#92774D]/45 px-3.5 py-3 bg-[#F6EFE2]/60">
+      {/* Main Title Page Centerpiece — Deliberate vertical proportion */}
+      <div className="flex flex-1 flex-col items-center justify-center py-[clamp(10px,2.5cqh,24px)] text-center">
+        <div className="mb-[clamp(12px,3.2cqh,26px)] border border-[#92774D]/45 bg-[#F6EFE2]/65 px-[clamp(14px,2.8cqw,22px)] py-[clamp(12px,2.6cqh,18px)]">
           <StampedMonogram
             variant="ink"
-            className="h-[clamp(30px,7.5cqh,46px)] w-auto"
+            className="h-[clamp(38px,9.2cqh,66px)] w-auto"
           />
         </div>
 
         <div
-          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.3em] text-[#8A7047]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          className="text-[clamp(10.5px,1.8cqh,12.5px)] font-medium uppercase tracking-[0.2em] text-[#7D6239]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
         >
           DuoKarma Studio
         </div>
 
         <h3
-          className="mt-[clamp(4px,1.2cqh,10px)] text-[clamp(22px,5.2cqh,36px)] font-medium leading-[1.06] tracking-[0.02em] text-[#221912]"
+          className="mt-[clamp(6px,1.4cqh,12px)] text-[clamp(30px,6.8cqh,52px)] font-medium leading-[1.03] tracking-[0.005em] text-[#1E1610]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Engineering
@@ -51,36 +64,52 @@ function LeftFrontispiece() {
           <em className="font-normal text-[#7B5E32]">Folio</em>
         </h3>
 
-        <div className="my-[clamp(8px,2.2cqh,16px)] h-px w-14 bg-[#92774D]/60" />
+        <div className="my-[clamp(10px,2.8cqh,22px)] h-px w-[clamp(56px,14cqw,96px)] bg-[#92774D]/60" />
 
-        <p className="max-w-[290px] text-[clamp(10.5px,2.15cqh,13.5px)] leading-[1.65] text-[#3F3327]">
-          A printed record of custom software, operating systems, web platforms, and automation engineered for real businesses.
+        <p
+          className="max-w-[350px] text-[clamp(11.5px,2.25cqh,15px)] leading-[1.64] text-[#352A1F]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          A selected archival record of custom software, operational platforms, web applications, and business automation engineered for real organizations.
         </p>
 
-        <div className="mt-[clamp(10px,3cqh,22px)] space-y-1 text-[clamp(9.5px,1.9cqh,12px)] text-[#5B4B39]">
-          <div>
+        {/* Grounded Attribution & Edition Block */}
+        <div className="mt-[clamp(14px,3.8cqh,32px)] w-full max-w-[310px] border-t border-[#2A2118]/14 pt-[clamp(10px,2.2cqh,18px)] space-y-1.5">
+          <div
+            className="text-[clamp(11px,2.1cqh,13.5px)] text-[#3F3124]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
+          >
             <span
-              className="italic text-[#8A7047]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+              className="italic text-[#7D6239]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.12em' }}
             >
-              Founders —{' '}
+              Co-Founders —{' '}
             </span>
             Moiz Dheela &amp; Hatim Suttar
           </div>
           <div
-            className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.18em] text-[#7A6240]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            className="text-[clamp(10px,1.7cqh,11.5px)] text-[#6C5840]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.12em' }}
           >
-            Edition I · 2026
+            First Edition · 2026
           </div>
         </div>
       </div>
 
-      <div
-        className="border-t border-[#2A2118]/15 pt-[clamp(4px,1cqh,8px)] text-center text-[clamp(8.5px,1.65cqh,10px)] tracking-[0.22em] text-[#7A6240]"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        i
+      {/* Bottom Folio Footer */}
+      <div className="flex items-center justify-between border-t border-[#2A2118]/15 pt-[clamp(6px,1.2cqh,10px)]">
+        <span
+          className="text-[clamp(9.5px,1.55cqh,11px)] text-[#7A6240]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          Software Engineering &amp; Systems
+        </span>
+        <span
+          className="text-[clamp(10px,1.7cqh,11.5px)] text-[#6A5740]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        >
+          i
+        </span>
       </div>
     </div>
   );
@@ -88,24 +117,32 @@ function LeftFrontispiece() {
 
 function RightTableOfContents({ onSelectProject }: { onSelectProject: (projectIdx: number) => void }) {
   return (
-    <div className="dk-paper dk-paper-right dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(16px,4.5cqh,38px)] select-text">
-      <div className="min-h-0 flex-1 flex flex-col">
-        <div
-          className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(5px,1.1cqh,8px)] text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.22em] text-[#7A6240]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          <span>Table of Contents</span>
-          <span>2026</span>
+    <div className="dk-paper dk-paper-right dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(22px,5cqh,46px)] select-text">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(6px,1.2cqh,10px)]">
+          <span
+            className="text-[clamp(10px,1.7cqh,12px)] uppercase text-[#6C5435]"
+            style={{ fontFamily: "'Inter', sans-serif", letterSpacing: '0.14em' }}
+          >
+            Index of Works
+          </span>
+          <span
+            className="text-[clamp(10px,1.7cqh,12px)] text-[#6C5435]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            2026
+          </span>
         </div>
 
         <h3
-          className="mt-[clamp(8px,2.2cqh,16px)] mb-[clamp(6px,1.6cqh,12px)] text-[clamp(19px,4.3cqh,28px)] font-medium tracking-[0.01em] text-[#221912]"
+          className="mt-[clamp(10px,2.4cqh,20px)] mb-[clamp(8px,2cqh,16px)] text-[clamp(24px,4.9cqh,38px)] font-medium leading-none tracking-[0.005em] text-[#1E1610]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Contents
         </h3>
 
-        <ol className="flex-1 flex flex-col justify-center space-y-[clamp(2px,0.85cqh,7px)]">
+        {/* Evenly paced 10-project vertical editorial index utilizing full page height */}
+        <ol className="flex flex-1 flex-col justify-between py-[clamp(2px,0.8cqh,6px)]">
           {FOLIO_PROJECTS.map((project, idx) => {
             const pageNum = String(idx * 2 + 1).padStart(2, '0');
             return (
@@ -116,34 +153,36 @@ function RightTableOfContents({ onSelectProject }: { onSelectProject: (projectId
                     e.stopPropagation();
                     onSelectProject(idx);
                   }}
-                  className="group flex w-full items-baseline gap-2 py-[clamp(1px,0.35cqh,3px)] text-left transition-colors hover:text-[#7B5E32] cursor-pointer"
+                  className="group flex w-full items-baseline gap-2.5 py-[clamp(2px,0.45cqh,4px)] text-left transition-colors hover:text-[#7B5E32] cursor-pointer"
                 >
                   <span
-                    className="shrink-0 text-[clamp(8.5px,1.65cqh,10px)] text-[#8A7047]"
+                    className="w-5 shrink-0 text-[clamp(9.5px,1.7cqh,11.5px)] tabular-nums text-[#8A7047]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
                     {project.number}
                   </span>
-                  <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+
+                  <div className="flex min-w-0 flex-1 items-baseline gap-2">
                     <span
-                      className="shrink-0 text-[clamp(11.5px,2.45cqh,16.5px)] font-medium leading-tight text-[#231B14] group-hover:text-[#7B5E32]"
+                      className="shrink-0 text-[clamp(14px,2.75cqh,20px)] font-medium leading-tight text-[#1E1610] group-hover:text-[#7B5E32]"
                       style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                     >
                       {project.name}
                     </span>
                     <span
-                      className="hidden sm:inline shrink truncate text-[clamp(7px,1.28cqh,9.5px)] text-[#7A6954]"
-                      style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      className="hidden lg:inline shrink truncate text-[clamp(9.5px,1.65cqh,12px)] text-[#6C5B47]"
+                      style={{ fontFamily: "'Inter', sans-serif" }}
                     >
-                      — {project.sector}
+                      {project.sector}
                     </span>
                     <span
                       aria-hidden="true"
                       className="mx-1 flex-1 -translate-y-[3px] border-b border-dotted border-[#2A2118]/28"
                     />
                   </div>
+
                   <span
-                    className="shrink-0 text-[clamp(9px,1.7cqh,10.5px)] text-[#6A5740] group-hover:text-[#231B14]"
+                    className="shrink-0 text-[clamp(10px,1.75cqh,12px)] tabular-nums text-[#5C4B38] group-hover:text-[#1E1610]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
                     {pageNum}
@@ -155,12 +194,19 @@ function RightTableOfContents({ onSelectProject }: { onSelectProject: (projectId
         </ol>
       </div>
 
-      <div
-        className="border-t border-[#2A2118]/15 pt-[clamp(4px,1cqh,8px)] flex items-center justify-between text-[clamp(8.5px,1.65cqh,10px)] tracking-[0.2em] text-[#7A6240]"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        <span>DUOKARMA</span>
-        <span>ii</span>
+      <div className="flex items-center justify-between border-t border-[#2A2118]/15 pt-[clamp(6px,1.2cqh,10px)]">
+        <span
+          className="text-[clamp(9.5px,1.55cqh,11px)] text-[#7A6240]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          DuoKarma Engineering Archive
+        </span>
+        <span
+          className="text-[clamp(10px,1.7cqh,11.5px)] text-[#6A5740]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        >
+          ii
+        </span>
       </div>
     </div>
   );
@@ -171,53 +217,69 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
   const romans = ['i', 'ii', 'iii', 'iv'];
 
   return (
-    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(12px,3.8cqh,34px)] select-text">
+    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(18px,4.4cqh,42px)] select-text">
       <div className="min-h-0 flex-1 overflow-hidden">
         {/* Running Head */}
-        <div
-          className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-[clamp(3px,0.85cqh,8px)] text-[clamp(7.5px,1.5cqh,10px)] uppercase tracking-[0.18em] text-[#7A6240]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          <span>Project {project.number}</span>
-          <span className="truncate">{project.status}</span>
+        <div className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-[clamp(4px,1cqh,8px)]">
+          <span
+            className="text-[clamp(9.5px,1.6cqh,11px)] uppercase tracking-[0.12em] text-[#6C5435]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            Project {project.number}
+          </span>
+          <span
+            className="truncate text-[clamp(9.5px,1.6cqh,11.5px)] text-[#6C5B47]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
+          >
+            {project.status}
+          </span>
         </div>
 
-        {/* Category & Prominent Serif Title */}
+        {/* Category & Display Serif Title */}
         <div
-          className="mt-[clamp(4px,1.5cqh,13px)] text-[clamp(7.5px,1.45cqh,9.5px)] uppercase tracking-[0.18em] text-[#8A7047]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          className="mt-[clamp(6px,1.8cqh,16px)] text-[clamp(10px,1.65cqh,12px)] font-medium text-[#7E6238]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
         >
           {project.category}
         </div>
         <h3
-          className="mt-[clamp(1px,0.35cqh,4px)] text-[clamp(19px,4.5cqh,34px)] font-semibold leading-[1.04] tracking-[-0.015em] text-[#221912]"
+          className="mt-[clamp(1px,0.4cqh,4px)] text-[clamp(22px,5cqh,40px)] font-semibold leading-[1.03] tracking-[-0.015em] text-[#1E1610]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           {project.name}
         </h3>
 
-        <div className="mt-[clamp(4px,1cqh,9px)] h-px w-10 bg-[#92774D]" />
+        <div className="mt-[clamp(5px,1.2cqh,10px)] h-px w-12 bg-[#92774D]" />
 
-        {/* Overview */}
-        <p className="mt-[clamp(4px,1.3cqh,11px)] text-[clamp(9px,1.95cqh,13px)] leading-[1.42] text-[#2F251B]">
+        {/* Overview — Clean Sans-Serif */}
+        <p
+          className="mt-[clamp(6px,1.6cqh,14px)] text-[clamp(10.5px,2.1cqh,14px)] leading-[1.48] text-[#2B2219]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
           {project.overview}
         </p>
 
-        {/* Typeset Requirement & Approach (Pure editorial typography, zero grey boxes) */}
-        <div className="mt-[clamp(5px,1.4cqh,12px)] space-y-[clamp(3px,0.75cqh,7px)] border-l border-[#92774D]/55 pl-2.5">
-          <p className="text-[clamp(8.5px,1.8cqh,12px)] leading-[1.36] text-[#3B2F23]">
+        {/* Requirement & Approach */}
+        <div className="mt-[clamp(7px,1.8cqh,16px)] space-y-[clamp(4px,1cqh,9px)] border-l border-[#92774D]/55 pl-3">
+          <p
+            className="text-[clamp(10px,1.95cqh,13px)] leading-[1.44] text-[#352A1F]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
+          >
             <span
               className="italic font-medium text-[#7A5E34]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.12em' }}
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.14em' }}
             >
               Requirement:{' '}
             </span>
             {project.challenge}
           </p>
-          <p className="text-[clamp(8.5px,1.8cqh,12px)] leading-[1.36] text-[#3B2F23]">
+          <p
+            className="text-[clamp(10px,1.95cqh,13px)] leading-[1.44] text-[#352A1F]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
+          >
             <span
               className="italic font-medium text-[#7A5E34]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.12em' }}
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.14em' }}
             >
               Approach:{' '}
             </span>
@@ -225,22 +287,23 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
           </p>
         </div>
 
-        {/* Capabilities — Roman Numerals */}
-        <div className="mt-[clamp(5px,1.4cqh,12px)]">
+        {/* Key Capabilities */}
+        <div className="mt-[clamp(7px,1.8cqh,16px)]">
           <div
-            className="mb-[clamp(2px,0.65cqh,5px)] text-[clamp(7.5px,1.45cqh,9.5px)] uppercase tracking-[0.2em] text-[#7A6240]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            className="mb-[clamp(3px,0.75cqh,6px)] text-[clamp(9.5px,1.55cqh,11px)] font-medium uppercase tracking-[0.14em] text-[#6C5435]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
           >
             Key Capabilities
           </div>
-          <ul className="space-y-[clamp(1.5px,0.5cqh,4px)]">
+          <ul className="space-y-[clamp(2px,0.6cqh,5px)]">
             {project.features.slice(0, 4).map((feat, idx) => (
               <li
                 key={feat}
-                className="flex items-start gap-1.5 text-[clamp(8.5px,1.8cqh,12px)] leading-[1.32] text-[#2A2118]"
+                className="flex items-start gap-2 text-[clamp(10px,1.9cqh,13px)] leading-[1.38] text-[#261D15]"
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 <span
-                  className="w-3 shrink-0 italic text-[#8A7047]"
+                  className="w-3.5 shrink-0 italic text-[#8A7047]"
                   style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                 >
                   {romans[idx] ?? '·'}
@@ -251,25 +314,34 @@ function ProjectLeftPage({ project, index }: { project: FolioProject; index: num
           </ul>
         </div>
 
-        {/* Inline Typography Stack Credit */}
-        <div className="mt-[clamp(4px,1.3cqh,11px)] border-t border-[#2A2118]/14 pt-[clamp(3px,0.9cqh,8px)] text-[clamp(8px,1.65cqh,11px)] leading-[1.35] text-[#5C4C39]">
+        {/* Technology Metadata */}
+        <div className="mt-[clamp(6px,1.5cqh,14px)] border-t border-[#2A2118]/14 pt-[clamp(4px,1cqh,9px)] text-[clamp(9.5px,1.65cqh,11.5px)] leading-[1.4] text-[#564736]">
           <span
-            className="mr-2 text-[clamp(7px,1.35cqh,9px)] uppercase tracking-[0.16em] text-[#8A7047]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            className="mr-2 text-[clamp(9px,1.5cqh,10.5px)] font-medium uppercase tracking-[0.12em] text-[#7D6239]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
           >
-            Stack
+            Technology
           </span>
-          {project.stack.join('  ·  ')}
+          <span style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
+            {project.stack.join(' · ')}
+          </span>
         </div>
       </div>
 
       {/* Bottom Printed Folio */}
-      <div
-        className="mt-[clamp(3px,0.8cqh,7px)] border-t border-[#2A2118]/15 pt-[clamp(3px,0.8cqh,7px)] flex items-center justify-between text-[clamp(7.5px,1.5cqh,10px)] tracking-[0.18em] text-[#7A6240]"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        <span>{pageNum}</span>
-        <span className="ml-2 truncate">{project.sector}</span>
+      <div className="mt-[clamp(4px,0.9cqh,8px)] flex items-center justify-between border-t border-[#2A2118]/15 pt-[clamp(4px,0.9cqh,8px)]">
+        <span
+          className="text-[clamp(9.5px,1.65cqh,11px)] tabular-nums text-[#6A5740]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        >
+          {pageNum}
+        </span>
+        <span
+          className="ml-2 truncate text-[clamp(9.5px,1.6cqh,11.5px)] text-[#6C5B47]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          {project.sector}
+        </span>
       </div>
     </div>
   );
@@ -280,31 +352,38 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
   const hasMultiple = project.screenshots.length >= 2;
 
   return (
-    <div className="dk-paper dk-paper-right dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(14px,4.2cqh,36px)] select-text">
-      <div className="min-h-0 flex-1 flex flex-col">
+    <div className="dk-paper dk-paper-right dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(18px,4.4cqh,42px)] select-text">
+      <div className="flex min-h-0 flex-1 flex-col">
         {/* Running Head */}
-        <div
-          className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-[clamp(4px,1cqh,8px)] text-[clamp(8px,1.6cqh,10px)] uppercase tracking-[0.18em] text-[#7A6240]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          <span>Plate {project.number}</span>
-          <span className="truncate">{project.name}</span>
+        <div className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/20 pb-[clamp(4px,1cqh,8px)]">
+          <span
+            className="text-[clamp(9.5px,1.6cqh,11px)] uppercase tracking-[0.12em] text-[#6C5435]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            Plate {project.number}
+          </span>
+          <span
+            className="truncate text-[clamp(9.5px,1.6cqh,11.5px)] text-[#6C5B47]"
+            style={{ fontFamily: "'Inter', sans-serif" }}
+          >
+            {project.name}
+          </span>
         </div>
 
-        {/* Printed Photographic Plate Composition (Non-interactive printed images, zero zoom/lightbox) */}
-        <div className="my-auto py-[clamp(4px,1.4cqh,12px)]">
+        {/* Printed Photographic Plate Composition (Non-zooming, strict aspect ratio) */}
+        <div className="my-auto py-[clamp(6px,1.8cqh,16px)]">
           {project.screenshots.length === 0 ? (
             <>
               <ArchivalPlate project={project} />
               <p
-                className="mt-[clamp(6px,1.4cqh,10px)] text-[clamp(9.5px,1.8cqh,11px)] italic text-[#4E4031]"
+                className="mt-[clamp(6px,1.5cqh,12px)] text-[clamp(10.5px,1.9cqh,12.5px)] italic text-[#4A3D2E]"
                 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
               >
-                Fig. {project.number} — System plate summarizing {project.name} ({project.platform}).
+                Fig. {project.number} — System architecture plate for {project.name} ({project.platform}).
               </p>
             </>
           ) : hasMultiple ? (
-            <div className="space-y-[clamp(6px,1.7cqh,14px)]">
+            <div className="space-y-[clamp(8px,2cqh,16px)]">
               {project.screenshots.slice(0, 2).map((src, sIdx) => (
                 <figure key={src} className="m-0 mx-auto w-fit max-w-full">
                   <div className="dk-plate-mount mx-auto w-fit max-w-full">
@@ -316,11 +395,11 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
                       loading="lazy"
                       decoding="async"
                       draggable={false}
-                      className="block h-auto w-auto max-w-full max-h-[clamp(108px,28.5cqh,190px)]"
+                      className="block h-auto w-auto max-w-full max-h-[clamp(120px,30cqh,228px)]"
                     />
                   </div>
                   <figcaption
-                    className="mt-[clamp(2px,0.7cqh,5px)] text-[clamp(8.5px,1.6cqh,10px)] italic text-[#5C4C39]"
+                    className="mt-[clamp(3px,0.75cqh,6px)] text-[clamp(10px,1.75cqh,12px)] italic text-[#544636]"
                     style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                   >
                     Fig. {project.number}.{sIdx + 1} —{' '}
@@ -340,19 +419,19 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
                   loading="lazy"
                   decoding="async"
                   draggable={false}
-                  className="block h-auto w-auto max-w-full max-h-[clamp(205px,58cqh,400px)]"
+                  className="block h-auto w-auto max-w-full max-h-[clamp(220px,59cqh,460px)]"
                 />
               </div>
-              <figcaption
-                className="mt-[clamp(6px,1.6cqh,12px)] flex items-baseline justify-between gap-3 text-[clamp(9.5px,1.85cqh,11.5px)] italic text-[#4E4031]"
-                style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              >
-                <span>
+              <figcaption className="mt-[clamp(7px,1.8cqh,14px)] flex items-baseline justify-between gap-3">
+                <span
+                  className="text-[clamp(10.5px,1.95cqh,13px)] italic text-[#45382A]"
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                >
                   Fig. {project.number} — {project.name}, {project.category}.
                 </span>
                 <span
-                  className="shrink-0 not-italic text-[clamp(7.5px,1.45cqh,9px)] uppercase tracking-[0.14em] text-[#8A7047]"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  className="shrink-0 text-[clamp(9.5px,1.55cqh,11px)] text-[#7A6240]"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
                 >
                   {project.status}
                 </span>
@@ -360,28 +439,28 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
             </figure>
           )}
 
-          {/* Optional authentic project destination where publicly hosted */}
+          {/* Optional authentic external link where publicly hosted */}
           {(project.liveUrl || project.demoUrl) && (
-            <div className="mt-[clamp(4px,1cqh,8px)] flex justify-end">
+            <div className="mt-[clamp(6px,1.3cqh,12px)] flex justify-end">
               {project.liveUrl ? (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(7.5px,1.5cqh,9.5px)] uppercase tracking-[0.16em] text-[#6A502C] hover:text-[#221912] transition-colors"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(9.5px,1.6cqh,11.5px)] font-medium text-[#6A502C] hover:text-[#1E1610] transition-colors"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
                 >
-                  Visit Live Site ↗
+                  Visit Live Website ↗
                 </a>
               ) : (
                 <Link
                   to={project.demoUrl!}
                   onClick={(e) => e.stopPropagation()}
-                  className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(7.5px,1.5cqh,9.5px)] uppercase tracking-[0.16em] text-[#6A502C] hover:text-[#221912] transition-colors"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  className="border-b border-[#92774D]/55 pb-0.5 text-[clamp(9.5px,1.6cqh,11.5px)] font-medium text-[#6A502C] hover:text-[#1E1610] transition-colors"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
                 >
-                  View Interactive Showcase ↗
+                  Open Interactive Showcase ↗
                 </Link>
               )}
             </div>
@@ -390,12 +469,19 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
       </div>
 
       {/* Bottom Printed Folio */}
-      <div
-        className="mt-[clamp(4px,1cqh,8px)] border-t border-[#2A2118]/15 pt-[clamp(4px,1cqh,8px)] flex items-center justify-between text-[clamp(8px,1.6cqh,10px)] tracking-[0.18em] text-[#7A6240]"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        <span className="mr-2 truncate">{project.platform}</span>
-        <span>{pageNum}</span>
+      <div className="mt-[clamp(4px,0.9cqh,8px)] flex items-center justify-between border-t border-[#2A2118]/15 pt-[clamp(4px,0.9cqh,8px)]">
+        <span
+          className="mr-2 truncate text-[clamp(9.5px,1.6cqh,11.5px)] text-[#6C5B47]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          {project.platform}
+        </span>
+        <span
+          className="text-[clamp(9.5px,1.65cqh,11px)] tabular-nums text-[#6A5740]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        >
+          {pageNum}
+        </span>
       </div>
     </div>
   );
@@ -403,41 +489,59 @@ function ProjectRightPage({ project, index }: { project: FolioProject; index: nu
 
 function ClosingColophonLeft() {
   return (
-    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(16px,4.5cqh,38px)] select-text">
-      <div
-        className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(5px,1.1cqh,8px)] text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.22em] text-[#7A6240]"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        <span>Colophon</span>
-        <span>Volume I</span>
+    <div className="dk-paper dk-paper-left dk-page-scale dk-page-corner-hint flex h-full w-full flex-col justify-between p-[clamp(22px,5cqh,46px)] select-text">
+      <div className="flex items-baseline justify-between border-b border-[#2A2118]/20 pb-[clamp(6px,1.2cqh,10px)]">
+        <span
+          className="text-[clamp(10px,1.7cqh,12px)] uppercase tracking-[0.14em] text-[#6C5435]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          Colophon
+        </span>
+        <span
+          className="text-[clamp(10px,1.7cqh,12px)] text-[#6C5435]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        >
+          Vol. I
+        </span>
       </div>
 
       <div className="my-auto text-center">
         <div
-          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.28em] text-[#8A7047]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          className="text-[clamp(10px,1.7cqh,11.5px)] uppercase tracking-[0.2em] text-[#8A7047]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
         >
           End of Volume I
         </div>
         <h3
-          className="mt-[clamp(8px,2cqh,14px)] text-[clamp(22px,5cqh,36px)] font-medium leading-[1.15] text-[#221912]"
+          className="mt-[clamp(8px,2cqh,16px)] text-[clamp(26px,5.4cqh,42px)] font-medium leading-[1.12] text-[#1E1610]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           The next chapter is
           <br />
           <em className="text-[#7B5E32]">being engineered.</em>
         </h3>
-        <div className="mx-auto my-[clamp(10px,2.5cqh,20px)] h-px w-14 bg-[#92774D]/70" />
-        <p className="mx-auto max-w-[290px] text-[clamp(10.5px,2.1cqh,13px)] leading-[1.68] text-[#3F3327]">
-          Every project inside this volume was built directly by founders Moiz Dheela and Hatim Suttar for real operating businesses.
+        <div className="mx-auto my-[clamp(12px,2.8cqh,22px)] h-px w-16 bg-[#92774D]/70" />
+        <p
+          className="mx-auto max-w-[330px] text-[clamp(11.5px,2.2cqh,14.5px)] leading-[1.68] text-[#352A1F]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          Every system presented in this volume was engineered directly by co-founders Moiz Dheela and Hatim Suttar for real operating businesses.
         </p>
       </div>
 
-      <div
-        className="border-t border-[#2A2118]/15 pt-[clamp(4px,1cqh,8px)] text-center text-[clamp(8.5px,1.65cqh,10px)] tracking-[0.2em] text-[#7A6240]"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-      >
-        {String(TOTAL_PROJECTS * 2 + 1).padStart(2, '0')}
+      <div className="flex items-center justify-between border-t border-[#2A2118]/15 pt-[clamp(6px,1.2cqh,10px)]">
+        <span
+          className="text-[clamp(9.5px,1.55cqh,11px)] text-[#7A6240]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          DuoKarma Studio
+        </span>
+        <span
+          className="text-[clamp(10px,1.7cqh,11.5px)] tabular-nums text-[#6A5740]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        >
+          {String(TOTAL_PROJECTS * 2 + 1).padStart(2, '0')}
+        </span>
       </div>
     </div>
   );
@@ -445,28 +549,33 @@ function ClosingColophonLeft() {
 
 function InsideBackEndpaper() {
   return (
-    <div className="dk-endpaper dk-page-scale flex h-full w-full flex-col items-center justify-center p-[clamp(18px,5cqh,34px)] text-center">
-      <div className="max-w-[330px] border border-[#B99A5B]/30 px-[clamp(18px,5cqh,32px)] py-[clamp(20px,6cqh,44px)]">
+    <div className="dk-endpaper dk-page-scale flex h-full w-full flex-col items-center justify-center p-[clamp(22px,5cqh,40px)] text-center">
+      <div className="max-w-[360px] border border-[#B99A5B]/30 px-[clamp(22px,5cqh,38px)] py-[clamp(24px,6cqh,48px)]">
         <div
-          className="text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.3em] text-[#D7BD83]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          className="text-[clamp(10px,1.7cqh,12px)] uppercase tracking-[0.26em] text-[#D7BD83]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
         >
           DuoKarma
         </div>
         <div
-          className="mt-[clamp(6px,1.8cqh,12px)] text-[clamp(18px,3.8cqh,26px)] italic text-[#E9E0D0]"
+          className="mt-[clamp(8px,2cqh,14px)] text-[clamp(22px,4.4cqh,32px)] italic text-[#F0E8DA]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Your Vision, Engineered.
         </div>
-        <div className="mx-auto my-[clamp(10px,2.5cqh,20px)] h-px w-12 bg-[#92774D]/60" />
+        <div className="mx-auto my-[clamp(12px,2.8cqh,22px)] h-px w-14 bg-[#92774D]/60" />
         <div
-          className="space-y-1 text-[clamp(8.5px,1.65cqh,10px)] uppercase tracking-[0.2em] text-[#A49B8C]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          className="space-y-1.5 text-[clamp(10.5px,1.8cqh,12.5px)] text-[#B8AE9E]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
         >
-          <div>Gandhinagar · Gujarat · India</div>
+          <div>Gandhinagar, Gujarat, India</div>
           <div>Moiz Dheela · Hatim Suttar</div>
-          <div>2026 Edition</div>
+          <div
+            className="pt-1 text-[clamp(9.5px,1.6cqh,11px)] text-[#D7BD83]/85"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            First Edition · 2026
+          </div>
         </div>
       </div>
     </div>
@@ -476,7 +585,7 @@ function InsideBackEndpaper() {
 function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
   return (
     <div
-      className="dk-leather-cover dk-page-scale flex h-full w-full flex-col items-center justify-between p-[clamp(22px,6cqh,54px)] text-center cursor-pointer"
+      className="dk-leather-cover dk-page-scale flex h-full w-full flex-col items-center justify-between p-[clamp(24px,6cqh,56px)] text-center cursor-pointer"
       onClick={onOpen}
       role="button"
       tabIndex={0}
@@ -497,39 +606,34 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
       <span className="dk-spine-hub" style={{ top: '86%' }} aria-hidden="true" />
 
       {/* Blind-Debossed Recessed Panel & Double Gold Tooling */}
-      <div className="dk-cover-deboss-frame" aria-hidden="true">
-        <span className="dk-cover-corner left-2.5 top-2.5 border-l border-t" />
-        <span className="dk-cover-corner right-2.5 top-2.5 border-r border-t" />
-        <span className="dk-cover-corner bottom-2.5 left-2.5 border-b border-l" />
-        <span className="dk-cover-corner bottom-2.5 right-2.5 border-b border-r" />
-      </div>
+      <div className="dk-cover-deboss-frame" aria-hidden="true" />
 
       {/* Top Edition Stamping */}
       <div
-        className="relative z-10 pl-[5%] text-[clamp(8px,1.55cqh,9.5px)] uppercase tracking-[0.34em] text-[#B99A5B]/85"
+        className="relative z-10 pl-[5%] text-[clamp(9px,1.6cqh,11px)] uppercase tracking-[0.26em] text-[#C8AE76]/85"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
-        Volume I · Selected Archive
+        Volume I · 2026
       </div>
 
-      {/* Center Debossed Plaque, Brand Foil Title & Publication Subtitle */}
+      {/* Center Debossed Plaque, Foil-Pressed Brand Title & Subtitle */}
       <div className="relative z-10 flex flex-col items-center pl-[5%]">
-        <div className="dk-cover-emblem-well mb-[clamp(14px,3.8cqh,28px)]">
+        <div className="dk-cover-emblem-well mb-[clamp(16px,4cqh,30px)]">
           <StampedMonogram
             variant="foil"
-            className="h-[clamp(36px,9.5cqh,62px)] w-auto"
+            className="h-[clamp(42px,10.5cqh,70px)] w-auto"
           />
         </div>
 
         <h3
-          className="dk-foil-text text-[clamp(24px,5.8cqh,42px)] font-semibold leading-none tracking-[0.18em]"
+          className="dk-foil-text text-[clamp(28px,6.4cqh,48px)] font-semibold leading-none tracking-[0.16em]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           DUOKARMA
         </h3>
 
         <div
-          className="my-[clamp(8px,2.2cqh,16px)] h-px w-[clamp(68px,18cqw,118px)]"
+          className="my-[clamp(10px,2.4cqh,18px)] h-px w-[clamp(74px,18cqw,130px)]"
           style={{
             background:
               'linear-gradient(90deg, transparent, #B99A5B, #E7D2A3, #B99A5B, transparent)',
@@ -537,27 +641,19 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
         />
 
         <div
-          className="dk-foil-text text-[clamp(10px,2.1cqh,15px)] uppercase tracking-[0.3em]"
+          className="dk-foil-text text-[clamp(12px,2.3cqh,17px)] uppercase tracking-[0.24em]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Engineering Folio
         </div>
       </div>
 
-      {/* Year & Location Foil Colophon */}
-      <div className="relative z-10 space-y-1 pl-[5%]">
-        <div
-          className="dk-foil-text text-[clamp(10px,1.95cqh,12px)] uppercase tracking-[0.36em]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          2026
-        </div>
-        <div
-          className="text-[clamp(7.5px,1.4cqh,9px)] uppercase tracking-[0.26em] text-[#B99A5B]/55"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          Software &amp; Systems
-        </div>
+      {/* Subtle Bottom Foil Colophon */}
+      <div
+        className="relative z-10 pl-[5%] text-[clamp(8.5px,1.45cqh,10.5px)] uppercase tracking-[0.24em] text-[#C8AE76]/65"
+        style={{ fontFamily: "'Inter', sans-serif" }}
+      >
+        Software &amp; Systems Archive
       </div>
     </div>
   );
@@ -581,7 +677,7 @@ export default function FolioSection() {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  // Keep Nexus chatbot greeting collapsed whenever #folio is in viewport or opened
+  // Keep Nexus greeting collapsed whenever #folio is in viewport or opened
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -614,7 +710,7 @@ export default function FolioSection() {
     setTurningLeaf(leafIdx);
     const tid = window.setTimeout(() => {
       setTurningLeaf((curr) => (curr === leafIdx ? null : curr));
-    }, 740);
+    }, 700);
     timersRef.current.push(tid);
   }, []);
 
@@ -634,7 +730,7 @@ export default function FolioSection() {
         return;
       }
 
-      // Physical ripple flip when jumping across spreads on desktop (e.g. from Table of Contents)
+      // Physical ripple flip when jumping across spreads on desktop
       const stepDir = clamped > spread ? 1 : -1;
       for (let i = 0; i < distance; i++) {
         const nextVal = spread + stepDir * (i + 1);
@@ -642,10 +738,10 @@ export default function FolioSection() {
         const tid = window.setTimeout(() => {
           setTurningLeaf(leafIdx);
           setSpread(nextVal);
-        }, i * 75);
+        }, i * 70);
         timersRef.current.push(tid);
       }
-      const endTid = window.setTimeout(() => setTurningLeaf(null), distance * 75 + 720);
+      const endTid = window.setTimeout(() => setTurningLeaf(null), distance * 70 + 680);
       timersRef.current.push(endTid);
     },
     [clearTimers, markTurning, prefersReducedMotion, spread]
@@ -709,44 +805,42 @@ export default function FolioSection() {
       ref={sectionRef}
       id="folio"
       aria-labelledby="folio-heading"
-      className="dk-folio-shell relative overflow-x-clip px-[4%] pt-[74px] pb-20 md:pt-[88px] md:pb-14 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
+      className="dk-folio-shell relative overflow-x-clip px-[3%] sm:px-[4%] pt-[80px] pb-20 sm:pt-[90px] lg:pt-[102px] md:pb-6 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
       style={{
         borderTop: '1px solid rgba(185, 154, 91, 0.16)',
         borderBottom: '1px solid rgba(185, 154, 91, 0.16)',
       }}
     >
-      {/* Layered 5-Stage Architectural Environment: Panelling + Walnut Desk + Spotlight */}
-      <div className="dk-env-wall" aria-hidden="true" />
-      <div className="dk-env-walnut" aria-hidden="true" />
-      <div className="dk-env-spotlight" aria-hidden="true" />
+      {/* Photorealistic Dark Walnut Panelled Studio Photograph + Restrained Vignette */}
+      <div className="dk-env-backdrop" aria-hidden="true" />
+      <div className="dk-env-vignette" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1200px]">
-        {/* Restrained Architectural Publication Title */}
-        <header className="mx-auto mb-3 sm:mb-4 max-w-[600px] text-center">
-          <div
-            className="text-[10px] uppercase tracking-[0.3em] text-[#B99A5B]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            Selected Work · Volume I
-          </div>
+      <div className="relative z-10 mx-auto w-full max-w-[1400px]">
+        {/* Compact Single-Baseline Editorial Heading — Clear below sticky 84px header */}
+        <header className="mx-auto mb-4 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 text-center">
           <h2
             id="folio-heading"
-            className="mt-1 text-[26px] sm:text-[32px] lg:text-[38px] font-normal leading-[1.08] text-[#F1E9DA]"
+            className="text-[24px] sm:text-[28px] lg:text-[32px] font-normal leading-none text-[#F4ECE0]"
             style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
           >
             Engineering <em className="text-[#D7BD83]">Folio</em>
           </h2>
+          <span
+            className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.2em] text-[#C8AE76]/85"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            Volume I · 2026
+          </span>
         </header>
 
         {/* ── DESKTOP & TABLET: TRUE CSS 3D PHYSICAL HARDCOVER BOOK (≥ 768px) ── */}
-        <div className="hidden md:block dk-book-stage py-2">
+        <div className="hidden md:block dk-book-stage py-1.5">
           <div className={`dk-book-rig ${isOpen ? 'is-open' : 'is-closed'}`}>
-            {/* Grounded display plinth on walnut desk & studio occlusion shadows */}
-            <div className="dk-display-plinth" aria-hidden="true" />
+            {/* Grounded shadow sitting directly on the photographed satin walnut table */}
             <div className="dk-book-contact-shadow" aria-hidden="true" />
             <div className="dk-book-drop-shadow" aria-hidden="true" />
 
-            {/* Recessed overhanging hardcover back boards */}
+            {/* Recessed overhanging handcrafted leather back boards */}
             <div className="dk-board dk-board-back-left" aria-hidden="true" />
             <div className="dk-board dk-board-back-right" aria-hidden="true" />
 
@@ -861,53 +955,49 @@ export default function FolioSection() {
           onScrollToTopOfFolio={scrollToTopOfFolio}
         />
 
-        {/* Desktop Editorial Archive Control Ledger (Hidden on mobile) */}
+        {/* Desktop Archive Control Bar — Clean, centered, grounded on walnut surface */}
         <nav
           aria-label="Engineering Folio navigation"
-          className="hidden md:flex mx-auto mt-6 max-w-[740px] items-center justify-between gap-2 border-t border-b border-[#B99A5B]/22 bg-[#12100D]/85 px-5 py-2.5 text-[10.5px] uppercase tracking-[0.22em]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          className="hidden md:flex mx-auto mt-4 max-w-[780px] items-center justify-between gap-2 border-t border-b border-[#B99A5B]/26 bg-[#0E0B08]/78 px-6 py-2.5 text-[11px] uppercase tracking-[0.18em]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
         >
           <button
             type="button"
             onClick={handlePrev}
             disabled={spread === 0}
-            className="shrink-0 whitespace-nowrap text-[#E9E0D0] transition-colors hover:text-[#D7BD83] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
+            className="shrink-0 whitespace-nowrap font-medium text-[#EDE4D5] transition-colors hover:text-[#D7BD83] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
           >
-            ← Prev
+            ← Previous
           </button>
 
-          <div className="flex min-w-0 items-center gap-3.5 text-[#A49B8C]">
+          <div className="flex min-w-0 items-center gap-4 text-[#B8AE9E]">
             <button
               type="button"
               onClick={() => goToSpread(spread === 1 ? 0 : 1)}
-              className="shrink-0 whitespace-nowrap transition-colors hover:text-[#F1E9DA] cursor-pointer"
+              className="shrink-0 whitespace-nowrap transition-colors hover:text-[#F4ECE0] cursor-pointer"
             >
-              {spread === 1 ? 'Close' : 'Contents'}
+              {spread === 1 ? 'Close Cover' : 'Contents'}
             </button>
-            <span aria-hidden="true" className="text-[#60472A]">
+            <span aria-hidden="true" className="text-[#7A5E35]">
               |
             </span>
-            <span className="truncate text-center text-[#D7BD83] min-w-[112px]">{currentLabel}</span>
+            <span
+              className="truncate text-center text-[#D7BD83] min-w-[120px]"
+              style={{ fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.1em' }}
+            >
+              {currentLabel}
+            </span>
           </div>
 
           <button
             type="button"
             onClick={handleNext}
             disabled={spread === MAX_SPREAD}
-            className="shrink-0 whitespace-nowrap text-[#E9E0D0] transition-colors hover:text-[#D7BD83] disabled:cursor-not-allowed disabled:opacity-25 cursor-pointer"
+            className="shrink-0 whitespace-nowrap font-medium text-[#EDE4D5] transition-colors hover:text-[#D7BD83] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
           >
-            {spread === 0 ? 'Open Book →' : 'Next →'}
+            {spread === 0 ? 'Open Volume →' : 'Next →'}
           </button>
         </nav>
-
-        <p
-          className="hidden md:block mt-2 text-center text-[9.5px] uppercase tracking-[0.22em] text-[#9A8B76]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          {spread === 0
-            ? 'Click cover to open volume'
-            : 'Click any page or use arrow keys to turn'}
-        </p>
 
         {/* Semantic Screen-Reader / SEO Record of All 10 Projects */}
         <div className="sr-only">

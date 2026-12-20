@@ -28,9 +28,8 @@ function MobileClosedCover({ onOpen }: { onOpen: () => void }) {
   return (
     <div className="flex flex-col items-center py-2">
       <div className="dk-mobile-cover-wrap relative mx-auto">
-        {/* Grounded physical plinth & directional contact shadow beneath cover */}
+        {/* Grounded directional contact shadow sitting directly on walnut tabletop */}
         <div className="dk-mobile-cover-shadow" aria-hidden="true" />
-        <div className="dk-mobile-cover-plinth" aria-hidden="true" />
 
         {/* Protruding espresso back cover board & recessed ivory fore-edge paper block */}
         <div className="dk-mobile-back-board" aria-hidden="true" />
@@ -51,18 +50,13 @@ function MobileClosedCover({ onOpen }: { onOpen: () => void }) {
           <span className="dk-spine-hub" style={{ top: '68%' }} aria-hidden="true" />
           <span className="dk-spine-hub" style={{ top: '86%' }} aria-hidden="true" />
 
-          <span className="dk-cover-deboss-frame" aria-hidden="true">
-            <span className="dk-cover-corner left-2 top-2 border-l border-t" />
-            <span className="dk-cover-corner right-2 top-2 border-r border-t" />
-            <span className="dk-cover-corner bottom-2 left-2 border-b border-l" />
-            <span className="dk-cover-corner bottom-2 right-2 border-b border-r" />
-          </span>
+          <span className="dk-cover-deboss-frame" aria-hidden="true" />
 
           <span
-            className="relative z-10 pl-[5%] text-[8.5px] uppercase tracking-[0.28em] text-[#B99A5B]/85"
+            className="relative z-10 pl-[5%] text-[8.5px] uppercase tracking-[0.24em] text-[#C8AE76]/85"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
-            Volume I · Archive
+            Volume I · 2026
           </span>
 
           <span className="relative z-10 flex flex-col items-center pl-[5%]">
@@ -104,10 +98,10 @@ function MobileClosedCover({ onOpen }: { onOpen: () => void }) {
               2026
             </span>
             <span
-              className="block text-[7.5px] uppercase tracking-[0.22em] text-[#B99A5B]/60"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              className="block text-[7.5px] uppercase tracking-[0.2em] text-[#C8AE76]/65"
+              style={{ fontFamily: "'Inter', sans-serif" }}
             >
-              Software &amp; Systems
+              Software &amp; Systems Archive
             </span>
           </span>
         </button>
@@ -136,40 +130,46 @@ function MobileForewordPage() {
         </div>
 
         <div
-          className="text-[10.5px] uppercase tracking-[0.22em] text-[#8A7047]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#7D6239]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
         >
           DuoKarma Studio
         </div>
 
         <h3
-          className="mt-2 text-[28px] font-medium leading-[1.08] tracking-[0.01em] text-[#221912]"
+          className="mt-2 text-[30px] font-medium leading-[1.06] tracking-[0.005em] text-[#1E1610]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Engineering <em className="font-normal text-[#7B5E32]">Folio</em>
         </h3>
 
-        <div className="my-4 h-px w-12 bg-[#92774D]/65" />
+        <div className="my-4 h-px w-14 bg-[#92774D]/65" />
 
-        <p className="max-w-[320px] text-[14px] leading-[1.62] text-[#352A1F]">
-          A printed record of custom software, operating systems, web platforms, and automation engineered for real businesses.
+        <p
+          className="max-w-[320px] text-[14px] leading-[1.64] text-[#352A1F]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
+          A selected archival record of custom software, operational platforms, web applications, and automation engineered for real businesses.
         </p>
 
-        <div className="mt-5 space-y-1 text-[13px] text-[#4E3F30]">
+        <div
+          className="mt-5 space-y-1 text-[13px] text-[#4E3F30]"
+          style={{ fontFamily: "'Inter', sans-serif" }}
+        >
           <div>
             <span
-              className="italic text-[#8A7047]"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+              className="italic text-[#7D6239]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '1.12em' }}
             >
-              Founders —{' '}
+              Co-Founders —{' '}
             </span>
             Moiz Dheela &amp; Hatim Suttar
           </div>
           <div
-            className="text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            className="text-[10.5px] text-[#6C5840]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.1em' }}
           >
-            Edition I · 2026
+            First Edition · 2026
           </div>
         </div>
       </div>
