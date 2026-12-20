@@ -110,50 +110,50 @@ function MobileClosedCover({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-/* ── Dedicated Mobile Foreword Page (Natural editorial density, zero blank voids) ── */
+/* ── Dedicated Mobile Foreword Page (Fits comfortably in one screen with clear typography) ── */
 function MobileForewordPage() {
   return (
-    <article className="dk-paper dk-mobile-page px-5 py-5 select-text">
+    <article className="dk-paper dk-mobile-page px-4 py-4 select-text">
       {/* Volume + Geography */}
       <div
-        className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/18 pb-2.5 text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
+        className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/18 pb-2 text-[9.5px] uppercase tracking-[0.16em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span>Volume I</span>
         <span>Gandhinagar · India</span>
       </div>
 
-      {/* 3, 4, 5, 6, 7, 8: Crisp Single-Column Print Centerpiece */}
-      <div className="py-6 text-center flex flex-col items-center">
-        <div className="mb-4 border border-[#92774D]/45 bg-[#F6EFE2]/70 px-3 py-2.5">
-          <StampedMonogram variant="ink" className="h-9 w-auto" />
+      {/* Crisp Single-Column Print Centerpiece */}
+      <div className="py-4 text-center flex flex-col items-center">
+        <div className="mb-3 border border-[#92774D]/45 bg-[#F6EFE2]/70 px-2.5 py-2">
+          <StampedMonogram variant="ink" className="h-8 w-auto" />
         </div>
 
         <div
-          className="text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#7D6239]"
+          className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#7D6239]"
           style={{ fontFamily: "'Inter', sans-serif" }}
         >
           DuoKarma Studio
         </div>
 
         <h3
-          className="mt-2 text-[30px] font-medium leading-[1.06] tracking-[0.005em] text-[#1E1610]"
+          className="mt-1.5 text-[27px] font-medium leading-[1.06] tracking-[0.005em] text-[#1E1610]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           Engineering <em className="font-normal text-[#7B5E32]">Folio</em>
         </h3>
 
-        <div className="my-4 h-px w-14 bg-[#92774D]/65" />
+        <div className="my-3 h-px w-12 bg-[#92774D]/65" />
 
         <p
-          className="max-w-[320px] text-[14px] leading-[1.64] text-[#352A1F]"
+          className="max-w-[310px] text-[13.5px] leading-[1.56] text-[#352A1F]"
           style={{ fontFamily: "'Inter', sans-serif" }}
         >
           A selected archival record of custom software, operational platforms, web applications, and automation engineered for real businesses.
         </p>
 
         <div
-          className="mt-5 space-y-1 text-[13px] text-[#4E3F30]"
+          className="mt-4 space-y-0.5 text-[12.5px] text-[#4E3F30]"
           style={{ fontFamily: "'Inter', sans-serif" }}
         >
           <div>
@@ -166,7 +166,7 @@ function MobileForewordPage() {
             Moiz Dheela &amp; Hatim Suttar
           </div>
           <div
-            className="text-[10.5px] text-[#6C5840]"
+            className="text-[10px] text-[#6C5840]"
             style={{ fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '0.1em' }}
           >
             First Edition · 2026
@@ -174,9 +174,9 @@ function MobileForewordPage() {
         </div>
       </div>
 
-      {/* 9: Printed Folio Footer */}
+      {/* Printed Folio Footer */}
       <div
-        className="flex items-center justify-between border-t border-[#2A2118]/15 pt-2.5 text-[10px] tracking-[0.2em] text-[#7A6240]"
+        className="flex items-center justify-between border-t border-[#2A2118]/15 pt-2 text-[9.5px] tracking-[0.2em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span>DUOKARMA</span>
@@ -186,30 +186,30 @@ function MobileForewordPage() {
   );
 }
 
-/* ── Dedicated Mobile Contents Index (Touch-friendly vertical index) ── */
+/* ── Dedicated Mobile Contents Index (Compact printed index: all 10 entries + footer visible in one screen) ── */
 function MobileContentsPage({
   onSelectProject,
 }: {
   onSelectProject: (idx: number) => void;
 }) {
   return (
-    <article className="dk-paper dk-mobile-page px-5 py-5 select-text">
+    <article className="dk-paper dk-mobile-page px-4 py-3.5 select-text">
       <div
-        className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/18 pb-2.5 text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
+        className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/18 pb-1.5 text-[9.5px] uppercase tracking-[0.16em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
-        <span>Table of Contents</span>
-        <span>2026</span>
+        <span>Volume I · Index</span>
+        <span>First Edition · 2026</span>
       </div>
 
       <h3
-        className="mt-4 mb-2 text-[24px] font-medium tracking-[0.01em] text-[#221912]"
+        className="mt-2.5 mb-1.5 text-[21px] font-medium leading-none tracking-[0.01em] text-[#221912]"
         style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
       >
         Contents
       </h3>
 
-      <ol className="divide-y divide-[#2A2118]/12">
+      <ol className="divide-y divide-[#2A2118]/10">
         {FOLIO_PROJECTS.map((project, idx) => {
           const pageRef = String(idx * 2 + 1).padStart(2, '0');
           return (
@@ -217,30 +217,31 @@ function MobileContentsPage({
               <button
                 type="button"
                 onClick={() => onSelectProject(idx)}
-                className="group flex min-h-[50px] w-full items-center justify-between gap-3 py-2 text-left transition-colors active:bg-[#2A2118]/[0.05] cursor-pointer"
+                style={{ touchAction: 'manipulation' }}
+                className="group flex min-h-[38px] w-full items-baseline justify-between gap-2 py-1.5 text-left transition-colors active:bg-[#2A2118]/[0.05] cursor-pointer"
               >
-                <div className="flex min-w-0 items-baseline gap-2.5">
+                <div className="flex min-w-0 flex-1 items-baseline gap-2">
                   <span
-                    className="shrink-0 text-[10.5px] text-[#8A7047]"
+                    className="w-4 shrink-0 text-[9.5px] tabular-nums text-[#8A7047]"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
                     {project.number}
                   </span>
-                  <div className="min-w-0">
-                    <div
-                      className="truncate text-[17.5px] font-medium leading-tight text-[#221912] group-hover:text-[#7B5E32]"
+                  <div className="min-w-0 flex-1 flex items-baseline gap-1.5">
+                    <span
+                      className="shrink-0 text-[15px] font-medium leading-tight text-[#221912] group-hover:text-[#7B5E32]"
                       style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                     >
                       {project.name}
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] text-[#6C5B47]">
+                    </span>
+                    <span className="min-w-0 truncate text-[10.5px] text-[#6C5B47]">
                       {project.sector}
-                    </div>
+                    </span>
                   </div>
                 </div>
 
                 <div
-                  className="flex shrink-0 items-center gap-2 text-[10.5px] text-[#6A5740]"
+                  className="flex shrink-0 items-baseline gap-1.5 text-[9.5px] tabular-nums text-[#6A5740]"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   <span>{pageRef}</span>
@@ -255,10 +256,10 @@ function MobileContentsPage({
       </ol>
 
       <div
-        className="mt-3 flex items-center justify-between border-t border-[#2A2118]/15 pt-2.5 text-[10px] tracking-[0.2em] text-[#7A6240]"
+        className="mt-2 flex items-center justify-between border-t border-[#2A2118]/15 pt-2 text-[9.5px] tracking-[0.2em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
-        <span>DUOKARMA</span>
+        <span>DUOKARMA · 10 PROJECTS</span>
         <span>ii</span>
       </div>
     </article>
@@ -333,7 +334,7 @@ function MobileProjectPage({
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                className="block h-auto w-full object-contain"
+                className="block h-auto max-h-[210px] w-full object-contain"
               />
             </div>
             <figcaption
@@ -396,7 +397,7 @@ function MobileProjectPage({
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                className="block h-auto w-full object-contain"
+                className="block h-auto max-h-[190px] w-full object-contain"
               />
             </div>
             <figcaption
@@ -597,8 +598,8 @@ export function MobileFolio({
   };
 
   return (
-    <div className="md:hidden pb-[max(72px,calc(env(safe-area-inset-bottom)+60px))]">
-      {/* Swipeable Book Container */}
+    <div className="md:hidden w-full pb-[max(64px,calc(env(safe-area-inset-bottom)+54px))]">
+      {/* Swipeable Book Container with gentle hinged book-open animation (no horizontal overflow) */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -607,15 +608,24 @@ export function MobileFolio({
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${spread}-${spread === 1 ? tab : 'page'}`}
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -10 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+            initial={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { opacity: 0, scale: 0.985, x: 8 }
+            }
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.985, x: -8 }
+            }
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: 'left center' }}
           >
             {spread === 0 ? (
               <MobileClosedCover onOpen={onOpenBook} />
             ) : spread === 1 ? (
-              <div className="dk-mobile-book-shell mx-auto max-w-[440px]">
+              <div className="dk-mobile-book-shell mx-auto max-w-[440px] max-h-[calc(100dvh-262px)] overflow-y-auto overscroll-contain">
                 {tab === 'foreword' ? (
                   <MobileForewordPage />
                 ) : (
@@ -623,11 +633,11 @@ export function MobileFolio({
                 )}
               </div>
             ) : activeProject ? (
-              <div className="dk-mobile-book-shell mx-auto max-w-[440px]">
+              <div className="dk-mobile-book-shell mx-auto max-w-[440px] max-h-[calc(100dvh-262px)] overflow-y-auto overscroll-contain">
                 <MobileProjectPage project={activeProject} index={spread - 2} />
               </div>
             ) : (
-              <div className="dk-mobile-book-shell mx-auto max-w-[440px]">
+              <div className="dk-mobile-book-shell mx-auto max-w-[440px] max-h-[calc(100dvh-262px)] overflow-y-auto overscroll-contain">
                 <MobileColophonPage totalProjects={totalProjects} />
               </div>
             )}
@@ -635,8 +645,8 @@ export function MobileFolio({
         </AnimatePresence>
       </div>
 
-      {/* Dedicated Mobile Navigation Region — Never overlaps page content */}
-      <div className="mx-auto mt-4 max-w-[440px]">
+      {/* Dedicated Mobile Navigation Region — Strictly visible below book and above Nexus launcher zone */}
+      <div className="mx-auto mt-3 max-w-[440px]">
         {/* Secondary Status & Sub-Mode Bar */}
         <div
           className="mb-2 flex items-center justify-between gap-2 px-1 text-[9.5px] uppercase tracking-[0.16em] text-[#A49B8C]"

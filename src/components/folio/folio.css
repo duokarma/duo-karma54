@@ -845,7 +845,7 @@
 
 /* ── Dedicated Mobile Hardcover Cover & Natural Archival Page Styling (< 768px) ── */
 .dk-mobile-cover-wrap {
-  width: min(72vw, calc((100dvh - 252px) * 0.7), 292px);
+  width: min(74vw, calc((100dvh - 280px) * 0.7), 288px);
   aspect-ratio: 0.7 / 1;
 }
 

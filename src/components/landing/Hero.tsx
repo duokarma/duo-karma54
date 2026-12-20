@@ -103,7 +103,7 @@ export const Hero = React.memo(function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full md:min-h-[100dvh] overflow-hidden flex items-center bg-[#0B0D12] border-b border-white/[0.08]"
+      className="relative w-full h-[100dvh] min-h-[600px] max-h-[980px] md:h-auto md:max-h-none md:min-h-[100dvh] overflow-hidden flex items-stretch md:items-center bg-[#0B0D12] border-b border-white/[0.08]"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       {/* ── DESKTOP BACKGROUND MEDIA (>= 768px) — Preserved unchanged ── */}
@@ -175,96 +175,103 @@ export const Hero = React.memo(function Hero() {
         }}
       />
 
-      {/* ── MOBILE EDITORIAL HERO (< 768px) — Typography-led with one static genuine showcase ── */}
-      <div className="md:hidden relative z-10 w-full px-5 pt-[88px] pb-12">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-block w-5 h-px bg-[#C8A572]/80 shrink-0" aria-hidden="true" />
-          <p
-            className="m-0 text-[10px] font-medium tracking-[0.18em] uppercase text-[#D7BD83]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            DuoKarma — Software Engineering &amp; AI
-          </p>
-        </div>
-
-        <h1
-          style={{
-            fontFamily: "'Fraunces', serif",
-            fontSize: 'clamp(1.95rem, 8.6vw, 2.75rem)',
-            lineHeight: 1.07,
-            letterSpacing: '-0.025em',
-          }}
-          className="mt-4 text-[#FAF8F2] font-normal"
-        >
-          We build products.
-          <span className="block italic font-light text-[#DFC8A2] mt-1">
-            We engineer possibilities.
-          </span>
-        </h1>
-
-        <p className="mt-4 text-[14.5px] leading-[1.62] text-[#CFD5DF] max-w-[46ch]">
-          As a software engineering and AI agency, we design, develop and scale digital products alongside complete business management systems built around real operations.
-        </p>
-
-        {/* Compact Mobile CTAs */}
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button
-            type="button"
-            onClick={() => scrollToSection('folio')}
-            style={{ touchAction: 'manipulation' }}
-            className="group inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 rounded-full bg-[#FAF8F2] active:bg-[#EFE9DC] text-[#111520] text-[13.5px] font-semibold tracking-[0.01em] transition-colors cursor-pointer"
-          >
-            <span>Explore Our Work</span>
-            <ArrowRight size={15} strokeWidth={1.75} className="text-[#7A5E39]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => scrollToSection('footer')}
-            style={{ touchAction: 'manipulation' }}
-            className="inline-flex items-center gap-2 min-h-[44px] py-2 text-[13.5px] font-medium text-[#FAF8F2] border-b border-white/30 active:border-[#DFC8A2] transition-colors cursor-pointer"
-          >
-            <span>Start a Conversation</span>
-            <ArrowRight size={14} strokeWidth={1.65} className="text-[#DFC8A2]" />
-          </button>
-        </div>
-
-        <p
-          className="mt-6 text-[10.5px] font-medium tracking-[0.22em] uppercase text-[#C8A572]"
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          Your Vision, Engineered.
-        </p>
-
-        {/* Single Static Genuine Product Showcase (TEN11 — 41.6 KB WebP, zero rotation, zero crop distortion) */}
-        <figure className="mt-7 m-0">
-          <div className="overflow-hidden border border-[#C8A572]/25 bg-[#12110F] shadow-[0_20px_48px_-18px_rgba(0,0,0,0.85)]">
-            <img
-              src="/folio/ten11-1.webp"
-              alt="TEN11 — Luxury Salon Operating System built by DuoKarma"
-              width={1280}
-              height={860}
-              decoding="async"
-              fetchPriority="high"
-              draggable={false}
-              className="block w-full h-auto aspect-[16/10.75] object-cover object-center"
-            />
-          </div>
-          <figcaption className="mt-2.5 pr-14 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[10.5px] text-[#9BA3B0]">
-            <span
-              className="italic text-[#DFC8A2]/90"
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '12.5px' }}
-            >
-              TEN11 — Luxury Salon Operating System
-            </span>
-            <span
-              className="shrink-0 uppercase tracking-[0.12em] text-[#8E8B82]"
+      {/* ── MOBILE EDITORIAL HERO (< 768px) — Unified 100dvh composition with integrated TEN11 stage ── */}
+      <div className="md:hidden relative z-10 w-full h-full flex flex-col justify-between pt-[74px] pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="px-5 shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="inline-block w-4 h-px bg-[#C8A572]/80 shrink-0" aria-hidden="true" />
+            <p
+              className="m-0 text-[9.5px] min-[390px]:text-[10px] font-medium tracking-[0.15em] uppercase text-[#D7BD83]"
               style={{ fontFamily: "'IBM Plex Mono', monospace" }}
             >
-              · Production
+              DuoKarma — Software Engineering &amp; AI
+            </p>
+          </div>
+
+          <h1
+            style={{
+              fontFamily: "'Fraunces', serif",
+              fontSize: 'clamp(1.68rem, 7.2vw, 2.3rem)',
+              lineHeight: 1.07,
+              letterSpacing: '-0.025em',
+            }}
+            className="mt-3 text-[#FAF8F2] font-normal"
+          >
+            <span className="block">We build products.</span>
+            <span className="block italic font-light text-[#DFC8A2] mt-0.5">
+              We engineer possibilities.
             </span>
-          </figcaption>
-        </figure>
+          </h1>
+
+          <p className="mt-2.5 text-[13.5px] min-[390px]:text-[14.25px] leading-[1.52] text-[#CFD5DF] max-w-[44ch]">
+            We design, engineer, and scale custom digital products and complete business management systems built around real operations.
+          </p>
+
+          {/* Compact Side-by-Side CTAs */}
+          <div className="mt-4 flex flex-wrap items-center gap-x-3.5 min-[390px]:gap-x-5 gap-y-2">
+            <button
+              type="button"
+              onClick={() => scrollToSection('folio')}
+              style={{ touchAction: 'manipulation' }}
+              className="group inline-flex items-center justify-center gap-2 min-h-[42px] px-4 min-[390px]:px-5 rounded-full bg-[#FAF8F2] active:bg-[#EFE9DC] text-[#111520] text-[12.5px] min-[390px]:text-[13px] font-semibold tracking-[0.01em] transition-colors cursor-pointer"
+            >
+              <span>Explore Our Work</span>
+              <ArrowRight size={14} strokeWidth={1.75} className="text-[#7A5E39]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection('footer')}
+              style={{ touchAction: 'manipulation' }}
+              className="inline-flex items-center gap-1.5 min-h-[42px] py-1.5 text-[12.5px] min-[390px]:text-[13px] font-medium text-[#FAF8F2] border-b border-white/30 active:border-[#DFC8A2] transition-colors cursor-pointer"
+            >
+              <span>Start a Conversation</span>
+              <ArrowRight size={13} strokeWidth={1.65} className="text-[#DFC8A2]" />
+            </button>
+          </div>
+        </div>
+
+        {/* Lower Integrated TEN11 Hero Composition — Seamlessly melts into the obsidian canvas */}
+        <div className="relative flex-1 min-h-[180px] mt-4 mx-3.5 overflow-hidden rounded-t-xl border-t border-x border-[#C8A572]/25 bg-[#12110F] shadow-[0_-18px_48px_-14px_rgba(0,0,0,0.85)]">
+          <img
+            src="/folio/ten11-1.webp"
+            alt="TEN11 — Luxury Salon Operating System built by DuoKarma"
+            width={1280}
+            height={860}
+            decoding="async"
+            fetchPriority="high"
+            draggable={false}
+            className="block w-full h-full object-cover object-top"
+          />
+
+          {/* Top & bottom dark atmospheric gradient blending screenshot naturally into hero */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(11,13,18,0.68) 0%, rgba(11,13,18,0.12) 24%, rgba(11,13,18,0.08) 62%, rgba(9,11,15,0.92) 100%)',
+            }}
+          />
+
+          {/* Integrated bottom-left hero visual signature & project credit (safely clear of right Nexus dock) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 px-3.5 pb-3 pr-16 flex flex-col gap-0.5">
+            <div className="flex items-center gap-2">
+              <span
+                className="text-[9.5px] uppercase tracking-[0.18em] text-[#DFC8A2]"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                Your Vision, Engineered.
+              </span>
+            </div>
+            <div
+              className="text-[11.5px] italic text-[#EAE3D5]/90 truncate"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              TEN11 — Luxury Salon Operating System
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── DESKTOP FOREGROUND EDITORIAL CONTENT (>= 768px) — Preserved unchanged ── */}

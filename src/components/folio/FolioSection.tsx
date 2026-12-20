@@ -974,7 +974,7 @@ export default function FolioSection() {
       ref={sectionRef}
       id="folio"
       aria-labelledby="folio-heading"
-      className="dk-folio-shell relative overflow-x-clip px-[3%] sm:px-[4%] pt-[80px] pb-20 sm:pt-[90px] lg:pt-[102px] md:pb-6 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
+      className="dk-folio-shell relative overflow-x-clip px-[3.5%] sm:px-[4%] pt-[74px] pb-6 sm:pt-[90px] lg:pt-[102px] md:pb-6 flex min-h-[100dvh] md:min-h-[100svh] flex-col justify-between md:justify-center text-[#E9E0D0]"
       style={{
         borderTop: '1px solid rgba(185, 154, 91, 0.16)',
         borderBottom: '1px solid rgba(185, 154, 91, 0.16)',
@@ -987,7 +987,7 @@ export default function FolioSection() {
 
       <div className="relative z-10 mx-auto w-full max-w-[1400px]">
         {/* Compact Single-Baseline Editorial Heading — Clear below sticky 84px header */}
-        <header className="mx-auto mb-4 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 text-center">
+        <header className="mx-auto mb-2.5 md:mb-4 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 text-center">
           <h2
             id="folio-heading"
             className="text-[24px] sm:text-[28px] lg:text-[32px] font-normal leading-none text-[#F4ECE0]"
