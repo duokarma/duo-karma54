@@ -159,6 +159,12 @@ function MobileForewordPage() {
             </span>
             Moiz Dheela &amp; Hatim Suttar
           </div>
+          <div
+            className="text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            Edition I · 2026
+          </div>
         </div>
       </div>
 
@@ -301,7 +307,15 @@ function MobileProjectPage({
       {/* Prominent Full-Width Visual Plate (NO zoom, NO lightbox, NO hover scale) */}
       <div className="mt-4">
         {project.screenshots.length === 0 ? (
-          <ArchivalPlate project={project} mode="mobile" />
+          <div>
+            <ArchivalPlate project={project} mode="mobile" />
+            <p
+              className="mt-2 text-[11.5px] italic text-[#4E4031]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              Fig. {project.number} — System plate summarizing {project.name} ({project.platform}).
+            </p>
+          </div>
         ) : (
           <figure className="m-0 w-full">
             <div className="dk-plate-mount w-full">
@@ -316,6 +330,21 @@ function MobileProjectPage({
                 className="block h-auto w-full object-contain"
               />
             </div>
+            <figcaption
+              className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11.5px] italic text-[#4E4031]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              <span>
+                Fig. {project.number}
+                {project.screenshots.length > 1 ? '.1' : ''} — {project.name}
+              </span>
+              <span
+                className="not-italic text-[9.5px] uppercase tracking-[0.12em] text-[#8A7047]"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                {project.platform}
+              </span>
+            </figcaption>
           </figure>
         )}
       </div>
@@ -364,6 +393,12 @@ function MobileProjectPage({
                 className="block h-auto w-full object-contain"
               />
             </div>
+            <figcaption
+              className="mt-1.5 text-[11.5px] italic text-[#4E4031]"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              Fig. {project.number}.2 — Companion Interior Presentation
+            </figcaption>
           </figure>
         </div>
       )}
@@ -392,6 +427,17 @@ function MobileProjectPage({
             </li>
           ))}
         </ul>
+      </div>
+
+      {/* Technology Stack & Optional External Link */}
+      <div className="mt-4 border-t border-[#2A2118]/14 pt-3 text-[12px] leading-[1.55] text-[#5C4C39]">
+        <span
+          className="mr-2 text-[9.5px] uppercase tracking-[0.16em] text-[#8A7047]"
+          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        >
+          Stack
+        </span>
+        {project.stack.join('  ·  ')}
       </div>
 
       {(project.liveUrl || project.demoUrl) && (
@@ -436,6 +482,13 @@ function MobileProjectPage({
 function MobileColophonPage({ totalProjects }: { totalProjects: number }) {
   return (
     <article className="dk-paper dk-mobile-page px-5 py-6 text-center select-text">
+      <div
+        className="flex items-baseline justify-between border-b border-[#2A2118]/18 pb-2 text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
+        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+      >
+        <span>Colophon</span>
+      </div>
+
       <div className="py-7">
         <h3
           className="text-[28px] font-medium leading-[1.15] text-[#221912]"
