@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import {
@@ -18,107 +18,165 @@ import './folio.css';
 const TOTAL_PROJECTS = FOLIO_PROJECTS.length; // 10
 const TOTAL_LEAVES = TOTAL_PROJECTS + 2; // 12 physical leaves
 const MAX_SPREAD = TOTAL_LEAVES; // 12 = Closing colophon spread
-const CURL_SEGMENTS = 6;
-const PAPER_TURN_DURATION = 780;
-const COVER_TURN_DURATION = 820;
+const PAPER_TURN_DURATION = 620;
+const COVER_TURN_DURATION = 680;
 
-interface TurnState {
+function getCurlSegmentCount(): number {
+  if (typeof navigator === 'undefined') return 4;
+  const cores = navigator.hardwareConcurrency || 8;
+  const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory || 8;
+  if (cores <= 4 || mem <= 4) return 3;
+  return 4;
+}
+
+interface ActiveTurnMeta {
   leafIdx: number;
   direction: 'next' | 'prev';
-  /** Open progress of this leaf: 0 = flat on right side, 1 = flat on left side */
-  openProgress: number;
   targetSpread: number;
-  isDrag: boolean;
+  initialProgress: number;
+}
+
+interface CurlDomRefs {
+  segs: Array<HTMLDivElement | null>;
+  frontShades: Array<HTMLDivElement | null>;
+  backShades: Array<HTMLDivElement | null>;
+  frontHighlights: Array<HTMLDivElement | null>;
+  backHighlights: Array<HTMLDivElement | null>;
 }
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-/**
- * Genuine articulated 3D curved paper leaf rendered as a nested chain of
- * preserve-3d strips that visibly bend, bow, lift, and drape around the spine.
- */
-function CurvedTurningLeaf({
-  openProgress,
-  frontContent,
-  backContent,
-}: {
-  openProgress: number;
-  frontContent: ReactNode;
-  backContent: ReactNode;
-}) {
+function applyCurlGeometry(
+  refs: CurlDomRefs,
+  segmentCount: number,
+  openProgress: number
+): void {
   const p = Math.max(0, Math.min(1, openProgress));
   const bell = Math.sin(p * Math.PI);
   const bias = Math.cos(p * Math.PI);
 
   // Spine stays anchored while outer edge peels up first on lift and drapes down last on settle
-  const rootAngle = Math.max(-180, Math.min(0, -180 * p + bias * bell * 9));
+  const rootAngle = Math.max(-180, Math.min(0, -180 * p + bias * bell * 10));
   const liftZ = 2 + bell * 18;
+  const curlScale = segmentCount === 3 ? 1.4 : 1.08;
+  const mid = (segmentCount - 1) / 2;
 
-  const angles: number[] = [rootAngle];
-  const worldAngles: number[] = [rootAngle];
   let cumulative = rootAngle;
+  for (let i = 0; i < segmentCount; i++) {
+    const seg = refs.segs[i];
+    if (!seg) continue;
 
-  for (let i = 1; i < CURL_SEGMENTS; i++) {
-    const weight = 1 - Math.abs(i - 2.5) / 5;
-    const rel =
-      (-bias * bell * 11 - (1 - Math.abs(bias)) * bell * 2.1) *
-      (0.75 + weight * 0.42);
-    angles.push(rel);
-    cumulative += rel;
-    worldAngles.push(cumulative);
+    if (i === 0) {
+      seg.style.transform = `translateZ(${liftZ.toFixed(1)}px) rotateY(${rootAngle.toFixed(2)}deg)`;
+    } else {
+      const weight = 1 - Math.abs(i - mid) / Math.max(1, segmentCount);
+      const rel =
+        (-bias * bell * 12.5 - (1 - Math.abs(bias)) * bell * 2.4) *
+        (0.75 + weight * 0.42) *
+        curlScale;
+      cumulative += rel;
+      seg.style.transform = `rotateY(${rel.toFixed(2)}deg)`;
+    }
+
+    const worldRad = (cumulative * Math.PI) / 180;
+    const isRoot = i === 0;
+    const absSin = Math.abs(Math.sin(worldRad));
+    const darkOp = Math.max(0, Math.min(0.95, absSin * 0.62 + (isRoot ? bell * 0.34 : 0)));
+    const frontGlow = Math.max(0, Math.min(0.9, Math.sin(worldRad * 1.15 + 0.4) * -0.65 * bell));
+    const backGlow = Math.max(0, Math.min(0.9, Math.sin(worldRad * 1.15 - 0.4) * 0.65 * bell));
+
+    const fShade = refs.frontShades[i];
+    const bShade = refs.backShades[i];
+    const fHi = refs.frontHighlights[i];
+    const bHi = refs.backHighlights[i];
+
+    if (fShade) fShade.style.opacity = darkOp.toFixed(3);
+    if (bShade) bShade.style.opacity = darkOp.toFixed(3);
+    if (fHi) fHi.style.opacity = frontGlow.toFixed(3);
+    if (bHi) bHi.style.opacity = backGlow.toFixed(3);
   }
+}
+
+/**
+ * Zero-rerender articulated 3D curved paper leaf: React renders the static
+ * strip DOM once at turn start; rAF mutates only GPU transform & opacity refs.
+ */
+function CurvedTurningLeaf({
+  segmentCount,
+  frontContent,
+  backContent,
+  domRefs,
+  initialProgress,
+}: {
+  segmentCount: number;
+  frontContent: ReactNode;
+  backContent: ReactNode;
+  domRefs: React.MutableRefObject<CurlDomRefs>;
+  initialProgress: number;
+}) {
+  useEffect(() => {
+    applyCurlGeometry(domRefs.current, segmentCount, initialProgress);
+  }, [domRefs, segmentCount, initialProgress]);
 
   const renderSegment = (i: number): ReactNode => {
     const isRoot = i === 0;
-    const isLast = i === CURL_SEGMENTS - 1;
-    const worldRad = (worldAngles[i] * Math.PI) / 180;
-
-    // Directional studio lighting: warm highlight across crest, deep crease in trough/gutter
-    const frontDark = Math.max(0, Math.min(0.46, Math.abs(Math.sin(worldRad)) * 0.28 + (isRoot ? bell * 0.16 : 0)));
-    const frontGlow = Math.max(0, Math.min(0.2, Math.sin(worldRad * 1.15 + 0.4) * -0.14 * bell));
-    const backDark = Math.max(0, Math.min(0.46, Math.abs(Math.sin(worldRad)) * 0.28 + (isRoot ? bell * 0.16 : 0)));
-    const backGlow = Math.max(0, Math.min(0.2, Math.sin(worldRad * 1.15 - 0.4) * 0.14 * bell));
-
-    const frontShadeBg = `linear-gradient(90deg, rgba(18,12,6,${frontDark.toFixed(3)}) 0%, rgba(255,248,232,${frontGlow.toFixed(3)}) 50%, rgba(18,12,6,${(frontDark * 0.72).toFixed(3)}) 100%)`;
-    const backShadeBg = `linear-gradient(270deg, rgba(18,12,6,${backDark.toFixed(3)}) 0%, rgba(255,248,232,${backGlow.toFixed(3)}) 50%, rgba(18,12,6,${(backDark * 0.72).toFixed(3)}) 100%)`;
+    const isLast = i === segmentCount - 1;
 
     return (
       <div
-        className={`dk-curl-seg ${isRoot ? 'dk-curl-seg-root' : 'dk-curl-seg-child'}`}
-        style={{
-          transform: isRoot
-            ? `translateZ(${liftZ.toFixed(1)}px) rotateY(${angles[i].toFixed(2)}deg)`
-            : `rotateY(${angles[i].toFixed(2)}deg)`,
+        ref={(el) => {
+          domRefs.current.segs[i] = el;
         }}
+        className={`dk-curl-seg ${isRoot ? 'dk-curl-seg-root' : 'dk-curl-seg-child'}`}
       >
-        {/* Front sliced face */}
         <div className="dk-curl-slice dk-curl-slice-front">
           <div
             className="dk-curl-content"
             style={{
-              width: `${CURL_SEGMENTS * 100}%`,
+              width: `${segmentCount * 100}%`,
               left: `${-i * 100}%`,
             }}
           >
             {frontContent}
           </div>
-          <div className="dk-curl-shade" style={{ background: frontShadeBg }} />
+          <div
+            ref={(el) => {
+              domRefs.current.frontShades[i] = el;
+            }}
+            className="dk-curl-shade dk-curl-shade-front"
+          />
+          <div
+            ref={(el) => {
+              domRefs.current.frontHighlights[i] = el;
+            }}
+            className="dk-curl-highlight"
+          />
         </div>
 
-        {/* Back sliced face (horizontally mirrored slice mapping after 180° flip) */}
         <div className="dk-curl-slice dk-curl-slice-back">
           <div
             className="dk-curl-content"
             style={{
-              width: `${CURL_SEGMENTS * 100}%`,
-              left: `${-(CURL_SEGMENTS - 1 - i) * 100}%`,
+              width: `${segmentCount * 100}%`,
+              left: `${-(segmentCount - 1 - i) * 100}%`,
             }}
           >
             {backContent}
           </div>
-          <div className="dk-curl-shade" style={{ background: backShadeBg }} />
+          <div
+            ref={(el) => {
+              domRefs.current.backShades[i] = el;
+            }}
+            className="dk-curl-shade dk-curl-shade-back"
+          />
+          <div
+            ref={(el) => {
+              domRefs.current.backHighlights[i] = el;
+            }}
+            className="dk-curl-highlight"
+          />
         </div>
 
         {isLast ? (
@@ -131,7 +189,11 @@ function CurvedTurningLeaf({
   };
 
   return (
-    <div className="dk-curl-leaf" aria-hidden="true">
+    <div
+      className="dk-curl-leaf"
+      style={{ '--curl-seg-w': `${(100 / segmentCount).toFixed(4)}%` } as React.CSSProperties}
+      aria-hidden="true"
+    >
       {renderSegment(0)}
     </div>
   );
@@ -622,7 +684,7 @@ function HardcoverFrontFace({ onOpen }: { onOpen: () => void }) {
 
 export default function FolioSection() {
   const [spread, setSpread] = useState(0); // 0 = Closed cover, 1 = TOC, 2..11 = Projects 01..10, 12 = Colophon
-  const [turnState, setTurnState] = useState<TurnState | null>(null);
+  const [activeTurn, setActiveTurn] = useState<ActiveTurnMeta | null>(null);
   const [isMuted, setIsMuted] = useState(() => isPageTurnMuted());
   const [mobileTab, setMobileTab] = useState<MobileSpreadTab>('contents');
   const [folioInView, setFolioInView] = useState(false);
@@ -637,13 +699,25 @@ export default function FolioSection() {
     velocity: number;
     width: number;
     moved: boolean;
+    turnStarted: boolean;
   } | null>(null);
   const suppressClickRef = useRef(false);
   const isAnimatingRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const rigRef = useRef<HTMLDivElement | null>(null);
+  const coverLeafRef = useRef<HTMLDivElement | null>(null);
+  const leftShadowRef = useRef<HTMLDivElement | null>(null);
+  const rightShadowRef = useRef<HTMLDivElement | null>(null);
+  const curlDomRefs = useRef<CurlDomRefs>({
+    segs: [],
+    frontShades: [],
+    backShades: [],
+    frontHighlights: [],
+    backHighlights: [],
+  });
   const timersRef = useRef<number[]>([]);
   const prefersReducedMotion = useReducedMotion();
+  const segmentCount = useMemo(() => getCurlSegmentCount(), []);
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -657,8 +731,67 @@ export default function FolioSection() {
 
   useEffect(() => clearTimers, [clearTimers]);
 
+  // Preload only adjacent (prev/next) spread screenshots so page turns never stall on decode
+  useEffect(() => {
+    if (typeof Image === 'undefined') return;
+    const neighborIndices = [spread - 2, spread - 1, spread, spread + 1].filter(
+      (idx) => idx >= 0 && idx < TOTAL_PROJECTS
+    );
+    for (const idx of neighborIndices) {
+      for (const src of FOLIO_PROJECTS[idx].screenshots) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      }
+    }
+  }, [spread]);
+
   const handleToggleMute = useCallback(() => {
     setIsMuted(togglePageTurnMute());
+  }, []);
+
+  const applyTurnFrame = useCallback(
+    (leafIdx: number, openProgress: number) => {
+      const p = Math.max(0, Math.min(1, openProgress));
+      const arc = Math.sin(p * Math.PI);
+
+      // Update dynamic cast shadows via opacity only (GPU-composited)
+      const rightOp = Math.max(0, Math.min(0.9, arc * (1 - Math.max(0, (p - 0.35) * 1.4))));
+      const leftOp = Math.max(0, Math.min(0.9, arc * Math.min(1, Math.max(0, (p - 0.15) * 1.4))));
+      if (rightShadowRef.current) rightShadowRef.current.style.opacity = rightOp.toFixed(3);
+      if (leftShadowRef.current) leftShadowRef.current.style.opacity = leftOp.toFixed(3);
+
+      if (leafIdx === 0) {
+        const coverEl = coverLeafRef.current;
+        if (coverEl) {
+          const angle = -p * 180;
+          const liftZ = arc * 20;
+          coverEl.style.transform = `translateZ(${liftZ.toFixed(1)}px) rotateY(${angle.toFixed(2)}deg)`;
+          coverEl.style.setProperty('--turn-arc', arc.toFixed(3));
+        }
+        const rigEl = rigRef.current;
+        if (rigEl) {
+          rigEl.style.transition = 'none';
+          rigEl.style.transform = `translateX(${(-25 * (1 - p)).toFixed(2)}%) rotateX(${(6 - 2.5 * p).toFixed(2)}deg) rotateY(${(-13 * (1 - p)).toFixed(2)}deg)`;
+        }
+      } else {
+        applyCurlGeometry(curlDomRefs.current, segmentCount, p);
+      }
+    },
+    [segmentCount]
+  );
+
+  const resetTurnStyles = useCallback(() => {
+    if (rightShadowRef.current) rightShadowRef.current.style.opacity = '0';
+    if (leftShadowRef.current) leftShadowRef.current.style.opacity = '0';
+    if (coverLeafRef.current) {
+      coverLeafRef.current.style.transform = '';
+      coverLeafRef.current.style.removeProperty('--turn-arc');
+    }
+    if (rigRef.current) {
+      rigRef.current.style.transition = '';
+      rigRef.current.style.transform = '';
+    }
   }, []);
 
   // Keep Nexus chatbot greeting collapsed whenever #folio is in viewport or opened
@@ -708,15 +841,15 @@ export default function FolioSection() {
 
       const fullDuration = leafIdx === 0 ? COVER_TURN_DURATION : PAPER_TURN_DURATION;
       const distance = Math.abs(toOpenProgress - fromOpenProgress);
-      const duration = Math.max(180, Math.round(fullDuration * distance));
+      const duration = Math.max(160, Math.round(fullDuration * distance));
       const startTime = performance.now();
 
-      setTurnState({
+      // Single React render to mount the active turning leaf (zero setState inside rAF!)
+      setActiveTurn({
         leafIdx,
         direction,
-        openProgress: fromOpenProgress,
         targetSpread,
-        isDrag: false,
+        initialProgress: fromOpenProgress,
       });
 
       const step = (now: number) => {
@@ -725,27 +858,22 @@ export default function FolioSection() {
         const currentProgress =
           fromOpenProgress + (toOpenProgress - fromOpenProgress) * eased;
 
-        setTurnState({
-          leafIdx,
-          direction,
-          openProgress: currentProgress,
-          targetSpread,
-          isDrag: false,
-        });
+        applyTurnFrame(leafIdx, currentProgress);
 
         if (rawT < 1) {
           rafRef.current = window.requestAnimationFrame(step);
         } else {
           rafRef.current = null;
           isAnimatingRef.current = false;
+          resetTurnStyles();
           setSpread(targetSpread);
-          setTurnState(null);
+          setActiveTurn(null);
         }
       };
 
       rafRef.current = window.requestAnimationFrame(step);
     },
-    [clearTimers]
+    [applyTurnFrame, clearTimers, resetTurnStyles]
   );
 
   const goToSpread = useCallback(
@@ -762,7 +890,6 @@ export default function FolioSection() {
         return;
       }
 
-      // Single physical turning leaf (for jumps from TOC, animate the top leaf smoothly to target)
       const leafIdx = direction === 'next' ? spread : spread - 1;
       const fromP = direction === 'next' ? 0 : 1;
       const toP = direction === 'next' ? 1 : 0;
@@ -814,46 +941,54 @@ export default function FolioSection() {
         velocity: 0,
         width: Math.max(240, rigWidth * 0.45),
         moved: false,
+        turnStarted: false,
       };
       e.currentTarget.setPointerCapture(e.pointerId);
     },
     [prefersReducedMotion, spread]
   );
 
-  const handleFacePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== e.pointerId) return;
+  const handleFacePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== e.pointerId) return;
 
-    const dx = e.clientX - drag.startX;
-    if (!drag.moved && Math.abs(dx) < 8) return;
-    if (!drag.moved) {
-      playPageTurnSound({
-        isCover: drag.leafIdx === 0,
-        direction: drag.direction,
-        volume: 0.75,
-      });
-    }
-    drag.moved = true;
+      const dx = e.clientX - drag.startX;
+      if (!drag.moved && Math.abs(dx) < 8) return;
 
-    const now = performance.now();
-    const dt = Math.max(1, now - drag.lastTime);
-    drag.velocity = (e.clientX - drag.lastX) / dt;
-    drag.lastX = e.clientX;
-    drag.lastTime = now;
+      const raw = drag.direction === 'next' ? -dx / drag.width : dx / drag.width;
+      const progress = Math.max(0, Math.min(1, raw));
+      const openProgress = drag.direction === 'next' ? progress : 1 - progress;
+      const targetSpread = drag.direction === 'next' ? spread + 1 : spread - 1;
 
-    const raw = drag.direction === 'next' ? -dx / drag.width : dx / drag.width;
-    const progress = Math.max(0, Math.min(1, raw));
-    const openProgress = drag.direction === 'next' ? progress : 1 - progress;
-    const targetSpread = drag.direction === 'next' ? spread + 1 : spread - 1;
+      if (!drag.turnStarted) {
+        drag.turnStarted = true;
+        drag.moved = true;
+        playPageTurnSound({
+          isCover: drag.leafIdx === 0,
+          direction: drag.direction,
+          volume: 0.75,
+        });
+        // Mount turning leaf ONCE when drag threshold is crossed
+        setActiveTurn({
+          leafIdx: drag.leafIdx,
+          direction: drag.direction,
+          targetSpread,
+          initialProgress: openProgress,
+        });
+      }
 
-    setTurnState({
-      leafIdx: drag.leafIdx,
-      direction: drag.direction,
-      openProgress,
-      targetSpread,
-      isDrag: true,
-    });
-  }, [spread]);
+      const now = performance.now();
+      const dt = Math.max(1, now - drag.lastTime);
+      drag.velocity = (e.clientX - drag.lastX) / dt;
+      drag.lastX = e.clientX;
+      drag.lastTime = now;
+
+      // Mutate DOM refs directly — zero React re-renders during pointer drag!
+      applyTurnFrame(drag.leafIdx, openProgress);
+    },
+    [applyTurnFrame, spread]
+  );
 
   const finishDrag = useCallback(
     (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
@@ -917,79 +1052,60 @@ export default function FolioSection() {
     return () => window.removeEventListener('keydown', onKey);
   }, [goToSpread, handleNext, handlePrev]);
 
-  const isOpen = spread > 0 || (turnState?.leafIdx === 0 && turnState.openProgress > 0.08);
+  const isOpen = spread > 0 || activeTurn?.leafIdx === 0;
   const leftStackWidth = Math.round(5 + (Math.max(0, spread - 1) / MAX_SPREAD) * 11);
   const rightStackWidth = Math.round(5 + (Math.max(0, MAX_SPREAD - spread) / MAX_SPREAD) * 11);
 
-  const getLeafContent = useCallback(
-    (leafIdx: number): { frontContent: ReactNode; backContent: ReactNode } => {
-      if (leafIdx === 0) {
-        return {
-          frontContent: <HardcoverFrontFace onOpen={() => goToSpread(1)} />,
-          backContent: <LeftFrontispiece />,
-        };
-      }
-      if (leafIdx === 1) {
-        return {
-          frontContent: <RightTableOfContents onSelectProject={jumpToProject} />,
-          backContent: <ProjectLeftPage project={FOLIO_PROJECTS[0]} index={0} />,
-        };
-      }
-      if (leafIdx <= TOTAL_PROJECTS) {
+  // Memoize all 12 leaves so stationary pages are never recreated during turns
+  const leafContents = useMemo<Array<{ frontContent: ReactNode; backContent: ReactNode }>>(
+    () =>
+      Array.from({ length: TOTAL_LEAVES }, (_, leafIdx) => {
+        if (leafIdx === 0) {
+          return {
+            frontContent: <HardcoverFrontFace onOpen={() => goToSpread(1)} />,
+            backContent: <LeftFrontispiece />,
+          };
+        }
+        if (leafIdx === 1) {
+          return {
+            frontContent: <RightTableOfContents onSelectProject={jumpToProject} />,
+            backContent: <ProjectLeftPage project={FOLIO_PROJECTS[0]} index={0} />,
+          };
+        }
+        if (leafIdx <= TOTAL_PROJECTS) {
+          return {
+            frontContent: (
+              <ProjectRightPage
+                project={FOLIO_PROJECTS[leafIdx - 2]}
+                index={leafIdx - 2}
+              />
+            ),
+            backContent: (
+              <ProjectLeftPage
+                project={FOLIO_PROJECTS[leafIdx - 1]}
+                index={leafIdx - 1}
+              />
+            ),
+          };
+        }
         return {
           frontContent: (
             <ProjectRightPage
-              project={FOLIO_PROJECTS[leafIdx - 2]}
-              index={leafIdx - 2}
+              project={FOLIO_PROJECTS[TOTAL_PROJECTS - 1]}
+              index={TOTAL_PROJECTS - 1}
             />
           ),
-          backContent: (
-            <ProjectLeftPage
-              project={FOLIO_PROJECTS[leafIdx - 1]}
-              index={leafIdx - 1}
-            />
-          ),
+          backContent: <ClosingColophonLeft />,
         };
-      }
-      return {
-        frontContent: (
-          <ProjectRightPage
-            project={FOLIO_PROJECTS[TOTAL_PROJECTS - 1]}
-            index={TOTAL_PROJECTS - 1}
-          />
-        ),
-        backContent: <ClosingColophonLeft />,
-      };
-    },
+      }),
     [goToSpread, jumpToProject]
   );
 
   const getLeafZIndex = (leafIdx: number) => {
-    if (turnState?.leafIdx === leafIdx) return 65;
+    if (activeTurn?.leafIdx === leafIdx) return 65;
     if (leafIdx < spread) return 10 + leafIdx;
     return 10 + (TOTAL_LEAVES - leafIdx);
   };
-
-  // Real-time 3D cast shadows projected onto stationary pages beneath the turning leaf
-  const activeOpenProgress = turnState ? turnState.openProgress : null;
-  const turnArc = activeOpenProgress !== null ? Math.sin(activeOpenProgress * Math.PI) : 0;
-  const rightCastOpacity =
-    activeOpenProgress !== null
-      ? Math.max(0, Math.min(0.92, turnArc * (1 - Math.max(0, (activeOpenProgress - 0.35) * 1.4))))
-      : 0;
-  const leftCastOpacity =
-    activeOpenProgress !== null
-      ? Math.max(0, Math.min(0.92, turnArc * Math.min(1, Math.max(0, (activeOpenProgress - 0.15) * 1.4))))
-      : 0;
-
-  // Smoothly interpolate closed-to-open 3D book rig angle while turning the front cover
-  const isTurningCover = turnState?.leafIdx === 0 && activeOpenProgress !== null;
-  const rigTurnStyle: React.CSSProperties | undefined = isTurningCover
-    ? {
-        transition: 'none',
-        transform: `translateX(${(-25 * (1 - activeOpenProgress)).toFixed(2)}%) rotateX(${(6 - 2.5 * activeOpenProgress).toFixed(2)}deg) rotateY(${(-13 * (1 - activeOpenProgress)).toFixed(2)}deg)`,
-      }
-    : undefined;
 
   return (
     <section
@@ -1057,7 +1173,6 @@ export default function FolioSection() {
           <div
             ref={rigRef}
             className={`dk-book-rig ${isOpen ? 'is-open' : 'is-closed'}`}
-            style={rigTurnStyle}
           >
             {/* Grounded display plinth on walnut desk & studio occlusion shadows */}
             <div className="dk-display-plinth" aria-hidden="true" />
@@ -1096,39 +1211,28 @@ export default function FolioSection() {
               <InsideBackEndpaper />
             </div>
 
-            {/* Real-time soft cast shadows onto stationary pages beneath the turning leaf */}
-            {turnState && (
-              <>
-                <div
-                  aria-hidden="true"
-                  className="dk-cast-shadow dk-cast-shadow-left"
-                  style={{ opacity: leftCastOpacity, transition: 'none' }}
-                />
-                <div
-                  aria-hidden="true"
-                  className="dk-cast-shadow dk-cast-shadow-right"
-                  style={{ opacity: rightCastOpacity, transition: 'none' }}
-                />
-              </>
-            )}
+            {/* Real-time soft cast shadows onto stationary pages beneath the turning leaf (opacity mutated via refs) */}
+            <div
+              ref={leftShadowRef}
+              aria-hidden="true"
+              className="dk-cast-shadow dk-cast-shadow-left"
+              style={{ opacity: 0, transition: 'none' }}
+            />
+            <div
+              ref={rightShadowRef}
+              aria-hidden="true"
+              className="dk-cast-shadow dk-cast-shadow-right"
+              style={{ opacity: 0, transition: 'none' }}
+            />
 
             {/* Physical Rotating Leaves (0..11) */}
             {Array.from({ length: TOTAL_LEAVES }).map((_, leafIdx) => {
               const isCover = leafIdx === 0;
-              const isActiveTurn = turnState?.leafIdx === leafIdx;
+              const isActiveTurn = activeTurn?.leafIdx === leafIdx;
               const isCurledPaper = isActiveTurn && !isCover;
               const isTurned = leafIdx < spread;
               const zIndex = getLeafZIndex(leafIdx);
-              const { frontContent, backContent } = getLeafContent(leafIdx);
-
-              // Ensure stationary target page beneath turning leaf is already revealed progressively
-              const effectiveTurned =
-                isActiveTurn && !isCover ? isTurned : isTurned;
-
-              const openP = isActiveTurn && isCover ? turnState.openProgress : null;
-              const coverAngle = openP !== null ? -openP * 180 : null;
-              const coverArc = openP !== null ? Math.sin(openP * Math.PI) : 0;
-              const coverLiftZ = coverArc * 22;
+              const { frontContent, backContent } = leafContents[leafIdx];
 
               const isFrontDraggable = leafIdx === spread && spread < MAX_SPREAD;
               const isBackDraggable = leafIdx === spread - 1 && spread > 0;
@@ -1136,17 +1240,9 @@ export default function FolioSection() {
               return (
                 <div
                   key={leafIdx}
-                  className={`dk-leaf ${isCover ? 'is-cover' : ''} ${effectiveTurned ? 'is-turned' : ''} ${isActiveTurn && isCover ? 'is-dragging' : ''} ${isCurledPaper ? 'is-hidden-for-curl' : ''}`}
-                  style={
-                    {
-                      zIndex,
-                      transform:
-                        coverAngle !== null
-                          ? `translateZ(${coverLiftZ.toFixed(1)}px) rotateY(${coverAngle.toFixed(2)}deg)`
-                          : undefined,
-                      '--turn-arc': coverArc.toFixed(3),
-                    } as React.CSSProperties
-                  }
+                  ref={isCover ? coverLeafRef : undefined}
+                  className={`dk-leaf ${isCover ? 'is-cover' : ''} ${isTurned ? 'is-turned' : ''} ${isActiveTurn ? 'is-active-turn' : ''} ${isActiveTurn && isCover ? 'is-dragging' : ''} ${isCurledPaper ? 'is-hidden-for-curl' : ''}`}
+                  style={{ zIndex }}
                 >
                   <div
                     className={`dk-face dk-face-front ${isFrontDraggable ? 'is-draggable' : ''}`}
@@ -1184,17 +1280,16 @@ export default function FolioSection() {
               );
             })}
 
-            {/* Genuine Multi-Strip Curved 3D Paper Leaf Overlay during Active Turn */}
-            {turnState && turnState.leafIdx > 0 && (() => {
-              const { frontContent, backContent } = getLeafContent(turnState.leafIdx);
-              return (
-                <CurvedTurningLeaf
-                  openProgress={turnState.openProgress}
-                  frontContent={frontContent}
-                  backContent={backContent}
-                />
-              );
-            })()}
+            {/* Genuine Multi-Strip Curved 3D Paper Leaf Overlay during Active Turn (zero React rerenders per frame) */}
+            {activeTurn && activeTurn.leafIdx > 0 && (
+              <CurvedTurningLeaf
+                segmentCount={segmentCount}
+                frontContent={leafContents[activeTurn.leafIdx].frontContent}
+                backContent={leafContents[activeTurn.leafIdx].backContent}
+                domRefs={curlDomRefs}
+                initialProgress={activeTurn.initialProgress}
+              />
+            )}
           </div>
         </div>
 
