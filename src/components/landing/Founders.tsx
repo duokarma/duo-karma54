@@ -433,7 +433,7 @@ export function Founders() {
     <section
       id="founders"
       aria-labelledby="founders-heading"
-      className="relative overflow-hidden px-[5%] py-24 sm:py-32 lg:py-36 border-b border-[#C5A880]/20 bg-[#0B0B0D] text-[#F4F1EC]"
+      className="relative overflow-hidden px-[5%] py-14 sm:py-24 lg:py-36 border-b border-[#C5A880]/20 bg-[#0B0B0D] text-[#F4F1EC]"
     >
       <div className="relative z-10 max-w-[1200px] mx-auto">
         {/* Editorial Section Header */}

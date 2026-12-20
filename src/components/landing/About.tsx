@@ -32,7 +32,7 @@ export function About() {
   return (
     <section
       id="about"
-      className="px-[5%] py-16 sm:py-20 lg:py-24 border-b border-[#252830]"
+      className="px-[5%] py-12 sm:py-18 lg:py-24 border-b border-[#252830]"
       style={{ background: '#15171C' }}
     >
       <div className="max-w-[1200px] mx-auto">

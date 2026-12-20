@@ -6,7 +6,7 @@ export function ContactSection() {
     <section
       id="footer"
       aria-labelledby="contact-heading"
-      className="px-[5%] pt-16 sm:pt-20 pb-12 sm:pb-14 border-t border-[#DED6C5]"
+      className="px-[5%] pt-12 sm:pt-20 pb-10 sm:pb-14 border-t border-[#DED6C5]"
       style={{
         background: '#F6F2E9',
         color: '#191815',

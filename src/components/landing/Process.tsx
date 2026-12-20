@@ -147,7 +147,7 @@ export function Process() {
       `}</style>
 
       {/* Gallery Entrance Wall */}
-      <div className="px-[5%] pt-24 pb-16 sm:pt-32 sm:pb-24 border-b border-[#181715]/10">
+      <div className="px-[5%] pt-16 pb-10 sm:pt-32 sm:pb-24 border-b border-[#181715]/10">
         <div className="max-w-[1240px] mx-auto">
           <Reveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
@@ -173,7 +173,7 @@ export function Process() {
       </div>
 
       {/* Installation 01 — DISCOVERY (Warm Ivory Monumental Wall) */}
-      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-12 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
         <StageSwipe direction="right">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
             <div className="md:col-span-5 flex flex-col justify-between">
@@ -231,7 +231,7 @@ export function Process() {
       </div>
 
       {/* Installation 02 — ARCHITECTURE (Dark Charcoal Blueprint Bay) */}
-      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-16 sm:py-24 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-12 sm:py-24 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
         <StageSwipe direction="left">
           <div className="max-w-[1240px] mx-auto">
             <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-white/15">
@@ -303,7 +303,7 @@ export function Process() {
       </div>
 
       {/* Installation 03 — INTERFACE (Asymmetric Proportional Study) */}
-      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-12 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
         <StageSwipe direction="right">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
             <div className="md:col-span-5 order-2 md:order-1">
@@ -367,7 +367,7 @@ export function Process() {
       </div>
 
       {/* Installation 04 — ENGINEERING (Dark Charcoal Gallery Chamber) */}
-      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-20 sm:py-28 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-12 sm:py-28 border-b border-white/10 bg-[#181B18] text-[#FAF8F2]">
         <StageSwipe direction="left">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
             <div className="lg:col-span-6">
@@ -412,7 +412,7 @@ export function Process() {
       </div>
 
       {/* Installation 05 — VERIFICATION (Architectural Tolerance Wall) */}
-      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-16 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-12 sm:py-24 border-b border-[#181715]/10 bg-[#F4F1E8]">
         <StageSwipe direction="right">
           <div className="max-w-[1240px] mx-auto">
             {/* Precision Calibration Scale */}
@@ -481,7 +481,7 @@ export function Process() {
       </div>
 
       {/* Installation 06 — EVOLUTION (Closing Horizon Wall) */}
-      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-20 sm:py-28 bg-[#181B18] text-[#FAF8F2]">
+      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-12 sm:py-28 bg-[#181B18] text-[#FAF8F2]">
         <StageSwipe direction="left">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5">

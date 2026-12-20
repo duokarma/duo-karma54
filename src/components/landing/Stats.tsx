@@ -367,7 +367,7 @@ export function Stats() {
       aria-labelledby="services-heading"
       onMouseMove={handleSectionMouseMove}
       onMouseLeave={() => setHoveredIdx(null)}
-      className="relative overflow-hidden px-[5%] py-16 sm:py-24 lg:py-28 border-b border-white/[0.08]"
+      className="relative overflow-hidden px-[5%] py-12 sm:py-24 lg:py-28 border-b border-white/[0.08]"
       style={{
         backgroundColor: '#0A0A0B',
         color: '#F4F2ED',

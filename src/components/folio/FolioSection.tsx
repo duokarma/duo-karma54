@@ -974,7 +974,7 @@ export default function FolioSection() {
       ref={sectionRef}
       id="folio"
       aria-labelledby="folio-heading"
-      className="dk-folio-shell relative overflow-x-clip px-[3.5%] sm:px-[4%] pt-[74px] pb-6 sm:pt-[90px] lg:pt-[102px] md:pb-6 flex min-h-[100dvh] md:min-h-[100svh] flex-col justify-between md:justify-center text-[#E9E0D0]"
+      className="dk-folio-shell relative overflow-x-clip px-[3.5%] sm:px-[4%] pt-[74px] pb-10 sm:pt-[90px] lg:pt-[102px] md:pb-6 md:flex md:min-h-[100svh] md:flex-col md:justify-center text-[#E9E0D0]"
       style={{
         borderTop: '1px solid rgba(185, 154, 91, 0.16)',
         borderBottom: '1px solid rgba(185, 154, 91, 0.16)',

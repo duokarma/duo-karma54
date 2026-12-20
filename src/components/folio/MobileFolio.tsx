@@ -279,10 +279,10 @@ function MobileProjectPage({
   const romans = ['i', 'ii', 'iii', 'iv'];
 
   return (
-    <article className="dk-paper dk-mobile-page px-5 py-5 select-text">
-      {/* 1. Running Head */}
+    <article className="dk-paper dk-mobile-page px-4 py-4 select-text">
+      {/* Running Head */}
       <div
-        className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/18 pb-2 text-[10px] uppercase tracking-[0.16em] text-[#7A6240]"
+        className="flex items-baseline justify-between gap-2 border-b border-[#2A2118]/18 pb-1.5 text-[9.5px] uppercase tracking-[0.15em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span>Project {project.number}</span>
@@ -290,34 +290,34 @@ function MobileProjectPage({
       </div>
 
       {/* Header: Category + Serif Name */}
-      <header className="mt-3.5">
+      <header className="mt-2.5">
         <div
-          className="text-[10px] uppercase tracking-[0.16em] text-[#8A7047]"
+          className="text-[9.5px] uppercase tracking-[0.15em] text-[#8A7047]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           {project.category}
         </div>
         <h3
-          className="mt-1 text-[27px] font-semibold leading-[1.08] tracking-[-0.015em] text-[#221912]"
+          className="mt-0.5 text-[24px] font-semibold leading-[1.08] tracking-[-0.015em] text-[#221912]"
           style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
         >
           {project.name}
         </h3>
-        <div className="mt-2.5 h-px w-11 bg-[#92774D]" />
+        <div className="mt-2 h-px w-10 bg-[#92774D]" />
       </header>
 
       {/* Overview */}
-      <p className="mt-3 text-[13.5px] leading-[1.6] text-[#2F251B]">
+      <p className="mt-2.5 text-[13px] leading-[1.54] text-[#2F251B]">
         {project.overview}
       </p>
 
       {/* Prominent Full-Width Visual Plate (NO zoom, NO lightbox, NO hover scale) */}
-      <div className="mt-4">
+      <div className="mt-3">
         {project.screenshots.length === 0 ? (
           <div>
             <ArchivalPlate project={project} mode="mobile" />
             <p
-              className="mt-2 text-[11.5px] italic text-[#46392B]"
+              className="mt-1.5 text-[11px] italic text-[#46392B]"
               style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
             >
               Fig. {project.number} — System plate summarizing {project.name} ({project.platform}).
@@ -334,11 +334,11 @@ function MobileProjectPage({
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                className="block h-auto max-h-[210px] w-full object-contain"
+                className="block h-auto max-h-[185px] w-full object-contain"
               />
             </div>
             <figcaption
-              className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11.5px] italic text-[#46392B]"
+              className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[11px] italic text-[#46392B]"
               style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
             >
               <span>
@@ -346,7 +346,7 @@ function MobileProjectPage({
                 {project.screenshots.length > 1 ? '.1' : ''} — {project.name}
               </span>
               <span
-                className="not-italic text-[9.5px] uppercase tracking-[0.12em] text-[#7D6239]"
+                className="not-italic text-[9px] uppercase tracking-[0.12em] text-[#7D6239]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 {project.platform}
@@ -357,20 +357,20 @@ function MobileProjectPage({
       </div>
 
       {/* Engineering Information: Requirement + Solution */}
-      <div className="mt-4 space-y-2.5 border-l-2 border-[#92774D]/55 pl-3">
-        <p className="text-[13px] leading-[1.55] text-[#3B2F23]">
+      <div className="mt-3 space-y-2 border-l-2 border-[#92774D]/55 pl-3">
+        <p className="text-[12.5px] leading-[1.48] text-[#3B2F23]">
           <span
             className="italic font-medium text-[#7A5E34]"
-            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '15px' }}
+            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '14.5px' }}
           >
             Requirement:{' '}
           </span>
           {project.challenge}
         </p>
-        <p className="text-[13px] leading-[1.55] text-[#3B2F23]">
+        <p className="text-[12.5px] leading-[1.48] text-[#3B2F23]">
           <span
             className="italic font-medium text-[#7A5E34]"
-            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '15px' }}
+            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: '14.5px' }}
           >
             Approach:{' '}
           </span>
@@ -380,9 +380,9 @@ function MobileProjectPage({
 
       {/* Continuation Companion Plate for dual-screenshot projects */}
       {project.screenshots.length >= 2 && (
-        <div className="mt-4 border-t border-[#2A2118]/12 pt-3.5">
+        <div className="mt-3 border-t border-[#2A2118]/12 pt-3">
           <div
-            className="mb-2 text-[9.5px] uppercase tracking-[0.16em] text-[#7A6240]"
+            className="mb-1.5 text-[9px] uppercase tracking-[0.16em] text-[#7A6240]"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             Continued · Companion View
@@ -397,11 +397,11 @@ function MobileProjectPage({
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                className="block h-auto max-h-[190px] w-full object-contain"
+                className="block h-auto max-h-[165px] w-full object-contain"
               />
             </div>
             <figcaption
-              className="mt-1.5 text-[11.5px] italic text-[#46392B]"
+              className="mt-1 text-[11px] italic text-[#46392B]"
               style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
             >
               Fig. {project.number}.2 — Companion Interior Presentation
@@ -411,21 +411,21 @@ function MobileProjectPage({
       )}
 
       {/* Key Capabilities */}
-      <div className="mt-4">
+      <div className="mt-3">
         <div
-          className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#7A6240]"
+          className="mb-1.5 text-[9.5px] uppercase tracking-[0.16em] text-[#7A6240]"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           Key Capabilities
         </div>
-        <ul className="space-y-1.5">
+        <ul className="space-y-1">
           {project.features.slice(0, 4).map((feat, idx) => (
             <li
               key={feat}
-              className="flex items-start gap-2 text-[13px] leading-[1.48] text-[#2A2118]"
+              className="flex items-start gap-2 text-[12.5px] leading-[1.42] text-[#2A2118]"
             >
               <span
-                className="w-3.5 shrink-0 italic text-[#8A7047]"
+                className="w-3 shrink-0 italic text-[#8A7047]"
                 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
               >
                 {romans[idx] ?? '·'}
@@ -437,9 +437,9 @@ function MobileProjectPage({
       </div>
 
       {/* Verified Technology Stack & Optional External Link */}
-      <div className="mt-4 border-t border-[#2A2118]/14 pt-3 text-[11.5px] leading-[1.55] text-[#4C3E2F]">
+      <div className="mt-3 border-t border-[#2A2118]/14 pt-2.5 text-[11px] leading-[1.45] text-[#4C3E2F]">
         <span
-          className="mr-2 text-[9.5px] font-medium uppercase tracking-[0.14em] text-[#7D6239]"
+          className="mr-2 text-[9px] font-medium uppercase tracking-[0.14em] text-[#7D6239]"
           style={{ fontFamily: "'Inter', sans-serif" }}
         >
           Technology
@@ -450,13 +450,13 @@ function MobileProjectPage({
       </div>
 
       {(project.liveUrl || project.demoUrl) && (
-        <div className="mt-3">
+        <div className="mt-2.5">
           {project.liveUrl ? (
             <a
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block border-b border-[#92774D]/55 pb-0.5 text-[10.5px] font-medium text-[#6A502C]"
+              className="inline-block border-b border-[#92774D]/55 pb-0.5 text-[10px] font-medium text-[#6A502C]"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Visit Live Website ↗
@@ -464,7 +464,7 @@ function MobileProjectPage({
           ) : (
             <Link
               to={project.demoUrl!}
-              className="inline-block border-b border-[#92774D]/55 pb-0.5 text-[10.5px] font-medium text-[#6A502C]"
+              className="inline-block border-b border-[#92774D]/55 pb-0.5 text-[10px] font-medium text-[#6A502C]"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Open Interactive Showcase ↗
@@ -475,7 +475,7 @@ function MobileProjectPage({
 
       {/* Page Footer */}
       <div
-        className="mt-4 flex items-center justify-between gap-2 border-t border-[#2A2118]/15 pt-2.5 text-[10px] tracking-[0.16em] text-[#7A6240]"
+        className="mt-3 flex items-center justify-between gap-2 border-t border-[#2A2118]/15 pt-2 text-[9.5px] tracking-[0.16em] text-[#7A6240]"
         style={{ fontFamily: "'IBM Plex Mono', monospace" }}
       >
         <span className="truncate">{project.sector}</span>
@@ -598,7 +598,7 @@ export function MobileFolio({
   };
 
   return (
-    <div className="md:hidden w-full pb-[max(64px,calc(env(safe-area-inset-bottom)+54px))]">
+    <div className="md:hidden w-full pb-2">
       {/* Swipeable Book Container with gentle hinged book-open animation (no horizontal overflow) */}
       <div
         onTouchStart={handleTouchStart}

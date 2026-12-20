@@ -59,7 +59,7 @@ export function GlobalPresence() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.1 }}
-      className="relative w-full min-h-screen flex items-center justify-center overflow-hidden font-sans py-16 md:py-0 border-b border-white/[0.06]"
+      className="relative w-full md:min-h-screen flex items-center justify-center overflow-hidden font-sans py-12 md:py-0 border-b border-white/[0.06]"
       style={{
         background:
           'radial-gradient(ellipse 76% 68% at 50% 48%, #0E1525 0%, #090C14 55%, #05070B 100%)',

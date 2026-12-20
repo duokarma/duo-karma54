@@ -375,7 +375,7 @@ export function FreelancerCollaboration() {
       <section
         id="collaborate"
         aria-labelledby="freelancer-collab-heading"
-        className="relative px-[5%] py-20 sm:py-24 lg:py-28 border-t border-white/[0.06]"
+        className="relative px-[5%] py-14 sm:py-22 lg:py-28 border-t border-white/[0.06]"
         style={{ background: '#1B1E24' }}
       >
         <div className="max-w-[1200px] mx-auto">

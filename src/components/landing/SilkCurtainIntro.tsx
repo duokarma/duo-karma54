@@ -1,11 +1,9 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { recordRenderError, updateRenderDiagnostics } from '@/lib/render-diagnostics';
 
 interface SilkCurtainIntroProps {
   onComplete: () => void;
 }
-
-type CurtainMode = 'auto' | 'drag' | 'open';
 
 const SEGMENTS = 28;
 
@@ -28,29 +26,20 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const brandLockupRef = useRef<HTMLDivElement>(null);
 
-  const [mode, setMode] = useState<CurtainMode>('auto');
   const [revealed, setRevealed] = useState(false);
-  const [isDraggingUI, setIsDraggingUI] = useState(false);
-  const [showDragHint, setShowDragHint] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [useCssFallback, setUseCssFallback] = useState(false);
   const [cssOpened, setCssOpened] = useState(false);
-  const exitTimerRef = useRef<number | null>(null);
   const dismissTimerRef = useRef<number | null>(null);
 
   const stateRef = useRef({
-    mode: 'auto' as CurtainMode,
     autoTime: 0,
     pullProgress: 0,
     targetProgress: 0,
     velocity: 0,
     gripY: 0.42,
     targetGripY: 0.42,
-    isDragging: false,
-    dragStartX: 0,
-    dragStartProgress: 0,
     revealed: false,
-    userInteracted: false,
     autoExitStarted: false,
     edgeOffsets: new Array<number>(SEGMENTS + 1).fill(0),
     edgeVelocities: new Array<number>(SEGMENTS + 1).fill(0),
@@ -118,21 +107,16 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
 
     // Reset state cleanly for React StrictMode double-invocation
     const s = stateRef.current;
-    s.mode = 'auto';
     s.autoTime = 0;
     s.pullProgress = 0;
     s.targetProgress = 0;
     s.velocity = 0;
     s.gripY = 0.42;
     s.targetGripY = 0.42;
-    s.isDragging = false;
     s.revealed = false;
-    s.userInteracted = false;
     s.autoExitStarted = false;
     s.edgeOffsets.fill(0);
     s.edgeVelocities.fill(0);
-    exitTimerRef.current = null;
-    setMode('auto');
     setRevealed(false);
 
     const canvas = canvasRef.current;
@@ -172,15 +156,15 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     resize();
     window.addEventListener('resize', resize);
 
-    // Safety guard: never leave visitor trapped if rAF is throttled/paused (never interrupt manual drag)
+    // Safety guard: never leave visitor trapped if rAF is throttled/paused
     const safetyTimer = window.setTimeout(() => {
-      if (!stateRef.current.userInteracted && !stateRef.current.autoExitStarted) {
+      if (!stateRef.current.autoExitStarted) {
         dismissIntro();
       }
     }, 5500);
 
     const onWindowPointerMove = (e: PointerEvent) => {
-      if (stateRef.current.isDragging || !brandLockupRef.current || W === 0 || H === 0) return;
+      if (!brandLockupRef.current || W === 0 || H === 0) return;
       const nx = (e.clientX / W - 0.5) * 2;
       const ny = (e.clientY / H - 0.5) * 2;
       brandLockupRef.current.style.transform = `rotateY(${nx * 6}deg) rotateX(${-ny * 5}deg)`;
@@ -191,10 +175,10 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     let rafId = 0;
 
     const drawCurtain = (now: number) => {
-      const s = stateRef.current;
+      const st = stateRef.current;
       ctx.clearRect(0, 0, W, H);
 
-      const baseLeftX = s.pullProgress * (W + 20);
+      const baseLeftX = st.pullProgress * (W + 20);
 
       // 1. Soft diagonal cast shadow onto the revealed brand lockup
       ctx.save();
@@ -205,7 +189,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       ctx.beginPath();
       ctx.moveTo(baseLeftX - 110, 0);
       for (let i = 0; i <= SEGMENTS; i++) {
-        ctx.lineTo(baseLeftX + s.edgeOffsets[i], (i / SEGMENTS) * H);
+        ctx.lineTo(baseLeftX + st.edgeOffsets[i], (i / SEGMENTS) * H);
       }
       ctx.lineTo(baseLeftX - 110, H);
       ctx.closePath();
@@ -216,7 +200,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       ctx.save();
       ctx.beginPath();
       for (let i = 0; i <= SEGMENTS; i++) {
-        const x = baseLeftX + s.edgeOffsets[i];
+        const x = baseLeftX + st.edgeOffsets[i];
         const y = (i / SEGMENTS) * H;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
@@ -240,7 +224,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         const t = f / foldCount;
         const foldX = baseLeftX + t * curtainWidth;
         const foldW = curtainWidth / foldCount;
-        const sway = Math.sin(now * 0.0011 + f * 1.4) * (4 + s.pullProgress * 12);
+        const sway = Math.sin(now * 0.0011 + f * 1.4) * (4 + st.pullProgress * 12);
 
         const foldGrad = ctx.createLinearGradient(
           foldX - foldW * 0.4 + sway,
@@ -262,104 +246,67 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       ctx.save();
       ctx.beginPath();
       for (let i = 0; i <= SEGMENTS; i++) {
-        const x = baseLeftX + s.edgeOffsets[i] + 2;
+        const x = baseLeftX + st.edgeOffsets[i] + 2;
         const y = (i / SEGMENTS) * H;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      // Soft halo pass without expensive per-frame canvas shadowBlur
       ctx.strokeStyle = 'rgba(240, 215, 162, 0.22)';
       ctx.lineWidth = 10;
       ctx.stroke();
 
       const ribbonGrad = ctx.createLinearGradient(0, 0, 0, H);
       ribbonGrad.addColorStop(0, '#7c5f30');
-      ribbonGrad.addColorStop(Math.max(0.05, Math.min(0.95, s.gripY)), '#f5dfa9');
+      ribbonGrad.addColorStop(Math.max(0.05, Math.min(0.95, st.gripY)), '#f5dfa9');
       ribbonGrad.addColorStop(1, '#7c5f30');
       ctx.strokeStyle = ribbonGrad;
       ctx.lineWidth = 4;
       ctx.stroke();
       ctx.restore();
-
-      // 4. Subtle metallic clasp / grip indicator at gripY in drag mode
-      if (s.mode === 'drag') {
-        const idx = Math.round(s.gripY * SEGMENTS);
-        const claspX = baseLeftX + (s.edgeOffsets[idx] || 0) + 4;
-        const claspY = s.gripY * H;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(claspX, claspY, s.isDragging ? 9 : 7, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(240, 215, 162, 0.22)';
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = '#f0d7a2';
-        ctx.stroke();
-        ctx.restore();
-      }
     };
 
     const animate = (now: number) => {
-      const s = stateRef.current;
+      const st = stateRef.current;
       const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
 
-      if (s.mode === 'auto') {
-        s.autoTime += dt;
-        s.targetProgress = sampleAutoPull(s.autoTime);
-        s.targetGripY = 0.42 + Math.sin(s.autoTime * 1.7) * 0.04;
+      st.autoTime += dt;
+      st.targetProgress = sampleAutoPull(st.autoTime);
+      st.targetGripY = 0.42 + Math.sin(st.autoTime * 1.7) * 0.04;
 
-        if (
-          !s.userInteracted &&
-          !s.autoExitStarted &&
-          (s.pullProgress >= 0.99 || s.autoTime > 4.5)
-        ) {
-          dismissIntro();
-        }
+      if (!st.autoExitStarted && (st.pullProgress >= 0.99 || st.autoTime > 4.5)) {
+        dismissIntro();
       }
 
-      if (
-        s.mode === 'open' &&
-        !s.autoExitStarted &&
-        s.pullProgress >= 0.99 &&
-        exitTimerRef.current === null
-      ) {
-        exitTimerRef.current = window.setTimeout(() => {
-          dismissIntro();
-        }, 250);
-      }
+      const stiffness = 12;
+      const damping = 0.78;
+      st.velocity += (st.targetProgress - st.pullProgress) * stiffness * dt;
+      st.velocity *= Math.pow(damping, dt * 60);
+      st.pullProgress += st.velocity * dt;
+      st.pullProgress = Math.max(-0.02, Math.min(1.06, st.pullProgress));
 
-      const stiffness = s.isDragging ? 26 : s.mode === 'auto' ? 12 : 14;
-      const damping = s.isDragging ? 0.68 : 0.78;
-      s.velocity += (s.targetProgress - s.pullProgress) * stiffness * dt;
-      s.velocity *= Math.pow(damping, dt * 60);
-      s.pullProgress += s.velocity * dt;
-      s.pullProgress = Math.max(-0.02, Math.min(1.06, s.pullProgress));
+      st.gripY += (st.targetGripY - st.gripY) * Math.min(1, dt * 10);
 
-      s.gripY += (s.targetGripY - s.gripY) * Math.min(1, dt * 10);
-
-      if (s.pullProgress > 0.28 && !s.revealed) {
-        s.revealed = true;
+      if (st.pullProgress > 0.28 && !st.revealed) {
+        st.revealed = true;
         setRevealed(true);
-      } else if (s.pullProgress < 0.14 && s.revealed) {
-        s.revealed = false;
-        setRevealed(false);
       }
 
       for (let i = 0; i <= SEGMENTS; i++) {
         const normY = i / SEGMENTS;
-        const distFromGrip = Math.abs(normY - s.gripY);
+        const distFromGrip = Math.abs(normY - st.gripY);
         const lag =
-          Math.pow(distFromGrip, 1.45) * Math.max(-180, Math.min(180, -s.velocity * 185));
+          Math.pow(distFromGrip, 1.45) * Math.max(-180, Math.min(180, -st.velocity * 185));
         const organicWave =
           Math.sin(normY * Math.PI * 3.1 + now * 0.0022) *
-            (10 + s.pullProgress * 16) *
-            Math.min(1, Math.abs(s.velocity) * 2.2 + 0.12) +
+            (10 + st.pullProgress * 16) *
+            Math.min(1, Math.abs(st.velocity) * 2.2 + 0.12) +
           Math.sin(normY * Math.PI * 6.0 - now * 0.0014) * 4;
 
-        const targetOffset = lag + (s.pullProgress > 0.02 ? organicWave : 0);
-        s.edgeVelocities[i] += (targetOffset - s.edgeOffsets[i]) * 38 * dt;
-        s.edgeVelocities[i] *= Math.pow(0.72, dt * 60);
-        s.edgeOffsets[i] += s.edgeVelocities[i] * dt;
+        const targetOffset = lag + (st.pullProgress > 0.02 ? organicWave : 0);
+        st.edgeVelocities[i] += (targetOffset - st.edgeOffsets[i]) * 38 * dt;
+        st.edgeVelocities[i] *= Math.pow(0.72, dt * 60);
+        st.edgeOffsets[i] += st.edgeVelocities[i] * dt;
       }
 
       try {
@@ -377,66 +324,10 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     return () => {
       cancelAnimationFrame(rafId);
       window.clearTimeout(safetyTimer);
-      if (exitTimerRef.current !== null) {
-        clearTimeout(exitTimerRef.current);
-        exitTimerRef.current = null;
-      }
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onWindowPointerMove);
     };
   }, [dismissIntro, useCssFallback]);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const s = stateRef.current;
-    if (s.mode === 'open') return;
-    if (s.mode !== 'drag') {
-      s.mode = 'drag';
-      setMode('drag');
-    }
-    s.userInteracted = true;
-    s.isDragging = true;
-    setIsDraggingUI(true);
-    setShowDragHint(false);
-    s.dragStartX = e.clientX;
-    s.dragStartProgress = s.pullProgress;
-    s.targetGripY = Math.max(0.12, Math.min(0.88, e.clientY / Math.max(1, window.innerHeight)));
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const s = stateRef.current;
-    if (!s.isDragging || s.mode !== 'drag') return;
-    const deltaX = e.clientX - s.dragStartX;
-    s.targetProgress = Math.max(
-      0,
-      Math.min(1.04, s.dragStartProgress + deltaX / Math.max(1, window.innerWidth * 0.85))
-    );
-    s.targetGripY = Math.max(0.12, Math.min(0.88, e.clientY / Math.max(1, window.innerHeight)));
-  };
-
-  const endDrag = () => {
-    const s = stateRef.current;
-    if (!s.isDragging) return;
-    s.isDragging = false;
-    setIsDraggingUI(false);
-    if (s.pullProgress > 0.45) {
-      s.mode = 'open';
-      setMode('open');
-      s.targetProgress = 1.05;
-    } else {
-      s.targetProgress = 0;
-      setShowDragHint(true);
-    }
-  };
-
-  const handleEnableDragMode = () => {
-    const s = stateRef.current;
-    s.userInteracted = true;
-    s.mode = 'drag';
-    s.targetProgress = 0;
-    setMode('drag');
-    setShowDragHint(true);
-  };
 
   return (
     <div
@@ -454,8 +345,6 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           --gold-dark: #7a5d2e;
           --text-main: #f4eee2;
           --text-muted: rgba(244, 238, 226, 0.58);
-          --glass-bg: rgba(18, 17, 15, 0.65);
-          --glass-border: rgba(226, 194, 134, 0.22);
           background-color: var(--bg);
           color: var(--text-main);
           font-family: 'Montserrat', sans-serif;
@@ -565,62 +454,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           width: 100%;
           height: 100%;
           z-index: 10;
-          touch-action: none;
-          cursor: grab;
-        }
-        #dk-silk-intro .curtain-canvas.dragging {
-          cursor: grabbing;
-        }
-        #dk-silk-intro .drag-hint {
-          position: fixed;
-          top: 50%;
-          right: 36px;
-          transform: translateY(-50%);
-          z-index: 15;
           pointer-events: none;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-size: 0.68rem;
-          letter-spacing: 0.28em;
-          text-transform: uppercase;
-          color: var(--gold-light);
-          opacity: 0;
-          transition: opacity 0.4s ease;
-        }
-        #dk-silk-intro .drag-hint.visible {
-          opacity: 0.85;
-          animation: dkSilkNudge 2s ease-in-out infinite;
-        }
-        @keyframes dkSilkNudge {
-          0%, 100% { transform: translate(0, -50%); }
-          50% { transform: translate(8px, -50%); }
-        }
-        #dk-silk-intro .drag-opt-btn {
-          position: fixed;
-          bottom: 28px;
-          left: 50%;
-          transform: translateX(-50%);
-          z-index: 30;
-          appearance: none;
-          background: var(--glass-bg);
-          border: 1px solid var(--glass-border);
-          backdrop-filter: blur(14px);
-          -webkit-backdrop-filter: blur(14px);
-          box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
-          color: var(--text-main);
-          font-family: 'Montserrat', sans-serif;
-          font-size: 0.7rem;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          padding: 9px 18px;
-          border-radius: 999px;
-          cursor: pointer;
-          transition: all 0.25s ease;
-        }
-        #dk-silk-intro .drag-opt-btn:hover {
-          border-color: rgba(240, 215, 162, 0.45);
-          color: var(--gold-light);
         }
       `}</style>
 
@@ -707,29 +541,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           }}
         />
       ) : (
-        <canvas
-          ref={canvasRef}
-          className={`curtain-canvas draggable ${isDraggingUI ? 'dragging' : ''}`}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-        />
-      )}
-
-      <div className={`drag-hint ${!useCssFallback && showDragHint ? 'visible' : ''}`}>
-        Drag Curtain &rarr;
-      </div>
-
-      {!useCssFallback && mode === 'auto' && (
-        <button
-          type="button"
-          className="drag-opt-btn"
-          onClick={handleEnableDragMode}
-          title="Grab and pull the curtain yourself"
-        >
-          Drag Curtain
-        </button>
+        <canvas ref={canvasRef} className="curtain-canvas" aria-hidden="true" />
       )}
     </div>
   );
