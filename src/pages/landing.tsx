@@ -72,12 +72,92 @@ function SectionSkeleton({ height = 200 }: { height?: number }) {
 }
 
 export function LandingPage() {
+  const landingJsonLd = React.useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': 'https://duokarma.in/#webpage',
+          url: 'https://duokarma.in/',
+          name: 'DuoKarma — Software Engineering & AI Agency | Custom Software, ERP/CRM & AI Solutions',
+          description:
+            'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation.',
+          isPartOf: { '@id': 'https://duokarma.in/#website' },
+          about: { '@id': 'https://duokarma.in/#organization' },
+        },
+        {
+          '@type': 'Service',
+          '@id': 'https://duokarma.in/#service-custom-software',
+          name: 'Custom Software & Web Application Development',
+          serviceType: 'Software Engineering',
+          provider: { '@id': 'https://duokarma.in/#organization' },
+          areaServed: ['India', 'Worldwide'],
+          description:
+            'Full-stack websites, progressive web apps, and custom business software tailored to operational requirements.',
+        },
+        {
+          '@type': 'Service',
+          '@id': 'https://duokarma.in/#service-erp-crm',
+          name: 'Custom ERP, CRM & Admin Portals',
+          serviceType: 'Enterprise Resource Planning & CRM',
+          provider: { '@id': 'https://duokarma.in/#organization' },
+          areaServed: ['India', 'Worldwide'],
+          description:
+            'Role-based dashboards, multi-branch operations consoles, GST billing, inventory control, and sales pipelines.',
+        },
+        {
+          '@type': 'Service',
+          '@id': 'https://duokarma.in/#service-ai-automation',
+          name: 'AI Business Assistants & Workflow Automation',
+          serviceType: 'Artificial Intelligence Solutions',
+          provider: { '@id': 'https://duokarma.in/#organization' },
+          areaServed: ['India', 'Worldwide'],
+          description:
+            'Grounded AI assistants, automated lead qualification, scheduling integrations, and backend workflow automation.',
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': 'https://duokarma.in/#faq',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Who are the co-founders of DuoKarma?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'DuoKarma is co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What does DuoKarma build?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'DuoKarma engineers custom software, web applications, business management systems, ERP and CRM platforms, role-based admin dashboards, and AI workflow automation for growing businesses.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Where is DuoKarma located and who does it serve?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'DuoKarma is based in Gandhinagar, Gujarat, India and delivers software engineering and AI solutions for businesses in India and worldwide.',
+              },
+            },
+          ],
+        },
+      ],
+    }),
+    []
+  );
+
   useSeoMeta({
-    title: 'DuoKarma | Custom Software, ERP/CRM & AI Solutions',
+    title: 'DuoKarma — Software Engineering & AI Agency | Custom Software, ERP/CRM & AI Solutions',
     description:
-      'DuoKarma designs and engineers custom web applications, ERP and CRM platforms, admin portals, and AI workflow automation for growing businesses in India and worldwide.',
+      'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation.',
     canonicalPath: '/',
     robots: 'index, follow',
+    jsonLd: landingJsonLd,
   });
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdMounted, setCmdMounted] = useState(false);

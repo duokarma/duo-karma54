@@ -1,0 +1,50 @@
+# DuoKarma
+
+> DuoKarma is a Software Engineering & AI Agency in Gandhinagar, Gujarat, India, co-founded equally by Moiz Dheela and Hatim Suttar.
+
+Official Website: https://duokarma.in/
+Instagram: https://www.instagram.com/duokarma53/
+Email: duokarma54@gmail.com
+Phone: +91-9313846266
+
+## Co-Founders
+
+- **Moiz Dheela** — Co-Founder of DuoKarma
+  - Profile: https://duokarma.in/founders/moiz-dheela
+  - LinkedIn: https://www.linkedin.com/in/moiz-dheela-7829bb31b/
+  - Focus: Product strategy, operational discovery, custom ERP/CRM and business systems delivery.
+- **Hatim Suttar** — Co-Founder of DuoKarma
+  - Profile: https://duokarma.in/founders/hatim-suttar
+  - Contra: https://contra.com/hatim_suttar_i35iuwhz
+  - Focus: Technical architecture, full-stack web application development, UI/UX engineering, and AI workflow automation.
+
+Founders Overview: https://duokarma.in/founders
+
+## Core Capabilities
+
+- Custom Software & Web Application Development
+- Custom ERP & CRM Systems
+- Role-Based Admin Dashboards & Multi-Branch Management Portals
+- AI Business Assistants & Workflow Automation
+- Progressive Web Apps (PWAs) & Desktop Business Software
+
+## Selected Production Systems
+
+- Selected Work Archive: https://duokarma.in/work
+- [TEN11](https://duokarma.in/work/ten11): Luxury Salon Operating System
+- [ALVOUN](https://duokarma.in/work/alvoun): Field Sales & Route Operations PWA
+- [PATHWAY](https://duokarma.in/work/pathway): Education Consultancy & Admin Suite
+- [LEVEL UP](https://duokarma.in/work/level-up): Pool & Snooker Club Operations Terminal
+- [WOW SALON](https://duokarma.in/work/wow-salon): Multi-Branch Web & Admin Portal
+- [AL SAYAB CONCIERGE](https://duokarma.in/work/al-sayab): WhatsApp Automation & CRM Suite ([Interactive Demo](https://duokarma.in/demo/dubai-real-estate))
+- [AL-BHURANI](https://duokarma.in/work/al-bhurani): Franchise POS & Barcode Inventory System
+- [DUOKARMA GYMOS](https://duokarma.in/work/duokarma-gymos): Offline-First Gym Management OS
+- [VJ HAIR & BEAUTY](https://duokarma.in/work/vj-hair-salon): Salon Management & Billing Suite
+- [EVAN-E-HAKIMI](https://duokarma.in/work/evan-e-hakimi): Banquet Venue & Hall Booking Web
+
+## Engineering Insights
+
+- Insights Hub: https://duokarma.in/insights
+- [Custom ERP vs. Spreadsheets for Growing Indian Teams](https://duokarma.in/insights/custom-erp-vs-spreadsheets-india)
+- [Unifying Multi-Branch Appointments, Staff Schedules & GST Billing](https://duokarma.in/insights/multi-branch-salon-booking-gst-operations)
+- [How AI Business Assistants Qualify Leads & Automate Scheduling](https://duokarma.in/insights/ai-business-assistants-lead-qualification)

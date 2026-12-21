@@ -48,7 +48,7 @@ export function useSeoMeta({
   jsonLd = null,
 }: SeoMetaOptions) {
   useEffect(() => {
-    document.title = 'DuoKarma';
+    document.title = title;
     upsertMeta('name', 'description', description);
     upsertMeta('name', 'robots', robots);
     upsertMeta('property', 'og:type', ogType);

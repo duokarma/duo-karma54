@@ -143,7 +143,7 @@ export function buildFoundersIndexJsonLd(): Record<string, unknown> {
         '@type': 'CollectionPage',
         '@id': `${pageUrl}#webpage`,
         url: pageUrl,
-        name: 'DuoKarma Founders | Moiz Dheela & Hatim Suttar',
+        name: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Software Engineering & AI Agency',
         description:
           'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma, a software engineering and AI agency in Gandhinagar, Gujarat, India.',
         isPartOf: { '@id': `${SITE_URL}/#website` },

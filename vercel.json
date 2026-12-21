@@ -1,4 +1,5 @@
 {
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -81,10 +82,6 @@
     },
     {
       "source": "/founders/(.*)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/about",
       "destination": "/index.html"
     },
     {
