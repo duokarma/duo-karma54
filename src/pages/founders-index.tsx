@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { FOUNDER_PROFILES_LIST, buildFoundersIndexJsonLd } from '@/data/founders';
 import { useSeoMeta } from '@/lib/seo';
+import { trackSeoEvent } from '@/lib/analytics';
 
 export function FoundersIndexPage() {
   const jsonLd = useMemo(() => buildFoundersIndexJsonLd(), []);
@@ -11,7 +12,7 @@ export function FoundersIndexPage() {
   useSeoMeta({
     title: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Software Engineering & AI Agency',
     description:
-      'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma—a software engineering and AI agency in Gandhinagar, Gujarat, India.',
+      'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma—a software engineering and AI agency serving clients in India and worldwide.',
     canonicalPath: '/founders',
     robots: 'index, follow',
     jsonLd,
@@ -40,7 +41,7 @@ export function FoundersIndexPage() {
             Moiz Dheela &amp; Hatim Suttar — Co-Founders of DuoKarma
           </h1>
           <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[700px]">
-            DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, led equally by co-founders Moiz Dheela and Hatim Suttar. Clients work directly with both principals from strategy through production delivery.
+            DuoKarma is a software engineering and AI agency led equally by co-founders Hatim Suttar and Moiz Dheela. Clients work directly with both principals from strategy through production delivery.
           </p>
         </div>
       </section>
@@ -114,6 +115,12 @@ export function FoundersIndexPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={founder.externalAriaLabel}
+                  onClick={() =>
+                    trackSeoEvent('founder_profile_click', {
+                      founder_name: founder.name,
+                      destination: founder.externalPlatform,
+                    })
+                  }
                   className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#575147] hover:text-[#191815] transition-colors"
                 >
                   <span>{founder.externalPlatform} Profile</span>

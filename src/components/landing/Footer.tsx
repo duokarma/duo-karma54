@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useConsent } from '@/hooks/use-consent';
+import { trackSeoEvent } from '@/lib/analytics';
 
 export function ContactSection() {
   return (
@@ -47,6 +48,9 @@ export function ContactSection() {
                 </div>
                 <a
                   href="tel:+919313846266"
+                  onClick={() =>
+                    trackSeoEvent('contact_click', { method: 'phone', location: 'footer_section' })
+                  }
                   className="inline-block text-lg sm:text-xl text-[#191815] hover:text-[#8C6F47] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
                   style={{ fontFamily: "'Fraunces', serif" }}
                 >
@@ -63,6 +67,9 @@ export function ContactSection() {
                 </div>
                 <a
                   href="mailto:duokarma54@gmail.com"
+                  onClick={() =>
+                    trackSeoEvent('contact_click', { method: 'email', location: 'footer_section' })
+                  }
                   className="inline-block text-base sm:text-xl break-all sm:break-normal text-[#191815] hover:text-[#8C6F47] transition-colors border-b border-[#8C6F47]/40 hover:border-[#8C6F47] pb-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded-sm"
                   style={{ fontFamily: "'Fraunces', serif" }}
                 >
@@ -90,25 +97,61 @@ export function FooterBar() {
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
         <div style={{ fontFamily: "'Fraunces', serif", fontSize: 15, color: '#191815' }}>
-          DuoKarma — Software Engineering &amp; AI Agency · Gandhinagar, Gujarat, India
+          DuoKarma — Software Engineering &amp; AI Agency
         </div>
 
         <nav
-          aria-label="Legal and privacy"
-          className="flex flex-wrap items-center gap-4 sm:gap-6"
+          aria-label="Site directory and legal"
+          className="flex flex-wrap items-center gap-4 sm:gap-5"
           style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12 }}
         >
+          <Link
+            to="/about"
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
+          >
+            About
+          </Link>
+          <Link
+            to="/services"
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
+          >
+            Services
+          </Link>
+          <Link
+            to="/work"
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
+          >
+            Work
+          </Link>
+          <Link
+            to="/founders"
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
+          >
+            Founders
+          </Link>
+          <Link
+            to="/insights"
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
+          >
+            Insights
+          </Link>
+          <Link
+            to="/contact"
+            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
+          >
+            Contact
+          </Link>
           <Link
             to="/privacy-policy"
             className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
           >
-            Privacy Policy
+            Privacy
           </Link>
           <Link
             to="/cookie-policy"
             className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
           >
-            Cookie Policy
+            Cookies
           </Link>
           <button
             type="button"

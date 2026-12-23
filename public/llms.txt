@@ -1,8 +1,11 @@
 # DuoKarma
 
-> DuoKarma is a Software Engineering & AI Agency in Gandhinagar, Gujarat, India, co-founded equally by Moiz Dheela and Hatim Suttar.
+> DuoKarma is a Software Engineering & AI Agency co-founded equally by Hatim Suttar and Moiz Dheela, serving clients in India and worldwide.
 
 Official Website: https://duokarma.in/
+About: https://duokarma.in/about
+Services: https://duokarma.in/services
+Contact: https://duokarma.in/contact
 Instagram: https://www.instagram.com/duokarma53/
 Email: duokarma54@gmail.com
 Phone: +91-9313846266

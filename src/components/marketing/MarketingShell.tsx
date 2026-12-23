@@ -9,7 +9,10 @@ interface MarketingShellProps {
 
 const TOP_LINKS = [
   { to: '/', label: 'Home' },
+  { to: '/about', label: 'About' },
+  { to: '/services', label: 'Services' },
   { to: '/work', label: 'Work' },
+  { to: '/founders', label: 'Founders' },
   { to: '/insights', label: 'Insights' },
 ];
 
@@ -72,13 +75,13 @@ export function MarketingShell({ children }: MarketingShellProps) {
             })}
           </nav>
 
-          <a
-            href="#footer"
+          <Link
+            to="/contact"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-[12px] sm:text-[13px] font-medium bg-white/[0.08] hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-white/[0.14] hover:border-[#B9A078] transition-colors"
           >
             <span>Let&apos;s Talk</span>
             <ArrowUpRight size={13} strokeWidth={1.75} />
-          </a>
+          </Link>
         </div>
 
         <nav

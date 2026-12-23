@@ -48,7 +48,7 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     ],
     metaTitle: 'Moiz Dheela — Co-Founder of DuoKarma | Software Engineering & AI Agency',
     metaDescription:
-      'Moiz Dheela is Co-Founder of DuoKarma, a software engineering and AI agency in Gandhinagar, Gujarat, India building custom software, web applications, and AI business solutions.',
+      'Moiz Dheela is Co-Founder of DuoKarma, a software engineering and AI agency building custom software, web applications, and AI business solutions.',
   },
   {
     id: 'hatim',
@@ -75,7 +75,7 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     ],
     metaTitle: 'Hatim Suttar — Co-Founder of DuoKarma | Software Engineering & AI Agency',
     metaDescription:
-      'Hatim Suttar is Co-Founder of DuoKarma, a software engineering and AI agency in Gandhinagar, Gujarat, India specializing in custom software, web apps, and AI automation.',
+      'Hatim Suttar is Co-Founder of DuoKarma, a software engineering and AI agency specializing in custom software, web apps, and AI automation.',
   },
 ] as const;
 
@@ -145,7 +145,7 @@ export function buildFoundersIndexJsonLd(): Record<string, unknown> {
         url: pageUrl,
         name: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Software Engineering & AI Agency',
         description:
-          'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma, a software engineering and AI agency in Gandhinagar, Gujarat, India.',
+          'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma, a software engineering and AI agency serving India and worldwide.',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@id': ORGANIZATION_ID },
         mainEntity: FOUNDER_PROFILES_LIST.map((f) => ({ '@id': f.schemaId })),

@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
 import { ORGANIZATION_ID, SITE_URL, useSeoMeta } from '@/lib/seo';
+import { trackSeoEvent } from '@/lib/analytics';
 import { NotFoundPage } from '@/pages/not-found';
 
 export function WorkDetailPage() {
@@ -206,6 +207,12 @@ export function WorkDetailPage() {
               )}
               <a
                 href="#footer"
+                onClick={() =>
+                  trackSeoEvent('contact_click', {
+                    method: 'cta',
+                    location: `work_${project.id}`,
+                  })
+                }
                 className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#15171C] text-[#FAF8F2] text-[13.5px] font-medium hover:bg-[#2A2D36] transition-colors"
               >
                 <span>Build a Similar System</span>

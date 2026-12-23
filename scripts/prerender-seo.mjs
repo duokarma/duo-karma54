@@ -23,6 +23,103 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
+const HOME_SERVICES = [
+  {
+    id: 'website-development',
+    name: 'Website Development',
+    description:
+      'Editorial marketing websites and multi-page web platforms engineered for fast load performance, clean mobile responsiveness, structured metadata, and clear conversion journeys.',
+  },
+  {
+    id: 'web-application-development',
+    name: 'Web Application Development',
+    description:
+      'Modular full-stack web software built with modern frontend frameworks, typed APIs, and relational databases to handle field operations, client bookings, and multi-branch teams.',
+  },
+  {
+    id: 'ui-ux-design',
+    name: 'UI/UX Design',
+    description:
+      'Proportional typography, cohesive design systems, and device-tested interaction flows that work smoothly for both executive portals and consumer-facing websites.',
+  },
+  {
+    id: 'ai-integration-automation',
+    name: 'AI Integration and Automation',
+    description:
+      'Grounded AI website assistants, WhatsApp inquiry automation, calendar scheduling integrations, and background tasks that reduce manual repetitive admin work.',
+  },
+  {
+    id: 'custom-business-software',
+    name: 'Custom Business Software',
+    description:
+      'Purpose-built software for salons, clinics, education consultancies, retail counters, gyms, banquet venues, and distribution teams aligned to exact daily business logic.',
+  },
+  {
+    id: 'admin-dashboards-crm',
+    name: 'Admin Dashboards and CRM Development',
+    description:
+      'Role-based internal dashboards and custom CRM pipelines connecting public website enquiries directly to owner oversight, multi-branch analytics, and staff coordination.',
+  },
+];
+
+const HOME_FAQS = [
+  {
+    question: 'What is DuoKarma?',
+    answer:
+      'DuoKarma is a digital agency and software engineering company co-founded by Hatim Suttar and Moiz Dheela that designs and builds websites, custom web applications, ERP and CRM systems, admin dashboards, and AI automation tools.',
+  },
+  {
+    question: 'Who founded DuoKarma and who are the co-founders?',
+    answer:
+      'DuoKarma is co-founded by Hatim Suttar and Moiz Dheela, who lead technical engineering, product strategy, and client delivery together as equal co-founders.',
+  },
+  {
+    question: 'What services does DuoKarma offer?',
+    answer:
+      'DuoKarma offers Website Development, Web Application Development, UI/UX Design, AI Integration and Automation, Custom Business Software, and Admin Dashboards and CRM Development.',
+  },
+  {
+    question: 'Does DuoKarma develop custom business software and ERP/CRM systems?',
+    answer:
+      'Yes. DuoKarma builds tailored business management software, custom ERP and CRM platforms, role-scoped admin portals, GST billing systems, and multi-branch operations dashboards around each client workflow.',
+  },
+  {
+    question: 'Does DuoKarma build AI-powered applications and workflow automation?',
+    answer:
+      'Yes. DuoKarma builds grounded AI website assistants, automated lead qualification flows, WhatsApp concierge integrations, and scheduling automation connected directly to backend systems.',
+  },
+  {
+    question: 'How can businesses contact DuoKarma?',
+    answer:
+      'Businesses in India and worldwide can reach DuoKarma by email at duokarma54@gmail.com, by phone at +91 9313846266, or via the website Contact page and Nexus assistant.',
+  },
+];
+
+const buildFaqSchema = (pageUrl) => ({
+  '@type': 'FAQPage',
+  '@id': `${pageUrl}#faq`,
+  mainEntity: HOME_FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+});
+
+const buildServiceSchemas = () =>
+  HOME_SERVICES.map((svc) => ({
+    '@type': 'Service',
+    '@id': `${SITE_URL}/services#${svc.id}`,
+    name: svc.name,
+    serviceType: svc.name,
+    description: svc.description,
+    provider: { '@id': ORGANIZATION_ID },
+    areaServed: ['India', 'Worldwide'],
+    url: `${SITE_URL}/services`,
+  }));
+
 const HOME_SCHEMA = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -32,104 +129,73 @@ const HOME_SCHEMA = {
       url: `${SITE_URL}/`,
       name: 'DuoKarma — Software Engineering & AI Agency | Custom Software, ERP/CRM & AI Solutions',
       description:
-        'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation.',
+        'DuoKarma is a software engineering and AI agency co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation.',
       isPartOf: { '@id': WEBSITE_ID },
       about: { '@id': ORGANIZATION_ID },
     },
-    {
-      '@type': 'Service',
-      '@id': `${SITE_URL}/#service-custom-software`,
-      name: 'Custom Software & Web Application Development',
-      serviceType: 'Software Engineering',
-      provider: { '@id': ORGANIZATION_ID },
-      areaServed: ['India', 'Worldwide'],
-      description:
-        'Full-stack websites, progressive web apps, and custom business software tailored to operational requirements.',
-    },
-    {
-      '@type': 'Service',
-      '@id': `${SITE_URL}/#service-erp-crm`,
-      name: 'Custom ERP, CRM & Admin Portals',
-      serviceType: 'Enterprise Resource Planning & CRM',
-      provider: { '@id': ORGANIZATION_ID },
-      areaServed: ['India', 'Worldwide'],
-      description:
-        'Role-based dashboards, multi-branch operations consoles, GST billing, inventory control, and sales pipelines.',
-    },
-    {
-      '@type': 'Service',
-      '@id': `${SITE_URL}/#service-ai-automation`,
-      name: 'AI Business Assistants & Workflow Automation',
-      serviceType: 'Artificial Intelligence Solutions',
-      provider: { '@id': ORGANIZATION_ID },
-      areaServed: ['India', 'Worldwide'],
-      description:
-        'Grounded AI assistants, automated lead qualification, scheduling integrations, and backend workflow automation.',
-    },
-    {
-      '@type': 'FAQPage',
-      '@id': `${SITE_URL}/#faq`,
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'Who are the co-founders of DuoKarma?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'DuoKarma is co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'What does DuoKarma build?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'DuoKarma engineers custom software, web applications, business management systems, ERP and CRM platforms, role-based admin dashboards, and AI workflow automation for growing businesses.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Where is DuoKarma located and who does it serve?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'DuoKarma is based in Gandhinagar, Gujarat, India and delivers software engineering and AI solutions for businesses in India and worldwide.',
-          },
-        },
-      ],
-    },
+    ...buildServiceSchemas(),
+    buildFaqSchema(`${SITE_URL}/`),
   ],
 };
 
-const HOME_NOSCRIPT = `<noscript><main style="max-width:780px;margin:40px auto;padding:24px;font-family:sans-serif;color:#F5F2EB;background:#111318;"><h1>DuoKarma — Software Engineering &amp; AI Agency</h1><p>DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by <a href="/founders/moiz-dheela">Moiz Dheela</a> and <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p><p>We design and engineer custom web applications, ERP and CRM platforms, role-based admin portals, and AI workflow automation for businesses in India and worldwide.</p><nav aria-label="Primary links"><ul><li><a href="/founders">DuoKarma Founders (Moiz Dheela &amp; Hatim Suttar)</a></li><li><a href="/founders/moiz-dheela">Moiz Dheela — Co-Founder of DuoKarma</a></li><li><a href="/founders/hatim-suttar">Hatim Suttar — Co-Founder of DuoKarma</a></li><li><a href="/work">Selected Production Work</a></li><li><a href="/insights">Engineering Insights</a></li></ul></nav></main></noscript>`;
+const HOME_NOSCRIPT = `<noscript><main style="max-width:780px;margin:40px auto;padding:24px;font-family:sans-serif;color:#F5F2EB;background:#111318;"><h1>DuoKarma — Software Engineering &amp; AI Agency</h1><p>DuoKarma is a software engineering and AI agency co-founded by <a href="/founders/moiz-dheela">Moiz Dheela</a> and <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p><p>We design and engineer custom web applications, ERP and CRM platforms, role-based admin portals, and AI workflow automation for businesses in India and worldwide.</p><nav aria-label="Primary links"><ul><li><a href="/about">About DuoKarma</a></li><li><a href="/services">Software &amp; AI Services</a></li><li><a href="/founders">DuoKarma Founders (Moiz Dheela &amp; Hatim Suttar)</a></li><li><a href="/founders/moiz-dheela">Moiz Dheela — Co-Founder of DuoKarma</a></li><li><a href="/founders/hatim-suttar">Hatim Suttar — Co-Founder of DuoKarma</a></li><li><a href="/work">Selected Production Work</a></li><li><a href="/insights">Engineering Insights</a></li><li><a href="/contact">Contact DuoKarma</a></li></ul></nav></main></noscript>`;
 
 const ROUTES = [
+  {
+    path: '/about',
+    title: 'About DuoKarma | Software Engineering & AI Agency — Hatim Suttar & Moiz Dheela',
+    description:
+      'DuoKarma is a digital agency and software engineering company co-founded by Hatim Suttar and Moiz Dheela, serving clients in India and worldwide.',
+    type: 'AboutPage',
+    breadcrumbName: 'About',
+    noscriptHtml: `<noscript><main><h1>About DuoKarma</h1><p>DuoKarma is a software engineering and AI agency co-founded equally by <a href="/founders/hatim-suttar">Hatim Suttar</a> and <a href="/founders/moiz-dheela">Moiz Dheela</a>.</p></main></noscript>`,
+  },
+  {
+    path: '/services',
+    title: 'Software Engineering & AI Services | DuoKarma',
+    description:
+      'Custom Website Development, Web Applications, UI/UX Design, AI Automation, Custom Business Software, and Admin Dashboards & CRM engineered by DuoKarma.',
+    type: 'ServicesPage',
+    breadcrumbName: 'Services',
+    noscriptHtml: `<noscript><main><h1>Software Engineering &amp; AI Services | DuoKarma</h1><p>Website Development, Web Application Development, UI/UX Design, AI Integration &amp; Automation, Custom Business Software, and Admin Dashboards &amp; CRM Development.</p></main></noscript>`,
+  },
+  {
+    path: '/contact',
+    title: 'Contact DuoKarma | Software Engineering & AI Agency',
+    description:
+      'Get in touch with DuoKarma to discuss custom software, websites, ERP/CRM portals, or AI automation.',
+    type: 'ContactPage',
+    breadcrumbName: 'Contact',
+    noscriptHtml: `<noscript><main><h1>Contact DuoKarma</h1><p>Email: duokarma54@gmail.com | Phone: +91 9313846266 | Serving India and worldwide.</p></main></noscript>`,
+  },
   {
     path: '/founders',
     title: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Software Engineering & AI Agency',
     description:
-      'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma—a software engineering and AI agency in Gandhinagar, Gujarat, India.',
+      'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma—a software engineering and AI agency serving India and worldwide.',
     type: 'CollectionPage',
     breadcrumbName: 'Founders',
-    noscriptHtml: `<noscript><main><h1>Moiz Dheela &amp; Hatim Suttar — Co-Founders of DuoKarma</h1><p>DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, led equally by Co-Founders <a href="/founders/moiz-dheela">Moiz Dheela</a> and <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p></main></noscript>`,
+    noscriptHtml: `<noscript><main><h1>Moiz Dheela &amp; Hatim Suttar — Co-Founders of DuoKarma</h1><p>DuoKarma is a software engineering and AI agency led equally by Co-Founders <a href="/founders/moiz-dheela">Moiz Dheela</a> and <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p></main></noscript>`,
   },
   {
     path: '/founders/moiz-dheela',
     title: 'Moiz Dheela — Co-Founder of DuoKarma | Software Engineering & AI Agency',
     description:
-      'Moiz Dheela is Co-Founder of DuoKarma, a software engineering and AI agency in Gandhinagar, Gujarat, India building custom software, web applications, and AI business solutions.',
+      'Moiz Dheela is Co-Founder of DuoKarma, a software engineering and AI agency building custom software, web applications, and AI business solutions.',
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/#moiz-dheela`,
     breadcrumbName: 'Moiz Dheela',
-    noscriptHtml: `<noscript><main><h1>Moiz Dheela — Co-Founder of DuoKarma</h1><p>Moiz Dheela leads product strategy, operational discovery, and client delivery at <a href="/">DuoKarma</a> alongside Co-Founder <a href="/founders/hatim-suttar">Hatim Suttar</a> in Gandhinagar, Gujarat, India.</p></main></noscript>`,
+    noscriptHtml: `<noscript><main><h1>Moiz Dheela — Co-Founder of DuoKarma</h1><p>Moiz Dheela leads product strategy, operational discovery, and client delivery at <a href="/">DuoKarma</a> alongside Co-Founder <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p></main></noscript>`,
   },
   {
     path: '/founders/hatim-suttar',
     title: 'Hatim Suttar — Co-Founder of DuoKarma | Software Engineering & AI Agency',
     description:
-      'Hatim Suttar is Co-Founder of DuoKarma, a software engineering and AI agency in Gandhinagar, Gujarat, India specializing in custom software, web apps, and AI automation.',
+      'Hatim Suttar is Co-Founder of DuoKarma, a software engineering and AI agency specializing in custom software, web apps, and AI automation.',
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/#hatim-suttar`,
     breadcrumbName: 'Hatim Suttar',
-    noscriptHtml: `<noscript><main><h1>Hatim Suttar — Co-Founder of DuoKarma</h1><p>Hatim Suttar leads technical architecture, full-stack development, UI/UX engineering, and AI automation at <a href="/">DuoKarma</a> alongside Co-Founder <a href="/founders/moiz-dheela">Moiz Dheela</a> in Gandhinagar, Gujarat, India.</p><p><a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer">Hatim Suttar on Contra</a></p></main></noscript>`,
+    noscriptHtml: `<noscript><main><h1>Hatim Suttar — Co-Founder of DuoKarma</h1><p>Hatim Suttar leads technical architecture, full-stack development, UI/UX engineering, and AI automation at <a href="/">DuoKarma</a> alongside Co-Founder <a href="/founders/moiz-dheela">Moiz Dheela</a>.</p><p><a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer">Hatim Suttar on Contra</a></p></main></noscript>`,
   },
   {
     path: '/work',
@@ -159,7 +225,7 @@ const ROUTES = [
     path: '/work/pathway',
     title: 'PATHWAY — Education Consultancy & Admin Suite | DuoKarma',
     description:
-      'Public web presence and dedicated companion administration portal built for Pathway Education Consultancy in Dahod to manage admissions counselling and visa guidance.',
+      'Public web presence and dedicated companion administration portal built for Pathway Education Consultancy to manage admissions counselling and visa guidance.',
     type: 'SoftwareApplication',
     breadcrumbName: 'PATHWAY',
   },
@@ -215,7 +281,7 @@ const ROUTES = [
     path: '/work/evan-e-hakimi',
     title: 'EVAN-E-HAKIMI — Banquet Venue & Hall Booking Web | DuoKarma',
     description:
-      'Digital venue platform built for Evan-e-Hakimi & Qadri Hall in Dahod presenting dual banquet halls, photography, availability checks, and direct contact.',
+      'Digital venue platform built for Evan-e-Hakimi & Qadri Hall presenting dual banquet halls, photography, availability checks, and direct contact.',
     type: 'SoftwareApplication',
     breadcrumbName: 'EVAN-E-HAKIMI',
   },
@@ -281,6 +347,85 @@ const ROUTES = [
 ];
 
 function buildRouteSchema(route, canonical) {
+  if (route.type === 'AboutPage') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'AboutPage',
+          '@id': `${canonical}#webpage`,
+          url: canonical,
+          name: route.title,
+          description: route.description,
+          isPartOf: { '@id': WEBSITE_ID },
+          about: { '@id': ORGANIZATION_ID },
+          mainEntity: [
+            { '@id': `${SITE_URL}/#moiz-dheela` },
+            { '@id': `${SITE_URL}/#hatim-suttar` },
+          ],
+        },
+        buildFaqSchema(canonical),
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: route.breadcrumbName, item: canonical },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'ServicesPage') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          '@id': `${canonical}#webpage`,
+          url: canonical,
+          name: route.title,
+          description: route.description,
+          isPartOf: { '@id': WEBSITE_ID },
+          about: { '@id': ORGANIZATION_ID },
+        },
+        ...buildServiceSchemas(),
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: route.breadcrumbName, item: canonical },
+          ],
+        },
+      ],
+    };
+  }
+
+  if (route.type === 'ContactPage') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ContactPage',
+          '@id': `${canonical}#webpage`,
+          url: canonical,
+          name: route.title,
+          description: route.description,
+          isPartOf: { '@id': WEBSITE_ID },
+          about: { '@id': ORGANIZATION_ID },
+          mainEntity: { '@id': ORGANIZATION_ID },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: route.breadcrumbName, item: canonical },
+          ],
+        },
+      ],
+    };
+  }
+
   if (route.type === 'ProfilePage' && route.schemaId) {
     return {
       '@context': 'https://schema.org',

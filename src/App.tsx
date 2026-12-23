@@ -57,6 +57,24 @@ const FoundersIndexPage = lazy(() =>
   }))
 );
 
+const AboutPage = lazy(() =>
+  import("@/pages/about").then((m) => ({
+    default: m.AboutPage,
+  }))
+);
+
+const ServicesPage = lazy(() =>
+  import("@/pages/services").then((m) => ({
+    default: m.ServicesPage,
+  }))
+);
+
+const ContactPage = lazy(() =>
+  import("@/pages/contact").then((m) => ({
+    default: m.ContactPage,
+  }))
+);
+
 const FounderDetailPage = lazy(() =>
   import("@/pages/founder-detail").then((m) => ({
     default: m.FounderDetailPage,
@@ -76,8 +94,8 @@ function AnalyticsTracker() {
   useEffect(() => {
     if (consent?.analytics) {
       initAnalyticsIfConsented();
-      trackPageView(pathname);
     }
+    trackPageView(pathname);
   }, [pathname, consent?.analytics]);
 
   return null;
@@ -127,7 +145,11 @@ function App() {
           <Routes>
             {/* ── Public marketing routes ── */}
             <Route path="/" element={<LandingPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/work" element={<WorkIndexPage />} />
+            <Route path="/projects" element={<Navigate to="/work" replace />} />
             <Route path="/work/:slug" element={<WorkDetailPage />} />
             <Route path="/insights" element={<InsightsIndexPage />} />
             <Route path="/insights/:slug" element={<InsightsDetailPage />} />

@@ -6,6 +6,7 @@ import {
   useSpring,
 } from 'framer-motion';
 import { Reveal } from './ui/Reveal';
+import { trackSeoEvent } from '@/lib/analytics';
 
 interface LedgerService {
   number: string;
@@ -449,7 +450,18 @@ export function Stats() {
                   onMouseLeave={() => {
                     if (!isMobile) setHoveredIdx((prev) => (prev === idx ? null : prev));
                   }}
-                  onClick={() => setExpandedIdx((prev) => (prev === idx ? null : idx))}
+                  onClick={() => {
+                    setExpandedIdx((prev) => {
+                      const next = prev === idx ? null : idx;
+                      if (next !== null) {
+                        trackSeoEvent('service_click', {
+                          service_number: service.number,
+                          service_name: service.title,
+                        });
+                      }
+                      return next;
+                    });
+                  }}
                   className="group relative w-full text-left overflow-hidden py-4 sm:py-6 md:py-7 px-2 sm:px-4 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8B392]"
                 >
                   {/* Directional Ink-Wipe Fill */}

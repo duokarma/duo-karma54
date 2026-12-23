@@ -84,7 +84,7 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Public Website + Admin CRM',
     status: 'Production',
     overview:
-      'Editorial public web presence paired with a dedicated Next.js Admin CRM built for Pathway Education Consultancy in Dahod to manage admissions counselling, visa timelines, and student inquiries.',
+      'Editorial public web presence paired with a dedicated Next.js Admin CRM built for Pathway Education Consultancy to manage admissions counselling, visa timelines, and student inquiries.',
     challenge:
       'Students needed clear guidance on exam dates, intakes, and visa steps while counsellors needed a centralized CRM to organize inquiries and student documents.',
     engineered:
@@ -266,7 +266,7 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     platform: 'Public Venue Website',
     status: 'Live Website',
     overview:
-      'Editorial venue platform built for Evan-e-Hakimi & Qadri Hall in Dahod, presenting dual banquet halls, photography galleries, instant hall availability checks, and direct management contact.',
+      'Editorial venue platform built for Evan-e-Hakimi & Qadri Hall, presenting dual banquet halls, photography galleries, instant hall availability checks, and direct management contact.',
     challenge:
       'Families booking event dates needed a dignified digital showcase to compare both halls, check availability, and reach venue management directly.',
     engineered:

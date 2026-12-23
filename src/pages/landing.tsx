@@ -1,14 +1,19 @@
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useMotionValue, useSpring, useMotionTemplate, m as motion } from 'framer-motion';
 import { Nav } from '@/components/landing/Nav';
 import { Hero } from '@/components/landing/Hero';
 import { Stats } from '@/components/landing/Stats';
 import { WhatWeBuild } from '@/components/landing/WhatWeBuild';
 import { MagazineSection } from '@/components/landing/MagazineSection';
+import { About } from '@/components/landing/About';
+import { Founders } from '@/components/landing/Founders';
+import { ContactSection, FooterBar } from '@/components/landing/Footer';
 import { COLORS } from '@/components/landing/ui/theme';
 import { useConsent } from '@/hooks/use-consent';
-import { useSeoMeta } from '@/lib/seo';
+import { buildFaqPageEntity, buildServiceEntities } from '@/data/duo-facts';
+import { SITE_URL, useSeoMeta } from '@/lib/seo';
 import { sendNexusMessage } from '@/lib/nexus-chat';
+import { trackSeoEvent } from '@/lib/analytics';
 
 const SilkCurtainIntro = React.lazy(() =>
   import('@/components/landing/SilkCurtainIntro').then((m) => ({ default: m.SilkCurtainIntro }))
@@ -44,14 +49,10 @@ function getInitialFinePointer(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches;
 }
 
-// Lazy load below-the-fold sections (Stats, WhatWeBuild & MagazineSection stay eager so #services / #work / #folio targets are immediate)
+// Lazy load heavy visual-only below-the-fold sections while keeping core SEO sections (About, Founders, Contact, FooterBar) eager
 const GlobalPresence = React.lazy(() => import('@/components/landing/GlobalPresence').then((m) => ({ default: m.GlobalPresence })));
 const Process = React.lazy(() => import('@/components/landing/Process').then((m) => ({ default: m.Process })));
-const Founders = React.lazy(() => import('@/components/landing/Founders').then((m) => ({ default: m.Founders })));
-const About = React.lazy(() => import('@/components/landing/About').then((m) => ({ default: m.About })));
-const ContactSection = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.ContactSection })));
 const FreelancerCollaboration = React.lazy(() => import('@/components/landing/FreelancerCollaboration').then((m) => ({ default: m.FreelancerCollaboration })));
-const FooterBar = React.lazy(() => import('@/components/landing/Footer').then((m) => ({ default: m.FooterBar })));
 const NexusWidget = React.lazy(() => import('@/components/nexus/NexusWidget').then((m) => ({ default: m.NexusWidget })));
 
 // CommandPalette is keyboard-only — defer mount until first Ctrl+K
@@ -82,70 +83,12 @@ export function LandingPage() {
           url: 'https://duokarma.in/',
           name: 'DuoKarma — Software Engineering & AI Agency | Custom Software, ERP/CRM & AI Solutions',
           description:
-            'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation.',
+            'DuoKarma is a software engineering and AI agency co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation for India and global clients.',
           isPartOf: { '@id': 'https://duokarma.in/#website' },
           about: { '@id': 'https://duokarma.in/#organization' },
         },
-        {
-          '@type': 'Service',
-          '@id': 'https://duokarma.in/#service-custom-software',
-          name: 'Custom Software & Web Application Development',
-          serviceType: 'Software Engineering',
-          provider: { '@id': 'https://duokarma.in/#organization' },
-          areaServed: ['India', 'Worldwide'],
-          description:
-            'Full-stack websites, progressive web apps, and custom business software tailored to operational requirements.',
-        },
-        {
-          '@type': 'Service',
-          '@id': 'https://duokarma.in/#service-erp-crm',
-          name: 'Custom ERP, CRM & Admin Portals',
-          serviceType: 'Enterprise Resource Planning & CRM',
-          provider: { '@id': 'https://duokarma.in/#organization' },
-          areaServed: ['India', 'Worldwide'],
-          description:
-            'Role-based dashboards, multi-branch operations consoles, GST billing, inventory control, and sales pipelines.',
-        },
-        {
-          '@type': 'Service',
-          '@id': 'https://duokarma.in/#service-ai-automation',
-          name: 'AI Business Assistants & Workflow Automation',
-          serviceType: 'Artificial Intelligence Solutions',
-          provider: { '@id': 'https://duokarma.in/#organization' },
-          areaServed: ['India', 'Worldwide'],
-          description:
-            'Grounded AI assistants, automated lead qualification, scheduling integrations, and backend workflow automation.',
-        },
-        {
-          '@type': 'FAQPage',
-          '@id': 'https://duokarma.in/#faq',
-          mainEntity: [
-            {
-              '@type': 'Question',
-              name: 'Who are the co-founders of DuoKarma?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'DuoKarma is co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.',
-              },
-            },
-            {
-              '@type': 'Question',
-              name: 'What does DuoKarma build?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'DuoKarma engineers custom software, web applications, business management systems, ERP and CRM platforms, role-based admin dashboards, and AI workflow automation for growing businesses.',
-              },
-            },
-            {
-              '@type': 'Question',
-              name: 'Where is DuoKarma located and who does it serve?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'DuoKarma is based in Gandhinagar, Gujarat, India and delivers software engineering and AI solutions for businesses in India and worldwide.',
-              },
-            },
-          ],
-        },
+        ...buildServiceEntities(),
+        buildFaqPageEntity(`${SITE_URL}/`),
       ],
     }),
     []
@@ -154,7 +97,7 @@ export function LandingPage() {
   useSeoMeta({
     title: 'DuoKarma — Software Engineering & AI Agency | Custom Software, ERP/CRM & AI Solutions',
     description:
-      'DuoKarma is a software engineering and AI agency in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation.',
+      'DuoKarma is a software engineering and AI agency co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation.',
     canonicalPath: '/',
     robots: 'index, follow',
     jsonLd: landingJsonLd,
@@ -163,6 +106,17 @@ export function LandingPage() {
   const [cmdMounted, setCmdMounted] = useState(false);
   const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntro());
   const [hasFinePointer, setHasFinePointer] = useState<boolean>(() => getInitialFinePointer());
+  const nexusStartedRef = useRef(false);
+  const handleTrackedNexusMessage = useCallback(
+    (text: string, history: Parameters<typeof sendNexusMessage>[1]) => {
+      if (!nexusStartedRef.current) {
+        nexusStartedRef.current = true;
+        trackSeoEvent('form_start', { form_name: 'nexus_ai_assistant' });
+      }
+      return sendNexusMessage(text, history);
+    },
+    []
+  );
   const { setLoadingBlocked } = useConsent();
 
   useEffect(() => {
@@ -347,26 +301,18 @@ export function LandingPage() {
       <Suspense fallback={<SectionSkeleton height={520} />}>
         <Process />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton height={480} />}>
-        <About />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton height={560} />}>
-        <Founders />
-      </Suspense>
+      <About />
+      <Founders />
       <Suspense fallback={<SectionSkeleton height={500} />}>
         <GlobalPresence />
       </Suspense>
       <Suspense fallback={<SectionSkeleton height={340} />}>
         <FreelancerCollaboration />
       </Suspense>
-      <Suspense fallback={<SectionSkeleton height={220} />}>
-        <ContactSection />
-      </Suspense>
-      <Suspense fallback={<SectionSkeleton height={120} />}>
-        <FooterBar />
-      </Suspense>
+      <ContactSection />
+      <FooterBar />
       <Suspense fallback={null}>
-        <NexusWidget onSendMessage={sendNexusMessage} />
+        <NexusWidget onSendMessage={handleTrackedNexusMessage} />
       </Suspense>
       {RenderDiagnosticsOverlay && (
         <Suspense fallback={null}>

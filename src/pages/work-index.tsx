@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
 import { SITE_URL, useSeoMeta } from '@/lib/seo';
+import { trackSeoEvent } from '@/lib/analytics';
 
 export function WorkIndexPage() {
   const jsonLd = useMemo(
@@ -134,6 +135,13 @@ export function WorkIndexPage() {
                 </div>
                 <Link
                   to={`/work/${project.id}`}
+                  onClick={() =>
+                    trackSeoEvent('project_click', {
+                      project_id: project.id,
+                      project_name: project.name,
+                      source: 'work_index',
+                    })
+                  }
                   className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#8C6F47] hover:text-[#191815] transition-colors"
                 >
                   <span>Inspect Project</span>

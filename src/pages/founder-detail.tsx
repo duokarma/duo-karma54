@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import {
   FOUNDER_PROFILES_LIST,
@@ -9,6 +9,7 @@ import {
 } from '@/data/founders';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
 import { useSeoMeta } from '@/lib/seo';
+import { trackSeoEvent } from '@/lib/analytics';
 import { NotFoundPage } from '@/pages/not-found';
 
 export function FounderDetailPage() {
@@ -95,9 +96,8 @@ export function FounderDetailPage() {
                 {founder.name}
               </h1>
 
-              <p className="mt-4 flex items-center gap-2 text-[13.5px] text-[#A2AAB7]">
-                <MapPin size={14} className="text-[#B9A078] shrink-0" />
-                <span>DuoKarma — Software Engineering &amp; AI Agency · Gandhinagar, Gujarat, India</span>
+              <p className="mt-4 text-[13.5px] text-[#A2AAB7]">
+                DuoKarma — Software Engineering &amp; AI Agency · India &amp; Global Clients
               </p>
 
               <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[680px]">
@@ -110,6 +110,12 @@ export function FounderDetailPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={founder.externalAriaLabel}
+                  onClick={() =>
+                    trackSeoEvent('founder_profile_click', {
+                      founder_name: founder.name,
+                      destination: founder.externalPlatform,
+                    })
+                  }
                   className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#FAF8F2] hover:bg-[#EFE9DC] text-[#111318] text-[13.5px] font-semibold transition-colors"
                 >
                   <span>{founder.externalAriaLabel}</span>

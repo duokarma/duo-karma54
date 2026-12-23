@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { trackSeoEvent } from '@/lib/analytics';
 
 export const Hero = React.memo(function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -202,7 +203,10 @@ export const Hero = React.memo(function Hero() {
           <div className="mt-7 sm:mt-9 md:mt-11 flex flex-wrap items-center gap-4 sm:gap-8">
             <button
               type="button"
-              onClick={() => scrollToSection('folio')}
+              onClick={() => {
+                trackSeoEvent('project_click', { source: 'hero_explore_work' });
+                scrollToSection('folio');
+              }}
               style={{ touchAction: 'manipulation' }}
               className="group inline-flex items-center justify-center gap-2.5 sm:gap-3 h-10 sm:h-11 px-5 sm:px-7 rounded-full bg-[#FAF8F2] hover:bg-[#EFE9DC] text-[#111520] text-[13px] sm:text-[13.5px] font-semibold tracking-[0.01em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4BE98]"
             >
@@ -216,7 +220,10 @@ export const Hero = React.memo(function Hero() {
 
             <button
               type="button"
-              onClick={() => scrollToSection('footer')}
+              onClick={() => {
+                trackSeoEvent('contact_click', { method: 'cta', location: 'hero_section' });
+                scrollToSection('footer');
+              }}
               style={{ touchAction: 'manipulation' }}
               className="group inline-flex items-center gap-2 py-2 sm:py-2.5 text-[13px] sm:text-[13.5px] font-medium tracking-[0.015em] text-[#FAF8F2] hover:text-[#DFC8A2] border-b border-white/30 hover:border-[#DFC8A2] transition-all duration-300 active:translate-y-px cursor-pointer focus-visible:outline-none focus-visible:border-[#DFC8A2]"
             >

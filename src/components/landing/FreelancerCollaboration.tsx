@@ -13,6 +13,7 @@ import {
 import { DkMonogram } from '@/components/shared/DkMonogram';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
+import { trackSeoEvent } from '@/lib/analytics';
 
 const DRAFT_STORAGE_KEY = 'dk_freelancer_application_draft_v1';
 const MAX_CV_BYTES = 5 * 1024 * 1024;
@@ -148,6 +149,7 @@ export function FreelancerCollaboration() {
   const prefersReducedMotion = useReducedMotion();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bodyScrollRef = useRef<HTMLDivElement>(null);
+  const formStartedRef = useRef(false);
   const idempotencyKeyRef = useRef<string>(
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
@@ -183,6 +185,10 @@ export function FreelancerCollaboration() {
   }, [modalOpen, submitting]);
 
   const updateField = <K extends keyof ApplicationDraft>(key: K, value: ApplicationDraft[K]) => {
+    if (!formStartedRef.current && key !== 'step') {
+      formStartedRef.current = true;
+      trackSeoEvent('form_start', { form_name: 'freelancer_application' });
+    }
     setDraft((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) {
       setErrors((prev) => {
@@ -363,6 +369,14 @@ export function FreelancerCollaboration() {
       }
 
       setSubmittedRef(String(payload.applicationId || 'confirmed'));
+      trackSeoEvent('form_submit', {
+        form_name: 'freelancer_application',
+        experience_level: draft.experienceLevel,
+      });
+      trackSeoEvent('generate_lead', {
+        lead_source: 'freelancer_application',
+      });
+      formStartedRef.current = false;
       setDraft(INITIAL_DRAFT);
       setCvFile(null);
       try {

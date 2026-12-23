@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, type PointerEvent, type RefObject } from 'react';
+import { Link } from 'react-router-dom';
 import { m as motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 import { FOUNDER_PROFILES, type FounderProfile } from '@/data/founders';
+import { trackSeoEvent } from '@/lib/analytics';
 
 function useChapterParallax(
   targetRef: RefObject<HTMLDivElement | null>,
@@ -381,6 +384,12 @@ function FounderRow({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={profile.externalAriaLabel}
+                onClick={() =>
+                  trackSeoEvent('founder_profile_click', {
+                    founder_name: profile.name,
+                    destination: profile.externalPlatform,
+                  })
+                }
                 className="text-inherit no-underline transition-colors hover:text-[#C5A880] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A880] rounded-sm"
               >
                 {profile.name}
@@ -412,11 +421,27 @@ function FounderRow({
               {profile.bio}
             </p>
 
-            <div
-              className="mt-6 text-[15px] sm:text-[17px] font-medium uppercase tracking-[0.22em] text-[#C5A880]"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-            >
-              DuoKarma
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div
+                className="text-[15px] sm:text-[17px] font-medium uppercase tracking-[0.22em] text-[#C5A880]"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                DuoKarma
+              </div>
+              <Link
+                to={profile.profilePath}
+                onClick={() =>
+                  trackSeoEvent('founder_profile_click', {
+                    founder_name: profile.name,
+                    destination: 'internal_profile',
+                  })
+                }
+                className="inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.14em] text-[#A39E96] hover:text-[#C5A880] transition-colors"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              >
+                <span>View Profile</span>
+                <ArrowRight size={13} />
+              </Link>
             </div>
           </div>
         </motion.div>
@@ -452,6 +477,12 @@ export function Founders() {
               >
                 Meet the <span className="italic text-[#C5A880]">Founders.</span>
               </h2>
+              <p
+                className="mt-3 mb-0 text-[14.5px] sm:text-[15.5px] text-[#A39E96]"
+                style={{ fontFamily: "'Inter', sans-serif" }}
+              >
+                DuoKarma is co-founded equally by Moiz Dheela and Hatim Suttar.
+              </p>
             </div>
           </div>
         </Reveal>
