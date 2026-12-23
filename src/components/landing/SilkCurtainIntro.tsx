@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { recordRenderError, updateRenderDiagnostics } from '@/lib/render-diagnostics';
+import { DuoKarmaWordmark } from '@/components/shared/DuoKarmaWordmark';
 
 interface SilkCurtainIntroProps {
   onComplete: () => void;
@@ -402,15 +403,17 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           font-size: clamp(2rem, 5.2vw, 3.85rem);
           letter-spacing: 0.34em;
           padding-left: 0.34em;
+          opacity: 0;
+          transform: translateY(14px);
+          transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
+                      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+        }
+        #dk-silk-intro .dk-silk-gold-text {
           background: linear-gradient(125deg, #b89151 0%, #f5e2b8 38%, #c9a362 65%, #f0d7a2 100%);
           background-size: 200% auto;
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
-          opacity: 0;
-          transform: translateY(14px);
-          transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
-                      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
           animation: dkSilkShimmer 6s linear infinite;
         }
         #dk-silk-intro .brand-lockup.revealed .wordmark {
@@ -520,7 +523,9 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
             </svg>
           </div>
 
-          <h1 className="wordmark">DUOKARMA</h1>
+          <h1 className="wordmark">
+            <DuoKarmaWordmark variant="silk" />
+          </h1>
           <div className="hairline" />
           <p className="tagline">Your Vision Engineered</p>
         </div>

@@ -2,6 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react
 import { useLocation, useNavigate } from 'react-router-dom';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { DuoKarmaWordmark } from '@/components/shared/DuoKarmaWordmark';
 
 type NavLinkId =
   | 'home'
@@ -368,12 +369,10 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
               <path d="M 258 280 L 230 304 C 275 378 332 422 398 424 L 453 424 L 453 392 Q 446 324 398 280 L 372 304 Q 404 346 414 384 L 394 384 C 344 382 298 342 258 280 Z" />
             </g>
           </svg>
-          <span
+          <DuoKarmaWordmark
             style={{ fontFamily: "'Fraunces', serif" }}
             className="text-[1.2rem] sm:text-[1.4rem] lg:text-[1.5rem] xl:text-[1.65rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 text-[#F6F2E9] whitespace-nowrap"
-          >
-            DuoKarma
-          </span>
+          />
         </a>
 
         {/* Centre (Desktop & Laptop >= 1024px): Dark Pill Capsule with Gliding Top Spotlight */}

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { Footer } from '@/components/landing/Footer';
+import { DuoKarmaWordmark } from '@/components/shared/DuoKarmaWordmark';
 
 interface MarketingShellProps {
   children: React.ReactNode;
@@ -44,12 +45,10 @@ export function MarketingShell({ children }: MarketingShellProps) {
                 className="w-full h-full object-cover scale-[1.12]"
               />
             </span>
-            <span
+            <DuoKarmaWordmark
               style={{ fontFamily: "'Fraunces', serif" }}
               className="text-[1.25rem] sm:text-[1.45rem] font-normal tracking-[-0.02em] text-[#F6F2E9]"
-            >
-              DuoKarma
-            </span>
+            />
           </Link>
 
           <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-1.5">
