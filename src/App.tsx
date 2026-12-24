@@ -5,8 +5,17 @@ import { ConsentProvider, useConsent } from "@/hooks/use-consent";
 import { CookieConsentManager } from "@/components/privacy/cookie-consent";
 import { initAnalyticsIfConsented, trackPageView } from "@/lib/analytics";
 
-// ── Marketing pages (marketing chunk — no dashboard deps) ──────────────────
+// ── Marketing pages (lightweight, eager to prevent Suspense flash on hydration) ──
 import { LandingPage } from "@/pages/landing";
+import { AboutPage } from "@/pages/about";
+import { ServicesPage } from "@/pages/services";
+import { ContactPage } from "@/pages/contact";
+import { WorkIndexPage } from "@/pages/work-index";
+import { WorkDetailPage } from "@/pages/work-detail";
+import { InsightsIndexPage } from "@/pages/insights-index";
+import { InsightsDetailPage } from "@/pages/insights-detail";
+import { FoundersIndexPage } from "@/pages/founders-index";
+import { FounderDetailPage } from "@/pages/founder-detail";
 
 const PrivacyPolicyPage = lazy(() =>
   import("@/pages/privacy-policy").then((m) => ({
@@ -24,60 +33,6 @@ const CookiePolicyPage = lazy(() =>
 const DubaiRealEstateDemoPage = lazy(() =>
   import("@/pages/dubai-real-estate-demo").then((m) => ({
     default: m.DubaiRealEstateDemoPage,
-  }))
-);
-
-const WorkIndexPage = lazy(() =>
-  import("@/pages/work-index").then((m) => ({
-    default: m.WorkIndexPage,
-  }))
-);
-
-const WorkDetailPage = lazy(() =>
-  import("@/pages/work-detail").then((m) => ({
-    default: m.WorkDetailPage,
-  }))
-);
-
-const InsightsIndexPage = lazy(() =>
-  import("@/pages/insights-index").then((m) => ({
-    default: m.InsightsIndexPage,
-  }))
-);
-
-const InsightsDetailPage = lazy(() =>
-  import("@/pages/insights-detail").then((m) => ({
-    default: m.InsightsDetailPage,
-  }))
-);
-
-const FoundersIndexPage = lazy(() =>
-  import("@/pages/founders-index").then((m) => ({
-    default: m.FoundersIndexPage,
-  }))
-);
-
-const AboutPage = lazy(() =>
-  import("@/pages/about").then((m) => ({
-    default: m.AboutPage,
-  }))
-);
-
-const ServicesPage = lazy(() =>
-  import("@/pages/services").then((m) => ({
-    default: m.ServicesPage,
-  }))
-);
-
-const ContactPage = lazy(() =>
-  import("@/pages/contact").then((m) => ({
-    default: m.ContactPage,
-  }))
-);
-
-const FounderDetailPage = lazy(() =>
-  import("@/pages/founder-detail").then((m) => ({
-    default: m.FounderDetailPage,
   }))
 );
 
