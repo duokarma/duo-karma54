@@ -14,10 +14,8 @@ import { buildServiceEntities } from '@/data/duo-facts';
 import { useSeoMeta } from '@/lib/seo';
 import { sendNexusMessage } from '@/lib/nexus-chat';
 import { trackSeoEvent } from '@/lib/analytics';
-
-const SilkCurtainIntro = React.lazy(() =>
-  import('@/components/landing/SilkCurtainIntro').then((m) => ({ default: m.SilkCurtainIntro }))
-);
+import { SilkCurtainIntro } from '@/components/landing/SilkCurtainIntro';
+import { ChristmasSleigh } from '@/components/seasonal/ChristmasSleigh';
 
 let introPlayedInSession = false;
 
@@ -268,20 +266,11 @@ export function LandingPage() {
 
       <Nav introActive={showIntro} />
 
+      <ChristmasSleigh hidden={showIntro} />
+
       {showIntro && (
         <IntroErrorBoundary onError={handleIntroComplete}>
-          <Suspense
-            fallback={
-              <div
-                id="dk-silk-intro"
-                className="fixed inset-0 z-[9999]"
-                style={{ backgroundColor: '#0c0c0e' }}
-                aria-hidden="true"
-              />
-            }
-          >
-            <SilkCurtainIntro onComplete={handleIntroComplete} />
-          </Suspense>
+          <SilkCurtainIntro onComplete={handleIntroComplete} />
         </IntroErrorBoundary>
       )}
 

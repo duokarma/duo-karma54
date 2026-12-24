@@ -91,7 +91,7 @@ const HOME_SCHEMA = {
   ],
 };
 
-const HOME_BODY_HTML = `<div id="root"><main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:'Inter',system-ui,sans-serif;color:#FAF8F2;background:#090E1A;">
+const HOME_BODY_HTML = `<div id="root"></div><noscript><main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:'Inter',system-ui,sans-serif;color:#FAF8F2;background:#090E1A;">
   <header style="margin-bottom:40px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:24px;">
     <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;">
       <a href="/" style="color:#DFC8A2;">Home</a>
@@ -134,7 +134,7 @@ const HOME_BODY_HTML = `<div id="root"><main style="max-width:960px;margin:0 aut
   <footer style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);font-size:14px;color:#A2AAB7;">
     <p>DuoKarma — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India · <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a> · <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></p>
   </footer>
-</main></div>`;
+</main></noscript>`;
 
 const ROUTES = [
   {
@@ -381,7 +381,7 @@ function buildRouteBodyHtml(route) {
   const safeH1 = escapeHtml(route.h1 || route.title.replace(/\s*\|\s*DuoKarma(?:\s+Insights)?$/, ''));
   const safeDesc = escapeHtml(route.description);
   const extra = route.bodyHtml || '';
-  return `<div id="root"><main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:'Inter',system-ui,sans-serif;color:#FAF8F2;background:#15171C;">
+  return `<div id="root"></div><noscript><main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:'Inter',system-ui,sans-serif;color:#FAF8F2;background:#15171C;">
   <header style="margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:20px;">
     <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;">
       <a href="/" style="color:#DFC8A2;">Home</a>
@@ -398,7 +398,7 @@ function buildRouteBodyHtml(route) {
   <footer style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);font-size:14px;color:#A2AAB7;">
     <p>DuoKarma — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India · <a href="/privacy-policy" style="color:#DFC8A2;">Privacy Policy</a> · <a href="/cookie-policy" style="color:#DFC8A2;">Cookie Policy</a></p>
   </footer>
-</main></div>`;
+</main></noscript>`;
 }
 
 // 1. Pre-render public sub-routes
