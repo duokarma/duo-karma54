@@ -119,6 +119,14 @@ function ShuffleCard({
 
   const visible = isExitingOut || offset <= maxVisiblePose || offset === TOTAL - 1;
 
+  const glassBackground = isFront
+    ? 'linear-gradient(155deg, rgba(27, 43, 70, 0.72) 0%, rgba(16, 27, 50, 0.78) 52%, rgba(10, 18, 34, 0.84) 100%)'
+    : 'linear-gradient(155deg, rgba(22, 36, 62, 0.60) 0%, rgba(12, 21, 40, 0.72) 100%)';
+
+  const cardShadow = isFront
+    ? '0 32px 72px -18px rgba(3, 7, 16, 0.78), 0 12px 28px -10px rgba(3, 7, 16, 0.55), inset 0 1px 0 rgba(244, 239, 229, 0.22), inset 0 0 0 1px rgba(214, 183, 122, 0.28)'
+    : '0 22px 48px -16px rgba(3, 7, 16, 0.68), inset 0 1px 0 rgba(244, 239, 229, 0.12), inset 0 0 0 1px rgba(214, 183, 122, 0.16)';
+
   return (
     <motion.article
       aria-hidden={!isFront}
@@ -142,8 +150,8 @@ function ShuffleCard({
         prefersReducedMotion
           ? { duration: 0.2 }
           : isExitingOut
-            ? { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
-            : { type: 'spring', stiffness: 250, damping: 27, mass: 0.88 }
+            ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+            : { type: 'spring', stiffness: 240, damping: 26, mass: 0.9 }
       }
       onClick={handleCardClick}
       style={{
@@ -151,97 +159,117 @@ function ShuffleCard({
         transformStyle: 'preserve-3d',
         willChange: 'transform, opacity',
         pointerEvents: visible ? 'auto' : 'none',
-        backgroundColor: project.bg,
-        boxShadow: isFront
-          ? '0 36px 80px -20px rgba(0, 0, 0, 0.85), 0 14px 32px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(197, 168, 128, 0.28)'
-          : '0 24px 52px -18px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(197, 168, 128, 0.16)',
+        background: glassBackground,
+        backdropFilter: isFront
+          ? 'blur(16px) saturate(135%)'
+          : isCompact
+            ? 'none'
+            : 'blur(8px)',
+        WebkitBackdropFilter: isFront
+          ? 'blur(16px) saturate(135%)'
+          : isCompact
+            ? 'none'
+            : 'blur(8px)',
+        boxShadow: cardShadow,
       }}
-      className={`absolute inset-0 m-auto rounded-2xl overflow-hidden flex flex-col select-none touch-pan-y ${
+      className={`absolute inset-0 m-auto rounded-[22px] overflow-hidden flex flex-col select-none touch-pan-y ${
         isFront ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
       }`}
     >
-      {/* Subtle top metallic rim highlight */}
+      {/* Delicate champagne-gold top rim & subtle glass sheen */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px z-20"
         style={{
           background:
-            'linear-gradient(90deg, transparent 0%, rgba(223, 200, 162, 0.55) 50%, transparent 100%)',
+            'linear-gradient(90deg, transparent 4%, rgba(214, 183, 122, 0.7) 50%, transparent 96%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20"
+        style={{
+          background:
+            'linear-gradient(135deg, rgba(244, 239, 229, 0.08) 0%, rgba(244, 239, 229, 0.015) 36%, transparent 62%)',
         }}
       />
 
-      {/* Visual Preview Area (approx. 60% of card height) */}
-      <div className="relative flex-1 min-h-0 overflow-hidden bg-[#0A0D14] border-b border-white/[0.08]">
-        {hasScreenshot ? (
-          <>
-            <img
-              src={project.screenshots[0]}
-              alt={`${project.name} — ${project.category}`}
-              width={800}
-              height={500}
-              loading={offset <= 2 ? 'eager' : 'lazy'}
-              draggable={false}
-              className="w-full h-full object-cover object-top transition-transform duration-500"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background: `linear-gradient(180deg, rgba(9, 14, 26, 0.28) 0%, rgba(9, 14, 26, 0) 32%, ${project.bg} 100%)`,
-              }}
-            />
-          </>
-        ) : (
-          <div className="w-full h-full pt-12 pb-3 px-3 sm:pt-13 sm:pb-4 sm:px-4 flex items-center justify-center overflow-hidden bg-[#0D1018]">
-            <div className="w-full max-h-full overflow-hidden rounded-lg border border-[#C5A880]/20">
-              <ArchivalPlate project={project} mode={isCompact ? 'mobile' : 'desktop'} />
+      {/* Visual Preview Area — crisp framed product showcase without dark wash */}
+      <div className="relative flex-1 min-h-0 p-2.5 sm:p-3 pb-0 flex flex-col">
+        <div className="relative flex-1 min-h-0 rounded-[14px] overflow-hidden bg-[#0D1629] border border-white/[0.12] shadow-[0_8px_24px_rgba(4,8,18,0.45)]">
+          {hasScreenshot ? (
+            <>
+              <img
+                src={project.screenshots[0]}
+                alt={`${project.name} — ${project.category}`}
+                width={800}
+                height={500}
+                loading={offset <= 2 ? 'eager' : 'lazy'}
+                draggable={false}
+                className="w-full h-full object-cover object-top transition-transform duration-500"
+              />
+              {/* Very light top-edge scrim only so floating pill remains legible */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-14"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(10, 18, 34, 0.28) 0%, transparent 100%)',
+                }}
+              />
+            </>
+          ) : (
+            <div className="w-full h-full pt-11 pb-2.5 px-2.5 sm:pt-12 sm:pb-3.5 sm:px-3.5 flex items-center justify-center overflow-hidden bg-[#0E182D]">
+              <div className="w-full max-h-full overflow-hidden rounded-lg border border-[#D6B77A]/25 shadow-[0_6px_20px_rgba(4,8,18,0.4)]">
+                <ArchivalPlate project={project} mode={isCompact ? 'mobile' : 'desktop'} />
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Top-left Project Number + Status Badge */}
-        <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-[#090E1A]/85 backdrop-blur-md border border-[#C5A880]/30">
-          <span
-            className="text-[10.5px] font-semibold tracking-[0.16em] text-[#DFC8A2]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            {project.number}
-          </span>
-          <span className="h-2.5 w-px bg-white/20" aria-hidden="true" />
-          <span
-            className="text-[10px] uppercase tracking-[0.14em] text-[#D7DCE4]"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            {project.status}
-          </span>
+          {/* Top-left Project Number + Status Badge */}
+          <div className="absolute top-3 left-3 z-10 flex items-center gap-2 px-3 py-1 rounded-full bg-[#0A1222]/75 backdrop-blur-md border border-[#D6B77A]/35 shadow-[0_4px_12px_rgba(4,8,18,0.4)]">
+            <span
+              className="text-[10.5px] font-semibold tracking-[0.16em] text-[#E6CD9A]"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              {project.number}
+            </span>
+            <span className="h-2.5 w-px bg-white/25" aria-hidden="true" />
+            <span
+              className="text-[10px] uppercase tracking-[0.14em] text-[#F4EFE5]"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              {project.status}
+            </span>
+          </div>
+
+          {/* Top-right Client / App Emblem when available */}
+          {project.logoUrl && (
+            <div className="absolute top-3 right-3 z-10 w-8 h-8 rounded-lg overflow-hidden border border-white/20 bg-[#0A1222]/75 backdrop-blur-md p-1 shadow-[0_4px_12px_rgba(4,8,18,0.35)]">
+              <img
+                src={project.logoUrl}
+                alt=""
+                width={32}
+                height={32}
+                draggable={false}
+                className="w-full h-full object-contain rounded-sm"
+              />
+            </div>
+          )}
         </div>
-
-        {/* Top-right Client / App Emblem when available */}
-        {project.logoUrl && (
-          <div className="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-lg overflow-hidden border border-white/15 bg-[#090E1A]/85 p-1">
-            <img
-              src={project.logoUrl}
-              alt=""
-              width={32}
-              height={32}
-              draggable={false}
-              className="w-full h-full object-contain rounded-sm"
-            />
-          </div>
-        )}
       </div>
 
       {/* Card Footer Metadata */}
-      <div className="p-4 sm:p-5 flex flex-col gap-2.5 bg-gradient-to-b from-black/20 to-black/45">
+      <div className="px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col gap-2 bg-gradient-to-b from-[#101B32]/35 to-[#0A1222]/70">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="text-[10px] sm:text-[10.5px] uppercase tracking-[0.16em] text-[#C5A880] truncate"
+            className="text-[10px] sm:text-[10.5px] uppercase tracking-[0.16em] text-[#D6B77A] truncate"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             {project.category}
           </span>
           <span
-            className="text-[10px] uppercase tracking-[0.12em] text-[#8B929E] shrink-0 hidden sm:inline"
+            className="text-[10px] uppercase tracking-[0.12em] text-[#9BA6B8] shrink-0 hidden sm:inline"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             {project.platform}
@@ -249,22 +277,22 @@ function ShuffleCard({
         </div>
 
         <h3
-          className="m-0 text-[20px] sm:text-[24px] font-normal tracking-[-0.02em] text-[#FAF8F2] leading-[1.12]"
+          className="m-0 text-[20px] sm:text-[23px] font-normal tracking-[-0.02em] text-[#F4EFE5] leading-[1.14]"
           style={{ fontFamily: "'Fraunces', serif" }}
         >
           {project.name}
         </h3>
 
         <p
-          className="m-0 text-[12.5px] sm:text-[13.5px] leading-[1.5] text-[#B8C0CC] line-clamp-2"
+          className="m-0 text-[12.5px] sm:text-[13.5px] leading-[1.5] text-[#C4CDD9] line-clamp-2"
           style={{ fontFamily: "'Inter', sans-serif" }}
         >
           {project.overview}
         </p>
 
-        <div className="pt-2.5 mt-0.5 border-t border-white/[0.08] flex items-center justify-between gap-3">
+        <div className="pt-2 mt-0.5 border-t border-white/[0.1] flex items-center justify-between gap-3">
           <span
-            className="text-[10.5px] uppercase tracking-[0.14em] text-[#8B929E] truncate"
+            className="text-[10.5px] uppercase tracking-[0.14em] text-[#9BA6B8] truncate"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             {project.sector}
@@ -349,19 +377,29 @@ export default function CardShuffleShowcase() {
     <section
       id="folio"
       aria-label="DuoKarma Projects Showcase"
-      className="relative overflow-x-clip px-[5%] py-20 sm:py-28 lg:py-32 border-y border-[#C5A880]/15 text-[#FAF8F2]"
+      className="relative overflow-x-clip px-[5%] py-20 sm:py-28 lg:py-32 border-y border-[#D6B77A]/20 text-[#F4EFE5]"
       style={{
         background:
-          'radial-gradient(ellipse 80% 70% at 68% 48%, #131C31 0%, #0A0F1D 48%, #06080F 100%)',
+          'radial-gradient(ellipse 85% 75% at 68% 48%, #1B2B46 0%, #101B32 45%, #0A1222 82%, #070D19 100%)',
       }}
     >
-      {/* Warm champagne-gold ambient studio spotlight behind the 3D card stack */}
+      {/* Layered atmospheric sapphire depth behind the glass stack */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle 460px at 70% 50%, rgba(197, 168, 128, 0.11) 0%, rgba(185, 160, 120, 0.035) 45%, transparent 75%)',
+            'radial-gradient(circle 540px at 68% 50%, rgba(45, 78, 130, 0.28) 0%, rgba(27, 43, 70, 0.14) 48%, transparent 78%)',
+        }}
+      />
+
+      {/* Soft champagne-gold ambient studio lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle 420px at 72% 46%, rgba(214, 183, 122, 0.12) 0%, rgba(214, 183, 122, 0.04) 44%, transparent 74%)',
         }}
       />
 
@@ -371,18 +409,28 @@ export default function CardShuffleShowcase() {
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(223, 200, 162, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(223, 200, 162, 0.022) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(214, 183, 122, 0.032) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 239, 229, 0.022) 1px, transparent 1px)',
           backgroundSize: '88px 88px',
-          maskImage: 'radial-gradient(ellipse 76% 76% at 55% 50%, black 30%, transparent 100%)',
+          maskImage: 'radial-gradient(ellipse 76% 76% at 58% 50%, black 28%, transparent 100%)',
           WebkitMaskImage:
-            'radial-gradient(ellipse 76% 76% at 55% 50%, black 30%, transparent 100%)',
+            'radial-gradient(ellipse 76% 76% at 58% 50%, black 28%, transparent 100%)',
+        }}
+      />
+
+      {/* Gentle edge vignette for studio framing */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 92% 88% at 52% 50%, transparent 55%, rgba(5, 8, 16, 0.52) 100%)',
         }}
       />
 
       {/* Fine matte studio grain */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.028]"
+        className="pointer-events-none absolute inset-0 opacity-[0.022]"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
         }}
@@ -390,22 +438,22 @@ export default function CardShuffleShowcase() {
 
       <div className="relative z-10 max-w-[1260px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-          {/* Left Column: Active Project Spotlight & Shuffle Controls */}
+          {/* Left Column: Active Project Spotlight & Navigation Controls */}
           <div className="lg:col-span-5 order-2 lg:order-1 flex flex-col">
             <div className="flex flex-col">
               <div
-                className="flex flex-wrap items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#C5A880] mb-3"
+                className="flex flex-wrap items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] text-[#D6B77A] mb-3"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 <span>
                   {activeProject.number} / {String(TOTAL).padStart(2, '0')}
                 </span>
                 <span className="text-white/25">·</span>
-                <span className="text-[#D7DCE4]">{activeProject.sector}</span>
+                <span className="text-[#DDE3EC]">{activeProject.sector}</span>
               </div>
 
               <h2
-                className="m-0 font-normal tracking-[-0.025em] text-[#FAF8F2]"
+                className="m-0 font-normal tracking-[-0.025em] text-[#F4EFE5]"
                 style={{
                   fontFamily: "'Fraunces', serif",
                   fontSize: 'clamp(2rem, 3.6vw, 3rem)',
@@ -416,16 +464,16 @@ export default function CardShuffleShowcase() {
               </h2>
 
               <div
-                className="mt-2.5 text-[11.5px] uppercase tracking-[0.16em] text-[#A2AAB7]"
+                className="mt-2.5 text-[11.5px] uppercase tracking-[0.16em] text-[#9BA6B8]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 {activeProject.category} · {activeProject.platform}
               </div>
 
-              <div className="mt-5 w-12 h-px bg-[#C5A880]/55" />
+              <div className="mt-5 w-12 h-px bg-[#D6B77A]/65" />
 
               <p
-                className="mt-5 text-[15px] leading-[1.72] text-[#B8C0CC] max-w-[460px]"
+                className="mt-5 text-[15px] leading-[1.72] text-[#C4CDD9] max-w-[460px]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 {activeProject.overview}
@@ -436,7 +484,7 @@ export default function CardShuffleShowcase() {
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Link
                     to={activeProject.demoUrl}
-                    className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full border border-[#C5A880]/40 text-[#DFC8A2] hover:bg-[#C5A880]/10 text-[13px] font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full border border-[#D6B77A]/45 bg-[#1B2B46]/50 backdrop-blur-md text-[#E6CD9A] hover:bg-[#D6B77A]/15 hover:border-[#D6B77A]/70 text-[13px] font-medium transition-colors"
                   >
                     <span>Live Demo</span>
                     <ArrowUpRight size={14} />
@@ -445,14 +493,14 @@ export default function CardShuffleShowcase() {
               )}
             </div>
 
-            {/* Shuffle Controls & Index Dots */}
+            {/* Navigation Controls & Index Dots */}
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={shufflePrev}
                   aria-label="Previous project card"
-                  className="w-10 h-10 rounded-full flex items-center justify-center border border-white/15 bg-white/[0.04] text-[#FAF8F2] hover:border-[#C5A880] hover:text-[#DFC8A2] transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full flex items-center justify-center border border-[#D6B77A]/30 bg-[#1B2B46]/45 backdrop-blur-md text-[#F4EFE5] hover:border-[#D6B77A] hover:bg-[#D6B77A]/15 hover:text-[#E6CD9A] shadow-[inset_0_1px_0_rgba(244,239,229,0.14)] transition-colors cursor-pointer"
                 >
                   <ArrowLeft size={16} />
                 </button>
@@ -460,7 +508,7 @@ export default function CardShuffleShowcase() {
                   type="button"
                   onClick={shuffleNext}
                   aria-label="Next project card"
-                  className="w-10 h-10 rounded-full flex items-center justify-center border border-white/15 bg-white/[0.04] text-[#FAF8F2] hover:border-[#C5A880] hover:text-[#DFC8A2] transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full flex items-center justify-center border border-[#D6B77A]/30 bg-[#1B2B46]/45 backdrop-blur-md text-[#F4EFE5] hover:border-[#D6B77A] hover:bg-[#D6B77A]/15 hover:text-[#E6CD9A] shadow-[inset_0_1px_0_rgba(244,239,229,0.14)] transition-colors cursor-pointer"
                 >
                   <ArrowRight size={16} />
                 </button>
@@ -479,8 +527,8 @@ export default function CardShuffleShowcase() {
                       onClick={() => jumpToIndex(idx)}
                       className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                         isActive
-                          ? 'w-6 bg-[#C5A880]'
-                          : 'w-1.5 bg-white/20 hover:bg-white/45'
+                          ? 'w-7 bg-[#D6B77A] shadow-[0_0_10px_rgba(214,183,122,0.45)]'
+                          : 'w-1.5 bg-white/25 hover:bg-white/50'
                       }`}
                     />
                   );
