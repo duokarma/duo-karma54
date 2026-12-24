@@ -8,7 +8,9 @@ window.addEventListener('vite:preloadError', () => {
   window.location.reload();
 });
 
-preloadRouteChunk(window.location.pathname).finally(() => {
+preloadRouteChunk(window.location.pathname)
+  .catch(() => {})
+  .finally(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <LazyMotion features={domAnimation} strict>
