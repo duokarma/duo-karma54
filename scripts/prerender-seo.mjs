@@ -144,7 +144,6 @@ const HOME_BODY_HTML = `<div id="root"><main style="max-width:960px;margin:0 aut
       <a href="/" style="color:#DFC8A2;">Home</a>
       <a href="/about" style="color:#FAF8F2;">About</a>
       <a href="/services" style="color:#FAF8F2;">Services</a>
-      <a href="/work" style="color:#FAF8F2;">Selected Work</a>
       <a href="/founders" style="color:#FAF8F2;">Founders</a>
       <a href="/insights" style="color:#FAF8F2;">Insights</a>
       <a href="/contact" style="color:#FAF8F2;">Contact</a>
@@ -172,13 +171,13 @@ const HOME_BODY_HTML = `<div id="root"><main style="max-width:960px;margin:0 aut
   <section style="margin-top:40px;">
     <h2 style="font-family:'Fraunces',serif;font-size:28px;">Selected Production Systems</h2>
     <ul style="line-height:1.8;color:#C6CEDB;">
-      <li><a href="/work/ten11" style="color:#DFC8A2;">TEN11</a> — Luxury Salon Operating System</li>
-      <li><a href="/work/alvoun" style="color:#DFC8A2;">ALVOUN</a> — Field Sales &amp; Route Operations PWA</li>
-      <li><a href="/work/pathway" style="color:#DFC8A2;">PATHWAY</a> — Education Consultancy &amp; Admin CRM</li>
-      <li><a href="/work/level-up" style="color:#DFC8A2;">LEVEL UP</a> — Pool &amp; Snooker Club Operations</li>
-      <li><a href="/work/wow-salon" style="color:#DFC8A2;">WOW SALON</a> — Multi-Branch Web &amp; Admin Portal</li>
-      <li><a href="/work/al-bhurani" style="color:#DFC8A2;">AL-BHURANI</a> — Franchise POS &amp; Barcode Inventory</li>
-      <li><a href="/work/duokarma-gymos" style="color:#DFC8A2;">DUOKARMA GYMOS</a> — Offline-First Gym Management OS</li>
+      <li>TEN11 — Luxury Salon Operating System</li>
+      <li>ALVOUN — Field Sales &amp; Route Operations PWA</li>
+      <li>PATHWAY — Education Consultancy &amp; Admin CRM</li>
+      <li>LEVEL UP — Pool &amp; Snooker Club Operations</li>
+      <li>WOW SALON — Multi-Branch Web &amp; Admin Portal</li>
+      <li>AL-BHURANI — Franchise POS &amp; Barcode Inventory</li>
+      <li>DUOKARMA GYMOS — Offline-First Gym Management OS</li>
     </ul>
   </section>
   <footer style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);font-size:14px;color:#A2AAB7;">
@@ -205,7 +204,7 @@ const ROUTES = [
     type: 'ServicesPage',
     breadcrumbName: 'Services',
     h1: 'Custom Software, Web Applications & AI Solutions',
-    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Core Software Engineering Services</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Website Development</li><li>Web Application Development</li><li>UI/UX Design</li><li>AI Integration and Automation</li><li>Custom Business Software (ERP, POS, Operations)</li><li>Admin Dashboards and CRM Development</li></ul><p style="margin-top:16px;"><a href="/work" style="color:#DFC8A2;">Explore Selected Work</a> · <a href="/contact" style="color:#DFC8A2;">Contact DuoKarma</a></p></section>`,
+    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Core Software Engineering Services</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Website Development</li><li>Web Application Development</li><li>UI/UX Design</li><li>AI Integration and Automation</li><li>Custom Business Software (ERP, POS, Operations)</li><li>Admin Dashboards and CRM Development</li></ul><p style="margin-top:16px;"><a href="/contact" style="color:#DFC8A2;">Contact DuoKarma</a></p></section>`,
   },
   {
     path: '/contact',
@@ -248,94 +247,6 @@ const ROUTES = [
     breadcrumbName: 'Hatim Suttar',
     h1: 'Hatim Suttar — Co-Founder of DuoKarma',
     bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Hatim Suttar leads technical architecture, full-stack development, UI/UX engineering, and AI automation at <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a>.</p><p><a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer" style="color:#DFC8A2;">Hatim Suttar on Contra</a></p></section>`,
-  },
-  {
-    path: '/work',
-    title: 'Selected Work | DuoKarma',
-    description:
-      'Explore real production systems engineered by DuoKarma: salon operating systems, field sales PWAs, education consultancy portals, club terminals, and multi-branch dashboards.',
-    type: 'CollectionPage',
-    breadcrumbName: 'Work',
-  },
-  {
-    path: '/work/ten11',
-    title: 'TEN11 — Luxury Salon Operating System | DuoKarma',
-    description:
-      'Production salon administration system built for TEN11 to coordinate customers, staff schedules, inventory tracking, and branch finances in a secured dashboard.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'TEN11',
-  },
-  {
-    path: '/work/alvoun',
-    title: 'ALVOUN — Field Sales & Route Operations PWA | DuoKarma',
-    description:
-      'Installable Progressive Web App engineered for Alvoun to support field sales, distribution workflows, route operations, and offline-capable mobile sessions.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'ALVOUN',
-  },
-  {
-    path: '/work/pathway',
-    title: 'PATHWAY — Education Consultancy & Admin Suite | DuoKarma',
-    description:
-      'Public web presence and dedicated companion administration portal built for Pathway Education Consultancy to manage admissions counselling and visa guidance.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'PATHWAY',
-  },
-  {
-    path: '/work/level-up',
-    title: 'LEVEL UP — Pool & Snooker Club Operations | DuoKarma',
-    description:
-      'Real-time arena management terminal engineered for Level Up Pool & Snooker Club featuring role-based floor manager & owner access, table timers, and F&B billing.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'LEVEL UP',
-  },
-  {
-    path: '/work/wow-salon',
-    title: 'WOW SALON — Multi-Branch Web & Admin Portal | DuoKarma',
-    description:
-      'Public luxury grooming website and companion branch management console unifying stylist appointments, service catalogs, GST billing, and client history.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'WOW SALON',
-  },
-  {
-    path: '/work/al-sayab',
-    title: 'AL SAYAB CONCIERGE — WhatsApp Automation & CRM Suite | DuoKarma',
-    description:
-      'Interactive Dubai real-estate concierge and automated CRM workspace demonstrating live WhatsApp inquiry handling, brochure dispatch, and lead pipeline sync.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'AL SAYAB CONCIERGE',
-  },
-  {
-    path: '/work/al-bhurani',
-    title: 'AL-BHURANI — Franchise POS & Barcode Inventory | DuoKarma',
-    description:
-      'Luxury black-and-gold POS billing, USB/webcam barcode scanning, thermal label printing, and stock management system engineered for AL-BHURANI Sweets & Dry Items.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'AL-BHURANI',
-  },
-  {
-    path: '/work/duokarma-gymos',
-    title: 'DUOKARMA GYMOS — Offline-First Gym Management OS | DuoKarma',
-    description:
-      'White-label, offline-first Windows desktop gym and fitness club management software with SQLite WAL storage, QR check-in, encrypted backups, and GST billing.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'DUOKARMA GYMOS',
-  },
-  {
-    path: '/work/vj-hair-salon',
-    title: 'VJ HAIR & BEAUTY — Salon Management & Billing Suite | DuoKarma',
-    description:
-      'Bespoke salon management and executive dashboard crafted for VJ Hair & Beauty Studio for appointments, client profiles, staff commissions, and PDF billing.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'VJ HAIR & BEAUTY',
-  },
-  {
-    path: '/work/evan-e-hakimi',
-    title: 'EVAN-E-HAKIMI — Banquet Venue & Hall Booking Web | DuoKarma',
-    description:
-      'Digital venue platform built for Evan-e-Hakimi & Qadri Hall presenting dual banquet halls, photography, availability checks, and direct contact.',
-    type: 'SoftwareApplication',
-    breadcrumbName: 'EVAN-E-HAKIMI',
   },
   {
     path: '/insights',
@@ -635,7 +546,6 @@ function buildRouteBodyHtml(route) {
       <a href="/" style="color:#DFC8A2;">Home</a>
       <a href="/about" style="color:#FAF8F2;">About</a>
       <a href="/services" style="color:#FAF8F2;">Services</a>
-      <a href="/work" style="color:#FAF8F2;">Work</a>
       <a href="/founders" style="color:#FAF8F2;">Founders</a>
       <a href="/insights" style="color:#FAF8F2;">Insights</a>
       <a href="/contact" style="color:#FAF8F2;">Contact</a>
@@ -749,7 +659,7 @@ const sitemapEntries = [
   { loc: `${SITE_URL}/`, lastmod: SITEMAP_DATE, changefreq: 'weekly', priority: '1.0' },
   ...ROUTES.map((route) => {
     const isLegal = route.path === '/privacy-policy' || route.path === '/cookie-policy';
-    const isCore = ['/about', '/services', '/contact', '/founders', '/founders/moiz-dheela', '/founders/hatim-suttar', '/work', '/insights'].includes(route.path);
+    const isCore = ['/about', '/services', '/contact', '/founders', '/founders/moiz-dheela', '/founders/hatim-suttar', '/insights'].includes(route.path);
     return {
       loc: `${SITE_URL}${route.path}`,
       lastmod: route.publishedAt || SITEMAP_DATE,

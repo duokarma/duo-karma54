@@ -12,7 +12,6 @@ const TOP_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
   { to: '/services', label: 'Services' },
-  { to: '/work', label: 'Work' },
   { to: '/founders', label: 'Founders' },
   { to: '/insights', label: 'Insights' },
 ];

@@ -222,12 +222,6 @@ export function AboutPage() {
                 <span>Explore Services</span>
                 <ArrowRight size={14} />
               </Link>
-              <Link
-                to="/work"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#191815]/25 text-[#191815] text-[13px] font-medium hover:border-[#8C6F47] transition-colors"
-              >
-                <span>View Selected Work</span>
-              </Link>
             </div>
           </div>
 

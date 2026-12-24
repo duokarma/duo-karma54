@@ -63,11 +63,6 @@
       "source": "/demo/al-sayab",
       "destination": "/demo/dubai-real-estate",
       "permanent": true
-    },
-    {
-      "source": "/projects",
-      "destination": "/work",
-      "permanent": true
     }
   ],
   "rewrites": [
@@ -85,14 +80,6 @@
     },
     {
       "source": "/contact",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/work",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/work/(.*)",
       "destination": "/index.html"
     },
     {

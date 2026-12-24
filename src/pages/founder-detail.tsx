@@ -253,10 +253,9 @@ export function FounderDetailPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {featuredWork.map((proj) => (
-              <Link
+              <div
                 key={proj.id}
-                to={`/work/${proj.id}`}
-                className="rounded-xl border border-[#DED6C5] bg-white p-5 hover:border-[#8C6F47] transition-colors"
+                className="rounded-xl border border-[#DED6C5] bg-white p-5"
               >
                 <div
                   className="text-[11px] uppercase tracking-[0.14em] text-[#8C6F47] mb-1"
@@ -271,7 +270,7 @@ export function FounderDetailPage() {
                   {proj.name}
                 </div>
                 <p className="text-[13.5px] text-[#575147] line-clamp-2">{proj.overview}</p>
-              </Link>
+              </div>
             ))}
           </div>
         </div>

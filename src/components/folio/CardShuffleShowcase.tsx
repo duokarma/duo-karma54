@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { m as motion, useReducedMotion, type PanInfo } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Layers } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
   FOLIO_PROJECTS,
   type FolioProject,
@@ -112,9 +112,7 @@ function ShuffleCard({
   };
 
   const handleCardClick = () => {
-    if (isFront) {
-      onShuffleNext();
-    } else if (offset > 0 && offset <= maxVisiblePose) {
+    if (!isFront && offset > 0 && offset <= maxVisiblePose) {
       onSelectOffset(offset);
     }
   };
@@ -158,7 +156,7 @@ function ShuffleCard({
           ? '0 36px 80px -20px rgba(0, 0, 0, 0.85), 0 14px 32px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(197, 168, 128, 0.28)'
           : '0 24px 52px -18px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(197, 168, 128, 0.16)',
       }}
-      className={`absolute inset-0 m-auto rounded-2xl overflow-hidden flex flex-col select-none ${
+      className={`absolute inset-0 m-auto rounded-2xl overflow-hidden flex flex-col select-none touch-pan-y ${
         isFront ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
       }`}
     >
@@ -271,17 +269,6 @@ function ShuffleCard({
           >
             {project.sector}
           </span>
-
-          <Link
-            to={`/work/${project.id}`}
-            onClick={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-medium text-[#DFC8A2] hover:text-[#FAF8F2] transition-colors shrink-0 whitespace-nowrap"
-            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-          >
-            <span>View Project</span>
-            <ArrowRight size={13} />
-          </Link>
         </div>
       </div>
     </motion.article>
@@ -296,6 +283,7 @@ export default function CardShuffleShowcase() {
     typeof window !== 'undefined' ? window.innerWidth < 1024 : false
   );
   const timerRef = useRef<number | null>(null);
+  const wheelLockRef = useRef(0);
   const isAnimatingRef = useRef(false);
 
   useEffect(() => {
@@ -444,16 +432,8 @@ export default function CardShuffleShowcase() {
               </p>
 
               {/* Action CTAs */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link
-                  to={`/work/${activeProject.id}`}
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#FAF8F2] hover:bg-[#EFE9DC] text-[#090E1A] text-[13px] font-semibold transition-colors"
-                >
-                  <span>View Project</span>
-                  <ArrowRight size={14} />
-                </Link>
-
-                {activeProject.demoUrl && (
+              {activeProject.demoUrl && (
+                <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Link
                     to={activeProject.demoUrl}
                     className="inline-flex items-center gap-1.5 h-11 px-5 rounded-full border border-[#C5A880]/40 text-[#DFC8A2] hover:bg-[#C5A880]/10 text-[13px] font-medium transition-colors"
@@ -461,16 +441,8 @@ export default function CardShuffleShowcase() {
                     <span>Live Demo</span>
                     <ArrowUpRight size={14} />
                   </Link>
-                )}
-
-                <Link
-                  to="/work"
-                  className="inline-flex items-center gap-1.5 h-11 px-4 rounded-full border border-white/15 text-[#C6CEDB] hover:text-[#FAF8F2] hover:border-white/30 text-[12.5px] font-medium transition-colors"
-                >
-                  <Layers size={13} />
-                  <span>All Work</span>
-                </Link>
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Shuffle Controls & Index Dots */}
@@ -527,6 +499,17 @@ export default function CardShuffleShowcase() {
                 perspective: isCompact ? '900px' : '1400px',
                 perspectiveOrigin: '50% 45%',
               }}
+              onWheel={(e) => {
+                if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 28) return;
+                const now = Date.now();
+                if (now - wheelLockRef.current < 450) return;
+                wheelLockRef.current = now;
+                if (e.deltaX > 0) {
+                  shuffleNext();
+                } else {
+                  shufflePrev();
+                }
+              }}
             >
               {FOLIO_PROJECTS.map((project, idx) => {
                 const offset = getCyclicOffset(idx, activeIndex, TOTAL);
@@ -546,13 +529,6 @@ export default function CardShuffleShowcase() {
                 );
               })}
             </div>
-
-            <p
-              className="mt-10 sm:mt-12 text-[11px] uppercase tracking-[0.18em] text-[#8B929E] text-center"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-            >
-              Click card, drag, or shuffle to explore all {TOTAL} systems
-            </p>
           </div>
         </div>
       </div>

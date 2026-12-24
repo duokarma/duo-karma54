@@ -132,12 +132,6 @@ export function ServicesPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
-              to="/work"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#191815]/25 text-[#191815] text-[13.5px] font-medium hover:border-[#8C6F47]"
-            >
-              <span>View Selected Work</span>
-            </Link>
-            <Link
               to="/contact"
               onClick={() => trackSeoEvent('contact_click', { source: 'services_page_cta' })}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#191815] text-[#FAF8F2] text-[13.5px] font-medium hover:bg-[#8C6F47] transition-colors"

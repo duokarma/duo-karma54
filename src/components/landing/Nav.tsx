@@ -63,12 +63,6 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
     ready: false,
   });
 
-  useEffect(() => {
-    if (location.pathname.startsWith('/work')) {
-      setActiveId('portfolio');
-    }
-  }, [location.pathname]);
-
   // Lock background scroll while mobile navigation drawer is open
   useEffect(() => {
     if (!mobileOpen) return;

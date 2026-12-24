@@ -165,7 +165,6 @@ export function ContactPage() {
             <div className="flex flex-col gap-2.5">
               {[
                 { to: '/services', label: 'Explore Services & Capabilities' },
-                { to: '/work', label: 'Browse Selected Production Work' },
                 { to: '/founders', label: 'Meet Founders Hatim Suttar & Moiz Dheela' },
                 { to: '/about', label: 'About DuoKarma' },
               ].map((link) => (

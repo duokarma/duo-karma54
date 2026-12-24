@@ -11,8 +11,6 @@ import { LandingPage } from "@/pages/landing";
 const loadPrivacyPolicy = () => import("@/pages/privacy-policy");
 const loadCookiePolicy = () => import("@/pages/cookie-policy");
 const loadDubaiRealEstateDemo = () => import("@/pages/dubai-real-estate-demo");
-const loadWorkIndex = () => import("@/pages/work-index");
-const loadWorkDetail = () => import("@/pages/work-detail");
 const loadInsightsIndex = () => import("@/pages/insights-index");
 const loadInsightsDetail = () => import("@/pages/insights-detail");
 const loadFoundersIndex = () => import("@/pages/founders-index");
@@ -28,8 +26,6 @@ export function preloadRouteChunk(pathname: string): Promise<unknown> {
   if (path === "/about" || path === "/About") return loadAbout();
   if (path === "/services" || path === "/services/erp-crm-systems") return loadServices();
   if (path === "/contact") return loadContact();
-  if (path === "/work" || path === "/projects") return loadWorkIndex();
-  if (path.startsWith("/work/")) return loadWorkDetail();
   if (path === "/insights") return loadInsightsIndex();
   if (path.startsWith("/insights/")) return loadInsightsDetail();
   if (path === "/founders") return loadFoundersIndex();
@@ -49,12 +45,6 @@ const CookiePolicyPage = lazy(() =>
 );
 const DubaiRealEstateDemoPage = lazy(() =>
   loadDubaiRealEstateDemo().then((m) => ({ default: m.DubaiRealEstateDemoPage }))
-);
-const WorkIndexPage = lazy(() =>
-  loadWorkIndex().then((m) => ({ default: m.WorkIndexPage }))
-);
-const WorkDetailPage = lazy(() =>
-  loadWorkDetail().then((m) => ({ default: m.WorkDetailPage }))
 );
 const InsightsIndexPage = lazy(() =>
   loadInsightsIndex().then((m) => ({ default: m.InsightsIndexPage }))
@@ -185,9 +175,6 @@ function App() {
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/services/erp-crm-systems" element={<Navigate to="/services" replace />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="/work" element={<WorkIndexPage />} />
-            <Route path="/projects" element={<Navigate to="/work" replace />} />
-            <Route path="/work/:slug" element={<WorkDetailPage />} />
             <Route path="/insights" element={<InsightsIndexPage />} />
             <Route path="/insights/:slug" element={<InsightsDetailPage />} />
             <Route path="/founders" element={<FoundersIndexPage />} />

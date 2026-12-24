@@ -119,12 +119,6 @@ export function FooterBar() {
             Services
           </Link>
           <Link
-            to="/work"
-            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
-          >
-            Work
-          </Link>
-          <Link
             to="/founders"
             className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
           >

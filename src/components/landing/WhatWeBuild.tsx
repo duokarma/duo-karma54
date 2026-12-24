@@ -1,8 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import {
   m as motion,
-  AnimatePresence,
   useMotionValue,
   useMotionValueEvent,
   useScroll,
@@ -224,7 +222,6 @@ interface RolodexCardProps {
   isCompact: boolean;
   prefersReducedMotion: boolean;
   activeIndex: MotionValue<number>;
-  onSelect: (m: SystemModule) => void;
 }
 
 const ARCHITECTURAL_GRID_STYLE = {
@@ -243,7 +240,6 @@ function RolodexCard({
   isCompact,
   prefersReducedMotion,
   activeIndex,
-  onSelect,
 }: RolodexCardProps) {
   const x = useTransform(activeIndex, (curr) => {
     const offset = index - curr;
@@ -315,17 +311,7 @@ function RolodexCard({
 
   return (
     <motion.div
-      role="button"
-      tabIndex={0}
-      aria-label={`Open details for ${m.name}`}
-      onClick={() => onSelect(m)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect(m);
-        }
-      }}
-      className="group absolute inset-0 m-auto cursor-pointer rounded-2xl p-6 md:p-8 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4B886]"
+      className="group absolute inset-0 m-auto rounded-2xl p-6 md:p-8 flex flex-col justify-between"
       style={{
         width: cardWidth,
         height: cardHeight,
@@ -374,12 +360,6 @@ function RolodexCard({
             {m.category}
           </span>
         </div>
-
-        <span
-          className="text-[10px] font-mono uppercase tracking-wider text-[#8C6B43] opacity-75 group-hover:opacity-100 transition-opacity"
-        >
-          Inspect →
-        </span>
       </div>
 
       {/* Card Title & Benefit Summary */}
@@ -415,18 +395,13 @@ function RolodexCard({
         <span className="min-w-0 text-[11px] font-mono text-[#6A6153] truncate">
           {m.client?.tag ?? 'Production Architecture'}
         </span>
-        <span className="shrink-0 whitespace-nowrap text-[11px] font-mono text-[#8C6B43]">
-          {m.deliverables.length} Modules
-        </span>
       </div>
     </motion.div>
   );
 }
 
 export function WhatWeBuild() {
-  const [activeModule, setActiveModule] = useState<SystemModule | null>(null);
   const [activeStep, setActiveStep] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
   const [screenWidth, setScreenWidth] = useState(1200);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -555,39 +530,24 @@ export function WhatWeBuild() {
     scrollToCardIndex(Math.max(0, current - 1));
   }, [activeIndex, scrollToCardIndex]);
 
-  const handleCardClick = (m: SystemModule) => {
-    if (!isDragging) {
-      if (activeAnimationRef.current) activeAnimationRef.current.stop();
-      setActiveModule(m);
-    }
-  };
-
-  const closeModal = useCallback(() => {
-    setActiveModule(null);
-  }, []);
-
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        closeModal();
-      } else if (!activeModule) {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-          if (document.activeElement?.closest('#work')) {
-            e.preventDefault();
-            handleNext();
-          }
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-          if (document.activeElement?.closest('#work')) {
-            e.preventDefault();
-            handlePrev();
-          }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        if (document.activeElement?.closest('#work')) {
+          e.preventDefault();
+          handleNext();
+        }
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        if (document.activeElement?.closest('#work')) {
+          e.preventDefault();
+          handlePrev();
         }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [closeModal, activeModule, handleNext, handlePrev]);
+  }, [handleNext, handlePrev]);
 
   return (
     <section
@@ -742,7 +702,6 @@ export function WhatWeBuild() {
                   if (Math.hypot(dx, dy) < 6) return;
                   if (Math.abs(dx) >= Math.abs(dy)) {
                     s.lockedAxis = 'x';
-                    setIsDragging(true);
                   } else {
                     s.lockedAxis = 'y';
                     s.active = false;
@@ -773,7 +732,6 @@ export function WhatWeBuild() {
                 }
 
                 if (s.lockedAxis === 'x') {
-                  setTimeout(() => setIsDragging(false), 60);
                   const dx = e.clientX - s.startX;
                   const current = manualIndex.get();
                   const projected = current - s.vx * 0.45;
@@ -791,7 +749,6 @@ export function WhatWeBuild() {
                 if (!s.active || s.pointerId !== e.pointerId) return;
                 s.active = false;
                 if (s.lockedAxis === 'x') {
-                  setTimeout(() => setIsDragging(false), 60);
                   animateManualTo(Math.round(manualIndex.get()));
                 }
               }}
@@ -807,7 +764,6 @@ export function WhatWeBuild() {
                   isCompact={isCompact}
                   prefersReducedMotion={prefersReducedMotion}
                   activeIndex={activeIndex}
-                  onSelect={handleCardClick}
                 />
               ))}
             </div>
@@ -840,148 +796,6 @@ export function WhatWeBuild() {
           </div>
         </div>
       </div>
-
-      {/* Click-to-Inspect Modal Portaled directly to body */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {activeModule && (
-              <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-8">
-                {/* Backdrop */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={closeModal}
-                  className="absolute inset-0 bg-black/80 backdrop-blur-md"
-                />
-
-                {/* Modal Container */}
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96, y: 14 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 14 }}
-                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full max-w-[580px] rounded-2xl bg-[#FAF6EE] border border-[#D3C8B5] p-5 sm:p-7 md:p-8 shadow-2xl z-10 max-h-[88dvh] overflow-y-auto"
-                >
-                  {/* Close Button */}
-                  <button
-                    type="button"
-                    onClick={closeModal}
-                    aria-label="Close modal"
-                    className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center bg-[#EFE8D9] border border-[#D3C8B5] text-[#575044] hover:text-[#1E1B16] hover:border-[#8C6B43] transition-colors cursor-pointer"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </button>
-
-                  {/* Header Meta */}
-                  <div className="flex items-center gap-2 mb-3 pb-3 border-b border-[#DFD5C3]">
-                    <span className="font-mono text-xs uppercase tracking-wider text-[#8C6B43] font-semibold">
-                      SYS-{activeModule.index} // {activeModule.category}
-                    </span>
-                    {activeModule.client && (
-                      <span className="text-[10px] font-mono text-[#575044] px-2 py-0.5 rounded bg-[#EFE8D9] border border-[#D3C8B5]">
-                        {activeModule.client.tag}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Title */}
-                  <h3
-                    style={{
-                      fontFamily: "'Fraunces', serif",
-                      fontSize: 'clamp(24px, 3vw, 32px)',
-                      fontWeight: 400,
-                      color: '#1E1B16',
-                      lineHeight: 1.2,
-                      marginBottom: 14,
-                    }}
-                  >
-                    {activeModule.name}
-                  </h3>
-
-                  {/* Verified Client Badge */}
-                  {activeModule.client?.logo && (
-                    <div className="flex items-center gap-3 p-3 rounded-lg bg-[#EFE8D9] border border-[#D3C8B5] mb-5">
-                      <img
-                        src={activeModule.client.logo}
-                        alt={activeModule.client.name}
-                        className="w-10 h-10 rounded object-cover border border-[#D3C8B5]"
-                      />
-                      <div>
-                        <div className="text-xs text-[#1E1B16] font-medium">{activeModule.client.name}</div>
-                        <div className="text-[10.5px] font-mono text-[#575044]">
-                          Verified Production Client
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Outcome narrative */}
-                  <p className="text-sm font-sans text-[#4C463B] leading-relaxed mb-5">
-                    {activeModule.outcome}
-                  </p>
-
-                  {/* Deliverables */}
-                  <div className="pt-4 border-t border-[#DFD5C3] mb-5">
-                    <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#8C6B43] mb-3">
-                      Production Architecture
-                    </div>
-                    <ul className="space-y-2">
-                      {activeModule.deliverables.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs text-[#1E1B16] font-sans">
-                          <span className="text-[#8C6B43] text-[10px] mt-0.5">✦</span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Outcome Result */}
-                  <div
-                    style={{
-                      background: 'rgba(140, 107, 67, 0.08)',
-                      border: '1px solid rgba(140, 107, 67, 0.25)',
-                      borderRadius: 8,
-                      padding: '12px 14px',
-                      marginBottom: 22,
-                    }}
-                  >
-                    <div className="text-[10px] font-mono text-[#8C6B43] uppercase tracking-wider mb-1">
-                      Production Result
-                    </div>
-                    <div className="text-xs font-mono text-[#1E1B16] leading-relaxed">
-                      {activeModule.impact}
-                    </div>
-                  </div>
-
-                  {/* CTA & Close */}
-                  <div className="flex items-center justify-between pt-2">
-                    <a
-                      href="#footer"
-                      onClick={closeModal}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-mono text-xs uppercase tracking-wider text-[#FAF6EE] bg-[#1E1B16] hover:bg-[#332E26] font-semibold transition-colors"
-                    >
-                      <span>Inquire about this architecture</span>
-                      <span>→</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={closeModal}
-                      className="text-xs font-mono text-[#6A6153] hover:text-[#1E1B16] transition-colors cursor-pointer"
-                    >
-                      Close [Esc]
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
     </section>
   );
 }

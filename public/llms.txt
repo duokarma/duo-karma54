@@ -33,17 +33,16 @@ Founders Overview: https://duokarma.in/founders
 
 ## Selected Production Systems
 
-- Selected Work Archive: https://duokarma.in/work
-- [TEN11](https://duokarma.in/work/ten11): Luxury Salon Operating System
-- [ALVOUN](https://duokarma.in/work/alvoun): Field Sales & Route Operations PWA
-- [PATHWAY](https://duokarma.in/work/pathway): Education Consultancy & Admin Suite
-- [LEVEL UP](https://duokarma.in/work/level-up): Pool & Snooker Club Operations Terminal
-- [WOW SALON](https://duokarma.in/work/wow-salon): Multi-Branch Web & Admin Portal
-- [AL SAYAB CONCIERGE](https://duokarma.in/work/al-sayab): WhatsApp Automation & CRM Suite ([Interactive Demo](https://duokarma.in/demo/dubai-real-estate))
-- [AL-BHURANI](https://duokarma.in/work/al-bhurani): Franchise POS & Barcode Inventory System
-- [DUOKARMA GYMOS](https://duokarma.in/work/duokarma-gymos): Offline-First Gym Management OS
-- [VJ HAIR & BEAUTY](https://duokarma.in/work/vj-hair-salon): Salon Management & Billing Suite
-- [EVAN-E-HAKIMI](https://duokarma.in/work/evan-e-hakimi): Banquet Venue & Hall Booking Web
+- TEN11: Luxury Salon Operating System
+- ALVOUN: Field Sales & Route Operations PWA
+- PATHWAY: Education Consultancy & Admin Suite
+- LEVEL UP: Pool & Snooker Club Operations Terminal
+- WOW SALON: Multi-Branch Web & Admin Portal
+- AL SAYAB CONCIERGE: WhatsApp Automation & CRM Suite ([Interactive Demo](https://duokarma.in/demo/dubai-real-estate))
+- AL-BHURANI: Franchise POS & Barcode Inventory System
+- DUOKARMA GYMOS: Offline-First Gym Management OS
+- VJ HAIR & BEAUTY: Salon Management & Billing Suite
+- EVAN-E-HAKIMI: Banquet Venue & Hall Booking Web
 
 ## Engineering Insights
 
