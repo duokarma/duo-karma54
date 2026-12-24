@@ -138,7 +138,53 @@ const HOME_SCHEMA = {
   ],
 };
 
-const HOME_NOSCRIPT = `<noscript><main style="max-width:780px;margin:40px auto;padding:24px;font-family:sans-serif;color:#F5F2EB;background:#111318;"><h1>DuoKarma — Technology &amp; Software Engineering Company</h1><p>DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by <a href="/founders/moiz-dheela">Moiz Dheela</a> and <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p><p>It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses in India and worldwide.</p><nav aria-label="Primary links"><ul><li><a href="/about">About DuoKarma</a></li><li><a href="/services">Software &amp; AI Services</a></li><li><a href="/founders">DuoKarma Founders (Moiz Dheela &amp; Hatim Suttar)</a></li><li><a href="/founders/moiz-dheela">Moiz Dheela — Co-Founder of DuoKarma</a></li><li><a href="/founders/hatim-suttar">Hatim Suttar — Co-Founder of DuoKarma</a></li><li><a href="/work">Selected Production Work</a></li><li><a href="/insights">Engineering Insights</a></li><li><a href="/contact">Contact DuoKarma</a></li></ul></nav></main></noscript>`;
+const HOME_BODY_HTML = `<div id="root"><main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:'Inter',system-ui,sans-serif;color:#FAF8F2;background:#090E1A;">
+  <header style="margin-bottom:40px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:24px;">
+    <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;">
+      <a href="/" style="color:#DFC8A2;">Home</a>
+      <a href="/about" style="color:#FAF8F2;">About</a>
+      <a href="/services" style="color:#FAF8F2;">Services</a>
+      <a href="/work" style="color:#FAF8F2;">Selected Work</a>
+      <a href="/founders" style="color:#FAF8F2;">Founders</a>
+      <a href="/insights" style="color:#FAF8F2;">Insights</a>
+      <a href="/contact" style="color:#FAF8F2;">Contact</a>
+    </nav>
+  </header>
+  <section>
+    <h1 style="font-family:'Fraunces',serif;font-size:44px;line-height:1.1;margin:0 0 16px;">We build products. We engineer possibilities.</h1>
+    <p style="font-size:17px;line-height:1.7;color:#D7DCE4;max-width:660px;">As a technology and software engineering company, we design, develop and scale software products, SaaS platforms, web applications, and custom business management systems built around real operations.</p>
+  </section>
+  <section style="margin-top:40px;">
+    <h2 style="font-family:'Fraunces',serif;font-size:28px;">Why DuoKarma</h2>
+    <p style="line-height:1.7;color:#C6CEDB;">DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> and <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses in India and worldwide.</p>
+  </section>
+  <section style="margin-top:40px;">
+    <h2 style="font-family:'Fraunces',serif;font-size:28px;">Core Engineering Capabilities</h2>
+    <ul style="line-height:1.8;color:#C6CEDB;">
+      <li><a href="/services#website-development" style="color:#DFC8A2;">Website Development</a> — Fast, responsive websites structured for brand authority and search crawlability.</li>
+      <li><a href="/services#web-application-development" style="color:#DFC8A2;">Web Application Development</a> — Full-stack web applications and Progressive Web Apps tailored to real operational workflows.</li>
+      <li><a href="/services#ui-ux-design" style="color:#DFC8A2;">UI/UX Design</a> — Clear, approachable interfaces designed around daily team speed.</li>
+      <li><a href="/services#ai-integration-automation" style="color:#DFC8A2;">AI Integration and Automation</a> — Grounded AI business assistants, automated lead qualification, and workflow integrations.</li>
+      <li><a href="/services#custom-business-software" style="color:#DFC8A2;">Custom Business Software</a> — Dedicated software systems replacing disconnected spreadsheets and manual records.</li>
+      <li><a href="/services#admin-dashboards-crm" style="color:#DFC8A2;">Admin Dashboards and CRM Development</a> — Secure management consoles uniting leads, branches, staff schedules, and reporting.</li>
+    </ul>
+  </section>
+  <section style="margin-top:40px;">
+    <h2 style="font-family:'Fraunces',serif;font-size:28px;">Selected Production Systems</h2>
+    <ul style="line-height:1.8;color:#C6CEDB;">
+      <li><a href="/work/ten11" style="color:#DFC8A2;">TEN11</a> — Luxury Salon Operating System</li>
+      <li><a href="/work/alvoun" style="color:#DFC8A2;">ALVOUN</a> — Field Sales &amp; Route Operations PWA</li>
+      <li><a href="/work/pathway" style="color:#DFC8A2;">PATHWAY</a> — Education Consultancy &amp; Admin CRM</li>
+      <li><a href="/work/level-up" style="color:#DFC8A2;">LEVEL UP</a> — Pool &amp; Snooker Club Operations</li>
+      <li><a href="/work/wow-salon" style="color:#DFC8A2;">WOW SALON</a> — Multi-Branch Web &amp; Admin Portal</li>
+      <li><a href="/work/al-bhurani" style="color:#DFC8A2;">AL-BHURANI</a> — Franchise POS &amp; Barcode Inventory</li>
+      <li><a href="/work/duokarma-gymos" style="color:#DFC8A2;">DUOKARMA GYMOS</a> — Offline-First Gym Management OS</li>
+    </ul>
+  </section>
+  <footer style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);font-size:14px;color:#A2AAB7;">
+    <p>DuoKarma — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India · <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a> · <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></p>
+  </footer>
+</main></div>`;
 
 const ROUTES = [
   {
@@ -148,7 +194,8 @@ const ROUTES = [
       'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
     type: 'AboutPage',
     breadcrumbName: 'About',
-    noscriptHtml: `<noscript><main><h1>About DuoKarma</h1><p>DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded equally by <a href="/founders/moiz-dheela">Moiz Dheela</a> and <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p></main></noscript>`,
+    h1: 'DuoKarma — Engineering Custom Software, Web Apps & AI Systems',
+    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Co-Founders of DuoKarma</h2><p style="line-height:1.7;color:#C6CEDB;">DuoKarma is led equally by co-founders <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> and <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> in Gandhinagar, Gujarat, India.</p></section><section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Frequently Asked Questions</h2><ul style="line-height:1.8;color:#C6CEDB;"><li><strong>What is DuoKarma?</strong> DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar.</li><li><strong>Does DuoKarma build custom business software and ERP/CRM systems?</strong> Yes, tailored to each client workflow.</li></ul></section>`,
   },
   {
     path: '/services',
@@ -157,7 +204,8 @@ const ROUTES = [
       'Custom Website Development, Web Applications, UI/UX Design, AI Automation, Custom Business Software, and Admin Dashboards & CRM engineered by DuoKarma.',
     type: 'ServicesPage',
     breadcrumbName: 'Services',
-    noscriptHtml: `<noscript><main><h1>Software Engineering &amp; AI Services | DuoKarma</h1><p>Website Development, Web Application Development, UI/UX Design, AI Integration &amp; Automation, Custom Business Software, and Admin Dashboards &amp; CRM Development.</p></main></noscript>`,
+    h1: 'Custom Software, Web Applications & AI Solutions',
+    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Core Software Engineering Services</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Website Development</li><li>Web Application Development</li><li>UI/UX Design</li><li>AI Integration and Automation</li><li>Custom Business Software (ERP, POS, Operations)</li><li>Admin Dashboards and CRM Development</li></ul><p style="margin-top:16px;"><a href="/work" style="color:#DFC8A2;">Explore Selected Work</a> · <a href="/contact" style="color:#DFC8A2;">Contact DuoKarma</a></p></section>`,
   },
   {
     path: '/contact',
@@ -166,7 +214,8 @@ const ROUTES = [
       'Get in touch with DuoKarma to discuss custom software, SaaS products, web applications, ERP/CRM portals, or AI automation.',
     type: 'ContactPage',
     breadcrumbName: 'Contact',
-    noscriptHtml: `<noscript><main><h1>Contact DuoKarma</h1><p>Email: duokarma54@gmail.com | Phone: +91 9313846266 | Gandhinagar, Gujarat, India — Serving India and worldwide.</p></main></noscript>`,
+    h1: 'Start a Conversation with DuoKarma',
+    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Official Business Contact</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Email: <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a></li><li>Phone / WhatsApp: <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></li><li>Location: Gandhinagar, Gujarat, India (serving India &amp; international clients)</li></ul></section>`,
   },
   {
     path: '/founders',
@@ -175,7 +224,8 @@ const ROUTES = [
       'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma, a technology and software engineering company in Gandhinagar, Gujarat, India.',
     type: 'CollectionPage',
     breadcrumbName: 'Founders',
-    noscriptHtml: `<noscript><main><h1>Moiz Dheela &amp; Hatim Suttar — Co-Founders of DuoKarma</h1><p>DuoKarma is a technology and software engineering company led equally by Co-Founders <a href="/founders/moiz-dheela">Moiz Dheela</a> and <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p></main></noscript>`,
+    h1: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma',
+    bodyHtml: `<section style="margin-top:28px;"><ul style="line-height:1.8;color:#C6CEDB;"><li><a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> — Co-Founder (Product Strategy, Operational Discovery &amp; Client Delivery)</li><li><a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> — Co-Founder (Technical Architecture, Full-Stack Development &amp; AI Automation)</li></ul></section>`,
   },
   {
     path: '/founders/moiz-dheela',
@@ -185,7 +235,8 @@ const ROUTES = [
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/#moiz-dheela`,
     breadcrumbName: 'Moiz Dheela',
-    noscriptHtml: `<noscript><main><h1>Moiz Dheela — Co-Founder of DuoKarma</h1><p>Moiz Dheela leads product strategy, operational discovery, and client delivery at <a href="/">DuoKarma</a> alongside Co-Founder <a href="/founders/hatim-suttar">Hatim Suttar</a>.</p></main></noscript>`,
+    h1: 'Moiz Dheela — Co-Founder of DuoKarma',
+    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Moiz Dheela leads product strategy, operational discovery, and client delivery at <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>.</p><p><a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on LinkedIn</a></p></section>`,
   },
   {
     path: '/founders/hatim-suttar',
@@ -195,7 +246,8 @@ const ROUTES = [
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/#hatim-suttar`,
     breadcrumbName: 'Hatim Suttar',
-    noscriptHtml: `<noscript><main><h1>Hatim Suttar — Co-Founder of DuoKarma</h1><p>Hatim Suttar leads technical architecture, full-stack development, UI/UX engineering, and AI automation at <a href="/">DuoKarma</a> alongside Co-Founder <a href="/founders/moiz-dheela">Moiz Dheela</a>.</p><p><a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer">Hatim Suttar on Contra</a></p></main></noscript>`,
+    h1: 'Hatim Suttar — Co-Founder of DuoKarma',
+    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Hatim Suttar leads technical architecture, full-stack development, UI/UX engineering, and AI automation at <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a>.</p><p><a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer" style="color:#DFC8A2;">Hatim Suttar on Contra</a></p></section>`,
   },
   {
     path: '/work',
@@ -563,6 +615,33 @@ function buildRouteSchema(route, canonical) {
   };
 }
 
+function buildRouteBodyHtml(route) {
+  const safeH1 = escapeHtml(route.h1 || route.title.replace(/\s*\|\s*DuoKarma(?:\s+Insights)?$/, ''));
+  const safeDesc = escapeHtml(route.description);
+  const extra = route.bodyHtml || '';
+  return `<div id="root"><main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:'Inter',system-ui,sans-serif;color:#FAF8F2;background:#15171C;">
+  <header style="margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:20px;">
+    <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;">
+      <a href="/" style="color:#DFC8A2;">Home</a>
+      <a href="/about" style="color:#FAF8F2;">About</a>
+      <a href="/services" style="color:#FAF8F2;">Services</a>
+      <a href="/work" style="color:#FAF8F2;">Work</a>
+      <a href="/founders" style="color:#FAF8F2;">Founders</a>
+      <a href="/insights" style="color:#FAF8F2;">Insights</a>
+      <a href="/contact" style="color:#FAF8F2;">Contact</a>
+    </nav>
+  </header>
+  <article>
+    <h1 style="font-family:'Fraunces',serif;font-size:38px;line-height:1.15;margin:0 0 16px;">${safeH1}</h1>
+    <p style="font-size:16px;line-height:1.7;color:#C6CEDB;max-width:740px;">${safeDesc}</p>
+    ${extra}
+  </article>
+  <footer style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);font-size:14px;color:#A2AAB7;">
+    <p>DuoKarma — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India · <a href="/privacy-policy" style="color:#DFC8A2;">Privacy Policy</a> · <a href="/cookie-policy" style="color:#DFC8A2;">Cookie Policy</a></p>
+  </footer>
+</main></div>`;
+}
+
 // 1. Pre-render public sub-routes
 for (const route of ROUTES) {
   const canonical = `${SITE_URL}${route.path}`;
@@ -622,22 +701,20 @@ for (const route of ROUTES) {
     `    <script id="dk-route-schema" type="application/ld+json">${JSON.stringify(routeSchema)}</script>\n  </head>`
   );
 
-  if (route.noscriptHtml) {
-    html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${route.noscriptHtml}`);
-  }
+  html = html.replace('<div id="root"></div>', buildRouteBodyHtml(route));
 
   const outDir = path.join(distDir, route.path.replace(/^\/+/, ''));
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
 }
 
-// 2. Enhance root dist/index.html with homepage Service + FAQ schema + noscript AEO block
+// 2. Enhance root dist/index.html with homepage Service + FAQ schema + visible semantic body
 const rootHtml = templateHtml
   .replace(
     '</head>',
     `    <script id="dk-route-schema" type="application/ld+json">${JSON.stringify(HOME_SCHEMA)}</script>\n  </head>`
   )
-  .replace('<div id="root"></div>', `<div id="root"></div>\n    ${HOME_NOSCRIPT}`);
+  .replace('<div id="root"></div>', HOME_BODY_HTML);
 fs.writeFileSync(templatePath, rootHtml, 'utf8');
 
 // 3. Pre-render private /admin/applications with explicit noindex, nofollow & no canonical
