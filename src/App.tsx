@@ -145,8 +145,8 @@ function App() {
           <Routes>
             {/* ── Public marketing routes ── */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/About" element={<Navigate to="/about" replace />} />
+            <Route path="/about" caseSensitive element={<AboutPage />} />
+            <Route path="/About" caseSensitive element={<Navigate to="/about" replace />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/services/erp-crm-systems" element={<Navigate to="/services" replace />} />
             <Route path="/contact" element={<ContactPage />} />

@@ -587,10 +587,7 @@ function buildRouteSchema(route, canonical) {
           dateModified: route.publishedAt,
           url: canonical,
           image: OG_IMAGE_URL,
-          author: [
-            { '@id': `${SITE_URL}/founders/moiz-dheela#person` },
-            { '@id': `${SITE_URL}/founders/hatim-suttar#person` },
-          ],
+          author: { '@id': ORGANIZATION_ID },
           publisher: { '@id': ORGANIZATION_ID },
         },
         {
