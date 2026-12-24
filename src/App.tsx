@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { Suspense, lazy, useEffect } from "react";
+import { Component, Suspense, lazy, useEffect, type ErrorInfo, type ReactNode } from "react";
 import { PageLoader } from "@/components/shared/page-loader";
 import { ConsentProvider, useConsent } from "@/hooks/use-consent";
 import { CookieConsentManager } from "@/components/privacy/cookie-consent";
@@ -101,6 +101,46 @@ const NotFoundPage = lazy(() =>
   }))
 );
 
+class RouteErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Handled by fallback UI
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main className="min-h-screen flex items-center justify-center px-6 bg-[#111318] text-[#FAF8F2]">
+          <div className="max-w-md w-full rounded-2xl border border-white/10 bg-[#191C22] p-8 text-center">
+            <h1 className="text-2xl font-normal mb-3" style={{ fontFamily: "'Fraunces', serif" }}>
+              Unable to load this page
+            </h1>
+            <p className="text-sm text-[#A2AAB7] mb-6 leading-relaxed">
+              A page resource failed to load. Please check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center justify-center h-10 px-6 rounded-full bg-[#FAF8F2] text-[#111318] text-sm font-semibold hover:bg-[#EFE9DC] transition-colors cursor-pointer"
+            >
+              Reload
+            </button>
+          </div>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function App() {
   useEffect(() => {
     const onContextMenu = (e: MouseEvent) => {
@@ -135,8 +175,9 @@ function App() {
     <ConsentProvider>
       <BrowserRouter>
         <AnalyticsTracker />
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
+        <RouteErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
             {/* ── Public marketing routes ── */}
             <Route path="/" element={<LandingPage />} />
             <Route path="/about" caseSensitive element={<AboutPage />} />
@@ -161,8 +202,9 @@ function App() {
 
             {/* ── Fallback 404 ── */}
             <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
+            </Routes>
+          </Suspense>
+        </RouteErrorBoundary>
         <CookieConsentManager />
       </BrowserRouter>
     </ConsentProvider>
