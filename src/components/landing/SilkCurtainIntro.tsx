@@ -523,9 +523,9 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
             </svg>
           </div>
 
-          <h1 className="wordmark">
+          <p className="wordmark">
             <DuoKarmaWordmark variant="silk" />
-          </h1>
+          </p>
           <div className="hairline" />
           <p className="tagline">Your Vision Engineered</p>
         </div>

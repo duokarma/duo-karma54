@@ -26,7 +26,7 @@ interface NavLinkItem {
 const NAV_LINKS: NavLinkItem[] = [
   { id: 'home', label: 'Home', targetId: null },
   { id: 'portfolio', label: 'Portfolio', targetId: 'folio' },
-  { id: 'services', label: 'Services', targetId: 'services' },
+  { id: 'services', label: 'Services', targetId: null, route: '/services' },
   { id: 'work', label: 'Products', targetId: 'work' },
   { id: 'process', label: 'Process', targetId: 'process' },
   { id: 'about', label: 'About', targetId: 'about' },

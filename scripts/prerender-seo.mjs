@@ -746,6 +746,29 @@ const adminDir = path.join(distDir, 'admin', 'applications');
 fs.mkdirSync(adminDir, { recursive: true });
 fs.writeFileSync(path.join(adminDir, 'index.html'), adminHtml, 'utf8');
 
+// 4. Generate dist/sitemap.xml directly from canonical indexable routes
+const SITEMAP_DATE = '2026-12-24';
+const sitemapEntries = [
+  { loc: `${SITE_URL}/`, lastmod: SITEMAP_DATE, changefreq: 'weekly', priority: '1.0' },
+  ...ROUTES.map((route) => {
+    const isLegal = route.path === '/privacy-policy' || route.path === '/cookie-policy';
+    const isCore = ['/about', '/services', '/contact', '/founders', '/founders/moiz-dheela', '/founders/hatim-suttar', '/work', '/insights'].includes(route.path);
+    return {
+      loc: `${SITE_URL}${route.path}`,
+      lastmod: route.publishedAt || SITEMAP_DATE,
+      changefreq: isLegal ? 'yearly' : 'monthly',
+      priority: isLegal ? '0.3' : isCore ? '0.9' : '0.75',
+    };
+  }),
+];
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries
+  .map(
+    (entry) =>
+      `  <url>\n    <loc>${entry.loc}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
+  )
+  .join('\n')}\n</urlset>\n`;
+fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+
 console.log(
-  `Pre-rendered SEO HTML shells for ${ROUTES.length + 1} public routes + private admin noindex shell.`
+  `Pre-rendered SEO HTML shells for ${ROUTES.length + 1} public routes + private admin noindex shell + sitemap.xml (${sitemapEntries.length} URLs).`
 );
