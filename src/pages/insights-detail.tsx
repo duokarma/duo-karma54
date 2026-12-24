@@ -1,10 +1,13 @@
-import { useMemo } from 'react';
+import { Suspense, lazy, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { getInsightBySlug } from '@/data/seo-insights';
 import { OG_IMAGE_URL, ORGANIZATION_ID, SITE_URL, useSeoMeta } from '@/lib/seo';
-import { NotFoundPage } from '@/pages/not-found';
+
+const NotFoundPage = lazy(() =>
+  import('@/pages/not-found').then((m) => ({ default: m.NotFoundPage }))
+);
 
 export function InsightsDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -58,7 +61,11 @@ export function InsightsDetailPage() {
   );
 
   if (!article) {
-    return <NotFoundPage />;
+    return (
+      <Suspense fallback={null}>
+        <NotFoundPage />
+      </Suspense>
+    );
   }
 
   return (

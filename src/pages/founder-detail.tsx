@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { Suspense, lazy, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
@@ -10,7 +10,10 @@ import {
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
 import { useSeoMeta } from '@/lib/seo';
 import { trackSeoEvent } from '@/lib/analytics';
-import { NotFoundPage } from '@/pages/not-found';
+
+const NotFoundPage = lazy(() =>
+  import('@/pages/not-found').then((m) => ({ default: m.NotFoundPage }))
+);
 
 export function FounderDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -39,7 +42,11 @@ export function FounderDetailPage() {
   );
 
   if (!founder) {
-    return <NotFoundPage />;
+    return (
+      <Suspense fallback={null}>
+        <NotFoundPage />
+      </Suspense>
+    );
   }
 
   const fellowFounder = FOUNDER_PROFILES_LIST.find((f) => f.id !== founder.id);

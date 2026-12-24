@@ -1,11 +1,14 @@
-import { useMemo } from 'react';
+import { Suspense, lazy, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
 import { ORGANIZATION_ID, SITE_URL, useSeoMeta } from '@/lib/seo';
 import { trackSeoEvent } from '@/lib/analytics';
-import { NotFoundPage } from '@/pages/not-found';
+
+const NotFoundPage = lazy(() =>
+  import('@/pages/not-found').then((m) => ({ default: m.NotFoundPage }))
+);
 
 export function WorkDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -66,7 +69,11 @@ export function WorkDetailPage() {
   );
 
   if (!project) {
-    return <NotFoundPage />;
+    return (
+      <Suspense fallback={null}>
+        <NotFoundPage />
+      </Suspense>
+    );
   }
 
   const related = FOLIO_PROJECTS.filter((p) => p.id !== project.id).slice(0, 3);

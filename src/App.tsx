@@ -5,41 +5,80 @@ import { ConsentProvider, useConsent } from "@/hooks/use-consent";
 import { CookieConsentManager } from "@/components/privacy/cookie-consent";
 import { initAnalyticsIfConsented, trackPageView } from "@/lib/analytics";
 
-// ── Marketing pages (lightweight, eager to prevent Suspense flash on hydration) ──
+// ── Marketing pages (lazy-loaded; initial route chunk is preloaded before mount) ──
 import { LandingPage } from "@/pages/landing";
-import { AboutPage } from "@/pages/about";
-import { ServicesPage } from "@/pages/services";
-import { ContactPage } from "@/pages/contact";
-import { WorkIndexPage } from "@/pages/work-index";
-import { WorkDetailPage } from "@/pages/work-detail";
-import { InsightsIndexPage } from "@/pages/insights-index";
-import { InsightsDetailPage } from "@/pages/insights-detail";
-import { FoundersIndexPage } from "@/pages/founders-index";
-import { FounderDetailPage } from "@/pages/founder-detail";
+
+const loadPrivacyPolicy = () => import("@/pages/privacy-policy");
+const loadCookiePolicy = () => import("@/pages/cookie-policy");
+const loadDubaiRealEstateDemo = () => import("@/pages/dubai-real-estate-demo");
+const loadWorkIndex = () => import("@/pages/work-index");
+const loadWorkDetail = () => import("@/pages/work-detail");
+const loadInsightsIndex = () => import("@/pages/insights-index");
+const loadInsightsDetail = () => import("@/pages/insights-detail");
+const loadFoundersIndex = () => import("@/pages/founders-index");
+const loadFounderDetail = () => import("@/pages/founder-detail");
+const loadAbout = () => import("@/pages/about");
+const loadServices = () => import("@/pages/services");
+const loadContact = () => import("@/pages/contact");
+const loadFreelancerAdmin = () => import("@/pages/freelancer-admin");
+
+export function preloadRouteChunk(pathname: string): Promise<unknown> {
+  const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+  if (path === "/") return Promise.resolve();
+  if (path === "/about" || path === "/About") return loadAbout();
+  if (path === "/services" || path === "/services/erp-crm-systems") return loadServices();
+  if (path === "/contact") return loadContact();
+  if (path === "/work" || path === "/projects") return loadWorkIndex();
+  if (path.startsWith("/work/")) return loadWorkDetail();
+  if (path === "/insights") return loadInsightsIndex();
+  if (path.startsWith("/insights/")) return loadInsightsDetail();
+  if (path === "/founders") return loadFoundersIndex();
+  if (path.startsWith("/founders/")) return loadFounderDetail();
+  if (path === "/privacy-policy") return loadPrivacyPolicy();
+  if (path === "/cookie-policy") return loadCookiePolicy();
+  if (path === "/demo/dubai-real-estate" || path === "/demo/al-sayab") return loadDubaiRealEstateDemo();
+  if (path === "/admin/applications") return loadFreelancerAdmin();
+  return Promise.resolve();
+}
 
 const PrivacyPolicyPage = lazy(() =>
-  import("@/pages/privacy-policy").then((m) => ({
-    default: m.PrivacyPolicyPage,
-  }))
+  loadPrivacyPolicy().then((m) => ({ default: m.PrivacyPolicyPage }))
 );
-
 const CookiePolicyPage = lazy(() =>
-  import("@/pages/cookie-policy").then((m) => ({
-    default: m.CookiePolicyPage,
-  }))
+  loadCookiePolicy().then((m) => ({ default: m.CookiePolicyPage }))
 );
-
-// ── Interactive Dubai Real Estate Demo (Public Demo) ───────────────────────
 const DubaiRealEstateDemoPage = lazy(() =>
-  import("@/pages/dubai-real-estate-demo").then((m) => ({
-    default: m.DubaiRealEstateDemoPage,
-  }))
+  loadDubaiRealEstateDemo().then((m) => ({ default: m.DubaiRealEstateDemoPage }))
 );
-
+const WorkIndexPage = lazy(() =>
+  loadWorkIndex().then((m) => ({ default: m.WorkIndexPage }))
+);
+const WorkDetailPage = lazy(() =>
+  loadWorkDetail().then((m) => ({ default: m.WorkDetailPage }))
+);
+const InsightsIndexPage = lazy(() =>
+  loadInsightsIndex().then((m) => ({ default: m.InsightsIndexPage }))
+);
+const InsightsDetailPage = lazy(() =>
+  loadInsightsDetail().then((m) => ({ default: m.InsightsDetailPage }))
+);
+const FoundersIndexPage = lazy(() =>
+  loadFoundersIndex().then((m) => ({ default: m.FoundersIndexPage }))
+);
+const AboutPage = lazy(() =>
+  loadAbout().then((m) => ({ default: m.AboutPage }))
+);
+const ServicesPage = lazy(() =>
+  loadServices().then((m) => ({ default: m.ServicesPage }))
+);
+const ContactPage = lazy(() =>
+  loadContact().then((m) => ({ default: m.ContactPage }))
+);
+const FounderDetailPage = lazy(() =>
+  loadFounderDetail().then((m) => ({ default: m.FounderDetailPage }))
+);
 const FreelancerAdminPage = lazy(() =>
-  import("@/pages/freelancer-admin").then((m) => ({
-    default: m.FreelancerAdminPage,
-  }))
+  loadFreelancerAdmin().then((m) => ({ default: m.FreelancerAdminPage }))
 );
 
 function AnalyticsTracker() {
