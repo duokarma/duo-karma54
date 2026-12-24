@@ -10,8 +10,8 @@ import { Founders } from '@/components/landing/Founders';
 import { ContactSection, FooterBar } from '@/components/landing/Footer';
 import { COLORS } from '@/components/landing/ui/theme';
 import { useConsent } from '@/hooks/use-consent';
-import { buildFaqPageEntity, buildServiceEntities } from '@/data/duo-facts';
-import { SITE_URL, useSeoMeta } from '@/lib/seo';
+import { buildServiceEntities } from '@/data/duo-facts';
+import { useSeoMeta } from '@/lib/seo';
 import { sendNexusMessage } from '@/lib/nexus-chat';
 import { trackSeoEvent } from '@/lib/analytics';
 
@@ -88,7 +88,6 @@ export function LandingPage() {
           about: { '@id': 'https://duokarma.in/#organization' },
         },
         ...buildServiceEntities(),
-        buildFaqPageEntity(`${SITE_URL}/`),
       ],
     }),
     []

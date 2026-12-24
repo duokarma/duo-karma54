@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Globe, Mail, Phone } from 'lucide-react';
+import { ChevronRight, Globe, Mail, Phone } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { ORGANIZATION_ID, SITE_URL, WEBSITE_ID, useSeoMeta } from '@/lib/seo';
 import { trackSeoEvent } from '@/lib/analytics';
@@ -71,14 +71,14 @@ export function ContactPage() {
             Start a Conversation with DuoKarma
           </h1>
           <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[660px]">
-            Speak directly with DuoKarma co-founders Hatim Suttar and Moiz Dheela about custom software, web applications, ERP/CRM platforms, or AI automation for your business.
+            Speak directly with DuoKarma co-founders Moiz Dheela and Hatim Suttar about custom software, web applications, ERP/CRM platforms, or AI automation for your business.
           </p>
         </div>
       </section>
 
-      <section className="px-[5%] py-16 sm:py-20">
-        <div className="max-w-[1000px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="rounded-2xl border border-[#DED6C5] bg-white p-7 sm:p-8 space-y-6">
+      <section className="px-[5%] py-12 sm:py-16 lg:py-20">
+        <div className="max-w-[1000px] mx-auto flex justify-center">
+          <div className="w-full max-w-[560px] rounded-2xl border border-[#DED6C5] bg-white p-6 sm:p-8 lg:p-10 space-y-6 shadow-[0_8px_30px_rgba(25,24,21,0.04)]">
             <div>
               <div
                 className="text-[11px] uppercase tracking-[0.16em] text-[#8C6F47] mb-2"
@@ -140,43 +140,6 @@ export function ContactPage() {
                   </p>
                 </div>
               </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#DED6C5] bg-[#EFE9DC]/55 p-7 sm:p-8 flex flex-col justify-between space-y-6">
-            <div>
-              <div
-                className="text-[11px] uppercase tracking-[0.16em] text-[#8C6F47] mb-2"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              >
-                EXPLORE FURTHER
-              </div>
-              <h2
-                className="text-2xl font-normal text-[#191815] mb-3"
-                style={{ fontFamily: "'Fraunces', serif" }}
-              >
-                Leadership, Services &amp; Work
-              </h2>
-              <p className="text-[14.5px] leading-[1.7] text-[#575147]">
-                Learn about DuoKarma co-founders <Link to="/founders/hatim-suttar" className="underline text-[#191815]">Hatim Suttar</Link> and <Link to="/founders/moiz-dheela" className="underline text-[#191815]">Moiz Dheela</Link>, review our capabilities, or browse production case studies before our call.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2.5">
-              {[
-                { to: '/services', label: 'Explore Services & Capabilities' },
-                { to: '/founders', label: 'Meet Founders Hatim Suttar & Moiz Dheela' },
-                { to: '/about', label: 'About DuoKarma' },
-              ].map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className="flex items-center justify-between rounded-xl border border-[#DED6C5] bg-white px-4 py-3 text-[14px] font-medium text-[#191815] hover:border-[#8C6F47] transition-colors"
-                >
-                  <span>{link.label}</span>
-                  <ArrowRight size={14} className="text-[#8C6F47]" />
-                </Link>
-              ))}
             </div>
           </div>
         </div>

@@ -115,7 +115,7 @@ export const DUOKARMA_FAQS: readonly DuoFaqItem[] = [
   {
     question: 'Who founded DuoKarma and who are the co-founders?',
     answer:
-      'DuoKarma is co-founded by Hatim Suttar and Moiz Dheela, who lead technical engineering, product strategy, and client delivery together as equal co-founders.',
+      'DuoKarma is co-founded by Moiz Dheela and Hatim Suttar, who lead product strategy, technical engineering, and client delivery together as equal co-founders.',
   },
   {
     question: 'What services does DuoKarma offer?',
@@ -157,12 +157,12 @@ export function buildFaqPageEntity(pageUrl: string) {
 export function buildServiceEntities() {
   return DUOKARMA_SERVICES.map((svc) => ({
     '@type': 'Service',
-    '@id': `${SITE_URL}/services#${svc.id}`,
+    '@id': `${SITE_URL}/#${svc.id}`,
     name: svc.title,
     serviceType: svc.title,
     description: svc.details,
     provider: { '@id': ORGANIZATION_ID },
     areaServed: ['India', 'Worldwide'],
-    url: `${SITE_URL}/services`,
+    url: `${SITE_URL}/`,
   }));
 }

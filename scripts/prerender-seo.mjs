@@ -71,7 +71,7 @@ const HOME_FAQS = [
   {
     question: 'Who founded DuoKarma and who are the co-founders?',
     answer:
-      'DuoKarma is co-founded by Hatim Suttar and Moiz Dheela, who lead technical engineering, product strategy, and client delivery together as equal co-founders.',
+      'DuoKarma is co-founded by Moiz Dheela and Hatim Suttar, who lead product strategy, technical engineering, and client delivery together as equal co-founders.',
   },
   {
     question: 'What services does DuoKarma offer?',
@@ -111,13 +111,13 @@ const buildFaqSchema = (pageUrl) => ({
 const buildServiceSchemas = () =>
   HOME_SERVICES.map((svc) => ({
     '@type': 'Service',
-    '@id': `${SITE_URL}/services#${svc.id}`,
+    '@id': `${SITE_URL}/#${svc.id}`,
     name: svc.name,
     serviceType: svc.name,
     description: svc.description,
     provider: { '@id': ORGANIZATION_ID },
     areaServed: ['India', 'Worldwide'],
-    url: `${SITE_URL}/services`,
+    url: `${SITE_URL}/`,
   }));
 
 const HOME_SCHEMA = {
@@ -134,7 +134,6 @@ const HOME_SCHEMA = {
       about: { '@id': ORGANIZATION_ID },
     },
     ...buildServiceSchemas(),
-    buildFaqSchema(`${SITE_URL}/`),
   ],
 };
 
@@ -142,8 +141,6 @@ const HOME_BODY_HTML = `<div id="root"><main style="max-width:960px;margin:0 aut
   <header style="margin-bottom:40px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:24px;">
     <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;">
       <a href="/" style="color:#DFC8A2;">Home</a>
-      <a href="/about" style="color:#FAF8F2;">About</a>
-      <a href="/services" style="color:#FAF8F2;">Services</a>
       <a href="/founders" style="color:#FAF8F2;">Founders</a>
       <a href="/insights" style="color:#FAF8F2;">Insights</a>
       <a href="/contact" style="color:#FAF8F2;">Contact</a>
@@ -160,12 +157,12 @@ const HOME_BODY_HTML = `<div id="root"><main style="max-width:960px;margin:0 aut
   <section style="margin-top:40px;">
     <h2 style="font-family:'Fraunces',serif;font-size:28px;">Core Engineering Capabilities</h2>
     <ul style="line-height:1.8;color:#C6CEDB;">
-      <li><a href="/services#website-development" style="color:#DFC8A2;">Website Development</a> — Fast, responsive websites structured for brand authority and search crawlability.</li>
-      <li><a href="/services#web-application-development" style="color:#DFC8A2;">Web Application Development</a> — Full-stack web applications and Progressive Web Apps tailored to real operational workflows.</li>
-      <li><a href="/services#ui-ux-design" style="color:#DFC8A2;">UI/UX Design</a> — Clear, approachable interfaces designed around daily team speed.</li>
-      <li><a href="/services#ai-integration-automation" style="color:#DFC8A2;">AI Integration and Automation</a> — Grounded AI business assistants, automated lead qualification, and workflow integrations.</li>
-      <li><a href="/services#custom-business-software" style="color:#DFC8A2;">Custom Business Software</a> — Dedicated software systems replacing disconnected spreadsheets and manual records.</li>
-      <li><a href="/services#admin-dashboards-crm" style="color:#DFC8A2;">Admin Dashboards and CRM Development</a> — Secure management consoles uniting leads, branches, staff schedules, and reporting.</li>
+      <li>Website Development — Fast, responsive websites structured for brand authority and search crawlability.</li>
+      <li>Web Application Development — Full-stack web applications and Progressive Web Apps tailored to real operational workflows.</li>
+      <li>UI/UX Design — Clear, approachable interfaces designed around daily team speed.</li>
+      <li>AI Integration and Automation — Grounded AI business assistants, automated lead qualification, and workflow integrations.</li>
+      <li>Custom Business Software — Dedicated software systems replacing disconnected spreadsheets and manual records.</li>
+      <li>Admin Dashboards and CRM Development — Secure management consoles uniting leads, branches, staff schedules, and reporting.</li>
     </ul>
   </section>
   <section style="margin-top:40px;">
@@ -186,26 +183,6 @@ const HOME_BODY_HTML = `<div id="root"><main style="max-width:960px;margin:0 aut
 </main></div>`;
 
 const ROUTES = [
-  {
-    path: '/about',
-    title: 'About DuoKarma | Technology & Software Engineering Company — Moiz Dheela & Hatim Suttar',
-    description:
-      'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
-    type: 'AboutPage',
-    breadcrumbName: 'About',
-    h1: 'DuoKarma — Engineering Custom Software, Web Apps & AI Systems',
-    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Co-Founders of DuoKarma</h2><p style="line-height:1.7;color:#C6CEDB;">DuoKarma is led equally by co-founders <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> and <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> in Gandhinagar, Gujarat, India.</p></section><section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Frequently Asked Questions</h2><ul style="line-height:1.8;color:#C6CEDB;"><li><strong>What is DuoKarma?</strong> DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar.</li><li><strong>Does DuoKarma build custom business software and ERP/CRM systems?</strong> Yes, tailored to each client workflow.</li></ul></section>`,
-  },
-  {
-    path: '/services',
-    title: 'Software Engineering & AI Services | DuoKarma',
-    description:
-      'Custom Website Development, Web Applications, UI/UX Design, AI Automation, Custom Business Software, and Admin Dashboards & CRM engineered by DuoKarma.',
-    type: 'ServicesPage',
-    breadcrumbName: 'Services',
-    h1: 'Custom Software, Web Applications & AI Solutions',
-    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Core Software Engineering Services</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Website Development</li><li>Web Application Development</li><li>UI/UX Design</li><li>AI Integration and Automation</li><li>Custom Business Software (ERP, POS, Operations)</li><li>Admin Dashboards and CRM Development</li></ul><p style="margin-top:16px;"><a href="/contact" style="color:#DFC8A2;">Contact DuoKarma</a></p></section>`,
-  },
   {
     path: '/contact',
     title: 'Contact DuoKarma | Technology & Software Engineering Company',
@@ -310,60 +287,6 @@ const ROUTES = [
 ];
 
 function buildRouteSchema(route, canonical) {
-  if (route.type === 'AboutPage') {
-    return {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'AboutPage',
-          '@id': `${canonical}#webpage`,
-          url: canonical,
-          name: route.title,
-          description: route.description,
-          isPartOf: { '@id': WEBSITE_ID },
-          about: { '@id': ORGANIZATION_ID },
-          mainEntity: [
-            { '@id': `${SITE_URL}/founders/moiz-dheela#person` },
-            { '@id': `${SITE_URL}/founders/hatim-suttar#person` },
-          ],
-        },
-        buildFaqSchema(canonical),
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: route.breadcrumbName, item: canonical },
-          ],
-        },
-      ],
-    };
-  }
-
-  if (route.type === 'ServicesPage') {
-    return {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'CollectionPage',
-          '@id': `${canonical}#webpage`,
-          url: canonical,
-          name: route.title,
-          description: route.description,
-          isPartOf: { '@id': WEBSITE_ID },
-          about: { '@id': ORGANIZATION_ID },
-        },
-        ...buildServiceSchemas(),
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: route.breadcrumbName, item: canonical },
-          ],
-        },
-      ],
-    };
-  }
-
   if (route.type === 'ContactPage') {
     return {
       '@context': 'https://schema.org',
@@ -544,8 +467,6 @@ function buildRouteBodyHtml(route) {
   <header style="margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:20px;">
     <nav aria-label="Primary Navigation" style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;">
       <a href="/" style="color:#DFC8A2;">Home</a>
-      <a href="/about" style="color:#FAF8F2;">About</a>
-      <a href="/services" style="color:#FAF8F2;">Services</a>
       <a href="/founders" style="color:#FAF8F2;">Founders</a>
       <a href="/insights" style="color:#FAF8F2;">Insights</a>
       <a href="/contact" style="color:#FAF8F2;">Contact</a>
@@ -659,7 +580,7 @@ const sitemapEntries = [
   { loc: `${SITE_URL}/`, lastmod: SITEMAP_DATE, changefreq: 'weekly', priority: '1.0' },
   ...ROUTES.map((route) => {
     const isLegal = route.path === '/privacy-policy' || route.path === '/cookie-policy';
-    const isCore = ['/about', '/services', '/contact', '/founders', '/founders/moiz-dheela', '/founders/hatim-suttar', '/insights'].includes(route.path);
+    const isCore = ['/contact', '/founders', '/founders/moiz-dheela', '/founders/hatim-suttar', '/insights'].includes(route.path);
     return {
       loc: `${SITE_URL}${route.path}`,
       lastmod: route.publishedAt || SITEMAP_DATE,

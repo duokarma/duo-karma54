@@ -1,6 +1,3 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { DUOKARMA_FAQS } from '@/data/duo-facts';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -62,21 +59,6 @@ export function About() {
                 We build reliable software that makes everyday business work simpler, faster, and more organized.
               </p>
               <div className="mt-5 w-12 h-[2px] bg-[#B9A078]/70" />
-              <div className="mt-5 flex flex-wrap gap-4 text-[12.5px]">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-1.5 text-[#DFC8A2] hover:text-white transition-colors"
-                >
-                  <span>About DuoKarma</span>
-                  <ArrowRight size={13} />
-                </Link>
-                <Link
-                  to="/services"
-                  className="inline-flex items-center gap-1.5 text-[#A2AAB7] hover:text-[#DFC8A2] transition-colors"
-                >
-                  <span>All Services</span>
-                </Link>
-              </div>
             </Reveal>
           </div>
 
@@ -111,60 +93,6 @@ export function About() {
               ))}
             </div>
           </div>
-        </div>
-
-        {/* Compact Editorial FAQ Band (Visible parity with homepage FAQPage schema) */}
-        <div className="mt-14 sm:mt-18 pt-12 sm:pt-14 border-t border-[#252830]">
-          <Reveal>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              <div className="lg:col-span-4">
-                <Eyebrow accentColor="#B9A078">COMMON QUESTIONS</Eyebrow>
-                <h3
-                  className="mt-2 mb-3 font-normal text-[#F3F2EE]"
-                  style={{
-                    fontFamily: "'Fraunces', serif",
-                    fontSize: 'clamp(22px, 2.4vw, 30px)',
-                    lineHeight: 1.18,
-                  }}
-                >
-                  Clarity on how DuoKarma works.
-                </h3>
-                <p
-                  className="m-0 text-[13.5px] leading-[1.65] text-[#A2AAB7]"
-                  style={{ fontFamily: "'Inter', sans-serif" }}
-                >
-                  Direct answers about DuoKarma, co-founders{' '}
-                  <Link to="/founders/hatim-suttar" className="text-[#DFC8A2] hover:underline">
-                    Hatim Suttar
-                  </Link>{' '}
-                  and{' '}
-                  <Link to="/founders/moiz-dheela" className="text-[#DFC8A2] hover:underline">
-                    Moiz Dheela
-                  </Link>
-                  , and what we engineer.
-                </p>
-              </div>
-
-              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 lg:gap-x-10 gap-y-6">
-                {DUOKARMA_FAQS.map((faq) => (
-                  <div key={faq.question} className="border-t border-[#282B34] pt-4">
-                    <h4
-                      className="m-0 mb-2 text-[16.5px] font-normal text-[#F3F2EE] leading-[1.35]"
-                      style={{ fontFamily: "'Fraunces', serif" }}
-                    >
-                      {faq.question}
-                    </h4>
-                    <p
-                      className="m-0 text-[13.5px] leading-[1.62] text-[#A2AAB7]"
-                      style={{ fontFamily: "'Inter', sans-serif" }}
-                    >
-                      {faq.answer}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
         </div>
       </div>
     </section>

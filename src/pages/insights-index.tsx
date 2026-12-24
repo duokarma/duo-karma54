@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
 import { INSIGHT_ARTICLES } from '@/data/seo-insights';
 import { ORGANIZATION_ID, SITE_URL, useSeoMeta } from '@/lib/seo';
@@ -89,14 +89,7 @@ export function InsightsIndexPage() {
                   {article.title}
                 </Link>
               </h2>
-              <p className="text-[15px] leading-[1.7] text-[#575147] mb-5">{article.summary}</p>
-              <Link
-                to={`/insights/${article.slug}`}
-                className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#8C6F47] hover:text-[#191815]"
-              >
-                <span>Read Article</span>
-                <ArrowRight size={14} />
-              </Link>
+              <p className="text-[15px] leading-[1.7] text-[#575147]">{article.summary}</p>
             </article>
           ))}
         </div>

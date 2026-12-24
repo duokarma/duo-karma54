@@ -50,16 +50,6 @@
   ],
   "redirects": [
     {
-      "source": "/About",
-      "destination": "/about",
-      "permanent": true
-    },
-    {
-      "source": "/services/erp-crm-systems",
-      "destination": "/services",
-      "permanent": true
-    },
-    {
       "source": "/demo/al-sayab",
       "destination": "/demo/dubai-real-estate",
       "permanent": true
@@ -69,14 +59,6 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/$1"
-    },
-    {
-      "source": "/about",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/services",
-      "destination": "/index.html"
     },
     {
       "source": "/contact",

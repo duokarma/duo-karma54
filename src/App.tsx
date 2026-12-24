@@ -15,16 +15,12 @@ const loadInsightsIndex = () => import("@/pages/insights-index");
 const loadInsightsDetail = () => import("@/pages/insights-detail");
 const loadFoundersIndex = () => import("@/pages/founders-index");
 const loadFounderDetail = () => import("@/pages/founder-detail");
-const loadAbout = () => import("@/pages/about");
-const loadServices = () => import("@/pages/services");
 const loadContact = () => import("@/pages/contact");
 const loadFreelancerAdmin = () => import("@/pages/freelancer-admin");
 
 export function preloadRouteChunk(pathname: string): Promise<unknown> {
   const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
   if (path === "/") return Promise.resolve();
-  if (path === "/about" || path === "/About") return loadAbout();
-  if (path === "/services" || path === "/services/erp-crm-systems") return loadServices();
   if (path === "/contact") return loadContact();
   if (path === "/insights") return loadInsightsIndex();
   if (path.startsWith("/insights/")) return loadInsightsDetail();
@@ -54,12 +50,6 @@ const InsightsDetailPage = lazy(() =>
 );
 const FoundersIndexPage = lazy(() =>
   loadFoundersIndex().then((m) => ({ default: m.FoundersIndexPage }))
-);
-const AboutPage = lazy(() =>
-  loadAbout().then((m) => ({ default: m.AboutPage }))
-);
-const ServicesPage = lazy(() =>
-  loadServices().then((m) => ({ default: m.ServicesPage }))
 );
 const ContactPage = lazy(() =>
   loadContact().then((m) => ({ default: m.ContactPage }))
@@ -170,10 +160,6 @@ function App() {
             <Routes>
             {/* ── Public marketing routes ── */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/about" caseSensitive element={<AboutPage />} />
-            <Route path="/About" caseSensitive element={<Navigate to="/about" replace />} />
-            <Route path="/services" element={<ServicesPage />} />
-            <Route path="/services/erp-crm-systems" element={<Navigate to="/services" replace />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/insights" element={<InsightsIndexPage />} />
             <Route path="/insights/:slug" element={<InsightsDetailPage />} />

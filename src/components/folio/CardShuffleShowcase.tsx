@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { m as motion, useReducedMotion, type PanInfo } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
   FOLIO_PROJECTS,
@@ -154,10 +154,11 @@ interface ShuffleCardProps {
   project: FolioProject;
   offset: number;
   isExitingOut: boolean;
+  exitDirection: 1 | -1;
+  dragX: number;
+  isDragging: boolean;
   isCompact: boolean;
   prefersReducedMotion: boolean | null;
-  onShuffleNext: () => void;
-  onShufflePrev: () => void;
   onSelectOffset: (offset: number) => void;
 }
 
@@ -165,10 +166,11 @@ function ShuffleCard({
   project,
   offset,
   isExitingOut,
+  exitDirection,
+  dragX,
+  isDragging,
   isCompact,
   prefersReducedMotion,
-  onShuffleNext,
-  onShufflePrev,
   onSelectOffset,
 }: ShuffleCardProps) {
   const isFront = offset === 0 && !isExitingOut;
@@ -187,22 +189,22 @@ function ShuffleCard({
   let zIndex = 1;
 
   if (isExitingOut) {
-    // Outgoing top card lifts, sweeps outward, and prepares to tuck behind stack
-    targetX = isCompact ? 135 : 230;
-    targetY = isCompact ? -18 : -28;
+    // Outgoing top card glides in the swipe/shuffle direction and tucks behind stack
+    targetX = exitDirection * (isCompact ? 150 : 250);
+    targetY = isCompact ? -16 : -26;
     targetZ = 40;
-    targetRotateZ = isCompact ? 8 : 12;
-    targetRotateY = isCompact ? -6 : -16;
+    targetRotateZ = exitDirection * (isCompact ? 9 : 13);
+    targetRotateY = exitDirection * (isCompact ? -6 : -15);
     targetRotateX = -2;
     targetScale = 0.94;
-    targetOpacity = 0.95;
+    targetOpacity = 0.92;
     zIndex = 40;
   } else if (offset <= maxVisiblePose) {
     const pose = poses[offset];
-    targetX = pose.x;
-    targetY = pose.y;
+    targetX = pose.x + (isFront ? dragX : 0);
+    targetY = pose.y - (isFront ? Math.min(Math.abs(dragX) * 0.06, 12) : 0);
     targetZ = pose.z;
-    targetRotateZ = pose.rotateZ;
+    targetRotateZ = pose.rotateZ + (isFront ? Math.max(-11, Math.min(11, dragX * 0.04)) : 0);
     targetRotateY = pose.rotateY;
     targetRotateX = pose.rotateX;
     targetScale = pose.scale;
@@ -222,15 +224,6 @@ function ShuffleCard({
     zIndex = 4;
   }
 
-  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (!isFront) return;
-    if (info.offset.x < -60 || info.velocity.x < -360) {
-      onShuffleNext();
-    } else if (info.offset.x > 60 || info.velocity.x > 360) {
-      onShufflePrev();
-    }
-  };
-
   const handleCardClick = () => {
     if (!isFront && offset > 0 && offset <= maxVisiblePose) {
       onSelectOffset(offset);
@@ -242,11 +235,6 @@ function ShuffleCard({
   return (
     <motion.article
       aria-hidden={!isFront}
-      drag={isFront && !prefersReducedMotion ? 'x' : false}
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.42}
-      onDragEnd={handleDragEnd}
-      whileDrag={isFront ? { scale: 1.015, rotateZ: -2, cursor: 'grabbing' } : undefined}
       initial={false}
       animate={{
         x: prefersReducedMotion ? 0 : targetX,
@@ -261,9 +249,11 @@ function ShuffleCard({
       transition={
         prefersReducedMotion
           ? { duration: 0.2 }
-          : isExitingOut
-            ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
-            : { type: 'spring', stiffness: 230, damping: 25, mass: 0.92 }
+          : isDragging && isFront
+            ? { duration: 0 }
+            : isExitingOut
+              ? { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+              : { type: 'spring', stiffness: 230, damping: 25, mass: 0.92 }
       }
       onClick={handleCardClick}
       style={{
@@ -271,7 +261,9 @@ function ShuffleCard({
         pointerEvents: visible ? 'auto' : 'none',
       }}
       className={`dk-glass-card ${
-        isFront ? 'dk-glass-card--front cursor-grab active:cursor-grabbing' : 'dk-glass-card--stack cursor-pointer'
+        isFront
+          ? `dk-glass-card--front ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`
+          : 'dk-glass-card--stack cursor-pointer'
       } overflow-hidden flex flex-col select-none touch-pan-y`}
     >
       {/* Delicate top beveled rim with restrained champagne reflection */}
@@ -427,12 +419,25 @@ export default function CardShuffleShowcase() {
   const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [exitingIndex, setExitingIndex] = useState<number | null>(null);
+  const [exitDirection, setExitDirection] = useState<1 | -1>(1);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const [isCompact, setIsCompact] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 1024 : false
   );
   const timerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
   const wheelLockRef = useRef(0);
   const isAnimatingRef = useRef(false);
+  const suppressClickRef = useRef(false);
+  const swipeRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startTime: number;
+    locked: 'x' | 'y' | null;
+    dx: number;
+  } | null>(null);
 
   useEffect(() => {
     const onResize = () => setIsCompact(window.innerWidth < 1024);
@@ -444,32 +449,53 @@ export default function CardShuffleShowcase() {
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
-  const shuffleNext = useCallback(() => {
-    if (isAnimatingRef.current) return;
-    if (prefersReducedMotion) {
+  const shuffleNext = useCallback(
+    (direction: 1 | -1 = 1) => {
+      if (isAnimatingRef.current) return;
+      if (prefersReducedMotion) {
+        setActiveIndex((prev) => (prev + 1) % TOTAL);
+        return;
+      }
+
+      isAnimatingRef.current = true;
+      setExitDirection(direction);
+      setExitingIndex(activeIndex);
       setActiveIndex((prev) => (prev + 1) % TOTAL);
-      return;
-    }
 
-    isAnimatingRef.current = true;
-    setExitingIndex(activeIndex);
-    setActiveIndex((prev) => (prev + 1) % TOTAL);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        setExitingIndex(null);
+        isAnimatingRef.current = false;
+      }, 220);
+    },
+    [activeIndex, prefersReducedMotion]
+  );
 
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => {
-      setExitingIndex(null);
-      isAnimatingRef.current = false;
-    }, 210);
-  }, [activeIndex, prefersReducedMotion]);
+  const shufflePrev = useCallback(
+    (direction: 1 | -1 = 1) => {
+      if (isAnimatingRef.current) return;
+      if (prefersReducedMotion) {
+        setActiveIndex((prev) => (prev - 1 + TOTAL) % TOTAL);
+        return;
+      }
 
-  const shufflePrev = useCallback(() => {
-    if (isAnimatingRef.current) return;
-    setExitingIndex(null);
-    setActiveIndex((prev) => (prev - 1 + TOTAL) % TOTAL);
-  }, []);
+      isAnimatingRef.current = true;
+      setExitDirection(direction);
+      setExitingIndex(activeIndex);
+      setActiveIndex((prev) => (prev - 1 + TOTAL) % TOTAL);
+
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        setExitingIndex(null);
+        isAnimatingRef.current = false;
+      }, 220);
+    },
+    [activeIndex, prefersReducedMotion]
+  );
 
   const jumpToIndex = useCallback(
     (targetIdx: number) => {
@@ -479,6 +505,7 @@ export default function CardShuffleShowcase() {
         return;
       }
       isAnimatingRef.current = true;
+      setExitDirection(1);
       setExitingIndex(activeIndex);
       setActiveIndex(targetIdx);
 
@@ -486,9 +513,98 @@ export default function CardShuffleShowcase() {
       timerRef.current = window.setTimeout(() => {
         setExitingIndex(null);
         isAnimatingRef.current = false;
-      }, 210);
+      }, 220);
     },
     [activeIndex, prefersReducedMotion]
+  );
+
+  // Native pointer swipe handlers — work reliably under LazyMotion (domAnimation) on touch & mouse
+  const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (isAnimatingRef.current) return;
+    swipeRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: Date.now(),
+      locked: null,
+      dx: 0,
+    };
+  }, []);
+
+  const handlePointerMove = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    const state = swipeRef.current;
+    if (!state || state.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+
+    if (state.locked === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        state.locked = 'x';
+        setIsDragging(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore browsers that reject capture for synthetic events
+        }
+      } else {
+        state.locked = 'y';
+        return;
+      }
+    }
+
+    if (state.locked !== 'x') return;
+    state.dx = dx;
+    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    rafRef.current = window.requestAnimationFrame(() => {
+      setDragX(dx);
+    });
+  }, []);
+
+  const finishSwipe = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) => {
+      const state = swipeRef.current;
+      if (!state || state.pointerId !== e.pointerId) return;
+      swipeRef.current = null;
+
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      if (state.locked === 'x') {
+        try {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignore capture release errors
+        }
+
+        const dx = cancelled ? 0 : e.clientX - state.startX;
+        const elapsed = Math.max(Date.now() - state.startTime, 16);
+        const velocityX = (dx / elapsed) * 1000;
+
+        suppressClickRef.current = Math.abs(dx) > 10;
+        setIsDragging(false);
+        setDragX(0);
+
+        if (!cancelled) {
+          if (dx < -45 || velocityX < -280) {
+            shuffleNext(-1);
+          } else if (dx > 45 || velocityX > 280) {
+            shufflePrev(1);
+          }
+        }
+        return;
+      }
+
+      setIsDragging(false);
+      setDragX(0);
+    },
+    [shuffleNext, shufflePrev]
   );
 
   const activeProject = FOLIO_PROJECTS[activeIndex];
@@ -653,7 +769,7 @@ export default function CardShuffleShowcase() {
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={shufflePrev}
+                  onClick={() => shufflePrev(1)}
                   aria-label="Previous project card"
                   className="dk-glass-btn w-10 h-10 rounded-full flex items-center justify-center text-[#F2EFE8] hover:text-[#E8CFA0] transition-colors cursor-pointer"
                 >
@@ -661,7 +777,7 @@ export default function CardShuffleShowcase() {
                 </button>
                 <button
                   type="button"
-                  onClick={shuffleNext}
+                  onClick={() => shuffleNext(-1)}
                   aria-label="Next project card"
                   className="dk-glass-btn w-10 h-10 rounded-full flex items-center justify-center text-[#F2EFE8] hover:text-[#E8CFA0] transition-colors cursor-pointer"
                 >
@@ -695,10 +811,33 @@ export default function CardShuffleShowcase() {
           {/* Right Column: Interactive 3D Card Shuffle Stack */}
           <div className="lg:col-span-7 order-1 lg:order-2 flex flex-col items-center">
             <div
-              className="relative w-full max-w-[360px] sm:max-w-[450px] lg:max-w-[540px] h-[390px] sm:h-[430px] lg:h-[480px]"
+              role="region"
+              tabIndex={0}
+              aria-label="Swipe or use arrow keys to browse project cards"
+              className="relative w-full max-w-[360px] sm:max-w-[450px] lg:max-w-[540px] h-[390px] sm:h-[430px] lg:h-[480px] touch-pan-y select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E]/55 focus-visible:rounded-[26px]"
               style={{
                 perspective: isCompact ? '900px' : '1400px',
                 perspectiveOrigin: '50% 45%',
+              }}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={(e) => finishSwipe(e, false)}
+              onPointerCancel={(e) => finishSwipe(e, true)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  shuffleNext(-1);
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  shufflePrev(1);
+                }
+              }}
+              onClickCapture={(e) => {
+                if (suppressClickRef.current) {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  suppressClickRef.current = false;
+                }
               }}
               onWheel={(e) => {
                 if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 28) return;
@@ -706,25 +845,27 @@ export default function CardShuffleShowcase() {
                 if (now - wheelLockRef.current < 450) return;
                 wheelLockRef.current = now;
                 if (e.deltaX > 0) {
-                  shuffleNext();
+                  shuffleNext(-1);
                 } else {
-                  shufflePrev();
+                  shufflePrev(1);
                 }
               }}
             >
               {FOLIO_PROJECTS.map((project, idx) => {
                 const offset = getCyclicOffset(idx, activeIndex, TOTAL);
                 const isExitingOut = exitingIndex === idx;
+                const isFrontCard = offset === 0 && !isExitingOut;
                 return (
                   <ShuffleCard
                     key={project.id}
                     project={project}
                     offset={offset}
                     isExitingOut={isExitingOut}
+                    exitDirection={exitDirection}
+                    dragX={isFrontCard ? dragX : 0}
+                    isDragging={isFrontCard && isDragging}
                     isCompact={isCompact}
                     prefersReducedMotion={prefersReducedMotion}
-                    onShuffleNext={shuffleNext}
-                    onShufflePrev={shufflePrev}
                     onSelectOffset={(off) => jumpToIndex((activeIndex + off) % TOTAL)}
                   />
                 );

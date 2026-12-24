@@ -107,18 +107,6 @@ export function FooterBar() {
           style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12 }}
         >
           <Link
-            to="/about"
-            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
-          >
-            About
-          </Link>
-          <Link
-            to="/services"
-            className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
-          >
-            Services
-          </Link>
-          <Link
             to="/founders"
             className="text-[#575147] transition-colors hover:text-[#8C6F47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6F47] rounded"
           >
