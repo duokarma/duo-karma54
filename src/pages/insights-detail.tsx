@@ -25,7 +25,10 @@ export function InsightsDetailPage() {
           dateModified: article.publishedAt,
           url,
           image: OG_IMAGE_URL,
-          author: { '@id': ORGANIZATION_ID },
+          author: [
+            { '@id': `${SITE_URL}/founders/moiz-dheela#person` },
+            { '@id': `${SITE_URL}/founders/hatim-suttar#person` },
+          ],
           publisher: { '@id': ORGANIZATION_ID },
         },
         {

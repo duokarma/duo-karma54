@@ -233,7 +233,7 @@ const ROUTES = [
     description:
       'Moiz Dheela is Co-Founder of DuoKarma, a technology and software engineering company in Gandhinagar, Gujarat, India building custom software, SaaS products, web applications, and AI business solutions.',
     type: 'ProfilePage',
-    schemaId: `${SITE_URL}/#moiz-dheela`,
+    schemaId: `${SITE_URL}/founders/moiz-dheela#person`,
     breadcrumbName: 'Moiz Dheela',
     h1: 'Moiz Dheela — Co-Founder of DuoKarma',
     bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Moiz Dheela leads product strategy, operational discovery, and client delivery at <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>.</p><p><a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on LinkedIn</a></p></section>`,
@@ -244,7 +244,7 @@ const ROUTES = [
     description:
       'Hatim Suttar is Co-Founder of DuoKarma, a technology and software engineering company in Gandhinagar, Gujarat, India specializing in custom software, SaaS products, web apps, and AI automation.',
     type: 'ProfilePage',
-    schemaId: `${SITE_URL}/#hatim-suttar`,
+    schemaId: `${SITE_URL}/founders/hatim-suttar#person`,
     breadcrumbName: 'Hatim Suttar',
     h1: 'Hatim Suttar — Co-Founder of DuoKarma',
     bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Hatim Suttar leads technical architecture, full-stack development, UI/UX engineering, and AI automation at <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a>.</p><p><a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer" style="color:#DFC8A2;">Hatim Suttar on Contra</a></p></section>`,
@@ -412,8 +412,8 @@ function buildRouteSchema(route, canonical) {
           isPartOf: { '@id': WEBSITE_ID },
           about: { '@id': ORGANIZATION_ID },
           mainEntity: [
-            { '@id': `${SITE_URL}/#moiz-dheela` },
-            { '@id': `${SITE_URL}/#hatim-suttar` },
+            { '@id': `${SITE_URL}/founders/moiz-dheela#person` },
+            { '@id': `${SITE_URL}/founders/hatim-suttar#person` },
           ],
         },
         buildFaqSchema(canonical),
@@ -519,8 +519,8 @@ function buildRouteSchema(route, canonical) {
           ...(isFounders
             ? {
                 mainEntity: [
-                  { '@id': `${SITE_URL}/#moiz-dheela` },
-                  { '@id': `${SITE_URL}/#hatim-suttar` },
+                  { '@id': `${SITE_URL}/founders/moiz-dheela#person` },
+                  { '@id': `${SITE_URL}/founders/hatim-suttar#person` },
                 ],
               }
             : route.type === 'Blog'
@@ -539,19 +539,29 @@ function buildRouteSchema(route, canonical) {
   }
 
   if (route.type === 'SoftwareApplication') {
+    const isProduct = route.path === '/work/duokarma-gymos';
     return {
       '@context': 'https://schema.org',
       '@graph': [
-        {
-          '@type': 'SoftwareApplication',
-          '@id': `${canonical}#app`,
-          name: route.title.replace(/\s*\|\s*DuoKarma$/, ''),
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Web',
-          description: route.description,
-          url: canonical,
-          creator: { '@id': ORGANIZATION_ID },
-        },
+        isProduct
+          ? {
+              '@type': 'SoftwareApplication',
+              '@id': `${canonical}#app`,
+              name: route.title.replace(/\s*\|\s*DuoKarma$/, ''),
+              applicationCategory: 'BusinessApplication',
+              operatingSystem: 'Windows',
+              description: route.description,
+              url: canonical,
+              creator: { '@id': ORGANIZATION_ID },
+            }
+          : {
+              '@type': 'CreativeWork',
+              '@id': `${canonical}#work`,
+              name: route.title.replace(/\s*\|\s*DuoKarma$/, ''),
+              description: route.description,
+              url: canonical,
+              creator: { '@id': ORGANIZATION_ID },
+            },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
@@ -577,7 +587,10 @@ function buildRouteSchema(route, canonical) {
           dateModified: route.publishedAt,
           url: canonical,
           image: OG_IMAGE_URL,
-          author: { '@id': ORGANIZATION_ID },
+          author: [
+            { '@id': `${SITE_URL}/founders/moiz-dheela#person` },
+            { '@id': `${SITE_URL}/founders/hatim-suttar#person` },
+          ],
           publisher: { '@id': ORGANIZATION_ID },
         },
         {

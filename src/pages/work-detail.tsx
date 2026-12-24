@@ -14,19 +14,29 @@ export function WorkDetailPage() {
   const jsonLd = useMemo(() => {
     if (!project) return null;
     const url = `${SITE_URL}/work/${project.id}`;
+    const isProduct = project.id === 'duokarma-gymos';
     return {
       '@context': 'https://schema.org',
       '@graph': [
-        {
-          '@type': 'SoftwareApplication',
-          '@id': `${url}#app`,
-          name: `${project.name} — ${project.category}`,
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Web',
-          description: project.overview,
-          url,
-          creator: { '@id': ORGANIZATION_ID },
-        },
+        isProduct
+          ? {
+              '@type': 'SoftwareApplication',
+              '@id': `${url}#app`,
+              name: `${project.name} — ${project.category}`,
+              applicationCategory: 'BusinessApplication',
+              operatingSystem: 'Windows',
+              description: project.overview,
+              url,
+              creator: { '@id': ORGANIZATION_ID },
+            }
+          : {
+              '@type': 'CreativeWork',
+              '@id': `${url}#work`,
+              name: `${project.name} — ${project.category}`,
+              description: project.overview,
+              url,
+              creator: { '@id': ORGANIZATION_ID },
+            },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
