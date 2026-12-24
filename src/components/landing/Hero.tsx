@@ -134,7 +134,7 @@ export const Hero = React.memo(function Hero() {
             ref={videoRef}
             key={videoSrc}
             poster="/homepage-poster.webp"
-            preload="auto"
+            preload="metadata"
             autoPlay
             loop
             muted
