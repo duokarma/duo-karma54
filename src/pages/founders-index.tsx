@@ -10,9 +10,9 @@ export function FoundersIndexPage() {
   const jsonLd = useMemo(() => buildFoundersIndexJsonLd(), []);
 
   useSeoMeta({
-    title: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Software Engineering & AI Agency',
+    title: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Technology & Software Engineering',
     description:
-      'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma—a software engineering and AI agency serving clients in India and worldwide.',
+      'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma, a technology and software engineering company in Gandhinagar, Gujarat, India.',
     canonicalPath: '/founders',
     robots: 'index, follow',
     jsonLd,
@@ -41,7 +41,7 @@ export function FoundersIndexPage() {
             Moiz Dheela &amp; Hatim Suttar — Co-Founders of DuoKarma
           </h1>
           <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[700px]">
-            DuoKarma is a software engineering and AI agency led equally by co-founders Hatim Suttar and Moiz Dheela. Clients work directly with both principals from strategy through production delivery.
+            DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. Clients work directly with both principals from strategy through production delivery.
           </p>
         </div>
       </section>

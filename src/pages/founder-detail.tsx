@@ -97,7 +97,7 @@ export function FounderDetailPage() {
               </h1>
 
               <p className="mt-4 text-[13.5px] text-[#A2AAB7]">
-                DuoKarma — Software Engineering &amp; AI Agency · India &amp; Global Clients
+                DuoKarma — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India
               </p>
 
               <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[680px]">

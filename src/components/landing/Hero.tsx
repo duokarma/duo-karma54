@@ -196,7 +196,7 @@ export const Hero = React.memo(function Hero() {
           </h1>
 
           <p className="mt-4 sm:mt-6 md:mt-7 text-[14.5px] sm:text-[16.5px] md:text-[17.5px] text-[#D7DCE4] leading-[1.62] sm:leading-[1.72] font-normal max-w-[540px]">
-            As a software engineering and AI agency, we design, develop and scale digital products alongside complete business management systems built around real operations.
+            As a technology and software engineering company, we design, develop and scale software products, SaaS platforms, web applications, and custom business management systems built around real operations.
           </p>
 
           {/* Editorial CTAs */}

@@ -16,7 +16,7 @@ export function ContactPage() {
           url: `${SITE_URL}/contact`,
           name: 'Contact DuoKarma | Custom Software, Web Apps & AI Solutions',
           description:
-            'Contact DuoKarma — Software Engineering & AI Agency led by co-founders Hatim Suttar and Moiz Dheela.',
+            'Contact DuoKarma — a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar.',
           isPartOf: { '@id': WEBSITE_ID },
           about: { '@id': ORGANIZATION_ID },
           mainEntity: { '@id': ORGANIZATION_ID },
@@ -34,7 +34,7 @@ export function ContactPage() {
   );
 
   useSeoMeta({
-    title: 'Contact DuoKarma | Software Engineering & AI Agency',
+    title: 'Contact DuoKarma | Technology & Software Engineering Company',
     description:
       'Get in touch with DuoKarma to discuss custom software, websites, ERP/CRM portals, or AI automation for India and global markets.',
     canonicalPath: '/contact',
@@ -136,7 +136,7 @@ export function ContactPage() {
                     Service Coverage
                   </div>
                   <p className="text-[15px] text-[#24221F]">
-                    Digital software &amp; AI agency serving clients across India and worldwide.
+                    Technology &amp; software engineering company in Gandhinagar, Gujarat, India, serving clients across India and worldwide.
                   </p>
                 </div>
               </div>

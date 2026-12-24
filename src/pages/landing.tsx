@@ -81,9 +81,9 @@ export function LandingPage() {
           '@type': 'WebPage',
           '@id': 'https://duokarma.in/#webpage',
           url: 'https://duokarma.in/',
-          name: 'DuoKarma — Software Engineering & AI Agency | Custom Software, ERP/CRM & AI Solutions',
+          name: 'DuoKarma | Technology & Software Engineering Company — Custom Software, SaaS & AI',
           description:
-            'DuoKarma is a software engineering and AI agency co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation for India and global clients.',
+            'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
           isPartOf: { '@id': 'https://duokarma.in/#website' },
           about: { '@id': 'https://duokarma.in/#organization' },
         },
@@ -95,9 +95,9 @@ export function LandingPage() {
   );
 
   useSeoMeta({
-    title: 'DuoKarma — Software Engineering & AI Agency | Custom Software, ERP/CRM & AI Solutions',
+    title: 'DuoKarma | Technology & Software Engineering Company — Custom Software, SaaS & AI',
     description:
-      'DuoKarma is a software engineering and AI agency co-founded by Moiz Dheela and Hatim Suttar, building custom web apps, ERP/CRM platforms, and AI automation.',
+      'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
     canonicalPath: '/',
     robots: 'index, follow',
     jsonLd: landingJsonLd,

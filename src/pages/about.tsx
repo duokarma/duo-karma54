@@ -23,9 +23,9 @@ export function AboutPage() {
           '@type': 'AboutPage',
           '@id': `${SITE_URL}/about#webpage`,
           url: `${SITE_URL}/about`,
-          name: 'About DuoKarma | Software Engineering & AI Agency — Hatim Suttar & Moiz Dheela',
+          name: 'About DuoKarma | Technology & Software Engineering Company — Moiz Dheela & Hatim Suttar',
           description:
-            'Learn about DuoKarma, a software engineering and AI agency co-founded by Hatim Suttar and Moiz Dheela, serving clients in India and worldwide.',
+            'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar.',
           isPartOf: { '@id': WEBSITE_ID },
           about: { '@id': ORGANIZATION_ID },
           mainEntity: FOUNDER_PROFILES_LIST.map((f) => ({ '@id': f.schemaId })),
@@ -45,9 +45,9 @@ export function AboutPage() {
   );
 
   useSeoMeta({
-    title: 'About DuoKarma | Software Engineering & AI Agency — Hatim Suttar & Moiz Dheela',
+    title: 'About DuoKarma | Technology & Software Engineering Company — Moiz Dheela & Hatim Suttar',
     description:
-      'DuoKarma is a digital agency and software engineering company co-founded by Hatim Suttar and Moiz Dheela, serving India and worldwide.',
+      'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
     canonicalPath: '/about',
     robots: 'index, follow',
     jsonLd,
@@ -73,7 +73,7 @@ export function AboutPage() {
             className="text-[11px] uppercase tracking-[0.2em] text-[#B9A078] mb-3"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
-            DIGITAL AGENCY &amp; SOFTWARE DEVELOPMENT
+            TECHNOLOGY &amp; SOFTWARE ENGINEERING COMPANY
           </div>
           <h1
             className="text-3xl sm:text-5xl font-normal tracking-[-0.025em] max-w-[820px]"

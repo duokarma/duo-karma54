@@ -98,7 +98,7 @@ export function FooterBar() {
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
         <div style={{ fontFamily: "'Fraunces', serif", fontSize: 15, color: '#191815' }}>
-          <DuoKarmaWordmark /> — Software Engineering &amp; AI Agency
+          <DuoKarmaWordmark /> — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India
         </div>
 
         <nav
