@@ -459,12 +459,10 @@ export default function CardShuffleShowcase() {
                 <button
                   type="button"
                   onClick={shuffleNext}
-                  aria-label="Shuffle to next project card"
-                  className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-[#C5A880]/40 bg-[#C5A880]/10 text-[#DFC8A2] hover:bg-[#C5A880] hover:text-[#090E1A] text-[12px] font-medium tracking-[0.06em] uppercase transition-colors cursor-pointer"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  aria-label="Next project card"
+                  className="w-10 h-10 rounded-full flex items-center justify-center border border-white/15 bg-white/[0.04] text-[#FAF8F2] hover:border-[#C5A880] hover:text-[#DFC8A2] transition-colors cursor-pointer"
                 >
-                  <span>Shuffle</span>
-                  <ArrowRight size={14} />
+                  <ArrowRight size={16} />
                 </button>
               </div>
 
