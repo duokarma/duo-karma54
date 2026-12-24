@@ -62,52 +62,6 @@ const HOME_SERVICES = [
   },
 ];
 
-const HOME_FAQS = [
-  {
-    question: 'What is DuoKarma?',
-    answer:
-      'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
-  },
-  {
-    question: 'Who founded DuoKarma and who are the co-founders?',
-    answer:
-      'DuoKarma is co-founded by Moiz Dheela and Hatim Suttar, who lead product strategy, technical engineering, and client delivery together as equal co-founders.',
-  },
-  {
-    question: 'What services does DuoKarma offer?',
-    answer:
-      'DuoKarma offers Website Development, Web Application Development, UI/UX Design, AI Integration and Automation, Custom Business Software, and Admin Dashboards and CRM Development.',
-  },
-  {
-    question: 'Does DuoKarma develop custom business software and ERP/CRM systems?',
-    answer:
-      'Yes. DuoKarma builds tailored business management software, custom ERP and CRM platforms, role-scoped admin portals, GST billing systems, and multi-branch operations dashboards around each client workflow.',
-  },
-  {
-    question: 'Does DuoKarma build AI-powered applications and workflow automation?',
-    answer:
-      'Yes. DuoKarma builds grounded AI website assistants, automated lead qualification flows, WhatsApp concierge integrations, and scheduling automation connected directly to backend systems.',
-  },
-  {
-    question: 'How can businesses contact DuoKarma?',
-    answer:
-      'Businesses in India and worldwide can reach DuoKarma by email at duokarma54@gmail.com, by phone at +91 9313846266, or via the website Contact page and Nexus assistant.',
-  },
-];
-
-const buildFaqSchema = (pageUrl) => ({
-  '@type': 'FAQPage',
-  '@id': `${pageUrl}#faq`,
-  mainEntity: HOME_FAQS.map((item) => ({
-    '@type': 'Question',
-    name: item.question,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: item.answer,
-    },
-  })),
-});
-
 const buildServiceSchemas = () =>
   HOME_SERVICES.map((svc) => ({
     '@type': 'Service',
@@ -366,42 +320,6 @@ function buildRouteSchema(route, canonical) {
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
             { '@type': 'ListItem', position: 2, name: route.breadcrumbName, item: canonical },
-          ],
-        },
-      ],
-    };
-  }
-
-  if (route.type === 'SoftwareApplication') {
-    const isProduct = route.path === '/work/duokarma-gymos';
-    return {
-      '@context': 'https://schema.org',
-      '@graph': [
-        isProduct
-          ? {
-              '@type': 'SoftwareApplication',
-              '@id': `${canonical}#app`,
-              name: route.title.replace(/\s*\|\s*DuoKarma$/, ''),
-              applicationCategory: 'BusinessApplication',
-              operatingSystem: 'Windows',
-              description: route.description,
-              url: canonical,
-              creator: { '@id': ORGANIZATION_ID },
-            }
-          : {
-              '@type': 'CreativeWork',
-              '@id': `${canonical}#work`,
-              name: route.title.replace(/\s*\|\s*DuoKarma$/, ''),
-              description: route.description,
-              url: canonical,
-              creator: { '@id': ORGANIZATION_ID },
-            },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE_URL}/work` },
-            { '@type': 'ListItem', position: 3, name: route.breadcrumbName, item: canonical },
           ],
         },
       ],

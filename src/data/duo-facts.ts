@@ -9,11 +9,6 @@ export interface DuoServiceItem {
   deliverables: readonly string[];
 }
 
-export interface DuoFaqItem {
-  question: string;
-  answer: string;
-}
-
 export const DUOKARMA_SERVICES: readonly DuoServiceItem[] = [
   {
     id: 'website-development',
@@ -105,54 +100,6 @@ export const VERIFIED_TECHNOLOGIES: readonly { name: string; usage: string }[] =
   { name: 'Electron', usage: 'Offline-capable Windows desktop software for fitness clubs' },
   { name: 'Cloudflare R2 & Vercel', usage: 'Protected document vaults, static edge delivery & serverless APIs' },
 ];
-
-export const DUOKARMA_FAQS: readonly DuoFaqItem[] = [
-  {
-    question: 'What is DuoKarma?',
-    answer:
-      'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
-  },
-  {
-    question: 'Who founded DuoKarma and who are the co-founders?',
-    answer:
-      'DuoKarma is co-founded by Moiz Dheela and Hatim Suttar, who lead product strategy, technical engineering, and client delivery together as equal co-founders.',
-  },
-  {
-    question: 'What services does DuoKarma offer?',
-    answer:
-      'DuoKarma offers Website Development, Web Application Development, UI/UX Design, AI Integration and Automation, Custom Business Software, and Admin Dashboards and CRM Development.',
-  },
-  {
-    question: 'Does DuoKarma develop custom business software and ERP/CRM systems?',
-    answer:
-      'Yes. DuoKarma builds tailored business management software, custom ERP and CRM platforms, role-scoped admin portals, GST billing systems, and multi-branch operations dashboards around each client workflow.',
-  },
-  {
-    question: 'Does DuoKarma build AI-powered applications and workflow automation?',
-    answer:
-      'Yes. DuoKarma builds grounded AI website assistants, automated lead qualification flows, WhatsApp concierge integrations, and scheduling automation connected directly to backend systems.',
-  },
-  {
-    question: 'How can businesses contact DuoKarma?',
-    answer:
-      'Businesses in India and worldwide can reach DuoKarma by email at duokarma54@gmail.com, by phone at +91 9313846266, or via the website Contact page and Nexus assistant.',
-  },
-] as const;
-
-export function buildFaqPageEntity(pageUrl: string) {
-  return {
-    '@type': 'FAQPage',
-    '@id': `${pageUrl}#faq`,
-    mainEntity: DUOKARMA_FAQS.map((item) => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.answer,
-      },
-    })),
-  };
-}
 
 export function buildServiceEntities() {
   return DUOKARMA_SERVICES.map((svc) => ({
