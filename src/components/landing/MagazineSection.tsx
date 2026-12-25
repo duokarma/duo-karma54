@@ -1,23 +1,19 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 
-const CardShuffleShowcase = React.lazy(() => import('../folio/CardShuffleShowcase'));
+const SelectedWorkShowcase = React.lazy(() => import('../folio/SelectedWorkShowcase'));
 
 function FolioPlaceholder() {
   return (
     <section
       id="folio"
-      className="relative bg-[#090E1A] text-[#FAF8F2] min-h-[90svh] flex flex-col items-center justify-center"
-      style={{
-        borderTop: '1px solid rgba(197, 168, 128, 0.15)',
-        borderBottom: '1px solid rgba(197, 168, 128, 0.15)',
-      }}
-      aria-label="Loading DuoKarma Selected Work"
+      className="relative z-[2] bg-[#F5F6F7] text-[#0C1626] min-h-[70svh] flex flex-col items-center justify-center px-[5%]"
+      aria-label="Loading selected work"
     >
       <div
-        className="text-[11px] uppercase tracking-[0.26em] text-[#C5A880]/75"
-        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+        className="text-[16px] text-[#46505F]"
+        style={{ fontFamily: "'Inter', sans-serif" }}
       >
-        Loading Selected Work…
+        Loading selected work…
       </div>
     </section>
   );
@@ -47,10 +43,10 @@ export function MagazineSection() {
   }, []);
 
   return (
-    <div ref={hostRef}>
+    <div ref={hostRef} id="folio-host">
       {shouldMount ? (
         <Suspense fallback={<FolioPlaceholder />}>
-          <CardShuffleShowcase />
+          <SelectedWorkShowcase />
         </Suspense>
       ) : (
         <FolioPlaceholder />

@@ -367,6 +367,7 @@ export function ChristmasSleigh({ hidden = false }: ChristmasSleighProps) {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
+  const [overShowcase, setOverShowcase] = useState(false);
   const [isWaving, setIsWaving] = useState(false);
   const [pass, setPass] = useState<FlightPass>({
     id: 0,
@@ -396,6 +397,22 @@ export function ChristmasSleigh({ hidden = false }: ChristmasSleighProps) {
       window.removeEventListener('resize', onResize);
     };
   }, []);
+
+  // Keep the flying sleigh from overlapping the Selected work showcase (#folio-host)
+  useEffect(() => {
+    if (!CHRISTMAS_SLEIGH_ENABLED || typeof IntersectionObserver === 'undefined') return;
+    const target = document.getElementById('folio-host') || document.getElementById('folio');
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setOverShowcase(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.02 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hidden]);
 
   // Periodic cheerful Santa wave while in flight
   useEffect(() => {
@@ -461,7 +478,7 @@ export function ChristmasSleigh({ hidden = false }: ChristmasSleighProps) {
     return clearTimer;
   }, [isMobile, hidden, reducedMotion, tabHidden]);
 
-  if (!CHRISTMAS_SLEIGH_ENABLED || reducedMotion || hidden) return null;
+  if (!CHRISTMAS_SLEIGH_ENABLED || reducedMotion || hidden || isMobile) return null;
 
   const isLtr = pass.direction === 1;
   const dyPx = isLtr ? (pass.pitchDeg < 0 ? -32 : 24) : pass.pitchDeg < 0 ? 22 : -28;
@@ -471,9 +488,9 @@ export function ChristmasSleigh({ hidden = false }: ChristmasSleighProps) {
   return (
     <div
       aria-hidden="true"
-      className={`dk-sleigh-root fixed inset-0 overflow-hidden pointer-events-none select-none z-[28] ${
-        tabHidden ? 'dk-sleigh-paused' : ''
-      }`}
+      className={`dk-sleigh-root fixed inset-0 overflow-hidden pointer-events-none select-none z-[28] transition-opacity duration-300 ${
+        overShowcase ? 'opacity-0' : 'opacity-100'
+      } ${tabHidden ? 'dk-sleigh-paused' : ''}`}
     >
       <style>{SLEIGH_STYLES}</style>
 
