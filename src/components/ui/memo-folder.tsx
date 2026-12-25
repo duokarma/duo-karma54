@@ -87,6 +87,20 @@ export interface MemoFolderProps {
 
 const TOTAL_PEEK_SHEETS = 4;
 
+const SHEET_PERSPECTIVE = 1450;
+const DECK_PERSPECTIVE = 1150;
+
+const LAYER_Z = {
+  back: 1,
+  hiddenSheets: 6,
+  peekBase: 12,
+  row0Base: 16,
+  row1Base: 26,
+  front: 35,
+  hovered: 75,
+  selectedBackdrop: 90,
+} as const;
+
 const FOLDER_SPRING: Transition = {
   type: 'spring',
   stiffness: 240,
@@ -96,16 +110,16 @@ const FOLDER_SPRING: Transition = {
 
 const SHEET_OPEN_SPRING: Transition = {
   type: 'spring',
-  stiffness: 185,
-  damping: 24,
-  mass: 0.88,
+  stiffness: 190,
+  damping: 25,
+  mass: 0.86,
 };
 
 const SHEET_HOVER_SPRING: Transition = {
   type: 'spring',
-  stiffness: 280,
+  stiffness: 290,
   damping: 28,
-  mass: 0.72,
+  mass: 0.7,
 };
 
 const REDUCED_TRANSITION: Transition = {
@@ -126,15 +140,23 @@ const PEEK_SURFACE_TONES = [
   { bg: '#152236', rim: 'rgba(212, 217, 225, 0.30)', headerBg: '#0F1A2B', lightText: true },
 ];
 
+function computeCardHeight(cardWidth: number, isCompact: boolean): number {
+  const inset = isCompact ? 12 : 16;
+  const screenshotHeight = Math.round(((cardWidth - inset) * 10) / 16);
+  const chromeAndMeta = isCompact ? 116 : 138;
+  return Math.max(Math.round(cardWidth * 1.15), screenshotHeight + chromeAndMeta);
+}
+
 function computeStageMetrics(containerWidth: number): StageMetrics {
   const w = Math.max(300, Math.round(containerWidth));
 
   if (w < 700) {
-    const folderWidth = Math.min(332, Math.max(264, w - 32));
+    const folderWidth = Math.min(332, Math.max(256, w - 28));
     const folderHeight = Math.round(folderWidth * 0.74);
     const pocketHeight = Math.round(folderHeight * 0.81);
-    const cardWidth = Math.min(344, Math.max(260, w - 44));
-    const cardHeight = Math.round(cardWidth * 1.18);
+    const cardWidth = Math.min(344, Math.max(256, w - 40));
+    const screenshotH = Math.round(((cardWidth - 20) * 10) / 16);
+    const cardHeight = Math.max(Math.round(cardWidth * 1.16), screenshotH + 174);
     return {
       width: w,
       tier: 'mobile',
@@ -143,18 +165,19 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
       folderWidth,
       folderHeight,
       pocketHeight,
-      closedStageHeight: folderHeight + 132,
+      closedStageHeight: folderHeight + 116,
       openStageHeight: cardHeight + 250,
       selectedStageHeight: Math.max(560, cardHeight + 220),
     };
   }
 
-  if (w < 980) {
+  if (w < 1060) {
     const folderWidth = 356;
     const folderHeight = 262;
     const pocketHeight = 212;
-    const cardWidth = 276;
-    const cardHeight = 348;
+    const cardWidth = 282;
+    const screenshotH = Math.round(((cardWidth - 20) * 10) / 16);
+    const cardHeight = Math.max(352, screenshotH + 176);
     return {
       width: w,
       tier: 'tablet',
@@ -163,7 +186,7 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
       folderWidth,
       folderHeight,
       pocketHeight,
-      closedStageHeight: 418,
+      closedStageHeight: 416,
       openStageHeight: 656,
       selectedStageHeight: 620,
     };
@@ -173,13 +196,14 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
     const folderWidth = 376;
     const folderHeight = 276;
     const pocketHeight = 224;
-    const gap = 12;
-    const rawCardW = Math.floor((w - 40 - gap * 4) / 5);
-    const cardWidth = Math.max(176, Math.min(212, rawCardW));
-    const cardHeight = 236;
-    const dockedFolderTop = Math.round(folderHeight * 0.7);
-    const row1Y = dockedFolderTop - 20;
-    const row0Y = row1Y + cardHeight + 30;
+    const gap = 14;
+    const tiltPad = 32;
+    const rawCardW = Math.floor((w - tiltPad * 2 - gap * 4) / 5);
+    const cardWidth = Math.max(182, Math.min(208, rawCardW));
+    const cardHeight = computeCardHeight(cardWidth, true);
+    const row1Base = pocketHeight - 36; // sits cleanly above the open tilted front cover
+    const rowGap = 28;
+    const row0Base = row1Base + cardHeight + rowGap;
     return {
       width: w,
       tier: 'compact-desktop',
@@ -188,22 +212,24 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
       folderWidth,
       folderHeight,
       pocketHeight,
-      closedStageHeight: 432,
-      openStageHeight: row0Y + cardHeight + 48,
-      selectedStageHeight: Math.max(640, row0Y + cardHeight * 0.62),
+      closedStageHeight: 468,
+      openStageHeight: row0Base + cardHeight + 66,
+      selectedStageHeight: 710,
     };
   }
 
   const folderWidth = 408;
   const folderHeight = 298;
   const pocketHeight = 242;
-  const gap = 16;
-  const rawCardW = Math.floor((Math.min(w, 1380) - 56 - gap * 4) / 5);
-  const cardWidth = Math.max(212, Math.min(248, rawCardW));
-  const cardHeight = Math.round(cardWidth * 1.06);
-  const dockedFolderTop = Math.round(folderHeight * 0.7);
-  const row1Y = dockedFolderTop - 22;
-  const row0Y = row1Y + cardHeight + 36;
+  const gap = 18;
+  const tiltPad = 40;
+  const usableW = Math.min(w, 1380) - tiltPad * 2;
+  const rawCardW = Math.floor((usableW - gap * 4) / 5);
+  const cardWidth = Math.max(210, Math.min(244, rawCardW));
+  const cardHeight = computeCardHeight(cardWidth, false);
+  const row1Base = pocketHeight - 40; // sits cleanly above the open tilted front cover
+  const rowGap = 32;
+  const row0Base = row1Base + cardHeight + rowGap;
   return {
     width: w,
     tier: 'desktop',
@@ -212,16 +238,18 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
     folderWidth,
     folderHeight,
     pocketHeight,
-    closedStageHeight: 506,
-    openStageHeight: row0Y + cardHeight + 56,
-    selectedStageHeight: Math.max(660, row0Y + cardHeight * 0.65),
+    closedStageHeight: 520,
+    openStageHeight: row0Base + cardHeight + 70,
+    selectedStageHeight: 740,
   };
 }
 
 /**
- * Pure spatial choreography engine adapted and extended from the 21st.dev
- * MemoFolder `place()` model to support all 10 projects across closed, hover,
- * right-to-left 3D fanned open, and selected-focus states.
+ * Pure spatial choreography engine positioning all 10 projects across closed,
+ * hover, symmetrical 3D fanned open, and selected-focus states.
+ * All sibling sheets share a single flat stacking context strictly between the
+ * folder back plate (`LAYER_Z.back`) and front cover (`LAYER_Z.front`), so
+ * individual `rotateX`/`rotateY` perspective tilts never slice through each other.
  */
 export function place(
   index: number,
@@ -238,131 +266,147 @@ export function place(
 ): SheetPlacement {
   const { selectedIndex, hoveredIndex, pointerX, pointerY } = options;
 
-  // ── 1. CLOSED & HOVER PEEK (only top 4 sheets emerge subtly to build curiosity) ──
+  // ── 1. CLOSED & HOVER PEEK (symmetrical 4-card fan anchored inside the folder pocket) ──
   if (mode === 'closed' || mode === 'hover') {
     const isHover = mode === 'hover';
     const isPeekSheet = index < TOTAL_PEEK_SHEETS;
 
     if (!isPeekSheet) {
+      // Keep non-peek sheets cleanly tucked inside the front pocket until opened
       const stackDepth = index - TOTAL_PEEK_SHEETS;
+      const tuckedScale = Math.min(0.82, (metrics.pocketHeight - 28) / metrics.cardHeight);
+      const tuckedY = isHover ? -16 : -6;
       return {
-        x: (stackDepth % 2 === 0 ? -1 : 1) * (6 + stackDepth * 3.5),
-        y: isHover ? -30 - Math.max(0, 5 - stackDepth) * 6 : -14 + stackDepth * 3,
-        z: -42 - stackDepth * 3,
+        x: 0,
+        y: tuckedY,
+        z: 0,
         rotateX: 0,
         rotateY: 0,
-        rotateZ: (stackDepth % 2 === 0 ? -1 : 1) * (1.8 + stackDepth * 0.7),
-        scale: Math.max(0.86, 0.94 - stackDepth * 0.012),
-        opacity: isHover ? Math.max(0.32, 0.78 - stackDepth * 0.09) : 0,
-        zIndex: 8 - stackDepth,
+        rotateZ: 0,
+        scale: Math.max(0.68, tuckedScale - stackDepth * 0.01),
+        opacity: 0,
+        zIndex: Math.max(LAYER_Z.back + 1, LAYER_Z.hiddenSheets - Math.min(stackDepth, 4)),
         isInteractive: false,
       };
     }
 
-    // Fan the top 4 cards physically BETWEEN back plate (z: -62) and front pocket (z: +52).
-    // Coordinates are relative to card bottom edge sitting at folder mouth (`bottom-4`).
-    const closedOffsets = [
-      { x: 24, y: -56, z: 8, rotZ: 2.6, rotY: 0, scale: 0.99 },
-      { x: -20, y: -78, z: -6, rotZ: -2.8, rotY: 0, scale: 0.965 },
-      { x: -48, y: -98, z: -18, rotZ: -5.8, rotY: 0, scale: 0.94 },
-      { x: 52, y: -88, z: -28, rotZ: 6.2, rotY: 0, scale: 0.915 },
-    ];
-    const hoverOffsets = [
-      { x: 76, y: -130, z: 24, rotZ: 8.6, rotY: 5, scale: 1.02 },
-      { x: -48, y: -160, z: 6, rotZ: -5.6, rotY: -3.5, scale: 1.0 },
-      { x: -126, y: -166, z: -12, rotZ: -13.2, rotY: -8.5, scale: 0.98 },
-      { x: 134, y: -148, z: -24, rotZ: 13.6, rotY: 8.5, scale: 0.96 },
-    ];
+    // Visual order LEFT → RIGHT: 04 (rear-left), 03 (inner-left), 02 (inner-right), 01 (front-right).
+    // Because every sheet's dot, number, and title sit on the left of its header bar,
+    // ascending left-to-right z-index keeps every peek sheet's identity unobstructed.
+    const slot = TOTAL_PEEK_SHEETS - 1 - index; // 3 = front-right (01), 0 = rear-left (04)
+    const norm = (slot - (TOTAL_PEEK_SHEETS - 1) / 2) / ((TOTAL_PEEK_SHEETS - 1) / 2); // -1, -1/3, +1/3, +1
+    const isCompactDesktop = metrics.tier === 'compact-desktop';
 
-    const slot = (isHover ? hoverOffsets : closedOffsets)[index];
-    const parallaxFactor = 1 - index * 0.16;
+    const scale = isHover
+      ? index === 0
+        ? 1.0
+        : 0.97
+      : index === 0
+        ? 0.985
+        : index < 3
+          ? 0.96
+          : 0.935;
+
+    const halfSpread = isHover
+      ? Math.round(metrics.folderWidth * 0.295)
+      : Math.round(metrics.folderWidth * 0.21);
+    const maxAngle = isHover ? 16.5 : 9.5;
+    const basePeek = isHover ? (isCompactDesktop ? 148 : 162) : 56;
+    const archLift = isHover ? (isCompactDesktop ? 22 : 26) : 14;
+    const peekPx = basePeek + (1 - norm * norm) * archLift;
+
+    // Anchor top edge strictly `peekPx` above the folder mouth (`pocketHeight`)
+    const baseY = -(metrics.pocketHeight + peekPx - metrics.cardHeight * scale);
+    const parallaxFactor = 1 - index * 0.14;
 
     return {
-      x: slot.x + (isHover ? pointerX * 20 * parallaxFactor : 0),
-      y: slot.y + (isHover ? pointerY * 12 * parallaxFactor : 0),
-      z: slot.z,
-      rotateX: isHover ? -pointerY * 5.5 : 0,
-      rotateY: slot.rotY + (isHover ? pointerX * 8 : 0),
-      rotateZ: slot.rotZ + (isHover ? pointerX * 3.2 * parallaxFactor : 0),
-      scale: slot.scale,
+      x: norm * halfSpread + (isHover ? pointerX * 10 * parallaxFactor : 0),
+      y: baseY + (isHover ? pointerY * 6 * parallaxFactor : 0),
+      z: 0,
+      rotateX: isHover ? -pointerY * 4 : 0,
+      rotateY: isHover ? norm * 4.5 + pointerX * 5 : 0,
+      rotateZ: norm * maxAngle + (isHover ? pointerX * 1.4 * parallaxFactor : 0),
+      scale,
       opacity: 1,
-      zIndex: 18 - index,
+      zIndex: LAYER_Z.peekBase + slot * 3, // 12, 15, 18, 21 — always > back (1) and < front (35)
       isInteractive: false,
     };
   }
 
-  // ── 2. DESKTOP & COMPACT DESKTOP: ALL 10 SHEETS IN TWO CURVED 3D ARCS (RIGHT → LEFT) ──
+  // ── 2. DESKTOP & COMPACT DESKTOP: ALL 10 SHEETS IN TWO SYMMETRICAL 3D ARCS ──
   const colsPerRow = Math.ceil(total / 2); // 5 per arc for 10 projects
-  const row = Math.floor(index / colsPerRow); // 0 = upper rear arc (01–05), 1 = lower front arc (06–10)
-  const colFromRight = index % colsPerRow; // 0 = far RIGHT, 4 = far LEFT
-  const t = (colsPerRow - 1) / 2 - colFromRight; // +2 (right), +1, 0 (center), -1, -2 (left)
+  const row = Math.floor(index / colsPerRow); // 0 = upper arc (01–05), 1 = lower arc (06–10)
+  const col = index % colsPerRow; // 0 = far LEFT, 4 = far RIGHT
+  const t = col - (colsPerRow - 1) / 2; // -2, -1, 0, +1, +2
   const normT = t / ((colsPerRow - 1) / 2); // -1 (left) .. +1 (right)
 
-  const usableSpan = Math.min(metrics.width - 56, 1340) - metrics.cardWidth;
-  const maxHalfSpan = Math.max(0, usableSpan / 2);
-  const rowOffsetX = row === 0 ? -4 : 4;
-  const x = normT * maxHalfSpan + rowOffsetX;
-
   const isCompact = metrics.tier === 'compact-desktop';
-  const dockedFolderTop = Math.round(metrics.folderHeight * 0.7);
-  const row1BaseY = -(dockedFolderTop - (isCompact ? 20 : 22));
-  const row0BaseY = row1BaseY - metrics.cardHeight - (isCompact ? 30 : 36);
-  const arcDrop = isCompact ? 14 : 20;
+  const maxFanDeg = isCompact ? 3.5 : 4.2;
+  const tiltPad = Math.ceil(Math.sin(((maxFanDeg + 0.5) * Math.PI) / 180) * metrics.cardHeight) + (isCompact ? 14 : 18);
+  const maxContainerSpan = isCompact ? metrics.width - tiltPad * 2 : Math.min(metrics.width, 1380) - tiltPad * 2;
+  const usableSpan = Math.max(0, maxContainerSpan - metrics.cardWidth);
+  const maxHalfSpan = usableSpan / 2;
+  const x = normT * maxHalfSpan;
+
+  const row1BaseY = -(metrics.pocketHeight - (isCompact ? 36 : 40));
+  const rowGap = isCompact ? 28 : 32;
+  const row0BaseY = row1BaseY - metrics.cardHeight - rowGap;
+  const arcDrop = isCompact ? 12 : 16;
   const baseY = (row === 0 ? row0BaseY : row1BaseY) + normT * normT * arcDrop;
 
   const isHovered = hoveredIndex === index;
+  const centerPriority = Math.round(2 - Math.abs(t)); // 0 (outer), 1 (mid), 2 (center)
 
   if (mode === 'selected') {
     const isPicked = selectedIndex === index;
     if (isPicked) {
       return {
         x: 0,
-        y: -(metrics.openStageHeight * 0.46),
-        z: 140,
+        y: -(metrics.openStageHeight * 0.42),
+        z: 0,
         rotateX: 0,
         rotateY: 0,
         rotateZ: 0,
-        scale: 1,
-        opacity: 1,
-        zIndex: 90,
-        isInteractive: true,
+        scale: 0.96,
+        opacity: 0,
+        zIndex: LAYER_Z.selectedBackdrop,
+        isInteractive: false,
       };
     }
 
-    // Dimmed layered 3D archive fan tucked low behind the focused card
-    const spreadX = normT * (maxHalfSpan * 0.86) + rowOffsetX;
-    const tuckedY = (row === 0 ? -158 : -78) + normT * normT * 18;
+    // Dimmed symmetrical archive fan tucked low behind the focused project card
+    const spreadX = normT * (maxHalfSpan * 0.88);
+    const tuckedY = (row === 0 ? -156 : -84) + normT * normT * 16;
     return {
       x: spreadX,
       y: tuckedY,
-      z: -120 - (row === 0 ? 30 : 0),
-      rotateX: 10,
-      rotateY: -normT * 9,
-      rotateZ: normT * 6.5,
-      scale: isCompact ? 0.62 : 0.66,
-      opacity: 0.28,
-      zIndex: 10 + row * 6 + Math.round(5 - Math.abs(t)),
+      z: 0,
+      rotateX: 8,
+      rotateY: -normT * 7,
+      rotateZ: normT * 5.5,
+      scale: isCompact ? 0.58 : 0.62,
+      opacity: 0.24,
+      zIndex: (row === 1 ? LAYER_Z.row1Base - 4 : LAYER_Z.row0Base - 4) + centerPriority,
       isInteractive: true,
     };
   }
 
-  // Open mode — curved 3D showcase spread where every one of the 10 cards is crisp and readable
-  const zDepth = (1 - normT * normT) * 18 + (row === 1 ? 16 : -20);
-  const fanZ = normT * (row === 0 ? 4.8 : 3.4);
-  const turnY = -normT * 7.5;
-  const tiltX = row === 0 ? 3.5 : 1.5;
+  // Open mode — crisp symmetrical 3D fan where all 10 cards are cleanly spaced and readable
+  const fanZ = normT * (row === 0 ? maxFanDeg : maxFanDeg * 0.78);
+  const turnY = -normT * (row === 0 ? 6.5 : 5.5);
+  const tiltX = row === 0 ? 3 : 1.5;
 
   if (isHovered) {
     return {
       x,
-      y: baseY - 14,
-      z: 96,
+      y: baseY - 12,
+      z: 0,
       rotateX: 0,
       rotateY: 0,
       rotateZ: 0,
-      scale: isCompact ? 1.07 : 1.045,
+      scale: isCompact ? 1.06 : 1.045,
       opacity: 1,
-      zIndex: 75,
+      zIndex: LAYER_Z.hovered,
       isInteractive: true,
     };
   }
@@ -370,13 +414,13 @@ export function place(
   return {
     x,
     y: baseY,
-    z: zDepth,
+    z: 0,
     rotateX: tiltX,
     rotateY: turnY,
     rotateZ: fanZ,
-    scale: hoveredIndex !== null ? 0.975 : 1,
-    opacity: hoveredIndex !== null ? 0.86 : 1,
-    zIndex: (row === 1 ? 28 : 16) + Math.round(4 - Math.abs(t)),
+    scale: hoveredIndex !== null ? 0.98 : 1,
+    opacity: hoveredIndex !== null ? 0.88 : 1,
+    zIndex: (row === 1 ? LAYER_Z.row1Base : LAYER_Z.row0Base) + centerPriority,
     isInteractive: true,
   };
 }
@@ -550,6 +594,9 @@ export interface MemoSheetProps {
   theme: 'dark' | 'light';
   isCompact: boolean;
   isHovered: boolean;
+  staggerOpen: boolean;
+  total: number;
+  perspective?: number;
   prefersReducedMotion: boolean | null;
   buttonRef?: (el: HTMLButtonElement | null) => void;
   onSelect: (index: number) => void;
@@ -567,6 +614,9 @@ export function MemoSheet({
   theme,
   isCompact,
   isHovered,
+  staggerOpen,
+  total,
+  perspective = SHEET_PERSPECTIVE,
   prefersReducedMotion,
   buttonRef,
   onSelect,
@@ -578,9 +628,9 @@ export function MemoSheet({
   const isLight = theme === 'light';
   const peekTone = PEEK_SURFACE_TONES[Math.min(index, PEEK_SURFACE_TONES.length - 1)];
 
-  // Staggered right-to-left emergence when opening
-  const openDelay = mode === 'open' ? index * 0.052 : 0;
-  const closeDelay = mode === 'closed' ? (9 - index) * 0.015 : 0;
+  // Only stagger on the initial emergence into open mode (never when un-hovering a card)
+  const openDelay = staggerOpen && mode === 'open' ? index * 0.042 : 0;
+  const closeDelay = mode === 'closed' ? Math.max(0, total - 1 - index) * 0.015 : 0;
 
   const transition: Transition = prefersReducedMotion
     ? REDUCED_TRANSITION
@@ -588,7 +638,7 @@ export function MemoSheet({
       ? SHEET_HOVER_SPRING
       : {
           ...SHEET_OPEN_SPRING,
-          delay: mode === 'open' ? openDelay : closeDelay,
+          delay: openDelay || closeDelay,
         };
 
   const useLightText = isPeek ? peekTone.lightText : !isLight;
@@ -621,7 +671,6 @@ export function MemoSheet({
       animate={{
         x: placement.x,
         y: placement.y,
-        z: placement.z,
         rotateX: prefersReducedMotion ? 0 : placement.rotateX,
         rotateY: prefersReducedMotion ? 0 : placement.rotateY,
         rotateZ: prefersReducedMotion ? 0 : placement.rotateZ,
@@ -634,9 +683,12 @@ export function MemoSheet({
         height,
         zIndex: placement.zIndex,
         marginLeft: -width / 2,
-        transformStyle: 'preserve-3d',
+        transformPerspective: perspective,
+        transformOrigin: '50% 100%',
         willChange: 'transform, opacity',
         pointerEvents: placement.isInteractive ? 'auto' : 'none',
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
         backgroundColor: isPeek
           ? peekTone.bg
           : isLight
@@ -655,7 +707,7 @@ export function MemoSheet({
             ? '0 16px 36px -14px rgba(4, 8, 16, 0.55)'
             : mode === 'hover'
               ? '0 30px 58px -18px rgba(4, 8, 16, 0.82), 0 6px 18px rgba(4, 8, 16, 0.45), inset 0 1px 0 rgba(226, 201, 149, 0.22)'
-              : '0 24px 48px -20px rgba(4, 8, 16, 0.78), 0 4px 12px rgba(4, 8, 16, 0.42), inset 0 1px 0 rgba(212, 217, 225, 0.14)',
+              : '0 22px 44px -18px rgba(4, 8, 16, 0.78), 0 4px 12px rgba(4, 8, 16, 0.42), inset 0 1px 0 rgba(212, 217, 225, 0.14)',
       }}
       className={cn(
         'group absolute left-1/2 bottom-0 rounded-[14px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFC8A2] focus-visible:ring-offset-2',
@@ -684,11 +736,6 @@ export function MemoSheet({
         }}
       >
         <div className="flex items-center gap-1.5 min-w-0">
-          <span
-            className="w-1.5 h-1.5 rounded-full shrink-0"
-            style={{ backgroundColor: item.accentColor || '#C8A96E' }}
-            aria-hidden="true"
-          />
           <span
             className={cn(
               'tabular-nums font-medium tracking-[0.12em] shrink-0',
@@ -719,7 +766,7 @@ export function MemoSheet({
         <span
           className={cn(
             'truncate uppercase tracking-[0.09em] shrink-0',
-            isCompact ? 'text-[7.5px] max-w-[82px]' : 'text-[8.5px] max-w-[110px]'
+            isCompact ? 'text-[7.5px] max-w-[116px]' : 'text-[8.5px] max-w-[122px]'
           )}
           style={{
             color: useLightText
@@ -765,7 +812,7 @@ export function MemoSheet({
             <h3
               className={cn(
                 'm-0 font-normal tracking-[-0.015em] leading-[1.15] truncate',
-                isCompact ? 'text-[13.5px]' : 'text-[15.5px]'
+                isCompact ? 'text-[13px]' : 'text-[15px]'
               )}
               style={{
                 color: useLightText ? '#F5F2EA' : '#141418',
@@ -796,7 +843,7 @@ export function MemoSheet({
           {!isPeek && (
             <p
               className={cn(
-                'm-0 mt-1.5 leading-[1.38]',
+                'm-0 mt-1.5 leading-[1.36]',
                 isCompact ? 'text-[10px] line-clamp-2' : 'text-[11px] line-clamp-2'
               )}
               style={{
@@ -808,8 +855,13 @@ export function MemoSheet({
           )}
         </div>
 
-        {!isPeek && !isCompact && (
-          <div className="mt-1.5 pt-1.5 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[9.5px]">
+        {!isPeek && (
+          <div
+            className={cn(
+              'mt-1.5 pt-1.5 border-t border-white/[0.06] flex items-center justify-between gap-2',
+              isCompact ? 'text-[8.5px]' : 'text-[9.5px]'
+            )}
+          >
             <span
               className="truncate"
               style={{ color: isLight ? '#6B665D' : '#8A8C96' }}
@@ -841,102 +893,63 @@ export function MemoSheet({
 }
 
 /**
- * Physical 3D Archive Folder Pocket — iconic asymmetric rounded back tab,
- * dark interior slot depth, warm bronze/champagne brushed metallic front mesh,
- * saddle-stitching perimeter, subtle leather/paper texture, and interactive hinge.
+ * Folder back plate rendered strictly BEHIND every project sheet (`LAYER_Z.back`).
+ * Moves in exact lockstep with `FolderFront` without creating a competing
+ * `preserve-3d` context against sibling project sheets.
  */
-function FolderShell({
+function FolderBack({
   mode,
   width,
   height,
   pocketHeight,
-  title,
-  subtitle,
-  itemCount,
-  isLight,
   prefersReducedMotion,
-  folderButtonRef,
-  onPrimaryAction,
-  onPointerMove,
-  onPointerLeave,
-  sheenX,
-  sheenOpacity,
   pointerX = 0,
   pointerY = 0,
   canHover = false,
+  perspective = SHEET_PERSPECTIVE,
   compactDocked = false,
 }: {
   mode: MemoFolderMode;
   width: number;
   height: number;
   pocketHeight: number;
-  title: string;
-  subtitle: string;
-  itemCount: number;
-  isLight: boolean;
   prefersReducedMotion: boolean | null;
-  folderButtonRef: React.RefObject<HTMLButtonElement | null>;
-  onPrimaryAction: () => void;
-  onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => void;
-  onPointerLeave: () => void;
-  sheenX: ReturnType<typeof useSpring>;
-  sheenOpacity: ReturnType<typeof useSpring>;
   pointerX?: number;
   pointerY?: number;
   canHover?: boolean;
+  perspective?: number;
   compactDocked?: boolean;
 }) {
   const isOpen = mode === 'open';
   const isSelected = mode === 'selected';
   const isHover = mode === 'hover';
 
-  const pocketRotateX = prefersReducedMotion
-    ? 0
-    : isOpen
-      ? -40
-      : isSelected
-        ? -26
-        : isHover
-          ? -22
-          : 0;
-
   const assemblyRotateX =
-    !prefersReducedMotion && isHover && canHover ? -pointerY * 6.5 : 0;
+    !prefersReducedMotion && isHover && canHover ? -pointerY * 5.5 : 0;
   const assemblyRotateY =
-    !prefersReducedMotion && isHover && canHover ? pointerX * 8.5 : 0;
+    !prefersReducedMotion && isHover && canHover ? pointerX * 6.5 : 0;
 
-  const statusLabel = isSelected
-    ? 'Put back'
-    : isOpen
-      ? 'Close'
-      : `${itemCount} items`;
-
-  const actionAria = isSelected
-    ? 'Return selected project to the 10-project spread'
-    : isOpen
-      ? 'Close Selected Work archive folder'
-      : `Open Selected Work archive folder containing ${itemCount} projects`;
-
-  const shellScale = compactDocked ? 0.72 : isOpen ? 0.7 : isSelected ? 0.66 : isHover ? 1.028 : 1;
+  const shellScale = compactDocked ? 0.72 : isOpen ? 0.68 : isSelected ? 0.64 : isHover ? 1.024 : 1;
+  const shellY = isOpen || isSelected ? 10 : isHover ? -6 : 0;
 
   return (
     <motion.div
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
+      aria-hidden="true"
       initial={false}
       animate={{
         scale: shellScale,
-        y: isOpen || isSelected ? 8 : isHover ? -8 : 0,
+        y: shellY,
         rotateX: assemblyRotateX,
         rotateY: assemblyRotateY,
       }}
       transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
-      className="relative select-none"
+      className="pointer-events-none absolute inset-x-0 bottom-[14px] mx-auto select-none"
       style={{
         width,
         height,
+        zIndex: LAYER_Z.back,
+        transformPerspective: perspective,
         transformOrigin: '50% 100%',
-        transformStyle: 'preserve-3d',
         willChange: 'transform',
       }}
     >
@@ -953,21 +966,19 @@ function FolderShell({
         transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
         className="pointer-events-none absolute -bottom-4 left-[3%] h-11 w-[94%] rounded-[50%] blur-2xl"
         style={{
-          transform: 'translateZ(-72px)',
           background: isHover
             ? 'radial-gradient(ellipse at center, rgba(4, 8, 18, 0.96) 0%, rgba(10, 18, 32, 0.48) 58%, transparent 100%)'
             : 'radial-gradient(ellipse at center, rgba(4, 8, 16, 0.88) 0%, rgba(8, 11, 18, 0.34) 68%, transparent 100%)',
         }}
       />
 
-      {/* Asymmetric Rounded Back Plate (Midnight Navy → Obsidian) strictly BEHIND peeking sheets */}
+      {/* Asymmetric Rounded Back Plate (Midnight Navy → Obsidian) strictly BEHIND all sheets */}
       <svg
         viewBox="0 0 290 214"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-visible"
+        className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
         style={{
-          transform: 'translateZ(-62px)',
           filter: 'drop-shadow(0 26px 52px rgba(4, 8, 16, 0.72))',
         }}
       >
@@ -997,11 +1008,10 @@ function FolderShell({
       {/* Recessed Interior Cavity Shadow (between back plate and sheets) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[6%] rounded-t-[14px] z-[2]"
+        className="pointer-events-none absolute inset-x-[6%] rounded-t-[14px]"
         style={{
           bottom: pocketHeight - 10,
           height: 24,
-          transform: 'translateZ(-52px)',
           background:
             'linear-gradient(180deg, rgba(4, 8, 16, 0.80) 0%, rgba(8, 11, 18, 0.28) 60%, transparent 100%)',
         }}
@@ -1010,15 +1020,122 @@ function FolderShell({
       {/* Subtle stacked paper-edge thickness cues */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[10%] z-[3] flex flex-col gap-[2px] opacity-65"
-        style={{ bottom: pocketHeight - 2, transform: 'translateZ(-46px)' }}
+        className="pointer-events-none absolute inset-x-[10%] flex flex-col gap-[2px] opacity-65"
+        style={{ bottom: pocketHeight - 2 }}
       >
         <span className="h-[1px] w-[96%] mx-auto bg-[#D4D9E1]/38 rounded-full" />
         <span className="h-[1px] w-[98%] mx-auto bg-[#C8A96E]/32 rounded-full" />
         <span className="h-[1px] w-full bg-[#E2C995]/22 rounded-full" />
       </div>
+    </motion.div>
+  );
+}
 
-      {/* Hinged Front Metallic Pocket Button (strictly IN FRONT of sheets at z: +52) */}
+/**
+ * Hinged metallic front cover rendered strictly IN FRONT of tucked/emerging
+ * sheets (`LAYER_Z.front`) so lower sheet edges always tuck cleanly inside.
+ */
+function FolderFront({
+  mode,
+  width,
+  height,
+  pocketHeight,
+  title,
+  subtitle,
+  itemCount,
+  isLight,
+  prefersReducedMotion,
+  folderButtonRef,
+  onPrimaryAction,
+  onPointerMove,
+  onPointerLeave,
+  sheenX,
+  sheenOpacity,
+  pointerX = 0,
+  pointerY = 0,
+  canHover = false,
+  perspective = SHEET_PERSPECTIVE,
+  compactDocked = false,
+}: {
+  mode: MemoFolderMode;
+  width: number;
+  height: number;
+  pocketHeight: number;
+  title: string;
+  subtitle: string;
+  itemCount: number;
+  isLight: boolean;
+  prefersReducedMotion: boolean | null;
+  folderButtonRef: React.RefObject<HTMLButtonElement | null>;
+  onPrimaryAction: () => void;
+  onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerLeave: () => void;
+  sheenX: ReturnType<typeof useSpring>;
+  sheenOpacity: ReturnType<typeof useSpring>;
+  pointerX?: number;
+  pointerY?: number;
+  canHover?: boolean;
+  perspective?: number;
+  compactDocked?: boolean;
+}) {
+  const isOpen = mode === 'open';
+  const isSelected = mode === 'selected';
+  const isHover = mode === 'hover';
+
+  const pocketRotateX = prefersReducedMotion
+    ? 0
+    : isOpen
+      ? -38
+      : isSelected
+        ? -24
+        : isHover
+          ? -18
+          : 0;
+
+  const assemblyRotateX =
+    !prefersReducedMotion && isHover && canHover ? -pointerY * 5.5 : 0;
+  const assemblyRotateY =
+    !prefersReducedMotion && isHover && canHover ? pointerX * 6.5 : 0;
+
+  const statusLabel = isSelected
+    ? 'Put back'
+    : isOpen
+      ? 'Close'
+      : `${itemCount} items`;
+
+  const actionAria = isSelected
+    ? 'Return selected project to the 10-project spread'
+    : isOpen
+      ? 'Close Selected Work archive folder'
+      : `Open Selected Work archive folder containing ${itemCount} projects`;
+
+  const shellScale = compactDocked ? 0.72 : isOpen ? 0.68 : isSelected ? 0.64 : isHover ? 1.024 : 1;
+  const shellY = isOpen || isSelected ? 10 : isHover ? -6 : 0;
+
+  return (
+    <motion.div
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      initial={false}
+      animate={{
+        scale: shellScale,
+        y: shellY,
+        rotateX: assemblyRotateX,
+        rotateY: assemblyRotateY,
+      }}
+      transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
+      className="pointer-events-none absolute inset-x-0 bottom-[14px] mx-auto select-none"
+      style={{
+        width,
+        height,
+        zIndex: LAYER_Z.front,
+        transformPerspective: perspective,
+        transformOrigin: '50% 100%',
+        transformStyle: 'preserve-3d',
+        willChange: 'transform',
+      }}
+    >
+      {/* Hinged Front Metallic Pocket Button */}
       <motion.button
         ref={folderButtonRef}
         type="button"
@@ -1026,13 +1143,13 @@ function FolderShell({
         aria-label={actionAria}
         onClick={onPrimaryAction}
         initial={false}
-        animate={{ rotateX: pocketRotateX, z: 52 }}
+        animate={{ rotateX: pocketRotateX }}
         whileTap={!isOpen && !canHover && !prefersReducedMotion ? { scale: 0.975, y: 2 } : undefined}
         transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
         style={{
           height: pocketHeight,
           transformOrigin: '50% 100%',
-          transformStyle: 'preserve-3d',
+          transformPerspective: perspective,
           backfaceVisibility: 'hidden',
           WebkitBackfaceVisibility: 'hidden',
           willChange: 'transform',
@@ -1042,7 +1159,7 @@ function FolderShell({
             : 'inset 0 1px 0 rgba(226, 201, 149, 0.56), inset 0 2px 0 rgba(212, 217, 225, 0.16), inset 0 0 0 1px rgba(200, 169, 110, 0.18), 0 -10px 24px -10px rgba(4, 8, 16, 0.78), 0 18px 42px -16px rgba(4, 8, 16, 0.72)',
         }}
         className={cn(
-          'absolute inset-x-0 bottom-0 z-30 w-full rounded-[24px] overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C995] focus-visible:ring-offset-4',
+          'pointer-events-auto absolute inset-x-0 bottom-0 w-full rounded-[24px] overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C995] focus-visible:ring-offset-4',
           isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#080B12]'
         )}
       >
@@ -1223,11 +1340,6 @@ function FocusedProjectCard({
       >
         <div className="flex items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="w-2 h-2 rounded-full shrink-0"
-              style={{ backgroundColor: item.accentColor || '#C8A96E' }}
-              aria-hidden="true"
-            />
             <span
               className="text-[11px] font-medium tabular-nums tracking-[0.14em]"
               style={{
@@ -1501,6 +1613,7 @@ export function MemoFolder({
   const sheetRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const lastSelectedRef = useRef<number | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const prevModeRef = useRef<MemoFolderMode>('closed');
 
   const [containerWidth, setContainerWidth] = useState(1240);
   const [isHovered, setIsHovered] = useState(false);
@@ -1556,6 +1669,14 @@ export function MemoFolder({
         : isHovered && canHover
           ? 'hover'
           : 'closed';
+
+  // Only trigger staggered emergence on closed/hover -> open transitions
+  const staggerOpen =
+    mode === 'open' && (prevModeRef.current === 'closed' || prevModeRef.current === 'hover');
+
+  useEffect(() => {
+    prevModeRef.current = mode;
+  }, [mode]);
 
   useEffect(() => {
     onOpenChange?.(isOpen);
@@ -1831,11 +1952,6 @@ export function MemoFolder({
                     : `${total} Projects · Open Archive`}
                 </span>
               </span>
-              {selectedIndex === null && isDesktopSpread && (
-                <span className="hidden xl:inline" style={{ color: isLight ? '#6B665D' : '#8E929E' }}>
-                  Select any sheet to bring it forward
-                </span>
-              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -1873,7 +1989,7 @@ export function MemoFolder({
         )}
       </AnimatePresence>
 
-      {/* ── DESKTOP & COMPACT DESKTOP 3D RIGHT-TO-LEFT SPREAD ── */}
+      {/* ── DESKTOP & COMPACT DESKTOP 3D SYMMETRICAL SPREAD ── */}
       {isDesktopSpread && (
         <div
           className="relative w-full flex flex-col items-center justify-end transition-[min-height] duration-500 ease-out"
@@ -1884,11 +2000,9 @@ export function MemoFolder({
                 : mode === 'open'
                   ? metrics.openStageHeight
                   : metrics.closedStageHeight,
-            perspective: '1450px',
-            perspectiveOrigin: '50% 62%',
           }}
         >
-          {/* Hover target wrapper around closed folder & peeking sheets */}
+          {/* Shared flat stacking context: FolderBack (1) < Sheets (6..28 / 75) < FolderFront (35) */}
           <div
             onMouseEnter={() => {
               if (!isOpen && canHover) {
@@ -1908,50 +2022,57 @@ export function MemoFolder({
             className="relative flex flex-col items-center justify-end"
             style={{
               width: metrics.folderWidth,
-              height: metrics.folderHeight,
-              paddingBottom: 14,
-              transformStyle: 'preserve-3d',
+              height: metrics.folderHeight + 14,
             }}
           >
-            {/* All 10 Sheets anchored to the center mouth of the folder */}
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-4 h-0"
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              {items.map((item, idx) => {
-                const placement = place(idx, total, mode, metrics, {
-                  selectedIndex,
-                  hoveredIndex: hoveredSheet,
-                  mobileIndex: activeCarouselIndex,
-                  pointerX: pointerNormalized.x,
-                  pointerY: pointerNormalized.y,
-                });
-                return (
-                  <MemoSheet
-                    key={item.id}
-                    item={item}
-                    index={idx}
-                    mode={mode}
-                    placement={placement}
-                    width={metrics.cardWidth}
-                    height={metrics.cardHeight}
-                    theme={theme}
-                    isCompact={metrics.tier === 'compact-desktop'}
-                    isHovered={hoveredSheet === idx}
-                    prefersReducedMotion={prefersReducedMotion}
-                    buttonRef={(el) => {
-                      sheetRefs.current[idx] = el;
-                    }}
-                    onSelect={handleSelectProject}
-                    onHoverStart={setHoveredSheet}
-                    onHoverEnd={() => setHoveredSheet(null)}
-                  />
-                );
-              })}
-            </div>
+            {/* Layer 1: Folder Back Plate strictly behind all project sheets */}
+            <FolderBack
+              mode={mode}
+              width={metrics.folderWidth}
+              height={metrics.folderHeight}
+              pocketHeight={metrics.pocketHeight}
+              prefersReducedMotion={prefersReducedMotion}
+              pointerX={pointerNormalized.x}
+              pointerY={pointerNormalized.y}
+              canHover={canHover}
+            />
 
-            {/* Physical 3D Archive Folder Anchor */}
-            <FolderShell
+            {/* Layer 2: All 10 Sheets anchored to folder bottom (no z-index trap wrapper) */}
+            {items.map((item, idx) => {
+              const placement = place(idx, total, mode, metrics, {
+                selectedIndex,
+                hoveredIndex: hoveredSheet,
+                mobileIndex: activeCarouselIndex,
+                pointerX: pointerNormalized.x,
+                pointerY: pointerNormalized.y,
+              });
+              return (
+                <MemoSheet
+                  key={item.id}
+                  item={item}
+                  index={idx}
+                  mode={mode}
+                  placement={placement}
+                  width={metrics.cardWidth}
+                  height={metrics.cardHeight}
+                  theme={theme}
+                  isCompact={metrics.tier === 'compact-desktop'}
+                  isHovered={hoveredSheet === idx}
+                  staggerOpen={staggerOpen}
+                  total={total}
+                  prefersReducedMotion={prefersReducedMotion}
+                  buttonRef={(el) => {
+                    sheetRefs.current[idx] = el;
+                  }}
+                  onSelect={handleSelectProject}
+                  onHoverStart={setHoveredSheet}
+                  onHoverEnd={() => setHoveredSheet(null)}
+                />
+              );
+            })}
+
+            {/* Layer 3: Hinged Front Metallic Cover strictly in front of tucked/lower sheets */}
+            <FolderFront
               mode={mode}
               width={metrics.folderWidth}
               height={metrics.folderHeight}
@@ -1977,7 +2098,7 @@ export function MemoFolder({
           <AnimatePresence mode="wait">
             {selectedIndex !== null && (
               <div
-                className="absolute inset-x-0 top-2 sm:top-6 z-[95] px-2 flex justify-center pointer-events-none"
+                className="absolute inset-x-0 top-2 sm:top-4 z-[95] px-2 flex justify-center pointer-events-none"
                 style={{ perspective: '1200px' }}
               >
                 <div className="w-full max-w-[900px] pointer-events-auto">
@@ -2016,60 +2137,72 @@ export function MemoFolder({
                 className="relative flex flex-col items-center justify-end"
                 style={{
                   minHeight: metrics.closedStageHeight,
-                  paddingBottom: 14,
-                  perspective: '1100px',
                 }}
               >
                 <div
                   className="relative flex items-end justify-center"
                   style={{
                     width: metrics.folderWidth,
-                    height: metrics.folderHeight,
-                    transformStyle: 'preserve-3d',
+                    height: metrics.folderHeight + 14,
                   }}
                 >
-                  {/* Peek sheets inside mobile closed folder */}
-                  <div
-                    className="pointer-events-none absolute inset-x-0 bottom-3 h-0"
-                    style={{ transformStyle: 'preserve-3d' }}
-                  >
-                    {items.slice(0, TOTAL_PEEK_SHEETS).map((item, idx) => {
-                      const scaleDown = metrics.folderWidth / 408;
-                      const placement = place(idx, total, 'closed', metrics, {
-                        selectedIndex: null,
-                        hoveredIndex: null,
-                        mobileIndex: 0,
-                        pointerX: 0,
-                        pointerY: 0,
-                      });
-                      const mobilePlacement: SheetPlacement = {
-                        ...placement,
-                        x: placement.x * scaleDown,
-                        y: placement.y * scaleDown * 0.92,
-                        scale: placement.scale,
-                      };
-                      return (
-                        <MemoSheet
-                          key={item.id}
-                          item={item}
-                          index={idx}
-                          mode="closed"
-                          placement={mobilePlacement}
-                          width={Math.round(metrics.folderWidth * 0.62)}
-                          height={Math.round(metrics.folderHeight * 0.72)}
-                          theme={theme}
-                          isCompact
-                          isHovered={false}
-                          prefersReducedMotion={prefersReducedMotion}
-                          onSelect={handleSelectProject}
-                          onHoverStart={() => {}}
-                          onHoverEnd={() => {}}
-                        />
-                      );
-                    })}
-                  </div>
+                  <FolderBack
+                    mode="closed"
+                    width={metrics.folderWidth}
+                    height={metrics.folderHeight}
+                    pocketHeight={metrics.pocketHeight}
+                    prefersReducedMotion={prefersReducedMotion}
+                    perspective={DECK_PERSPECTIVE}
+                  />
 
-                  <FolderShell
+                  {/* Symmetrical peek sheets strictly between back plate (1) and front cover (35) */}
+                  {items.slice(0, TOTAL_PEEK_SHEETS).map((item, idx) => {
+                    const mobileSheetW = Math.round(metrics.folderWidth * 0.58);
+                    const mobileSheetH = Math.round(mobileSheetW * 1.08);
+                    const slot = TOTAL_PEEK_SHEETS - 1 - idx; // 3 = front-right (01), 0 = rear-left (04)
+                    const norm = (slot - (TOTAL_PEEK_SHEETS - 1) / 2) / ((TOTAL_PEEK_SHEETS - 1) / 2);
+                    const scale = idx === 0 ? 0.98 : idx < 3 ? 0.955 : 0.93;
+                    const peekPx = 42 + (1 - norm * norm) * 12;
+                    const halfSpread = Math.min(
+                      Math.round(metrics.folderWidth * 0.19),
+                      Math.max(36, Math.round((metrics.width - mobileSheetW) / 2 - 22))
+                    );
+                    const mobilePlacement: SheetPlacement = {
+                      x: norm * halfSpread,
+                      y: -(metrics.pocketHeight + peekPx - mobileSheetH * scale),
+                      z: 0,
+                      rotateX: 0,
+                      rotateY: 0,
+                      rotateZ: norm * 8.5,
+                      scale,
+                      opacity: 1,
+                      zIndex: LAYER_Z.peekBase + slot * 3,
+                      isInteractive: false,
+                    };
+                    return (
+                      <MemoSheet
+                        key={item.id}
+                        item={item}
+                        index={idx}
+                        mode="closed"
+                        placement={mobilePlacement}
+                        width={mobileSheetW}
+                        height={mobileSheetH}
+                        theme={theme}
+                        isCompact
+                        isHovered={false}
+                        staggerOpen={false}
+                        total={total}
+                        perspective={DECK_PERSPECTIVE}
+                        prefersReducedMotion={prefersReducedMotion}
+                        onSelect={handleSelectProject}
+                        onHoverStart={() => {}}
+                        onHoverEnd={() => {}}
+                      />
+                    );
+                  })}
+
+                  <FolderFront
                     mode="closed"
                     width={metrics.folderWidth}
                     height={metrics.folderHeight}
@@ -2085,6 +2218,7 @@ export function MemoFolder({
                     onPointerLeave={handleFolderPointerLeave}
                     sheenX={sheenX}
                     sheenOpacity={sheenOpacity}
+                    perspective={DECK_PERSPECTIVE}
                   />
                 </div>
               </motion.div>
@@ -2133,8 +2267,7 @@ export function MemoFolder({
                   aria-label={`All ${total} DuoKarma projects`}
                   className="relative w-full overflow-x-clip flex items-center justify-center touch-pan-y select-none"
                   style={{
-                    height: metrics.cardHeight + 38,
-                    perspective: '1150px',
+                    height: metrics.cardHeight + 40,
                   }}
                 >
                   {items.map((item, idx) => {
@@ -2146,14 +2279,16 @@ export function MemoFolder({
                     const absDiff = Math.abs(diff);
                     const maxVisible = metrics.tier === 'tablet' ? 2 : 1;
                     const visible = absDiff <= maxVisible;
-                    const stepX = metrics.tier === 'tablet' ? 196 : Math.round(metrics.width * 0.64);
+                    const stepX =
+                      metrics.tier === 'tablet'
+                        ? Math.round(Math.min(metrics.width * 0.24, 210))
+                        : Math.round(Math.min(metrics.width * 0.62, metrics.cardWidth * 0.84));
                     const x = diff * stepX;
                     const y = absDiff * 14;
-                    const z = -absDiff * 90;
                     const rotateY = -diff * (metrics.tier === 'tablet' ? 14 : 18);
                     const rotateZ = diff * (metrics.tier === 'tablet' ? 4.5 : 4);
                     const scale = diff === 0 ? 1 : absDiff === 1 ? 0.88 : 0.78;
-                    const opacity = !visible ? 0 : diff === 0 ? 1 : absDiff === 1 ? 0.62 : 0.36;
+                    const opacity = !visible ? 0 : diff === 0 ? 1 : absDiff === 1 ? 0.64 : 0.36;
 
                     return (
                       <motion.button
@@ -2170,7 +2305,6 @@ export function MemoFolder({
                         animate={{
                           x,
                           y,
-                          z,
                           rotateY: prefersReducedMotion ? 0 : rotateY,
                           rotateZ: prefersReducedMotion ? 0 : rotateZ,
                           scale,
@@ -2181,7 +2315,9 @@ export function MemoFolder({
                           width: metrics.cardWidth,
                           height: metrics.cardHeight,
                           zIndex: 40 - absDiff * 8,
-                          transformStyle: 'preserve-3d',
+                          transformPerspective: DECK_PERSPECTIVE,
+                          backfaceVisibility: 'hidden',
+                          WebkitBackfaceVisibility: 'hidden',
                           pointerEvents: visible ? 'auto' : 'none',
                           willChange: 'transform, opacity',
                           backgroundColor: isLight ? '#FFFFFF' : '#13151B',
@@ -2206,11 +2342,6 @@ export function MemoFolder({
                           }}
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span
-                              className="w-1.5 h-1.5 rounded-full shrink-0"
-                              style={{ backgroundColor: item.accentColor || '#C8A96E' }}
-                              aria-hidden="true"
-                            />
                             <span
                               className="text-[10.5px] font-medium tabular-nums tracking-[0.12em]"
                               style={{
@@ -2266,11 +2397,11 @@ export function MemoFolder({
                             </p>
                           </div>
 
-                          <div className="pt-1.5 flex items-center justify-between text-[11px] font-medium">
-                            <span style={{ color: isLight ? '#6B665D' : '#8A8C96' }}>
+                          <div className="pt-1.5 flex items-center justify-between gap-2 text-[11px] font-medium">
+                            <span className="truncate" style={{ color: isLight ? '#6B665D' : '#8A8C96' }}>
                               {item.platform}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[#C8A96E]">
+                            <span className="shrink-0 inline-flex items-center gap-1 text-[#C8A96E]">
                               Inspect <ArrowUpRight size={12} />
                             </span>
                           </div>
@@ -2318,47 +2449,6 @@ export function MemoFolder({
                   >
                     <ChevronRight size={18} />
                   </button>
-                </div>
-
-                {/* Compact 2×5 numbered selector grid (01–10) for balanced direct access */}
-                <div
-                  role="tablist"
-                  aria-label="Select project number"
-                  className="mt-4 grid grid-cols-5 gap-1.5 w-full max-w-[260px]"
-                >
-                  {items.map((item, idx) => {
-                    const isCurrent = idx === activeCarouselIndex;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isCurrent}
-                        aria-label={`View ${item.number} ${item.title}`}
-                        onClick={() => setActiveCarouselIndex(idx)}
-                        className="h-8 min-w-[32px] px-1.5 rounded-full text-[11px] font-medium tabular-nums border cursor-pointer transition-colors"
-                        style={{
-                          backgroundColor: isCurrent
-                            ? '#C8A96E'
-                            : isLight
-                              ? 'rgba(17,17,19,0.04)'
-                              : 'rgba(255,255,255,0.04)',
-                          borderColor: isCurrent
-                            ? '#C8A96E'
-                            : isLight
-                              ? 'rgba(17,17,19,0.12)'
-                              : 'rgba(255,255,255,0.10)',
-                          color: isCurrent
-                            ? '#111318'
-                            : isLight
-                              ? '#52504A'
-                              : '#A9ACB6',
-                        }}
-                      >
-                        {item.number}
-                      </button>
-                    );
-                  })}
                 </div>
 
                 {/* Docked Mini Open Archive Folder Control */}

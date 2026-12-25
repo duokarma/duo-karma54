@@ -201,7 +201,7 @@ export default function SelectedWorkShowcase() {
               lineHeight: 1.05,
             }}
           >
-            Selected work
+            A look inside what we've engineered.
           </h2>
         </div>
 
