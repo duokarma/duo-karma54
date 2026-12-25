@@ -6,11 +6,11 @@ function FolioPlaceholder() {
   return (
     <section
       id="folio"
-      className="relative z-[2] bg-[#F5F6F7] text-[#0C1626] min-h-[70svh] flex flex-col items-center justify-center px-[5%]"
+      className="relative z-[2] bg-[#F5F3EE] text-[#111113] min-h-[70svh] flex flex-col items-center justify-center px-[5%]"
       aria-label="Loading selected work"
     >
       <div
-        className="text-[16px] text-[#46505F]"
+        className="text-[14px] text-[#52525B]"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
         Loading selected work…
