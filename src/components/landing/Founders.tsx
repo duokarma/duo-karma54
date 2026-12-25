@@ -481,7 +481,7 @@ export function Founders() {
                 className="mt-3 mb-0 text-[14.5px] sm:text-[15.5px] text-[#A39E96]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
-                DuoKarma is co-founded equally by Moiz Dheela and Hatim Suttar.
+                Moiz Dheela and Hatim Suttar are the equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.
               </p>
             </div>
           </div>

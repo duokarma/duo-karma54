@@ -22,6 +22,45 @@ export interface FounderProfile {
   metaDescription: string;
 }
 
+export const SHARED_FOUNDER_FOCUS_AREAS = [
+  'Software engineering, full-stack development & technical architecture',
+  'Product development, custom ERP/CRM systems & web applications',
+  'Technical decision-making, client collaboration & production delivery',
+] as const;
+
+export const LEADERSHIP_FAQS = [
+  {
+    question: 'Who founded DuoKarma?',
+    answer:
+      'DuoKarma was co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.',
+  },
+  {
+    question: 'Who are the co-founders of DuoKarma?',
+    answer:
+      'Moiz Dheela and Hatim Suttar are the two equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
+  },
+  {
+    question: 'Who is Moiz Dheela?',
+    answer:
+      'Moiz Dheela is a Co-Founder of DuoKarma alongside Hatim Suttar. He actively participates in software development, engineering, technical decisions, product development, and building DuoKarma technology solutions.',
+  },
+  {
+    question: 'Who is Hatim Suttar?',
+    answer:
+      'Hatim Suttar is a Co-Founder of DuoKarma alongside Moiz Dheela. He actively participates in software development, engineering, technical decisions, product development, and building DuoKarma technology solutions.',
+  },
+  {
+    question: 'Do both co-founders develop software?',
+    answer:
+      'Yes. Both Moiz Dheela and Hatim Suttar actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.',
+  },
+  {
+    question: 'Who leads software engineering at DuoKarma?',
+    answer:
+      'Software engineering and product development at DuoKarma are led jointly by both equal Co-Founders, Moiz Dheela and Hatim Suttar.',
+  },
+] as const;
+
 export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
   {
     id: 'moiz',
@@ -38,17 +77,13 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     externalProfileUrl: 'https://www.linkedin.com/in/moiz-dheela-7829bb31b/',
     externalPlatform: 'LinkedIn',
     externalAriaLabel: 'Moiz Dheela on LinkedIn',
-    bio: "Leads DuoKarma's vision and business direction, focusing on building practical technology solutions that solve real business problems.",
+    bio: 'Co-Founder of DuoKarma, actively contributing to software engineering, product development, technical decisions, and building practical digital solutions for businesses.',
     extendedBio:
-      'Moiz Dheela leads product strategy, operational discovery, and client delivery at DuoKarma. He works closely with business owners to translate day-to-day bottlenecks into clear software requirements—across custom ERP/CRM systems, multi-branch portals, and AI-assisted workflows.',
-    focusAreas: [
-      'Product strategy & business operations architecture',
-      'Custom ERP, CRM & multi-branch management systems',
-      'Client scoping, delivery oversight & long-term partnership',
-    ],
+      'Moiz Dheela is a Co-Founder of DuoKarma alongside Hatim Suttar. Both founders actively participate in software development, engineering, technical architecture, product development, and building DuoKarma’s technology solutions.',
+    focusAreas: SHARED_FOUNDER_FOCUS_AREAS,
     metaTitle: 'Moiz Dheela — Co-Founder of DuoKarma | Technology & Software Engineering Company',
     metaDescription:
-      'Moiz Dheela is Co-Founder of DuoKarma, a technology and software engineering company in Gandhinagar, Gujarat, India building custom software, SaaS products, web applications, and AI business solutions.',
+      'Moiz Dheela is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India. Alongside Co-Founder Hatim Suttar, both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
   },
   {
     id: 'hatim',
@@ -65,17 +100,13 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     externalProfileUrl: 'https://contra.com/hatim_suttar_i35iuwhz',
     externalPlatform: 'Contra',
     externalAriaLabel: 'Hatim Suttar on Contra',
-    bio: "Helps shape DuoKarma's technical direction, turning ideas and business requirements into reliable, thoughtfully engineered software.",
+    bio: 'Co-Founder of DuoKarma, actively contributing to software engineering, product development, technical decisions, and building practical digital solutions for businesses.',
     extendedBio:
-      'Hatim Suttar leads technical architecture, full-stack development, and AI automation at DuoKarma. He turns complex operational requirements into fast, maintainable web applications, role-scoped admin dashboards, and reliable backend integrations.',
-    focusAreas: [
-      'Full-stack web application & platform architecture',
-      'AI-powered assistants & business workflow automation',
-      'UI/UX engineering, database design & production reliability',
-    ],
+      'Hatim Suttar is a Co-Founder of DuoKarma alongside Moiz Dheela. Both founders actively participate in software development, engineering, technical architecture, product development, and building DuoKarma’s technology solutions.',
+    focusAreas: SHARED_FOUNDER_FOCUS_AREAS,
     metaTitle: 'Hatim Suttar — Co-Founder of DuoKarma | Technology & Software Engineering Company',
     metaDescription:
-      'Hatim Suttar is Co-Founder of DuoKarma, a technology and software engineering company in Gandhinagar, Gujarat, India specializing in custom software, SaaS products, web apps, and AI automation.',
+      'Hatim Suttar is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India. Alongside Co-Founder Moiz Dheela, both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
   },
 ] as const;
 
@@ -151,6 +182,18 @@ export function buildFoundersIndexJsonLd(): Record<string, unknown> {
         mainEntity: FOUNDER_PROFILES_LIST.map((f) => ({ '@id': f.schemaId })),
       },
       ...FOUNDER_PROFILES_LIST.map(buildFounderPersonEntity),
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: LEADERSHIP_FAQS.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [

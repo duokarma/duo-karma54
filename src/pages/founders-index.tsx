@@ -2,7 +2,11 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { MarketingShell } from '@/components/marketing/MarketingShell';
-import { FOUNDER_PROFILES_LIST, buildFoundersIndexJsonLd } from '@/data/founders';
+import {
+  FOUNDER_PROFILES_LIST,
+  LEADERSHIP_FAQS,
+  buildFoundersIndexJsonLd,
+} from '@/data/founders';
 import { useSeoMeta } from '@/lib/seo';
 import { trackSeoEvent } from '@/lib/analytics';
 
@@ -12,7 +16,7 @@ export function FoundersIndexPage() {
   useSeoMeta({
     title: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Technology & Software Engineering',
     description:
-      'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma, a technology and software engineering company in Gandhinagar, Gujarat, India.',
+      'Moiz Dheela and Hatim Suttar are the equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
     canonicalPath: '/founders',
     robots: 'index, follow',
     jsonLd,
@@ -41,7 +45,7 @@ export function FoundersIndexPage() {
             Moiz Dheela &amp; Hatim Suttar — Co-Founders of DuoKarma
           </h1>
           <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[700px]">
-            DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. Clients work directly with both principals from strategy through production delivery.
+            Moiz Dheela and Hatim Suttar are the equal Co-Founders of DuoKarma in Gandhinagar, Gujarat, India. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.
           </p>
         </div>
       </section>
@@ -129,6 +133,44 @@ export function FoundersIndexPage() {
               </div>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="px-[5%] py-14 sm:py-16 border-b border-[#DED6C5] bg-[#FAF7F0]">
+        <div className="max-w-[1100px] mx-auto">
+          <div className="mb-8">
+            <div
+              className="text-[11px] uppercase tracking-[0.18em] text-[#8C6F47] mb-1.5"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              LEADERSHIP CLARITY
+            </div>
+            <h2
+              className="text-2xl sm:text-3xl font-normal text-[#191815]"
+              style={{ fontFamily: "'Fraunces', serif" }}
+            >
+              Frequently Asked Questions About DuoKarma&apos;s Co-Founders
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {LEADERSHIP_FAQS.map((item) => (
+              <div
+                key={item.question}
+                className="rounded-xl border border-[#DED6C5] bg-white p-5 sm:p-6"
+              >
+                <h3
+                  className="text-[18px] font-normal text-[#191815] mb-2"
+                  style={{ fontFamily: "'Fraunces', serif" }}
+                >
+                  {item.question}
+                </h3>
+                <p className="text-[14.5px] leading-[1.68] text-[#575147] m-0">
+                  {item.answer}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

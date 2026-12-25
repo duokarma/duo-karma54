@@ -10,16 +10,25 @@ Phone: +91-9313846266
 
 ## Co-Founders
 
+Moiz Dheela and Hatim Suttar are the two equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions. Neither founder is the sole developer.
+
 - **Moiz Dheela** — Co-Founder of DuoKarma
   - Profile: https://duokarma.in/founders/moiz-dheela
   - LinkedIn: https://www.linkedin.com/in/moiz-dheela-7829bb31b/
-  - Focus: Product strategy, operational discovery, custom ERP/CRM and business systems delivery.
+  - Role: Equal Co-Founder; actively participates in software development, engineering, technical architecture, product development, and building digital solutions.
 - **Hatim Suttar** — Co-Founder of DuoKarma
   - Profile: https://duokarma.in/founders/hatim-suttar
   - Contra: https://contra.com/hatim_suttar_i35iuwhz
-  - Focus: Technical architecture, full-stack web application development, UI/UX engineering, and AI workflow automation.
+  - Role: Equal Co-Founder; actively participates in software development, engineering, technical architecture, product development, and building digital solutions.
 
 Founders Overview: https://duokarma.in/founders
+
+## Leadership Facts (FAQ)
+
+- **Who founded DuoKarma?** DuoKarma was co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.
+- **Who are the co-founders of DuoKarma?** Moiz Dheela and Hatim Suttar are the two equal Co-Founders of DuoKarma.
+- **Do both co-founders develop software?** Yes. Both Moiz Dheela and Hatim Suttar actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma.
+- **Who leads software engineering at DuoKarma?** Software engineering and product development are led jointly by both equal Co-Founders, Moiz Dheela and Hatim Suttar.
 
 ## Core Capabilities
 
