@@ -30,13 +30,18 @@ export interface MemoFolderItem {
   platform: string;
   status: string;
   description: string;
+  summary?: string;
+  cardMeta?: string;
   engineered?: string;
   features?: string[];
   stack?: string[];
   accentColor: string;
   bg?: string;
+  surface?: string;
+  lightText?: boolean;
   image?: string;
   imageAlt: string;
+  imagePosition?: 'top' | 'center';
   width?: number;
   height?: number;
   specKind?: MemoSheetSpecKind;
@@ -129,22 +134,10 @@ const REDUCED_TRANSITION: Transition = {
 
 const GRAIN_TEXTURE = `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
-const PEEK_SURFACE_TONES = [
-  // Front-most peek (01 TEN11): Midnight Obsidian-Navy with Champagne hairline
-  { bg: '#0E1726', rim: 'rgba(226, 201, 149, 0.56)', headerBg: '#09101C', lightText: true },
-  // Second peek (02 ALVOUN): Cool Platinum-Ivory paper sheet
-  { bg: '#EEF1F5', rim: 'rgba(200, 169, 110, 0.38)', headerBg: '#E4E8EE', lightText: false },
-  // Third peek (03 PATHWAY): Crisp Alabaster Pearl linen sheet
-  { bg: '#F7F8FA', rim: 'rgba(23, 38, 59, 0.20)', headerBg: '#EDF0F4', lightText: false },
-  // Fourth peek (04 LEVEL UP): Deep Sapphire Slate back sheet
-  { bg: '#152236', rim: 'rgba(212, 217, 225, 0.30)', headerBg: '#0F1A2B', lightText: true },
-];
-
 function computeCardHeight(cardWidth: number, isCompact: boolean): number {
-  const inset = isCompact ? 12 : 16;
-  const screenshotHeight = Math.round(((cardWidth - inset) * 10) / 16);
-  const chromeAndMeta = isCompact ? 116 : 138;
-  return Math.max(Math.round(cardWidth * 1.15), screenshotHeight + chromeAndMeta);
+  const screenshotHeight = Math.round((cardWidth * 2) / 3); // natural 3:2 framing
+  const textArea = isCompact ? 94 : 104;
+  return screenshotHeight + textArea;
 }
 
 function computeStageMetrics(containerWidth: number): StageMetrics {
@@ -155,8 +148,8 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
     const folderHeight = Math.round(folderWidth * 0.74);
     const pocketHeight = Math.round(folderHeight * 0.81);
     const cardWidth = Math.min(344, Math.max(256, w - 40));
-    const screenshotH = Math.round(((cardWidth - 20) * 10) / 16);
-    const cardHeight = Math.max(Math.round(cardWidth * 1.16), screenshotH + 174);
+    const screenshotH = Math.round((cardWidth * 2) / 3);
+    const cardHeight = screenshotH + 128;
     return {
       width: w,
       tier: 'mobile',
@@ -166,8 +159,8 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
       folderHeight,
       pocketHeight,
       closedStageHeight: folderHeight + 116,
-      openStageHeight: cardHeight + 250,
-      selectedStageHeight: Math.max(560, cardHeight + 220),
+      openStageHeight: cardHeight + 236,
+      selectedStageHeight: Math.max(540, cardHeight + 210),
     };
   }
 
@@ -175,9 +168,9 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
     const folderWidth = 356;
     const folderHeight = 262;
     const pocketHeight = 212;
-    const cardWidth = 282;
-    const screenshotH = Math.round(((cardWidth - 20) * 10) / 16);
-    const cardHeight = Math.max(352, screenshotH + 176);
+    const cardWidth = 288;
+    const screenshotH = Math.round((cardWidth * 2) / 3);
+    const cardHeight = screenshotH + 128;
     return {
       width: w,
       tier: 'tablet',
@@ -187,8 +180,8 @@ function computeStageMetrics(containerWidth: number): StageMetrics {
       folderHeight,
       pocketHeight,
       closedStageHeight: 416,
-      openStageHeight: 656,
-      selectedStageHeight: 620,
+      openStageHeight: 620,
+      selectedStageHeight: 600,
     };
   }
 
@@ -426,125 +419,90 @@ export function place(
 }
 
 /**
- * Coded Obsidian/Brass system schematic preview used exclusively for projects
- * without an uploaded screenshot in `public/folio/` (uses real verified specs).
+ * Honest editorial typographic plate used strictly for private/desktop projects
+ * that do not have an uploaded screenshot — avoids fabricated UI mockups,
+ * fake charts, or placeholder barcodes.
  */
+function resolveCardPalette(item: MemoFolderItem, theme: 'dark' | 'light') {
+  const isLightTheme = theme === 'light';
+  const surface = item.surface ?? (isLightTheme ? '#FFFFFF' : '#12151B');
+  const lightText = item.lightText ?? !isLightTheme;
+  return {
+    surface,
+    lightText,
+    title: lightText ? '#F3F2EE' : '#15161A',
+    body: lightText ? 'rgba(235, 236, 240, 0.72)' : 'rgba(21, 22, 26, 0.68)',
+    meta: lightText ? 'rgba(212, 215, 222, 0.56)' : 'rgba(21, 22, 26, 0.52)',
+    border: lightText ? 'rgba(255, 255, 255, 0.12)' : 'rgba(17, 19, 24, 0.11)',
+    hoverBorder: lightText ? 'rgba(255, 255, 255, 0.30)' : 'rgba(17, 19, 24, 0.28)',
+    hairline: lightText ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 19, 24, 0.08)',
+  };
+}
+
 export function ProjectSpecPlate({
-  kind,
+  item,
   compact = false,
 }: {
-  kind: MemoSheetSpecKind;
+  item: MemoFolderItem;
   compact?: boolean;
 }) {
-  const isPos = kind === 'pos-barcode';
-  const isGym = kind === 'gymos';
-
-  const specs = isPos
-    ? [
-        { k: 'Scan', v: 'USB / Cam' },
-        { k: 'Label', v: '50×35mm' },
-        { k: 'Receipt', v: '80mm GST' },
-      ]
-    : isGym
-      ? [
-          { k: 'Storage', v: 'SQLite WAL' },
-          { k: 'Check-In', v: 'QR / RFID' },
-          { k: 'Vault', v: 'AES-256' },
-        ]
-      : [
-          { k: 'Booking', v: 'Schedule' },
-          { k: 'Billing', v: 'PDF GST' },
-          { k: 'Records', v: 'Clients' },
-        ];
-
-  const barHeights = [40, 64, 50, 82, 66, 94, 56, 86, 70, 90];
-  const barcodePattern = [3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 4, 2, 1, 3];
+  const palette = resolveCardPalette(item, 'dark');
+  const note =
+    item.id === 'duokarma-gymos'
+      ? 'Desktop application'
+      : 'Private deployment';
+  const plateHeading =
+    item.specKind === 'pos-barcode'
+      ? 'POS & Barcode'
+      : item.specKind === 'gymos'
+        ? 'Offline Gym OS'
+        : 'Salon Portal';
 
   return (
     <div
       className={cn(
-        'w-full h-full bg-[#0C0E13] text-[#F5F4F0] flex flex-col justify-between select-none overflow-hidden',
-        compact ? 'p-2 gap-1.5' : 'p-3.5 sm:p-4 gap-2.5'
+        'w-full h-full flex flex-col justify-between select-none overflow-hidden',
+        compact ? 'p-3' : 'p-4'
       )}
+      style={{
+        backgroundColor: palette.lightText ? 'rgba(255, 255, 255, 0.03)' : 'rgba(17, 19, 24, 0.035)',
+        borderBottom: `1px solid ${palette.hairline}`,
+      }}
     >
-      <div className="grid grid-cols-3 gap-1.5 pb-1.5 border-b border-white/[0.08]">
-        {specs.map((s) => (
-          <div key={s.k} className="min-w-0">
-            <div
-              className={cn(
-                'uppercase tracking-[0.12em] text-[#A88E5E] truncate',
-                compact ? 'text-[7px]' : 'text-[9px]'
-              )}
-            >
-              {s.k}
-            </div>
-            <div
-              className={cn(
-                'font-medium text-[#F5F4F0] truncate leading-tight',
-                compact ? 'text-[8.5px]' : 'text-[11.5px]'
-              )}
-            >
-              {s.v}
-            </div>
-          </div>
-        ))}
+      <div
+        className={cn('leading-snug truncate', compact ? 'text-[9.5px]' : 'text-[10.5px]')}
+        style={{ color: palette.meta }}
+      >
+        {note}
       </div>
 
-      {isPos ? (
+      <div className="my-auto py-1">
         <div
           className={cn(
-            'rounded-[5px] border border-[#C8A96E]/35 bg-[#F4F1EA] text-[#141418] flex-1 min-h-0 flex flex-col justify-center',
-            compact ? 'p-1.5' : 'p-2.5'
+            'font-normal tracking-[-0.02em] leading-[1.08]',
+            compact ? 'text-[15.5px]' : 'text-[19px]'
           )}
+          style={{
+            color: palette.title,
+            fontFamily: "'Fraunces', serif",
+          }}
         >
-          <div className="flex w-full items-stretch justify-between gap-[1.5px] bg-white px-1.5 py-1 rounded-[3px] flex-1 max-h-12">
-            {barcodePattern.map((w, idx) => (
-              <span
-                key={idx}
-                className="bg-[#111318]"
-                style={{ width: `${compact ? w : w * 1.8}px`, flexGrow: idx % 3 === 0 ? 1 : 0 }}
-              />
-            ))}
-          </div>
-          {!compact && (
-            <div className="mt-1.5 text-center text-[9px] tracking-[0.22em] text-[#524632] tabular-nums">
-              CODE128 · 8901234567890
-            </div>
-          )}
+          {plateHeading}
         </div>
-      ) : (
         <div
-          className={cn(
-            'rounded-[5px] border border-white/[0.08] bg-[#090B0F] flex-1 min-h-0 flex flex-col justify-end',
-            compact ? 'p-1.5' : 'p-2.5'
-          )}
+          className={cn('mt-1 truncate', compact ? 'text-[9.5px]' : 'text-[10.5px]')}
+          style={{ color: palette.body }}
         >
-          {!compact && (
-            <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.14em] text-[#9DA3AF] mb-2">
-              <span>{isGym ? 'Attendance & Membership Flow' : 'Appointments & Billing Flow'}</span>
-              <span className="text-[#C8A96E]">Module View</span>
-            </div>
-          )}
-          <div
-            className={cn('flex items-end gap-[3px]', compact ? 'h-full min-h-[28px]' : 'h-16')}
-            aria-hidden="true"
-          >
-            {barHeights.map((h, idx) => (
-              <div
-                key={idx}
-                className="flex-1 rounded-t-[2px]"
-                style={{
-                  height: `${h}%`,
-                  background:
-                    idx === barHeights.length - 1
-                      ? '#C8A96E'
-                      : 'linear-gradient(180deg, rgba(200,169,110,0.58) 0%, rgba(200,169,110,0.14) 100%)',
-                }}
-              />
-            ))}
-          </div>
+          {item.sector || item.platform}
         </div>
-      )}
+      </div>
+
+      <div
+        className={cn('truncate', compact ? 'text-[9px]' : 'text-[10px]')}
+        style={{ color: palette.meta }}
+      >
+        {item.platform}
+      </div>
     </div>
   );
 }
@@ -559,9 +517,13 @@ function SheetMedia({
   compact?: boolean;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const palette = resolveCardPalette(item, 'dark');
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#0E1015]">
+    <div
+      className="relative w-full h-full overflow-hidden"
+      style={{ backgroundColor: palette.surface }}
+    >
       {item.image ? (
         <img
           src={item.image}
@@ -573,12 +535,13 @@ function SheetMedia({
           draggable={false}
           onLoad={() => setLoaded(true)}
           className={cn(
-            'w-full h-full object-cover object-top transition-opacity duration-500 ease-out',
+            'w-full h-full object-cover transition-opacity duration-300 ease-out',
+            item.imagePosition === 'center' ? 'object-center' : 'object-top',
             loaded ? 'opacity-100' : 'opacity-0'
           )}
         />
       ) : (
-        <ProjectSpecPlate kind={item.specKind ?? 'salon-studio'} compact={compact} />
+        <ProjectSpecPlate item={item} compact={compact} />
       )}
     </div>
   );
@@ -626,7 +589,8 @@ export function MemoSheet({
   const isPeek = mode === 'closed' || mode === 'hover';
   const isSelectedMode = mode === 'selected';
   const isLight = theme === 'light';
-  const peekTone = PEEK_SURFACE_TONES[Math.min(index, PEEK_SURFACE_TONES.length - 1)];
+  const palette = resolveCardPalette(item, theme);
+  const summaryText = item.summary ?? item.description;
 
   // Only stagger on the initial emergence into open mode (never when un-hovering a card)
   const openDelay = staggerOpen && mode === 'open' ? index * 0.042 : 0;
@@ -641,15 +605,13 @@ export function MemoSheet({
           delay: openDelay || closeDelay,
         };
 
-  const useLightText = isPeek ? peekTone.lightText : !isLight;
-
   return (
     <motion.button
       ref={buttonRef}
       type="button"
       tabIndex={placement.isInteractive ? 0 : -1}
       aria-hidden={!placement.isInteractive}
-      aria-label={`${item.number} ${item.title} — ${item.category}. ${item.status}. Select to inspect project.`}
+      aria-label={`${item.number} ${item.title} — ${item.category}. Select to inspect project.`}
       onClick={(e) => {
         if (!placement.isInteractive) return;
         e.stopPropagation();
@@ -689,205 +651,99 @@ export function MemoSheet({
         pointerEvents: placement.isInteractive ? 'auto' : 'none',
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
-        backgroundColor: isPeek
-          ? peekTone.bg
-          : isLight
-            ? '#FFFFFF'
-            : '#0E1524',
-        borderColor: isHovered
-          ? 'rgba(226, 201, 149, 0.88)'
-          : isPeek
-            ? peekTone.rim
-            : isLight
-              ? 'rgba(181, 148, 91, 0.34)'
-              : 'rgba(200, 169, 110, 0.30)',
+        backgroundColor: palette.surface,
+        borderColor: isHovered ? palette.hoverBorder : palette.border,
         boxShadow: isHovered
-          ? '0 36px 68px -18px rgba(4, 8, 16, 0.84), 0 0 0 1px rgba(226, 201, 149, 0.34), inset 0 1px 0 rgba(226, 201, 149, 0.28)'
+          ? '0 28px 54px -18px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.34)'
           : isSelectedMode
-            ? '0 16px 36px -14px rgba(4, 8, 16, 0.55)'
+            ? '0 14px 32px -14px rgba(0, 0, 0, 0.48)'
             : mode === 'hover'
-              ? '0 30px 58px -18px rgba(4, 8, 16, 0.82), 0 6px 18px rgba(4, 8, 16, 0.45), inset 0 1px 0 rgba(226, 201, 149, 0.22)'
-              : '0 22px 44px -18px rgba(4, 8, 16, 0.78), 0 4px 12px rgba(4, 8, 16, 0.42), inset 0 1px 0 rgba(212, 217, 225, 0.14)',
+              ? '0 24px 44px -18px rgba(0, 0, 0, 0.68), 0 4px 12px rgba(0, 0, 0, 0.30)'
+              : '0 18px 36px -18px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.28)',
       }}
       className={cn(
-        'group absolute left-1/2 bottom-0 rounded-[14px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFC8A2] focus-visible:ring-offset-2',
+        'group absolute left-1/2 bottom-0 rounded-[12px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFC8A2] focus-visible:ring-offset-2',
         isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#0A0B0E]'
       )}
     >
-      {/* Top Archival Chrome Bar — gives physical index cue in both peek and spread states */}
-      <div
-        className={cn(
-          'shrink-0 flex items-center justify-between gap-1.5 border-b',
-          isCompact ? 'px-2 py-1.5' : 'px-2.5 py-2'
-        )}
-        style={{
-          borderColor: isPeek
-            ? useLightText
-              ? 'rgba(212, 217, 225, 0.10)'
-              : 'rgba(10, 18, 32, 0.10)'
-            : useLightText
-              ? 'rgba(212, 217, 225, 0.09)'
-              : 'rgba(181, 148, 91, 0.20)',
-          backgroundColor: isPeek
-            ? peekTone.headerBg
-            : useLightText
-              ? '#09101B'
-              : '#F7F4ED',
-        }}
-      >
-        <div className="flex items-center gap-1.5 min-w-0">
+      {/* Minimal peek edge caption shown only while fanned inside the folder */}
+      {isPeek && (
+        <div
+          className={cn(
+            'shrink-0 flex items-center justify-between gap-2',
+            isCompact ? 'px-2.5 py-1.5' : 'px-3 py-1.5'
+          )}
+        >
           <span
             className={cn(
-              'tabular-nums font-medium tracking-[0.12em] shrink-0',
-              isCompact ? 'text-[9px]' : 'text-[10px]'
+              'truncate font-medium tracking-[-0.01em]',
+              isCompact ? 'text-[10px]' : 'text-[11px]'
             )}
-            style={{
-              color: useLightText ? '#E2C995' : '#6E5731',
-              fontFamily: "'IBM Plex Mono', monospace",
-            }}
+            style={{ color: palette.title }}
           >
-            {item.number}
-          </span>
-          {isPeek && (
             <span
-              className={cn(
-                'truncate font-medium tracking-[-0.01em]',
-                isCompact ? 'text-[9.5px]' : 'text-[11px]'
-              )}
-              style={{
-                color: useLightText ? '#F2F5FA' : '#0A1220',
-              }}
+              className="tabular-nums mr-1.5 font-normal"
+              style={{ color: palette.meta }}
             >
-              {item.title}
+              {item.number}
             </span>
-          )}
+            {item.title}
+          </span>
         </div>
+      )}
 
-        <span
-          className={cn(
-            'truncate uppercase tracking-[0.09em] shrink-0',
-            isCompact ? 'text-[7.5px] max-w-[116px]' : 'text-[8.5px] max-w-[122px]'
-          )}
-          style={{
-            color: useLightText
-              ? 'rgba(212, 217, 225, 0.70)'
-              : 'rgba(10, 18, 32, 0.62)',
-          }}
-        >
-          {item.status}
-        </span>
+      {/* Authentic Product Screenshot / Honest Editorial Plate */}
+      <div
+        className="relative w-full shrink-0 overflow-hidden"
+        style={{
+          aspectRatio: '3 / 2',
+          borderBottom: !isPeek && item.image ? `1px solid ${palette.hairline}` : undefined,
+        }}
+      >
+        <SheetMedia item={item} eager={index < TOTAL_PEEK_SHEETS} compact={isCompact} />
       </div>
 
-      {/* Real Screenshot / Verified Schematic Window */}
-      <div
-        className={cn(
-          'relative w-full shrink-0 overflow-hidden',
-          isCompact ? 'p-1.5 pb-0' : 'p-2 pb-0'
-        )}
-      >
+      {/* Simplified Editorial Metadata */}
+      {!isPeek && (
         <div
-          className="relative w-full overflow-hidden rounded-[8px] border"
-          style={{
-            aspectRatio: '16 / 10',
-            borderColor: isLight ? 'rgba(17,17,19,0.08)' : 'rgba(255,255,255,0.09)',
-          }}
+          className={cn(
+            'flex-1 min-h-0 flex flex-col justify-between',
+            isCompact ? 'px-2.5 py-2' : 'px-3 py-2.5'
+          )}
         >
-          <SheetMedia item={item} eager={index < TOTAL_PEEK_SHEETS} compact={isCompact} />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/[0.08]"
-          />
-        </div>
-      </div>
-
-      {/* Readable Miniature Project Dossier Metadata */}
-      <div
-        className={cn(
-          'flex-1 min-h-0 flex flex-col justify-between',
-          isCompact ? 'px-2 py-2' : 'px-2.5 py-2.5'
-        )}
-      >
-        <div className="min-w-0">
-          <div className="flex items-start justify-between gap-1.5">
+          <div className="min-w-0">
             <h3
               className={cn(
-                'm-0 font-normal tracking-[-0.015em] leading-[1.15] truncate',
-                isCompact ? 'text-[13px]' : 'text-[15px]'
+                'm-0 font-medium tracking-[-0.02em] leading-[1.18] truncate',
+                isCompact ? 'text-[13px]' : 'text-[14.5px]'
               )}
-              style={{
-                color: useLightText ? '#F5F2EA' : '#141418',
-                fontFamily: "'Fraunces', serif",
-              }}
+              style={{ color: palette.title }}
             >
               {item.title}
             </h3>
-            <ArrowUpRight
-              size={isCompact ? 12 : 13}
-              aria-hidden="true"
-              className="shrink-0 mt-0.5 text-[#C8A96E] opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
-            />
-          </div>
 
-          <div
-            className={cn(
-              'mt-0.5 truncate font-medium',
-              isCompact ? 'text-[9.5px]' : 'text-[10.5px]'
-            )}
-            style={{
-              color: useLightText ? '#CDB07A' : '#7A5F2E',
-            }}
-          >
-            {item.category}
-          </div>
-
-          {!isPeek && (
             <p
               className={cn(
-                'm-0 mt-1.5 leading-[1.36]',
-                isCompact ? 'text-[10px] line-clamp-2' : 'text-[11px] line-clamp-2'
+                'm-0 mt-1 leading-[1.38] line-clamp-2',
+                isCompact ? 'text-[10px]' : 'text-[11px]'
               )}
-              style={{
-                color: isLight ? '#52504A' : '#A9A9B2',
-              }}
+              style={{ color: palette.body }}
             >
-              {item.description}
+              {summaryText}
             </p>
-          )}
-        </div>
+          </div>
 
-        {!isPeek && (
           <div
             className={cn(
-              'mt-1.5 pt-1.5 border-t border-white/[0.06] flex items-center justify-between gap-2',
-              isCompact ? 'text-[8.5px]' : 'text-[9.5px]'
+              'mt-1.5 truncate',
+              isCompact ? 'text-[9.5px]' : 'text-[10px]'
             )}
+            style={{ color: palette.meta }}
           >
-            <span
-              className="truncate"
-              style={{ color: isLight ? '#6B665D' : '#8A8C96' }}
-            >
-              {item.platform}
-            </span>
-            <span
-              className="shrink-0 font-medium tracking-[0.04em] transition-colors"
-              style={{ color: isLight ? '#7A5F2E' : '#DFC8A2' }}
-            >
-              Inspect
-            </span>
+            {item.cardMeta ?? item.category}
           </div>
-        )}
-      </div>
-
-      {/* Subtle gold top hairline sheen */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px"
-        style={{
-          background:
-            'linear-gradient(90deg, transparent 10%, rgba(223,200,162,0.55) 50%, transparent 90%)',
-          opacity: isHovered ? 1 : 0.45,
-        }}
-      />
+        </div>
+      )}
     </motion.button>
   );
 }
@@ -1321,10 +1177,10 @@ function FocusedProjectCard({
       )}
       style={{
         backgroundColor: isLight ? '#FFFFFF' : '#12141A',
-        borderColor: isLight ? 'rgba(181, 148, 91, 0.48)' : 'rgba(218, 186, 126, 0.44)',
+        borderColor: isLight ? 'rgba(17, 19, 24, 0.14)' : 'rgba(255, 255, 255, 0.14)',
         boxShadow: isLight
-          ? '0 40px 90px -24px rgba(17, 17, 22, 0.28), 0 8px 24px -10px rgba(17, 17, 22, 0.12)'
-          : '0 48px 110px -24px rgba(0, 0, 0, 0.86), 0 0 0 1px rgba(218, 186, 126, 0.16), inset 0 1px 0 rgba(255, 245, 224, 0.16)',
+          ? '0 32px 72px -24px rgba(17, 17, 22, 0.24)'
+          : '0 40px 90px -24px rgba(0, 0, 0, 0.78)',
       }}
     >
       {/* Left / Top Preview Stage */}
@@ -1335,34 +1191,31 @@ function FocusedProjectCard({
         )}
         style={{
           backgroundColor: isLight ? '#F5F2EA' : '#0D0F14',
-          borderColor: isLight ? 'rgba(181,148,91,0.22)' : 'rgba(255,255,255,0.08)',
+          borderColor: isLight ? 'rgba(17,19,24,0.08)' : 'rgba(255,255,255,0.08)',
         }}
       >
         <div className="flex items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className="text-[11px] font-medium tabular-nums tracking-[0.14em]"
+              className="text-[11px] font-medium tabular-nums"
               style={{
-                color: isLight ? '#7A5F2E' : '#DFC8A2',
-                fontFamily: "'IBM Plex Mono', monospace",
+                color: isLight ? '#52504A' : '#A9ACB6',
               }}
             >
               {item.number} / {String(total).padStart(2, '0')}
             </span>
             <span
-              className="text-[11px] uppercase tracking-[0.12em] truncate"
-              style={{ color: isLight ? '#6B665D' : '#8E929E' }}
+              className="text-[11px] truncate"
+              style={{ color: isLight ? '#6B665D' : '#858994' }}
             >
               · {item.platform}
             </span>
           </div>
 
           <span
-            className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap"
+            className="shrink-0 text-[11px] font-medium whitespace-nowrap"
             style={{
-              backgroundColor: isLight ? 'rgba(181,148,91,0.12)' : 'rgba(200,169,110,0.10)',
-              borderColor: isLight ? 'rgba(181,148,91,0.34)' : 'rgba(200,169,110,0.28)',
-              color: isLight ? '#7A5F2E' : '#DEC491',
+              color: isLight ? '#52504A' : '#C6C8CF',
             }}
           >
             {item.status}
@@ -1370,10 +1223,10 @@ function FocusedProjectCard({
         </div>
 
         <div
-          className="relative w-full overflow-hidden rounded-[12px] border"
+          className="relative w-full overflow-hidden rounded-[10px] border"
           style={{
-            aspectRatio: '16 / 10',
-            borderColor: isLight ? 'rgba(17,17,19,0.10)' : 'rgba(255,255,255,0.10)',
+            aspectRatio: item.id === 'evan-e-hakimi' ? '16 / 9' : '3 / 2',
+            borderColor: isLight ? 'rgba(17,17,19,0.09)' : 'rgba(255,255,255,0.09)',
           }}
         >
           <SheetMedia item={item} eager />
@@ -1524,16 +1377,16 @@ function FocusedProjectCard({
           className="pt-4 border-t flex flex-col gap-2.5"
           style={{ borderColor: isLight ? 'rgba(181,148,91,0.2)' : 'rgba(255,255,255,0.08)' }}
         >
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {destination ? (
               isInternalRoute ? (
                 <Link
                   to={destination}
                   onClick={() => onNavigate?.(item, destination)}
-                  className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[13px] font-semibold bg-[#C8A96E] hover:bg-[#D8BC84] text-[#111318] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full text-[12.5px] font-semibold bg-[#C8A96E] hover:bg-[#D8BC84] text-[#111318] transition-colors whitespace-nowrap"
                 >
                   <span>Open Live Showcase</span>
-                  <ArrowUpRight size={15} />
+                  <ArrowUpRight size={14} />
                 </Link>
               ) : (
                 <a
@@ -1541,34 +1394,34 @@ function FocusedProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => onNavigate?.(item, destination)}
-                  className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[13px] font-semibold bg-[#C8A96E] hover:bg-[#D8BC84] text-[#111318] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full text-[12.5px] font-semibold bg-[#C8A96E] hover:bg-[#D8BC84] text-[#111318] transition-colors whitespace-nowrap"
                 >
                   <span>Visit Project</span>
-                  <ArrowUpRight size={15} />
+                  <ArrowUpRight size={14} />
                 </a>
               )
             ) : (
               <button
                 type="button"
                 onClick={() => onInquiry?.(item)}
-                className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[13px] font-semibold bg-[#C8A96E] hover:bg-[#D8BC84] text-[#111318] transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full text-[12.5px] font-semibold bg-[#C8A96E] hover:bg-[#D8BC84] text-[#111318] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Request Walkthrough</span>
-                <ArrowUpRight size={15} />
+                <ArrowUpRight size={14} />
               </button>
             )}
 
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full text-[12.5px] font-medium border cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-full text-[12px] font-medium border cursor-pointer transition-colors whitespace-nowrap"
               style={{
                 backgroundColor: isLight ? 'transparent' : 'rgba(255,255,255,0.04)',
                 borderColor: isLight ? 'rgba(17,17,19,0.16)' : 'rgba(255,255,255,0.14)',
                 color: isLight ? '#141418' : '#ECEAE4',
               }}
             >
-              <ArrowLeft size={14} />
+              <ArrowLeft size={13} />
               <span>All {total}</span>
             </button>
 
@@ -1576,7 +1429,7 @@ function FocusedProjectCard({
               type="button"
               onClick={onClose}
               aria-label="Close archive folder"
-              className="inline-flex items-center justify-center h-10 px-3 rounded-full text-[12px] font-medium cursor-pointer transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center h-10 px-2.5 rounded-full text-[12px] font-medium cursor-pointer transition-colors whitespace-nowrap"
               style={{ color: isLight ? '#6B665D' : '#9DA0AA' }}
             >
               Close
@@ -1876,44 +1729,53 @@ export function MemoFolder({
           />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-            {items.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectProject(idx)}
-                className="rounded-[14px] border overflow-hidden text-left flex flex-col cursor-pointer transition-colors"
-                style={{
-                  backgroundColor: isLight ? '#FFFFFF' : '#13151B',
-                  borderColor: isLight ? 'rgba(181,148,91,0.28)' : 'rgba(200,169,110,0.26)',
-                }}
-              >
-                <div className="p-2 pb-0">
-                  <div className="rounded-[8px] overflow-hidden border border-white/[0.08]" style={{ aspectRatio: '16 / 10' }}>
+            {items.map((item, idx) => {
+              const palette = resolveCardPalette(item, theme);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectProject(idx)}
+                  className="rounded-[12px] border overflow-hidden text-left flex flex-col cursor-pointer transition-colors"
+                  style={{
+                    backgroundColor: palette.surface,
+                    borderColor: palette.border,
+                  }}
+                >
+                  <div
+                    className="w-full shrink-0 overflow-hidden"
+                    style={{
+                      aspectRatio: '3 / 2',
+                      borderBottom: item.image ? `1px solid ${palette.hairline}` : undefined,
+                    }}
+                  >
                     <SheetMedia item={item} eager={idx < 4} />
                   </div>
-                </div>
-                <div className="p-3 flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] tabular-nums text-[#C8A96E]">{item.number}</span>
-                    <span className="text-[10px]" style={{ color: isLight ? '#6B665D' : '#8E929E' }}>
-                      {item.status}
-                    </span>
+                  <div className="p-3.5 flex flex-col flex-1 justify-between gap-2">
+                    <div>
+                      <h3
+                        className="m-0 text-[15px] font-medium tracking-[-0.02em] truncate"
+                        style={{ color: palette.title }}
+                      >
+                        {item.title}
+                      </h3>
+                      <p
+                        className="m-0 mt-1 text-[11.5px] leading-[1.4] line-clamp-2"
+                        style={{ color: palette.body }}
+                      >
+                        {item.summary ?? item.description}
+                      </p>
+                    </div>
+                    <div
+                      className="truncate text-[10.5px]"
+                      style={{ color: palette.meta }}
+                    >
+                      {item.cardMeta ?? item.category}
+                    </div>
                   </div>
-                  <h3
-                    className="m-0 text-[16px] font-normal truncate"
-                    style={{ color: isLight ? '#141418' : '#F5F2EA', fontFamily: "'Fraunces', serif" }}
-                  >
-                    {item.title}
-                  </h3>
-                  <div className="text-[11px] truncate" style={{ color: isLight ? '#7A5F2E' : '#CDB07A' }}>
-                    {item.category}
-                  </div>
-                  <p className="m-0 mt-1 text-[11.5px] line-clamp-2" style={{ color: isLight ? '#52504A' : '#A9A9B2' }}>
-                    {item.description}
-                  </p>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
@@ -2290,6 +2152,9 @@ export function MemoFolder({
                     const scale = diff === 0 ? 1 : absDiff === 1 ? 0.88 : 0.78;
                     const opacity = !visible ? 0 : diff === 0 ? 1 : absDiff === 1 ? 0.64 : 0.36;
 
+                    const palette = resolveCardPalette(item, theme);
+                    const summaryText = item.summary ?? item.description;
+
                     return (
                       <motion.button
                         key={item.id}
@@ -2320,90 +2185,46 @@ export function MemoFolder({
                           WebkitBackfaceVisibility: 'hidden',
                           pointerEvents: visible ? 'auto' : 'none',
                           willChange: 'transform, opacity',
-                          backgroundColor: isLight ? '#FFFFFF' : '#13151B',
-                          borderColor:
-                            diff === 0
-                              ? 'rgba(218, 186, 126, 0.72)'
-                              : isLight
-                                ? 'rgba(181,148,91,0.28)'
-                                : 'rgba(200,169,110,0.24)',
+                          backgroundColor: palette.surface,
+                          borderColor: diff === 0 ? palette.hoverBorder : palette.border,
                           boxShadow:
                             diff === 0
-                              ? '0 30px 60px -18px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 245, 224, 0.18)'
-                              : '0 18px 34px -16px rgba(0, 0, 0, 0.52)',
+                              ? '0 26px 52px -18px rgba(0, 0, 0, 0.72)'
+                              : '0 16px 32px -16px rgba(0, 0, 0, 0.48)',
                         }}
-                        className="absolute rounded-[16px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFC8A2]"
+                        className="absolute rounded-[14px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFC8A2]"
                       >
                         <div
-                          className="shrink-0 px-3 py-2 flex items-center justify-between gap-2 border-b"
+                          className="w-full shrink-0 overflow-hidden"
                           style={{
-                            backgroundColor: isLight ? '#F7F4ED' : '#0E1015',
-                            borderColor: isLight ? 'rgba(181,148,91,0.2)' : 'rgba(255,255,255,0.08)',
+                            aspectRatio: '3 / 2',
+                            borderBottom: item.image ? `1px solid ${palette.hairline}` : undefined,
                           }}
                         >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span
-                              className="text-[10.5px] font-medium tabular-nums tracking-[0.12em]"
-                              style={{
-                                color: isLight ? '#7A5F2E' : '#DFC8A2',
-                                fontFamily: "'IBM Plex Mono', monospace",
-                              }}
-                            >
-                              {item.number} / {String(total).padStart(2, '0')}
-                            </span>
-                          </div>
-                          <span
-                            className="text-[10px] truncate"
-                            style={{ color: isLight ? '#6B665D' : '#9DA0AA' }}
-                          >
-                            {item.status}
-                          </span>
+                          <SheetMedia item={item} eager={absDiff <= 1} />
                         </div>
 
-                        <div className="p-2.5 pb-0 shrink-0">
-                          <div
-                            className="w-full rounded-[9px] overflow-hidden border"
-                            style={{
-                              aspectRatio: '16 / 10',
-                              borderColor: isLight ? 'rgba(17,17,19,0.08)' : 'rgba(255,255,255,0.09)',
-                            }}
-                          >
-                            <SheetMedia item={item} eager={absDiff <= 1} />
-                          </div>
-                        </div>
-
-                        <div className="flex-1 min-h-0 px-3 py-2.5 flex flex-col justify-between">
+                        <div className="flex-1 min-h-0 px-3.5 py-3 flex flex-col justify-between">
                           <div>
                             <h3
-                              className="m-0 text-[18px] font-normal tracking-[-0.015em] leading-[1.15] truncate"
-                              style={{
-                                color: isLight ? '#141418' : '#FAF6EE',
-                                fontFamily: "'Fraunces', serif",
-                              }}
+                              className="m-0 text-[17px] font-medium tracking-[-0.02em] leading-[1.18] truncate"
+                              style={{ color: palette.title }}
                             >
                               {item.title}
                             </h3>
-                            <div
-                              className="mt-0.5 text-[11px] font-medium truncate"
-                              style={{ color: isLight ? '#7A5F2E' : '#CDB07A' }}
-                            >
-                              {item.category}
-                            </div>
                             <p
-                              className="m-0 mt-1.5 text-[12px] leading-[1.42] line-clamp-2"
-                              style={{ color: isLight ? '#52504A' : '#A9ACB6' }}
+                              className="m-0 mt-1 text-[12px] leading-[1.42] line-clamp-2"
+                              style={{ color: palette.body }}
                             >
-                              {item.description}
+                              {summaryText}
                             </p>
                           </div>
 
-                          <div className="pt-1.5 flex items-center justify-between gap-2 text-[11px] font-medium">
-                            <span className="truncate" style={{ color: isLight ? '#6B665D' : '#8A8C96' }}>
-                              {item.platform}
-                            </span>
-                            <span className="shrink-0 inline-flex items-center gap-1 text-[#C8A96E]">
-                              Inspect <ArrowUpRight size={12} />
-                            </span>
+                          <div
+                            className="pt-1.5 truncate text-[11px]"
+                            style={{ color: palette.meta }}
+                          >
+                            {item.cardMeta ?? item.category}
                           </div>
                         </div>
                       </motion.button>
