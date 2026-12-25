@@ -55,7 +55,7 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     name: 'ALVOUN',
     category: 'Field Sales & Route Operations PWA',
     sector: 'Distribution & Wholesale',
-    platform: 'Next.js Installable PWA',
+    platform: 'Installable PWA',
     status: 'Production',
     overview:
       'Installable Progressive Web App engineered for field sales teams to manage route operations, customer billing, procurement batches, dues tracking, and territory maps across mobile and desktop.',

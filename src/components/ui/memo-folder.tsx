@@ -1352,24 +1352,6 @@ function FocusedProjectCard({
               ))}
             </ul>
           )}
-
-          {item.stack && item.stack.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {item.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-2.5 py-1 rounded-full text-[11px] font-medium border"
-                  style={{
-                    backgroundColor: isLight ? '#F5F2EA' : 'rgba(255,255,255,0.04)',
-                    borderColor: isLight ? 'rgba(181,148,91,0.22)' : 'rgba(255,255,255,0.09)',
-                    color: isLight ? '#47433D' : '#CFCFD6',
-                  }}
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Action Footer */}
