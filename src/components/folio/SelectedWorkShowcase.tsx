@@ -250,37 +250,9 @@ const GRAIN_SVG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='h
 
 const RUNWAY_STYLES = `
 .dk-runway {
-  --bg-canvas: #F5F3EE;
-  --bg-top-fade: rgba(245, 243, 238, 0.92);
-  --bg-bottom-fade: rgba(234, 230, 221, 0.88);
-  --surface-card: #FFFFFF;
-  --bezel-bg: #FFFFFF;
-  --chrome-bg: #F1EFEA;
-  --chrome-text: #62646D;
-  --text-primary: #111113;
-  --text-secondary: #52525B;
-  --accent-brass: #B5945B;
-  --border-hairline: rgba(181, 148, 91, 0.28);
-  --border-active: rgba(181, 148, 91, 0.58);
-  --pill-bg: rgba(181, 148, 91, 0.10);
-  --pill-text: #7A5F2E;
-  --vignette-edge: transparent;
-  --card-shadow: 0 28px 64px -22px rgba(17, 17, 19, 0.16), 0 8px 22px -10px rgba(17, 17, 19, 0.08);
-  --card-shadow-dim: 0 18px 40px -18px rgba(17, 17, 19, 0.10);
-  --sheen-color: rgba(255, 255, 255, 0.42);
-  --rail-line: rgba(17, 17, 19, 0.18);
-  --row-divider: rgba(17, 17, 19, 0.10);
-  --sticky-bar: rgba(245, 243, 238, 0.94);
-  --grain-opacity: 0.02;
-  --toggle-bg: rgba(17, 17, 19, 0.04);
-  background: var(--bg-canvas);
-  color: var(--text-primary);
-}
-
-.dk-runway[data-theme="dark"] {
   --bg-canvas: #0A0B0E;
-  --bg-top-fade: rgba(10, 11, 14, 0.92);
-  --bg-bottom-fade: rgba(17, 19, 24, 0.88);
+  --bg-top-fade: #0A0B0E;
+  --bg-bottom-fade: #0A0B0E;
   --surface-card: #111216;
   --bezel-bg: #111216;
   --chrome-bg: #0D0F14;
@@ -301,6 +273,34 @@ const RUNWAY_STYLES = `
   --sticky-bar: rgba(10, 11, 14, 0.92);
   --grain-opacity: 0.022;
   --toggle-bg: rgba(255, 255, 255, 0.04);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.dk-runway[data-theme="light"] {
+  --bg-canvas: #F5F3EE;
+  --bg-top-fade: rgba(245, 243, 238, 0.94);
+  --bg-bottom-fade: #F5F3EE;
+  --surface-card: #FFFFFF;
+  --bezel-bg: #FFFFFF;
+  --chrome-bg: #F1EFEA;
+  --chrome-text: #62646D;
+  --text-primary: #111113;
+  --text-secondary: #52525B;
+  --accent-brass: #B5945B;
+  --border-hairline: rgba(181, 148, 91, 0.28);
+  --border-active: rgba(181, 148, 91, 0.58);
+  --pill-bg: rgba(181, 148, 91, 0.10);
+  --pill-text: #7A5F2E;
+  --vignette-edge: transparent;
+  --card-shadow: 0 28px 64px -22px rgba(17, 17, 19, 0.16), 0 8px 22px -10px rgba(17, 17, 19, 0.08);
+  --card-shadow-dim: 0 18px 40px -18px rgba(17, 17, 19, 0.10);
+  --sheen-color: rgba(255, 255, 255, 0.42);
+  --rail-line: rgba(17, 17, 19, 0.18);
+  --row-divider: rgba(17, 17, 19, 0.10);
+  --sticky-bar: rgba(245, 243, 238, 0.94);
+  --grain-opacity: 0.02;
+  --toggle-bg: rgba(17, 17, 19, 0.04);
 }
 
 .dk-rw-card {
@@ -834,14 +834,12 @@ export default function SelectedWorkShowcase() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [mobileIndex, setMobileIndex] = useState(0);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      window.dispatchEvent(new CustomEvent('dk-editorial-theme', { detail: next }));
-      return next;
-    });
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    window.dispatchEvent(new CustomEvent('dk-editorial-theme', { detail: next }));
   };
 
   const { scrollYProgress } = useScroll({
@@ -876,10 +874,10 @@ export default function SelectedWorkShowcase() {
       id="folio"
       aria-label="Selected work"
       data-theme={theme}
-      className="dk-runway relative z-[2] overflow-x-clip border-y"
+      className="dk-runway relative z-[2] mt-0 overflow-x-clip"
       style={{
-        borderColor: 'var(--border-hairline)',
         fontFamily: "'Inter', sans-serif",
+        borderTop: isLight ? '1px solid rgba(181, 148, 91, 0.25)' : 'none',
       }}
     >
       <style>{RUNWAY_STYLES}</style>
@@ -1021,13 +1019,13 @@ export default function SelectedWorkShowcase() {
               }}
             />
 
-            {/* Bottom edge fade mask for smooth handoff into the next section */}
+            {/* Bottom edge fade mask dissolving smoothly into #services */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[96px] z-[18]"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[145px] z-[18]"
               style={{
                 background:
-                  'linear-gradient(0deg, var(--bg-bottom-fade) 0%, transparent 100%)',
+                  'linear-gradient(0deg, var(--bg-bottom-fade) 0%, color-mix(in srgb, var(--bg-bottom-fade) 72%, transparent) 44%, transparent 100%)',
               }}
             />
 
@@ -1206,9 +1204,10 @@ export default function SelectedWorkShowcase() {
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28"
           style={{
-            background: 'linear-gradient(0deg, var(--bg-bottom-fade) 0%, transparent 100%)',
+            background:
+              'linear-gradient(0deg, var(--bg-bottom-fade) 0%, color-mix(in srgb, var(--bg-bottom-fade) 72%, transparent) 46%, transparent 100%)',
           }}
         />
         <div className="relative z-10 max-w-[640px] mx-auto">

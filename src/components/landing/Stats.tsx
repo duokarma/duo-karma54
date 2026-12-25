@@ -57,23 +57,6 @@ const FRACTAL_GRAIN_BG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' x
 
 const SERVICES_STYLES = `
 .dk-services {
-  --svc-bg: linear-gradient(180deg, #F5F3EE 0%, #EAE6DD 100%);
-  --svc-glow: radial-gradient(ellipse 62% 54% at 50% 42%, rgba(204, 174, 118, 0.14) 0%, transparent 72%);
-  --svc-vignette: transparent;
-  --svc-heading: #111113;
-  --svc-body: #343330;
-  --svc-body-muted: #52504A;
-  --svc-meta: #7B6237;
-  --svc-title: #171614;
-  --svc-divider: rgba(155, 126, 72, 0.24);
-  --svc-divider-active: #B5945B;
-  --svc-section-border: rgba(155, 126, 72, 0.18);
-  --svc-grain: 0.02;
-  background: var(--svc-bg);
-  color: var(--svc-heading);
-}
-
-.dk-services[data-theme="dark"] {
   --svc-bg: linear-gradient(180deg, #0A0B0E 0%, #111318 100%);
   --svc-glow: radial-gradient(ellipse 62% 54% at 50% 42%, rgba(200, 169, 110, 0.10) 0%, transparent 72%);
   --svc-vignette: radial-gradient(ellipse 84% 78% at 50% 50%, transparent 52%, rgba(5, 6, 9, 0.52) 100%);
@@ -86,6 +69,23 @@ const SERVICES_STYLES = `
   --svc-divider-active: #C8A96E;
   --svc-section-border: rgba(200, 169, 110, 0.16);
   --svc-grain: 0.022;
+  background: var(--svc-bg);
+  color: var(--svc-heading);
+}
+
+.dk-services[data-theme="light"] {
+  --svc-bg: linear-gradient(180deg, #F5F3EE 0%, #EAE6DD 100%);
+  --svc-glow: radial-gradient(ellipse 62% 54% at 50% 42%, rgba(204, 174, 118, 0.14) 0%, transparent 72%);
+  --svc-vignette: transparent;
+  --svc-heading: #111113;
+  --svc-body: #343330;
+  --svc-body-muted: #52504A;
+  --svc-meta: #7B6237;
+  --svc-title: #171614;
+  --svc-divider: rgba(155, 126, 72, 0.24);
+  --svc-divider-active: #B5945B;
+  --svc-section-border: rgba(155, 126, 72, 0.18);
+  --svc-grain: 0.02;
 }
 
 .dk-svc-row {
@@ -149,7 +149,7 @@ const SERVICES_STYLES = `
 `;
 
 export function Stats() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
 
   useEffect(() => {
     const syncTheme = (e: Event) => {
@@ -167,7 +167,7 @@ export function Stats() {
       id="services"
       aria-labelledby="services-heading"
       data-theme={theme}
-      className="dk-services relative z-[2] overflow-x-clip px-[5%] sm:px-[6%] lg:px-[7%] py-16 sm:py-24 lg:py-28 border-b"
+      className="dk-services relative z-[2] -mt-px overflow-x-clip px-[5%] sm:px-[6%] lg:px-[7%] py-16 sm:py-24 lg:py-28 border-b"
       style={{ borderColor: 'var(--svc-section-border)' }}
     >
       <style>{SERVICES_STYLES}</style>

@@ -104,13 +104,13 @@ export const Hero = React.memo(function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full min-h-[clamp(520px,82svh,680px)] md:min-h-[100dvh] overflow-hidden flex items-center bg-[#090E1A] border-b border-white/[0.08]"
+      className="relative w-full min-h-[clamp(520px,82svh,680px)] md:min-h-[100dvh] overflow-hidden flex items-center bg-[#0A0B0E]"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       {/* Full-Bleed Background Media Layer (CSS + Poster Fallback + Video) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#090E1A]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#0A0B0E]"
         style={{
           backgroundImage: "url('/homepage-poster.webp')",
           backgroundSize: 'cover',
@@ -172,7 +172,16 @@ export const Hero = React.memo(function Hero() {
           className="hidden md:block absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(8, 13, 24, 0.34) 0%, rgba(8, 13, 24, 0) 22%, rgba(8, 13, 24, 0) 80%, rgba(8, 13, 24, 0.45) 100%)',
+              'linear-gradient(180deg, rgba(8, 13, 24, 0.34) 0%, rgba(8, 13, 24, 0) 22%, rgba(8, 13, 24, 0) 76%, rgba(10, 11, 14, 0.65) 100%)',
+          }}
+        />
+        {/* Subtle dark-to-#0A0B0E bottom edge shadow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[110px] sm:h-[140px] z-[2]"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(10, 11, 14, 0) 0%, rgba(10, 11, 14, 0.55) 58%, #0A0B0E 100%)',
           }}
         />
       </div>
