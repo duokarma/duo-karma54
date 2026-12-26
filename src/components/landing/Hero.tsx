@@ -170,7 +170,7 @@ export const Hero = React.memo(function Hero({
     const frames: Array<DrawableFrame | null> = new Array(frameCount).fill(null);
 
     const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = window.innerWidth;
       const height = window.innerHeight;
       const targetW = Math.round(width * dpr);
@@ -180,6 +180,8 @@ export const Hero = React.memo(function Hero({
         canvas.width = targetW;
         canvas.height = targetH;
       }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       lastDrawnIndex = -1;
       drawFrame(Math.round(smoothProgress * (frameCount - 1)));
     };
@@ -458,13 +460,13 @@ export const Hero = React.memo(function Hero({
           )}
         </div>
 
-        {/* Layer 2: Obsidian Edge Vignette & Dark Walnut Bottom Warmth */}
+        {/* Layer 2: Light, crisp edge vignette preserving full video clarity & contrast */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[2]"
           style={{
             background:
-              'radial-gradient(ellipse 84% 78% at 44% 50%, rgba(9, 9, 11, 0) 38%, rgba(9, 9, 11, 0.56) 78%, rgba(9, 9, 11, 0.90) 100%)',
+              'radial-gradient(ellipse 92% 88% at 46% 50%, rgba(9, 9, 11, 0) 58%, rgba(9, 9, 11, 0.38) 100%)',
           }}
         />
         <div
@@ -472,15 +474,7 @@ export const Hero = React.memo(function Hero({
           className="pointer-events-none absolute inset-0 z-[2]"
           style={{
             background:
-              'linear-gradient(180deg, rgba(9, 9, 11, 0.42) 0%, rgba(9, 9, 11, 0) 20%, rgba(42, 30, 23, 0.14) 76%, rgba(9, 9, 11, 0.88) 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[2]"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(9, 9, 11, 0.34) 0%, rgba(9, 9, 11, 0) 30%, rgba(9, 9, 11, 0) 58%, rgba(9, 9, 11, 0.46) 100%)',
+              'linear-gradient(180deg, rgba(9, 9, 11, 0.24) 0%, rgba(9, 9, 11, 0) 16%, rgba(9, 9, 11, 0) 82%, rgba(9, 9, 11, 0.58) 100%)',
           }}
         />
 
