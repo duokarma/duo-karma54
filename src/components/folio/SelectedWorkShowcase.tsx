@@ -11,6 +11,9 @@ interface ScreenshotMeta {
   imagePosition?: 'top' | 'center';
   surface: string;
   lightText: boolean;
+  tabSurface?: string;
+  tabTextColor?: string;
+  tabMetaColor?: string;
   summary: string;
   cardMeta: string;
 }
@@ -21,8 +24,11 @@ const SCREENSHOT_META: Record<string, ScreenshotMeta> = {
     width: 1280,
     height: 860,
     imagePosition: 'center',
-    surface: '#111216',
+    surface: '#1C1A17',
     lightText: true,
+    tabSurface: '#1C1A17',
+    tabTextColor: '#F5F4F0',
+    tabMetaColor: 'rgba(245, 244, 240, 0.62)',
     summary: 'Salon admin portal for visits, staff schedules, inventory, and GST billing.',
     cardMeta: 'Salon admin portal',
   },
@@ -31,8 +37,11 @@ const SCREENSHOT_META: Record<string, ScreenshotMeta> = {
     width: 1280,
     height: 860,
     imagePosition: 'center',
-    surface: '#F4F0E8',
+    surface: '#F2ECE1',
     lightText: false,
+    tabSurface: '#F2ECE1',
+    tabTextColor: '#1C1A17',
+    tabMetaColor: 'rgba(28, 26, 23, 0.62)',
     summary: 'Field sales PWA for routes, billing, stock batches, and dues.',
     cardMeta: 'Field sales PWA',
   },
@@ -41,8 +50,11 @@ const SCREENSHOT_META: Record<string, ScreenshotMeta> = {
     width: 1280,
     height: 860,
     imagePosition: 'top',
-    surface: '#F7F6F2',
+    surface: '#CBD0D6',
     lightText: false,
+    tabSurface: '#CBD0D6',
+    tabTextColor: '#1C1A17',
+    tabMetaColor: 'rgba(28, 26, 23, 0.64)',
     summary: 'Consultancy website paired with an internal admissions and visa CRM.',
     cardMeta: 'Website & admissions CRM',
   },
@@ -51,8 +63,11 @@ const SCREENSHOT_META: Record<string, ScreenshotMeta> = {
     width: 1280,
     height: 860,
     imagePosition: 'center',
-    surface: '#0E1612',
+    surface: '#1A211C',
     lightText: true,
+    tabSurface: '#1A211C',
+    tabTextColor: '#C8A96E',
+    tabMetaColor: 'rgba(200, 169, 110, 0.72)',
     summary: 'Operations terminal with live table timers, F&B billing, and role access.',
     cardMeta: 'Club operations terminal',
   },
@@ -77,10 +92,12 @@ const SCREENSHOT_META: Record<string, ScreenshotMeta> = {
     cardMeta: 'POS & barcode inventory',
   },
   'duokarma-gymos': {
-    alt: 'DUOKARMA GYMOS offline desktop application project card',
-    width: 1280,
-    height: 800,
-    surface: '#12171F',
+    alt: 'DuoKarma GymOS desktop dashboard screenshot for Forge Strength Club',
+    width: 1600,
+    height: 900,
+    image: '/folio/gymos-1.jpg',
+    imagePosition: 'center',
+    surface: '#181512',
     lightText: true,
     summary: 'Offline Windows gym suite with SQLite storage and QR check-in.',
     cardMeta: 'Windows desktop · Flagship',
@@ -136,6 +153,9 @@ function toMemoFolderItem(project: FolioProject): MemoFolderItem {
     bg: project.bg,
     surface: meta?.surface,
     lightText: meta?.lightText,
+    tabSurface: meta?.tabSurface,
+    tabTextColor: meta?.tabTextColor,
+    tabMetaColor: meta?.tabMetaColor,
     image: meta?.image ?? project.screenshots[0],
     imageAlt: meta?.alt ?? `${project.name} ${project.category} screenshot`,
     imagePosition: meta?.imagePosition ?? 'top',
@@ -152,14 +172,15 @@ const GRAIN_SVG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='h
 
 const FOLIO_STYLES = `
 .dk-folio-archive {
-  --fl-bg: #080B12;
-  --fl-glow: radial-gradient(ellipse 56% 48% at 50% 60%, rgba(23, 38, 59, 0.56) 0%, rgba(200, 169, 110, 0.08) 40%, transparent 74%);
-  --fl-vignette: radial-gradient(ellipse 84% 78% at 50% 50%, transparent 50%, rgba(4, 7, 13, 0.62) 100%);
-  --fl-text-primary: #F5F7FB;
-  --fl-text-secondary: #A9B2C0;
+  --fl-bg-start: #0B0908;
+  --fl-bg-end: #120F0C;
+  --fl-glow: radial-gradient(ellipse 62% 54% at 50% 62%, rgba(200, 169, 110, 0.14) 0%, rgba(200, 169, 110, 0.06) 42%, transparent 74%);
+  --fl-vignette: radial-gradient(ellipse 88% 82% at 50% 52%, transparent 48%, rgba(6, 4, 3, 0.64) 100%);
+  --fl-text-primary: #F5F4F0;
+  --fl-text-secondary: #C8BFA8;
   --fl-accent: #C8A96E;
   --fl-grain: 0.02;
-  background-color: var(--fl-bg);
+  background: linear-gradient(180deg, var(--fl-bg-start) 0%, var(--fl-bg-end) 55%, var(--fl-bg-start) 100%);
   color: var(--fl-text-primary);
 }
 `;
@@ -252,23 +273,34 @@ export default function SelectedWorkShowcase() {
         <div className="mb-8 sm:mb-10 lg:mb-12">
           <h2
             id="selected-work-heading"
-            className="m-0 font-normal tracking-[-0.025em]"
+            className="m-0 font-normal tracking-[-0.022em]"
             style={{
               color: 'var(--fl-text-primary)',
               fontFamily: "'Fraunces', serif",
-              fontSize: 'clamp(2.15rem, 4.2vw, 3.65rem)',
-              lineHeight: 1.05,
+              fontSize: 'clamp(2.1rem, 4.1vw, 3.6rem)',
+              lineHeight: 1.06,
             }}
           >
             A look inside what we've engineered.
           </h2>
+          <p
+            className="m-0 mt-3 uppercase font-medium"
+            style={{
+              color: 'var(--fl-accent)',
+              fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+              fontSize: 'clamp(0.68rem, 0.78vw, 0.76rem)',
+              letterSpacing: '0.24em',
+            }}
+          >
+            • FEATURED SHOWCASE •
+          </p>
         </div>
 
         {/* Interactive 3D Memo Folder Centerpiece */}
         <MemoFolder
           items={items}
           title="Selected Work"
-          subtitle={`${items.length} Projects · Our Digital Craft`}
+          subtitle={`${items.length} Projects • Our Digital Craft`}
           theme="dark"
           onOpenChange={setIsOpen}
           onProjectNavigate={handleProjectNavigate}

@@ -39,6 +39,9 @@ export interface MemoFolderItem {
   bg?: string;
   surface?: string;
   lightText?: boolean;
+  tabSurface?: string;
+  tabTextColor?: string;
+  tabMetaColor?: string;
   image?: string;
   imageAlt: string;
   imagePosition?: 'top' | 'center';
@@ -425,17 +428,26 @@ export function place(
  */
 function resolveCardPalette(item: MemoFolderItem, theme: 'dark' | 'light') {
   const isLightTheme = theme === 'light';
-  const surface = item.surface ?? (isLightTheme ? '#FFFFFF' : '#12151B');
+  const surface = item.surface ?? (isLightTheme ? '#FFFFFF' : '#181512');
   const lightText = item.lightText ?? !isLightTheme;
   return {
     surface,
     lightText,
-    title: lightText ? '#F3F2EE' : '#15161A',
-    body: lightText ? 'rgba(235, 236, 240, 0.72)' : 'rgba(21, 22, 26, 0.68)',
-    meta: lightText ? 'rgba(212, 215, 222, 0.56)' : 'rgba(21, 22, 26, 0.52)',
-    border: lightText ? 'rgba(255, 255, 255, 0.12)' : 'rgba(17, 19, 24, 0.11)',
-    hoverBorder: lightText ? 'rgba(255, 255, 255, 0.30)' : 'rgba(17, 19, 24, 0.28)',
-    hairline: lightText ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 19, 24, 0.08)',
+    tabSurface: item.tabSurface ?? surface,
+    tabTextColor: item.tabTextColor ?? (lightText ? '#F5F4F0' : '#1C1A17'),
+    tabMetaColor:
+      item.tabMetaColor ??
+      (lightText ? 'rgba(245, 244, 240, 0.58)' : 'rgba(28, 26, 23, 0.56)'),
+    title: lightText ? '#F5F4F0' : '#1C1A17',
+    body: lightText ? 'rgba(240, 236, 228, 0.74)' : 'rgba(28, 26, 23, 0.70)',
+    meta: lightText ? 'rgba(200, 191, 168, 0.68)' : 'rgba(28, 26, 23, 0.56)',
+    border: lightText
+      ? 'rgba(200, 169, 110, 0.32)'
+      : 'rgba(200, 169, 110, 0.42)',
+    hoverBorder: 'rgba(200, 169, 110, 0.62)',
+    hairline: lightText
+      ? 'rgba(200, 169, 110, 0.14)'
+      : 'rgba(28, 26, 23, 0.10)',
   };
 }
 
@@ -654,16 +666,16 @@ export function MemoSheet({
         backgroundColor: palette.surface,
         borderColor: isHovered ? palette.hoverBorder : palette.border,
         boxShadow: isHovered
-          ? '0 28px 54px -18px rgba(0, 0, 0, 0.72), 0 6px 16px rgba(0, 0, 0, 0.34)'
+          ? '0 28px 54px -18px rgba(6, 4, 3, 0.78), 0 6px 16px rgba(6, 4, 3, 0.42)'
           : isSelectedMode
-            ? '0 14px 32px -14px rgba(0, 0, 0, 0.48)'
+            ? '0 14px 32px -14px rgba(6, 4, 3, 0.56)'
             : mode === 'hover'
-              ? '0 24px 44px -18px rgba(0, 0, 0, 0.68), 0 4px 12px rgba(0, 0, 0, 0.30)'
-              : '0 18px 36px -18px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.28)',
+              ? '0 24px 44px -18px rgba(6, 4, 3, 0.74), 0 4px 12px rgba(6, 4, 3, 0.36)'
+              : '0 18px 36px -18px rgba(6, 4, 3, 0.68), 0 2px 8px rgba(6, 4, 3, 0.32)',
       }}
       className={cn(
-        'group absolute left-1/2 bottom-0 rounded-[12px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFC8A2] focus-visible:ring-offset-2',
-        isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#0A0B0E]'
+        'group absolute left-1/2 bottom-0 rounded-[12px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E] focus-visible:ring-offset-2',
+        isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#0B0908]'
       )}
     >
       {/* Minimal peek edge caption shown only while fanned inside the folder */}
@@ -673,17 +685,21 @@ export function MemoSheet({
             'shrink-0 flex items-center justify-between gap-2',
             isCompact ? 'px-2.5 py-1.5' : 'px-3 py-1.5'
           )}
+          style={{
+            backgroundColor: palette.tabSurface,
+            borderBottom: `1px solid ${palette.hairline}`,
+          }}
         >
           <span
             className={cn(
-              'truncate font-medium tracking-[-0.01em]',
-              isCompact ? 'text-[10px]' : 'text-[11px]'
+              'truncate font-medium tracking-[0.04em]',
+              isCompact ? 'text-[9.5px]' : 'text-[10.5px]'
             )}
-            style={{ color: palette.title }}
+            style={{ color: palette.tabTextColor }}
           >
             <span
               className="tabular-nums mr-1.5 font-normal"
-              style={{ color: palette.meta }}
+              style={{ color: palette.tabMetaColor }}
             >
               {item.number}
             </span>
@@ -823,31 +839,31 @@ function FolderBack({
         className="pointer-events-none absolute -bottom-4 left-[3%] h-11 w-[94%] rounded-[50%] blur-2xl"
         style={{
           background: isHover
-            ? 'radial-gradient(ellipse at center, rgba(4, 8, 18, 0.96) 0%, rgba(10, 18, 32, 0.48) 58%, transparent 100%)'
-            : 'radial-gradient(ellipse at center, rgba(4, 8, 16, 0.88) 0%, rgba(8, 11, 18, 0.34) 68%, transparent 100%)',
+            ? 'radial-gradient(ellipse at center, rgba(6, 4, 3, 0.94) 0%, rgba(18, 14, 10, 0.50) 58%, transparent 100%)'
+            : 'radial-gradient(ellipse at center, rgba(6, 4, 3, 0.86) 0%, rgba(12, 10, 8, 0.38) 68%, transparent 100%)',
         }}
       />
 
-      {/* Asymmetric Rounded Back Plate (Midnight Navy → Obsidian) strictly BEHIND all sheets */}
+      {/* Asymmetric Rounded Back Plate (Warm Espresso Bronze → Obsidian) strictly BEHIND all sheets */}
       <svg
         viewBox="0 0 290 214"
         fill="none"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
         style={{
-          filter: 'drop-shadow(0 26px 52px rgba(4, 8, 16, 0.72))',
+          filter: 'drop-shadow(0 28px 56px rgba(6, 4, 3, 0.78))',
         }}
       >
         <defs>
           <linearGradient id="dk-folder-back" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1B2B44" />
-            <stop offset="44%" stopColor="#0E1728" />
-            <stop offset="100%" stopColor="#080B12" />
+            <stop offset="0%" stopColor="#26211B" />
+            <stop offset="46%" stopColor="#171310" />
+            <stop offset="100%" stopColor="#0D0B09" />
           </linearGradient>
           <linearGradient id="dk-folder-rim" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#E2C995" stopOpacity="0.48" />
-            <stop offset="40%" stopColor="#D4D9E1" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#C8A96E" stopOpacity="0.38" />
+            <stop offset="0%" stopColor="#C8A96E" stopOpacity="0.46" />
+            <stop offset="50%" stopColor="#E6D2AF" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="#C8A96E" stopOpacity="0.40" />
           </linearGradient>
         </defs>
         <path
@@ -869,7 +885,7 @@ function FolderBack({
           bottom: pocketHeight - 10,
           height: 24,
           background:
-            'linear-gradient(180deg, rgba(4, 8, 16, 0.80) 0%, rgba(8, 11, 18, 0.28) 60%, transparent 100%)',
+            'linear-gradient(180deg, rgba(6, 4, 3, 0.82) 0%, rgba(12, 10, 8, 0.30) 60%, transparent 100%)',
         }}
       />
 
@@ -879,9 +895,9 @@ function FolderBack({
         className="pointer-events-none absolute inset-x-[10%] flex flex-col gap-[2px] opacity-65"
         style={{ bottom: pocketHeight - 2 }}
       >
-        <span className="h-[1px] w-[96%] mx-auto bg-[#D4D9E1]/38 rounded-full" />
-        <span className="h-[1px] w-[98%] mx-auto bg-[#C8A96E]/32 rounded-full" />
-        <span className="h-[1px] w-full bg-[#E2C995]/22 rounded-full" />
+        <span className="h-[1px] w-[96%] mx-auto bg-[#E6D2AF]/32 rounded-full" />
+        <span className="h-[1px] w-[98%] mx-auto bg-[#C8A96E]/28 rounded-full" />
+        <span className="h-[1px] w-full bg-[#C8A96E]/18 rounded-full" />
       </div>
     </motion.div>
   );
@@ -1009,26 +1025,25 @@ function FolderFront({
           backfaceVisibility: 'hidden',
           WebkitBackfaceVisibility: 'hidden',
           willChange: 'transform',
-          backgroundColor: '#080B12',
+          backgroundColor: '#120F0C',
+          border: '1px solid rgba(200, 169, 110, 0.55)',
           boxShadow: isHover
-            ? 'inset 0 1px 0 rgba(226, 201, 149, 0.78), inset 0 2px 0 rgba(212, 217, 225, 0.22), inset 0 0 0 1px rgba(200, 169, 110, 0.28), 0 -14px 30px -10px rgba(4, 8, 16, 0.85), 0 24px 52px -16px rgba(4, 8, 16, 0.82)'
-            : 'inset 0 1px 0 rgba(226, 201, 149, 0.56), inset 0 2px 0 rgba(212, 217, 225, 0.16), inset 0 0 0 1px rgba(200, 169, 110, 0.18), 0 -10px 24px -10px rgba(4, 8, 16, 0.78), 0 18px 42px -16px rgba(4, 8, 16, 0.72)',
+            ? 'inset 0 1px 0 rgba(230, 210, 175, 0.34), inset 0 -1px 0 rgba(6, 4, 3, 0.65), 0 -14px 30px -10px rgba(6, 4, 3, 0.82), 0 28px 60px -14px rgba(0, 0, 0, 0.85), 0 8px 20px -6px rgba(6, 4, 3, 0.65)'
+            : 'inset 0 1px 0 rgba(230, 210, 175, 0.24), inset 0 -1px 0 rgba(6, 4, 3, 0.55), 0 -10px 24px -10px rgba(6, 4, 3, 0.72), 0 22px 48px -14px rgba(0, 0, 0, 0.78), 0 6px 16px -6px rgba(6, 4, 3, 0.56)',
         }}
         className={cn(
-          'pointer-events-auto absolute inset-x-0 bottom-0 w-full rounded-[24px] overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C995] focus-visible:ring-offset-4',
-          isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#080B12]'
+          'pointer-events-auto absolute inset-x-0 bottom-0 w-full rounded-[20px] overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E] focus-visible:ring-offset-4',
+          isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#0B0908]'
         )}
       >
-        {/* DuoKarma Satin Midnight-Navy → Obsidian Surface with Refined Champagne-Gold Upper Reflection */}
+        {/* Anodized Dark Bronze-Charcoal Brushed Metallic Surface */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background: [
-              'radial-gradient(92% 48% at 50% -14%, rgba(226, 201, 149, 0.34) 0%, rgba(200, 169, 110, 0.16) 44%, transparent 74%)',
-              'radial-gradient(64% 56% at 10% -2%, rgba(212, 217, 225, 0.22) 0%, rgba(23, 38, 59, 0.28) 46%, transparent 78%)',
-              'radial-gradient(96% 86% at 92% 6%, rgba(23, 38, 59, 0.80) 0%, rgba(10, 18, 32, 0.42) 52%, transparent 80%)',
-              'linear-gradient(180deg, #132136 0%, #0A1220 44%, #080B12 100%)',
+              'radial-gradient(88% 52% at 50% -10%, rgba(200, 169, 110, 0.14) 0%, rgba(200, 169, 110, 0.04) 46%, transparent 74%)',
+              'linear-gradient(155deg, #1C1916 0%, #15120F 48%, #0F0D0B 100%)',
             ].join(', '),
           }}
         />
@@ -1036,17 +1051,17 @@ function FolderFront({
         {/* Subtle brushed anodized horizontal satin lines */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.38]"
+          className="pointer-events-none absolute inset-0 opacity-[0.42]"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(180deg, rgba(212, 217, 225, 0.03) 0px, rgba(212, 217, 225, 0.03) 1px, transparent 1px, transparent 3px)',
+              'repeating-linear-gradient(180deg, rgba(230, 210, 175, 0.025) 0px, rgba(230, 210, 175, 0.025) 1px, transparent 1px, transparent 3px)',
           }}
         />
 
-        {/* Fine satin grain texture (replaces brownish leather overlay) */}
+        {/* Ultra-fine matte metallic grain */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.10] mix-blend-overlay"
+          className="pointer-events-none absolute inset-0 opacity-[0.09] mix-blend-overlay"
           style={{
             backgroundImage: GRAIN_TEXTURE,
             backgroundRepeat: 'repeat',
@@ -1054,17 +1069,17 @@ function FolderFront({
           }}
         />
 
-        {/* Crisp upper chamfer sheen & grounded dark lower third */}
+        {/* Crisp upper chamfer sheen & grounded dark lower edge */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(226, 201, 149, 0.14) 0%, rgba(212, 217, 225, 0.04) 22%, transparent 48%, rgba(4, 7, 13, 0.44) 100%)',
+              'linear-gradient(180deg, rgba(230, 210, 175, 0.08) 0%, transparent 28%, transparent 62%, rgba(6, 4, 3, 0.36) 100%)',
           }}
         />
 
-        {/* Pointer-responsive brushed satin champagne/platinum light sweep */}
+        {/* Pointer-responsive brushed satin antique-brass light sweep (original motion unchanged) */}
         {!prefersReducedMotion && (
           <motion.div
             aria-hidden="true"
@@ -1072,54 +1087,49 @@ function FolderFront({
               x: sheenX,
               opacity: sheenOpacity,
               background:
-                'linear-gradient(112deg, transparent 20%, rgba(212, 217, 225, 0.12) 40%, rgba(226, 201, 149, 0.30) 50%, rgba(212, 217, 225, 0.10) 60%, transparent 80%)',
+                'linear-gradient(112deg, transparent 20%, rgba(230, 210, 175, 0.12) 40%, rgba(200, 169, 110, 0.30) 50%, rgba(230, 210, 175, 0.10) 60%, transparent 80%)',
             }}
             className="pointer-events-none absolute inset-0 w-[160%] -left-[30%]"
           />
         )}
 
-        {/* Signature dashed saddle-stitching perimeter in subtle champagne thread */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[8px] rounded-[17px] border border-dashed"
-          style={{ borderColor: isHover ? 'rgba(226, 201, 149, 0.36)' : 'rgba(226, 201, 149, 0.22)' }}
-        />
-
-        {/* Foil-stamped DK Monogram Emblem — clean satin champagne-gold */}
+        {/* Duokarma Geometric Monogram Emblem in Muted Champagne Brass */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-[18px] right-[20px] flex items-center justify-center opacity-95"
           style={{
-            filter:
-              'brightness(1.06) saturate(0.92) drop-shadow(0 1px 0 rgba(4, 8, 16, 0.72)) drop-shadow(0 0 14px rgba(226, 201, 149, 0.18))',
+            filter: 'drop-shadow(0 1px 0 rgba(6, 4, 3, 0.72))',
           }}
         >
-          <DkMonogram className="w-[34px] h-[29px] sm:w-[38px] sm:h-[32px]" />
+          <DkMonogram
+            fill="#C8A96E"
+            className="w-[34px] h-[29px] sm:w-[38px] sm:h-[32px]"
+          />
         </div>
 
-        {/* Cover Typography — crisp platinum-white contrast on obsidian-navy */}
+        {/* Cover Typography — Crisp Warm Ivory Serif + Warm Sand Subtitle */}
         <div className="absolute inset-x-[22px] bottom-[20px] flex items-end justify-between gap-3">
           <div className="min-w-0">
             <div
-              className="text-[24px] sm:text-[26px] font-medium tracking-[-0.025em] leading-[1.06] text-[#F5F7FB]"
+              className="text-[24px] sm:text-[26px] font-medium tracking-[-0.022em] leading-[1.06] text-[#F5F4F0]"
               style={{ fontFamily: "'Fraunces', serif" }}
             >
               {title}
             </div>
-            <div className="mt-1 text-[12.5px] sm:text-[13.5px] font-normal text-[#D4D9E1]/76 truncate">
+            <div className="mt-1 text-[12.5px] sm:text-[13.5px] font-normal text-[#C8BFA8]/82 truncate">
               {subtitle}
             </div>
           </div>
 
           <span
-            className="shrink-0 inline-flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-medium text-[#E2C995] whitespace-nowrap pb-0.5 border-b border-transparent transition-colors"
+            className="shrink-0 inline-flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-medium text-[#C8A96E] whitespace-nowrap pb-0.5 border-b border-transparent transition-colors"
             style={{
-              borderBottomColor: isOpen || isSelected ? 'rgba(226, 201, 149, 0.65)' : 'transparent',
+              borderBottomColor: isOpen || isSelected ? 'rgba(200, 169, 110, 0.65)' : 'transparent',
             }}
           >
             <span>{statusLabel}</span>
             {!isOpen && !isSelected && (
-              <ArrowUpRight size={13} className="text-[#E2C995]" aria-hidden="true" />
+              <ArrowUpRight size={13} className="text-[#C8A96E]" aria-hidden="true" />
             )}
           </span>
         </div>
@@ -1451,7 +1461,7 @@ export function MemoFolder({
   const prevModeRef = useRef<MemoFolderMode>('closed');
 
   const [containerWidth, setContainerWidth] = useState(1240);
-  const [isHovered, setIsHovered] = useState(false);
+  const [isFanned, setIsFanned] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [hoveredSheet, setHoveredSheet] = useState<number | null>(null);
@@ -1501,7 +1511,7 @@ export function MemoFolder({
       ? 'selected'
       : isOpen
         ? 'open'
-        : isHovered && canHover
+        : isFanned
           ? 'hover'
           : 'closed';
 
@@ -1519,7 +1529,7 @@ export function MemoFolder({
 
   const openFolder = useCallback(() => {
     setIsOpen(true);
-    setIsHovered(false);
+    setIsFanned(false);
     setSelectedIndex(null);
     setHoveredSheet(null);
     window.requestAnimationFrame(() => {
@@ -1534,12 +1544,13 @@ export function MemoFolder({
     setSelectedIndex(null);
     setIsOpen(false);
     setHoveredSheet(null);
-    setIsHovered(false);
+    setIsFanned(false);
+    rawSheenOpacity.set(0);
     setPointerNormalized({ x: 0, y: 0 });
     window.requestAnimationFrame(() => {
       folderButtonRef.current?.focus({ preventScroll: true });
     });
-  }, []);
+  }, [rawSheenOpacity]);
 
   const backToSpread = useCallback(() => {
     const prevIdx = lastSelectedRef.current;
@@ -1557,10 +1568,28 @@ export function MemoFolder({
       backToSpread();
     } else if (isOpen) {
       closeFolder();
+    } else if ((!canHover || isDeckViewport) && !isFanned) {
+      // First tap on touch/mobile fans out the 3D peek deck
+      setIsFanned(true);
+      rawSheenX.set(0);
+      rawSheenOpacity.set(0.85);
     } else {
+      // Second tap (or desktop click) opens the full card reveal
       openFolder();
     }
-  }, [selectedIndex, isOpen, backToSpread, closeFolder, openFolder]);
+  }, [selectedIndex, isOpen, canHover, isDeckViewport, isFanned, backToSpread, closeFolder, openFolder, rawSheenX, rawSheenOpacity]);
+
+  const handlePeekCardTap = useCallback(
+    (idx: number) => {
+      setActiveCarouselIndex(idx);
+      setIsFanned(false);
+      setIsOpen(true);
+      setSelectedIndex(idx);
+      setHoveredSheet(null);
+      rawSheenOpacity.set(0);
+    },
+    [rawSheenOpacity]
+  );
 
   const handleSelectProject = useCallback((idx: number) => {
     lastSelectedRef.current = idx;
@@ -1591,26 +1620,29 @@ export function MemoFolder({
 
   // Keyboard navigation: Escape steps back/closes; Arrows cycle active/selected projects
   useEffect(() => {
-    if (!isOpen && selectedIndex === null) return;
+    if (!isOpen && selectedIndex === null && !isFanned) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         if (selectedIndex !== null) {
           backToSpread();
-        } else {
+        } else if (isOpen) {
           closeFolder();
+        } else if (isFanned) {
+          setIsFanned(false);
+          rawSheenOpacity.set(0);
         }
       } else if (e.key === 'ArrowRight') {
         if (selectedIndex !== null) stepSelected(1);
-        else if (isDeckViewport) stepCarousel(1);
+        else if (isDeckViewport && isOpen) stepCarousel(1);
       } else if (e.key === 'ArrowLeft') {
         if (selectedIndex !== null) stepSelected(-1);
-        else if (isDeckViewport) stepCarousel(-1);
+        else if (isDeckViewport && isOpen) stepCarousel(-1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, selectedIndex, isDeckViewport, backToSpread, closeFolder, stepSelected, stepCarousel]);
+  }, [isOpen, isFanned, selectedIndex, isDeckViewport, backToSpread, closeFolder, stepSelected, stepCarousel, rawSheenOpacity]);
 
   const handleFolderPointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1850,14 +1882,14 @@ export function MemoFolder({
           <div
             onMouseEnter={() => {
               if (!isOpen && canHover) {
-                setIsHovered(true);
+                setIsFanned(true);
                 rawSheenX.set(0);
                 rawSheenOpacity.set(0.85);
               }
             }}
             onMouseLeave={() => {
-              if (!isOpen) {
-                setIsHovered(false);
+              if (!isOpen && canHover) {
+                setIsFanned(false);
                 rawSheenOpacity.set(0);
                 setPointerNormalized({ x: 0, y: 0 });
               }
@@ -1978,9 +2010,11 @@ export function MemoFolder({
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="relative flex flex-col items-center justify-end"
+                className="relative flex flex-col items-center justify-end w-full"
                 style={{
-                  minHeight: metrics.closedStageHeight,
+                  minHeight: isFanned
+                    ? metrics.closedStageHeight + (metrics.tier === 'mobile' ? 76 : 92)
+                    : metrics.closedStageHeight,
                 }}
               >
                 <div
@@ -1989,9 +2023,23 @@ export function MemoFolder({
                     width: metrics.folderWidth,
                     height: metrics.folderHeight + 14,
                   }}
+                  onMouseEnter={() => {
+                    if (!isOpen && canHover) {
+                      setIsFanned(true);
+                      rawSheenX.set(0);
+                      rawSheenOpacity.set(0.85);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (!isOpen && canHover) {
+                      setIsFanned(false);
+                      rawSheenOpacity.set(0);
+                      setPointerNormalized({ x: 0, y: 0 });
+                    }
+                  }}
                 >
                   <FolderBack
-                    mode="closed"
+                    mode={isFanned ? 'hover' : 'closed'}
                     width={metrics.folderWidth}
                     height={metrics.folderHeight}
                     pocketHeight={metrics.pocketHeight}
@@ -2001,34 +2049,49 @@ export function MemoFolder({
 
                   {/* Symmetrical peek sheets strictly between back plate (1) and front cover (35) */}
                   {items.slice(0, TOTAL_PEEK_SHEETS).map((item, idx) => {
-                    const mobileSheetW = Math.round(metrics.folderWidth * 0.58);
+                    const mobileSheetW = Math.round(metrics.folderWidth * 0.54);
                     const mobileSheetH = Math.round(mobileSheetW * 1.08);
                     const slot = TOTAL_PEEK_SHEETS - 1 - idx; // 3 = front-right (01), 0 = rear-left (04)
                     const norm = (slot - (TOTAL_PEEK_SHEETS - 1) / 2) / ((TOTAL_PEEK_SHEETS - 1) / 2);
-                    const scale = idx === 0 ? 0.98 : idx < 3 ? 0.955 : 0.93;
-                    const peekPx = 42 + (1 - norm * norm) * 12;
-                    const halfSpread = Math.min(
-                      Math.round(metrics.folderWidth * 0.19),
-                      Math.max(36, Math.round((metrics.width - mobileSheetW) / 2 - 22))
+                    const scale = isFanned
+                      ? idx === 0
+                        ? 1.0
+                        : 0.96
+                      : idx === 0
+                        ? 0.98
+                        : idx < 3
+                          ? 0.955
+                          : 0.93;
+                    const peekPx = isFanned
+                      ? (metrics.tier === 'mobile' ? 112 : 132) + (1 - norm * norm) * 20
+                      : 44 + (1 - norm * norm) * 12;
+                    const maxAngle = isFanned ? 13.5 : 8.5;
+                    const maxSafeHalf = Math.max(
+                      28,
+                      Math.round((metrics.width - mobileSheetW * scale) / 2 - 28)
                     );
+                    const targetSpread = isFanned
+                      ? Math.round(metrics.folderWidth * 0.25)
+                      : Math.round(metrics.folderWidth * 0.175);
+                    const halfSpread = Math.min(targetSpread, maxSafeHalf);
                     const mobilePlacement: SheetPlacement = {
                       x: norm * halfSpread,
                       y: -(metrics.pocketHeight + peekPx - mobileSheetH * scale),
                       z: 0,
                       rotateX: 0,
-                      rotateY: 0,
-                      rotateZ: norm * 8.5,
+                      rotateY: isFanned ? norm * 4 : 0,
+                      rotateZ: norm * maxAngle,
                       scale,
                       opacity: 1,
                       zIndex: LAYER_Z.peekBase + slot * 3,
-                      isInteractive: false,
+                      isInteractive: isFanned,
                     };
                     return (
                       <MemoSheet
                         key={item.id}
                         item={item}
                         index={idx}
-                        mode="closed"
+                        mode={isFanned ? 'hover' : 'closed'}
                         placement={mobilePlacement}
                         width={mobileSheetW}
                         height={mobileSheetH}
@@ -2039,7 +2102,7 @@ export function MemoFolder({
                         total={total}
                         perspective={DECK_PERSPECTIVE}
                         prefersReducedMotion={prefersReducedMotion}
-                        onSelect={handleSelectProject}
+                        onSelect={handlePeekCardTap}
                         onHoverStart={() => {}}
                         onHoverEnd={() => {}}
                       />
@@ -2047,7 +2110,7 @@ export function MemoFolder({
                   })}
 
                   <FolderFront
-                    mode="closed"
+                    mode={isFanned ? 'hover' : 'closed'}
                     width={metrics.folderWidth}
                     height={metrics.folderHeight}
                     pocketHeight={metrics.pocketHeight}
@@ -2057,7 +2120,7 @@ export function MemoFolder({
                     isLight={isLight}
                     prefersReducedMotion={prefersReducedMotion}
                     folderButtonRef={folderButtonRef}
-                    onPrimaryAction={openFolder}
+                    onPrimaryAction={handleFolderPrimaryAction}
                     onPointerMove={handleFolderPointerMove}
                     onPointerLeave={handleFolderPointerLeave}
                     sheenX={sheenX}
@@ -2065,6 +2128,17 @@ export function MemoFolder({
                     perspective={DECK_PERSPECTIVE}
                   />
                 </div>
+
+                {/* Subtle static tap hint for touch devices */}
+                <p
+                  className="m-0 mt-5 text-[11px] uppercase tracking-[0.18em] text-center select-none"
+                  style={{
+                    color: 'rgba(200, 169, 110, 0.72)',
+                    fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+                  }}
+                >
+                  {isFanned ? 'Tap a card or deck to open' : 'Tap to fan • Tap again to open'}
+                </p>
               </motion.div>
             ) : selectedIndex !== null ? (
               <motion.div
@@ -2266,25 +2340,21 @@ export function MemoFolder({
                     className="relative w-[240px] h-[102px] rounded-t-[18px] border border-b-0 flex flex-col justify-end px-4 pb-3.5 text-left cursor-pointer"
                     style={{
                       background:
-                        'radial-gradient(92% 52% at 50% -10%, rgba(226, 201, 149, 0.30) 0%, rgba(200, 169, 110, 0.12) 48%, transparent 78%), radial-gradient(88% 82% at 90% 10%, rgba(23, 38, 59, 0.72) 0%, transparent 72%), linear-gradient(180deg, #132136 0%, #0A1220 52%, #080B12 100%)',
-                      borderColor: 'rgba(226, 201, 149, 0.34)',
-                      boxShadow: 'inset 0 1px 0 rgba(226, 201, 149, 0.45), 0 -10px 28px rgba(4, 8, 16, 0.56)',
+                        'radial-gradient(92% 52% at 50% -10%, rgba(200, 169, 110, 0.14) 0%, transparent 72%), linear-gradient(155deg, #1C1916 0%, #14110E 54%, #0F0D0B 100%)',
+                      borderColor: 'rgba(200, 169, 110, 0.48)',
+                      boxShadow: 'inset 0 1px 0 rgba(230, 210, 175, 0.24), 0 -10px 28px rgba(6, 4, 3, 0.62)',
                     }}
                   >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-[6px] bottom-0 rounded-t-[12px] border border-b-0 border-dashed border-[#E2C995]/25"
-                    />
                     <div className="flex items-end justify-between gap-2">
                       <div>
-                        <div className="text-[14px] font-medium text-[#F5F7FB]" style={{ fontFamily: "'Fraunces', serif" }}>
+                        <div className="text-[14px] font-medium text-[#F5F4F0]" style={{ fontFamily: "'Fraunces', serif" }}>
                           {title}
                         </div>
-                        <div className="text-[10.5px] text-[#D4D9E1]/75">
-                          Swipe to browse · {total}
+                        <div className="text-[10.5px] text-[#C8BFA8]/80">
+                          Swipe to browse • {total}
                         </div>
                       </div>
-                      <span className="text-[11px] font-medium text-[#E2C995] border-b border-[#E2C995]/60 pb-0.5">
+                      <span className="text-[11px] font-medium text-[#C8A96E] border-b border-[#C8A96E]/60 pb-0.5">
                         Close
                       </span>
                     </div>

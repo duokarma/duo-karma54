@@ -202,7 +202,7 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     stack: ['Electron', 'React', 'TypeScript', 'SQLite', 'Kysely'],
     accentColor: '#C5A46D',
     bg: '#12151B',
-    screenshots: [],
+    screenshots: ['/folio/gymos-1.jpg'],
     mockupKind: 'gymos',
   },
   {
