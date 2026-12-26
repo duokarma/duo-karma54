@@ -254,7 +254,7 @@ export default function SelectedWorkShowcase() {
       tabIndex={-1}
       aria-labelledby="selected-work-heading"
       data-theme="dark"
-      className="dk-folio-archive relative z-[2] mt-0 overflow-x-clip px-5 sm:px-6 lg:px-[5%] pt-16 sm:pt-20 lg:pt-24 pb-16 sm:pb-24 lg:pb-28"
+      className="dk-folio-archive relative z-[2] -mt-px overflow-x-clip px-5 sm:px-6 lg:px-[5%] pt-16 sm:pt-20 lg:pt-24 pb-16 sm:pb-24 lg:pb-28"
       style={{ fontFamily: "'Inter', sans-serif" }}
     >
       <style>{FOLIO_STYLES}</style>

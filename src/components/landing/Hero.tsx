@@ -492,6 +492,15 @@ export const Hero = React.memo(function Hero({
               'linear-gradient(180deg, rgba(9, 9, 11, 0.24) 0%, rgba(9, 9, 11, 0) 16%, rgba(9, 9, 11, 0) 82%, rgba(9, 9, 11, 0.58) 100%)',
           }}
         />
+        {/* Seamless bottom blend into the portfolio section (#040305) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-36 md:h-44 z-[3]"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(4, 3, 5, 0) 0%, rgba(4, 3, 5, 0.38) 46%, rgba(4, 3, 5, 0.86) 80%, #040305 100%)',
+          }}
+        />
 
         {/* Layer 3A: Opening Editorial Anchor */}
         {useScrollScrub && (

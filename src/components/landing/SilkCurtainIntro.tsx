@@ -6,7 +6,7 @@ interface SilkCurtainIntroProps {
   onComplete: () => void;
 }
 
-const SEGMENTS = 18;
+const SEGMENTS = 12;
 
 function sampleAutoPull(t: number): number {
   if (t < 0.1) return 0;
@@ -143,10 +143,72 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
 
     let W = 0;
     let H = 0;
+    let silkPattern: CanvasPattern | null = null;
+    let shadowGrad: CanvasGradient | null = null;
+    let ribbonGrad: CanvasGradient | null = null;
+    let prevMinX = 0;
+    const edgeXs = new Float32Array(SEGMENTS + 1);
+    const edgeYs = new Float32Array(SEGMENTS + 1);
+    const hasDOMMatrix = typeof DOMMatrix !== 'undefined';
+    const patternMatrix = hasDOMMatrix ? new DOMMatrix() : null;
+
+    const buildCachedAssets = () => {
+      // Pre-render the obsidian base + 5 vertical silk folds into a 1px-tall strip
+      // so drawCurtain allocates zero gradients and never calls ctx.clip() per frame.
+      const stripWidth = Math.max(1, Math.ceil(W));
+      const stripCanvas = document.createElement('canvas');
+      stripCanvas.width = stripWidth;
+      stripCanvas.height = 1;
+      const sctx = stripCanvas.getContext('2d');
+      if (sctx) {
+        const silkBase = sctx.createLinearGradient(0, 0, stripWidth, 0);
+        silkBase.addColorStop(0, '#141312');
+        silkBase.addColorStop(0.18, '#0b0b0c');
+        silkBase.addColorStop(0.55, '#111011');
+        silkBase.addColorStop(1, '#080809');
+        sctx.fillStyle = silkBase;
+        sctx.fillRect(0, 0, stripWidth, 1);
+
+        const foldCount = 5;
+        const foldW = stripWidth / foldCount;
+        for (let f = 0; f < foldCount; f++) {
+          const foldX = f * foldW;
+          const foldGrad = sctx.createLinearGradient(
+            foldX - foldW * 0.4,
+            0,
+            foldX + foldW * 0.6,
+            0
+          );
+          foldGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+          foldGrad.addColorStop(0.45, 'rgba(210, 174, 110, 0.065)');
+          foldGrad.addColorStop(0.65, 'rgba(245, 222, 175, 0.04)');
+          foldGrad.addColorStop(1, 'rgba(0, 0, 0, 0.62)');
+          sctx.fillStyle = foldGrad;
+          sctx.fillRect(foldX - foldW * 0.4, 0, foldW, 1);
+        }
+
+        silkPattern = ctx!.createPattern(stripCanvas, 'repeat-y');
+      } else {
+        silkPattern = null;
+      }
+
+      // Shadow gradient is drawn in local X space after translating by baseLeftX
+      const sg = ctx!.createLinearGradient(-110, 0, 10, 0);
+      sg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      sg.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
+      shadowGrad = sg;
+
+      // Vertical champagne-gold ribbon gradient (only varies in Y)
+      const rg = ctx!.createLinearGradient(0, 0, 0, H);
+      rg.addColorStop(0, '#7c5f30');
+      rg.addColorStop(0.42, '#f5dfa9');
+      rg.addColorStop(1, '#7c5f30');
+      ribbonGrad = rg;
+    };
 
     const resize = () => {
-      // Smooth gradients don't need 2x DPR; capping at 1.25 cuts fill rate by ~60%
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      // Smooth gradients and vertical folds look sharp at 1x DPR with minimal fill rate
+      const dpr = 1;
       W = Math.max(1, window.innerWidth);
       H = Math.max(1, window.innerHeight);
       canvas.width = Math.round(W * dpr);
@@ -154,6 +216,11 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       canvas.style.width = `${W}px`;
       canvas.style.height = `${H}px`;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (let i = 0; i <= SEGMENTS; i++) {
+        edgeYs[i] = (i / SEGMENTS) * H;
+      }
+      prevMinX = 0;
+      buildCachedAssets();
     };
     resize();
     window.addEventListener('resize', resize);
@@ -173,101 +240,103 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     };
     window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
 
-    let lastTime = performance.now();
+    let lastTime = 0;
     let rafId = 0;
+
+    const traceLeadingEdge = (offsetX = 0) => {
+      ctx.moveTo(edgeXs[0] + offsetX, edgeYs[0]);
+      for (let i = 1; i < SEGMENTS; i++) {
+        const xc = (edgeXs[i] + edgeXs[i + 1]) * 0.5 + offsetX;
+        const yc = (edgeYs[i] + edgeYs[i + 1]) * 0.5;
+        ctx.quadraticCurveTo(edgeXs[i] + offsetX, edgeYs[i], xc, yc);
+      }
+      ctx.lineTo(edgeXs[SEGMENTS] + offsetX, edgeYs[SEGMENTS]);
+    };
 
     const drawCurtain = (now: number) => {
       const st = stateRef.current;
-      ctx.clearRect(0, 0, W, H);
-
       const baseLeftX = st.pullProgress * (W + 20);
 
-      // 1. Soft diagonal cast shadow onto the revealed brand lockup
-      ctx.save();
-      const shadowGrad = ctx.createLinearGradient(baseLeftX - 110, 0, baseLeftX + 10, 0);
-      shadowGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
-      ctx.fillStyle = shadowGrad;
-      ctx.beginPath();
-      ctx.moveTo(baseLeftX - 110, 0);
-      for (let i = 0; i <= SEGMENTS; i++) {
-        ctx.lineTo(baseLeftX + st.edgeOffsets[i], (i / SEGMENTS) * H);
-      }
-      ctx.lineTo(baseLeftX - 110, H);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // 2. Main Obsidian Silk Curtain Path
-      ctx.save();
-      ctx.beginPath();
+      let minEdgeX = Infinity;
       for (let i = 0; i <= SEGMENTS; i++) {
         const x = baseLeftX + st.edgeOffsets[i];
-        const y = (i / SEGMENTS) * H;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        edgeXs[i] = x;
+        if (x < minEdgeX) minEdgeX = x;
       }
+
+      const curMinX = Math.max(0, Math.floor(minEdgeX - 116));
+      const clearStart = Math.min(prevMinX, curMinX);
+      if (clearStart < W) {
+        ctx.clearRect(clearStart, 0, W - clearStart, H);
+      }
+      prevMinX = curMinX;
+
+      if (minEdgeX > W + 16) return;
+
+      // 1. Soft diagonal cast shadow onto the revealed brand lockup
+      if (shadowGrad) {
+        ctx.save();
+        ctx.translate(baseLeftX, 0);
+        ctx.fillStyle = shadowGrad;
+        ctx.beginPath();
+        ctx.moveTo(-110, 0);
+        for (let i = 0; i <= SEGMENTS; i++) {
+          const lx = edgeXs[i] - baseLeftX;
+          if (i === 0) {
+            ctx.lineTo(lx, edgeYs[0]);
+          } else if (i < SEGMENTS) {
+            const nx = edgeXs[i + 1] - baseLeftX;
+            ctx.quadraticCurveTo(lx, edgeYs[i], (lx + nx) * 0.5, (edgeYs[i] + edgeYs[i + 1]) * 0.5);
+          } else {
+            ctx.lineTo(lx, edgeYs[SEGMENTS]);
+          }
+        }
+        ctx.lineTo(-110, H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Main Obsidian Silk Curtain (single polygon fill, zero clip, zero gradient alloc)
+      ctx.beginPath();
+      traceLeadingEdge(0);
       ctx.lineTo(W + 60, H);
       ctx.lineTo(W + 60, 0);
       ctx.closePath();
-      ctx.clip();
 
-      const silkBase = ctx.createLinearGradient(baseLeftX, 0, W, 0);
-      silkBase.addColorStop(0, '#141312');
-      silkBase.addColorStop(0.18, '#0b0b0c');
-      silkBase.addColorStop(0.55, '#111011');
-      silkBase.addColorStop(1, '#080809');
-      ctx.fillStyle = silkBase;
-      ctx.fillRect(0, 0, W, H);
-
-      const foldCount = 5;
-      const curtainWidth = Math.max(40, W - baseLeftX + 60);
-      for (let f = 0; f < foldCount; f++) {
-        const t = f / foldCount;
-        const foldX = baseLeftX + t * curtainWidth;
-        const foldW = curtainWidth / foldCount;
-        const sway = Math.sin(now * 0.0011 + f * 1.4) * (4 + st.pullProgress * 12);
-
-        const foldGrad = ctx.createLinearGradient(
-          foldX - foldW * 0.4 + sway,
-          0,
-          foldX + foldW * 0.6 + sway,
-          0
-        );
-        foldGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
-        foldGrad.addColorStop(0.45, 'rgba(210, 174, 110, 0.065)');
-        foldGrad.addColorStop(0.65, 'rgba(245, 222, 175, 0.04)');
-        foldGrad.addColorStop(1, 'rgba(0, 0, 0, 0.62)');
-
-        ctx.fillStyle = foldGrad;
-        ctx.fillRect(foldX - foldW * 0.4 + sway, 0, foldW, H);
+      if (silkPattern) {
+        if (patternMatrix && silkPattern.setTransform) {
+          const curtainWidth = Math.max(40, W - baseLeftX + 60);
+          const scaleX = Math.max(0.08, curtainWidth / Math.max(1, W));
+          const sway = Math.sin(now * 0.0011) * (3 + st.pullProgress * 8);
+          patternMatrix.a = scaleX;
+          patternMatrix.b = 0;
+          patternMatrix.c = 0;
+          patternMatrix.d = 1;
+          patternMatrix.e = baseLeftX + sway;
+          patternMatrix.f = 0;
+          silkPattern.setTransform(patternMatrix);
+        }
+        ctx.fillStyle = silkPattern;
+      } else {
+        ctx.fillStyle = '#0e0d0e';
       }
-      ctx.restore();
+      ctx.fill();
 
       // 3. Woven Metallic Champagne-Gold Border Ribbon along the leading edge
-      ctx.save();
       ctx.beginPath();
-      for (let i = 0; i <= SEGMENTS; i++) {
-        const x = baseLeftX + st.edgeOffsets[i] + 2;
-        const y = (i / SEGMENTS) * H;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
+      traceLeadingEdge(2);
       ctx.strokeStyle = 'rgba(240, 215, 162, 0.22)';
       ctx.lineWidth = 10;
       ctx.stroke();
 
-      const ribbonGrad = ctx.createLinearGradient(0, 0, 0, H);
-      ribbonGrad.addColorStop(0, '#7c5f30');
-      ribbonGrad.addColorStop(Math.max(0.05, Math.min(0.95, st.gripY)), '#f5dfa9');
-      ribbonGrad.addColorStop(1, '#7c5f30');
-      ctx.strokeStyle = ribbonGrad;
+      ctx.strokeStyle = ribbonGrad || '#c8a263';
       ctx.lineWidth = 4;
       ctx.stroke();
-      ctx.restore();
     };
 
     const animate = (now: number) => {
+      if (lastTime === 0) lastTime = now;
       const st = stateRef.current;
       const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
@@ -366,14 +435,6 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           perspective: 1200px;
           user-select: none;
         }
-        #dk-silk-intro .grain {
-          position: fixed;
-          inset: 0;
-          pointer-events: none;
-          opacity: 0.035;
-          z-index: 2;
-          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        }
         #dk-silk-intro .brand-lockup {
           position: relative;
           z-index: 3;
@@ -382,6 +443,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           align-items: center;
           text-align: center;
           transform-style: preserve-3d;
+          will-change: transform;
           transition: transform 0.25s ease-out;
         }
         #dk-silk-intro .emblem-wrap {
@@ -411,11 +473,9 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         }
         #dk-silk-intro .dk-silk-gold-text {
           background: linear-gradient(125deg, #b89151 0%, #f5e2b8 38%, #c9a362 65%, #f0d7a2 100%);
-          background-size: 200% auto;
           -webkit-background-clip: text;
           background-clip: text;
           color: transparent;
-          animation: dkSilkShimmer 6s linear infinite;
         }
         #dk-silk-intro .brand-lockup.revealed .wordmark {
           opacity: 1;
@@ -448,10 +508,6 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           opacity: 1;
           transform: translateY(0);
         }
-        @keyframes dkSilkShimmer {
-          0% { background-position: 0% center; }
-          100% { background-position: 200% center; }
-        }
         #dk-silk-intro .curtain-canvas {
           position: fixed;
           inset: 0;
@@ -459,10 +515,10 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           height: 100%;
           z-index: 10;
           pointer-events: none;
+          will-change: transform;
+          transform: translateZ(0);
         }
       `}</style>
-
-      <div className="grain" />
 
       <div className="stage">
         <div
@@ -488,17 +544,8 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
                   <stop offset="50%" stopColor="#9e7840" />
                   <stop offset="100%" stopColor="#5a411f" />
                 </linearGradient>
-                <filter id="bevelShadow" x="-15%" y="-15%" width="130%" height="130%">
-                  <feDropShadow
-                    dx="0"
-                    dy="6"
-                    stdDeviation="5"
-                    floodColor="#000000"
-                    floodOpacity="0.65"
-                  />
-                </filter>
               </defs>
-              <g filter="url(#bevelShadow)">
+              <g>
                 <path
                   d="M 94 120 L 210 120 A 152 152 0 0 1 355.74 228.83 L 322 271.02 A 112 112 0 0 0 210 160 L 134 160 L 134 172 L 168 172 L 220 234 L 192 258 L 134 189 L 134 349 L 266 193 L 294 217 L 164 372 L 134 372 L 134 384 L 210 384 A 112 112 0 0 0 283.48 356.53 L 313.66 383.17 A 152 152 0 0 1 210 424 L 94 424 Z"
                   fill="url(#dkSilkGold1)"

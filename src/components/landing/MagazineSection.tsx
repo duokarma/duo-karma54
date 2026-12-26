@@ -7,7 +7,7 @@ function FolioPlaceholder() {
     <section
       id="folio"
       tabIndex={-1}
-      className="relative z-[2] bg-[#0A0B0E] text-[#F5F4F0] min-h-[70svh] flex flex-col items-center justify-center px-[5%]"
+      className="relative z-[2] bg-[#040305] text-[#F5F4F0] min-h-[70svh] flex flex-col items-center justify-center px-[5%]"
       aria-label="Loading selected work"
     >
       <div
