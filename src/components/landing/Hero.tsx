@@ -106,29 +106,19 @@ export const Hero = React.memo(function Hero({
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false
   );
-  const [isPortrait, setIsPortrait] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(orientation: portrait), (max-width: 767px)').matches
-      : false
-  );
   const [canvasReady, setCanvasReady] = useState(false);
 
   useEffect(() => {
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const portraitMq = window.matchMedia('(orientation: portrait), (max-width: 767px)');
-
     const sync = () => {
       setPrefersReducedMotion(motionMq.matches);
-      setIsPortrait(portraitMq.matches);
     };
 
     sync();
     motionMq.addEventListener('change', sync);
-    portraitMq.addEventListener('change', sync);
 
     return () => {
       motionMq.removeEventListener('change', sync);
-      portraitMq.removeEventListener('change', sync);
     };
   }, []);
 
