@@ -410,8 +410,8 @@ export const Hero = React.memo(function Hero({
           <img
             src={posterSrc}
             alt="DuoKarma architectural engineering studio"
-            width={1280}
-            height={720}
+            width={1920}
+            height={1080}
             decoding="async"
             fetchPriority="high"
             draggable={false}
