@@ -365,32 +365,6 @@ export default function SelectedWorkShowcase() {
         }}
       />
 
-      {/* Right-side subtle uppercase discipline tag (desktop horizontal with fine gold underline) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[4%] bottom-[17%] hidden xl:flex flex-col items-end gap-2 z-20 transition-opacity duration-500"
-        style={{
-          opacity: isOpen ? 0 : 0.82,
-        }}
-      >
-        <span
-          className="uppercase font-medium tracking-[0.26em] text-[10px]"
-          style={{
-            color: 'rgba(223, 192, 142, 0.82)',
-            fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-          }}
-        >
-          IDEAS • STRATEGY • ENGINEERING
-        </span>
-        <span
-          className="block h-[1px] w-[260px]"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(200, 169, 110, 0) 0%, rgba(223, 192, 142, 0.52) 55%, rgba(200, 169, 110, 0.14) 100%)',
-          }}
-        />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-[1400px]">
         {/* Stage Layout: On desktop closed/hover, Editorial Column overlays left side cleanly while MemoFolder remains full-width (so 10-card open spread never remounts). On mobile, stacks vertically. */}
         <div className="relative w-full">
@@ -479,17 +453,6 @@ export default function SelectedWorkShowcase() {
                 </div>
               </div>
 
-              {/* Mobile subtle discipline tag */}
-              <div
-                aria-hidden="true"
-                className="lg:hidden mt-6 uppercase font-medium tracking-[0.22em] text-[9.5px]"
-                style={{
-                  color: 'rgba(200, 169, 110, 0.68)',
-                  fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-                }}
-              >
-                IDEAS • STRATEGY • ENGINEERING
-              </div>
             </div>
           </div>
 
@@ -508,6 +471,31 @@ export default function SelectedWorkShowcase() {
             />
           </div>
         </div>
+
+        {/* Clean non-overlapping discipline tag aligned under the right stage edge */}
+        {!isOpen && (
+          <div
+            aria-hidden="true"
+            className="mt-10 lg:mt-14 flex flex-col items-center lg:items-end gap-2 select-none"
+          >
+            <span
+              className="uppercase font-medium tracking-[0.26em] text-[10px]"
+              style={{
+                color: 'rgba(223, 192, 142, 0.82)',
+                fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+              }}
+            >
+              IDEAS • STRATEGY • ENGINEERING
+            </span>
+            <span
+              className="block h-[1px] w-[220px] sm:w-[260px]"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(200, 169, 110, 0) 0%, rgba(223, 192, 142, 0.52) 55%, rgba(200, 169, 110, 0.14) 100%)',
+              }}
+            />
+          </div>
+        )}
       </div>
     </section>
   );
