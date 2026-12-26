@@ -88,6 +88,8 @@ export interface MemoFolderProps {
   subtitle?: string;
   theme?: 'dark' | 'light';
   className?: string;
+  alignClosed?: 'center' | 'right';
+  showPedestal?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
   onProjectNavigate?: (item: MemoFolderItem, target: string) => void;
   onInquiryClick?: (item: MemoFolderItem) => void;
@@ -1442,12 +1444,92 @@ function FocusedProjectCard({
   );
 }
 
+/**
+ * Sleek dark circular metallic pedestal ring with a razor-thin warm brass rim
+ * highlight and soft grounded drop shadow beneath the closed/fanned deck.
+ */
+function FolderPedestal({
+  width,
+  isHover,
+  isOpen,
+  prefersReducedMotion,
+}: {
+  width: number;
+  isHover: boolean;
+  isOpen: boolean;
+  prefersReducedMotion: boolean | null;
+}) {
+  const ringW = Math.round(width * 1.48);
+  const ringH = Math.round(ringW * 0.22);
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={false}
+      animate={{
+        opacity: isOpen ? 0 : isHover ? 1 : 0.94,
+        scale: isOpen ? 0.88 : isHover ? 1.03 : 1,
+      }}
+      transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 select-none"
+      style={{
+        bottom: -Math.round(ringH * 0.32),
+        width: ringW,
+        height: ringH,
+        zIndex: 0,
+      }}
+    >
+      {/* Broad soft floor shadow beneath the pedestal */}
+      <div
+        className="absolute inset-x-[6%] bottom-[-18%] h-[78%] rounded-[50%] blur-2xl"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 0%, rgba(10, 7, 5, 0.56) 52%, transparent 80%)',
+        }}
+      />
+
+      {/* Outer dark obsidian metallic disc base with bright champagne-brass rim */}
+      <div
+        className="absolute inset-0 rounded-[50%]"
+        style={{
+          background:
+            'radial-gradient(74% 62% at 50% 42%, #18151A 0%, #0B0A0D 58%, #050406 100%)',
+          border: '1px solid rgba(235, 204, 148, 0.56)',
+          boxShadow:
+            'inset 0 1px 0 rgba(246, 223, 176, 0.42), inset 0 -10px 24px rgba(0, 0, 0, 0.9), 0 18px 46px -10px rgba(0, 0, 0, 0.96), 0 0 36px -12px rgba(214, 178, 118, 0.24)',
+        }}
+      />
+
+      {/* Razor-thin warm antique-brass inner rim ring */}
+      <div
+        className="absolute inset-x-[4%] inset-y-[9%] rounded-[50%]"
+        style={{
+          border: '1px solid rgba(223, 192, 142, 0.24)',
+          background:
+            'radial-gradient(64% 52% at 50% 48%, rgba(223, 192, 142, 0.08) 0%, rgba(124, 82, 184, 0.03) 55%, transparent 80%)',
+        }}
+      />
+
+      {/* Crisp champagne-brass specular highlight on the front lip */}
+      <div
+        className="absolute left-[14%] right-[14%] bottom-0 h-[2px] rounded-full opacity-90"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(246, 223, 176, 0.85) 50%, transparent 100%)',
+        }}
+      />
+    </motion.div>
+  );
+}
+
 export function MemoFolder({
   items,
   title = 'Selected Work',
   subtitle,
   theme = 'dark',
   className,
+  alignClosed = 'center',
+  showPedestal = false,
   onOpenChange,
   onProjectNavigate,
   onInquiryClick,
@@ -1505,6 +1587,13 @@ export function MemoFolder({
   const metrics = useMemo(() => computeStageMetrics(containerWidth), [containerWidth]);
   const isDeckViewport = metrics.tier === 'mobile' || metrics.tier === 'tablet';
   const isDesktopSpread = !isDeckViewport;
+  const isSplitDeck = alignClosed === 'right' && metrics.tier === 'tablet' && metrics.width >= 900;
+  const desktopClosedOffsetX =
+    alignClosed === 'right' && isDesktopSpread
+      ? Math.round(Math.min(metrics.width, 1380) * 0.215)
+      : isSplitDeck
+        ? Math.round(metrics.width * 0.205)
+        : 0;
 
   const mode: MemoFolderMode =
     selectedIndex !== null
@@ -1878,8 +1967,11 @@ export function MemoFolder({
                   : metrics.closedStageHeight,
           }}
         >
-          {/* Shared flat stacking context: FolderBack (1) < Sheets (6..28 / 75) < FolderFront (35) */}
-          <div
+          {/* Shared flat stacking context: Pedestal (0) < FolderBack (1) < Sheets (6..28 / 75) < FolderFront (35) */}
+          <motion.div
+            initial={false}
+            animate={{ x: mode === 'closed' || mode === 'hover' ? desktopClosedOffsetX : 0 }}
+            transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
             onMouseEnter={() => {
               if (!isOpen && canHover) {
                 setIsFanned(true);
@@ -1901,6 +1993,16 @@ export function MemoFolder({
               height: metrics.folderHeight + 14,
             }}
           >
+            {/* Layer 0: Sleek dark circular metallic pedestal ring with brass rim */}
+            {showPedestal && (
+              <FolderPedestal
+                width={metrics.folderWidth}
+                isHover={mode === 'hover'}
+                isOpen={isOpen || selectedIndex !== null}
+                prefersReducedMotion={prefersReducedMotion}
+              />
+            )}
+
             {/* Layer 1: Folder Back Plate strictly behind all project sheets */}
             <FolderBack
               mode={mode}
@@ -1968,7 +2070,7 @@ export function MemoFolder({
               pointerY={pointerNormalized.y}
               canHover={canHover}
             />
-          </div>
+          </motion.div>
 
           {/* Focused Selected Project Hero Overlay inside the Stage */}
           <AnimatePresence mode="wait">
@@ -2017,7 +2119,10 @@ export function MemoFolder({
                     : metrics.closedStageHeight,
                 }}
               >
-                <div
+                <motion.div
+                  initial={false}
+                  animate={{ x: isSplitDeck ? desktopClosedOffsetX : 0 }}
+                  transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
                   className="relative flex items-end justify-center"
                   style={{
                     width: metrics.folderWidth,
@@ -2038,6 +2143,14 @@ export function MemoFolder({
                     }
                   }}
                 >
+                  {showPedestal && (
+                    <FolderPedestal
+                      width={metrics.folderWidth}
+                      isHover={isFanned}
+                      isOpen={isOpen}
+                      prefersReducedMotion={prefersReducedMotion}
+                    />
+                  )}
                   <FolderBack
                     mode={isFanned ? 'hover' : 'closed'}
                     width={metrics.folderWidth}
@@ -2127,14 +2240,15 @@ export function MemoFolder({
                     sheenOpacity={sheenOpacity}
                     perspective={DECK_PERSPECTIVE}
                   />
-                </div>
+                </motion.div>
 
                 {/* Subtle static tap hint for touch devices */}
                 <p
-                  className="m-0 mt-5 text-[11px] uppercase tracking-[0.18em] text-center select-none"
+                  className="m-0 mt-10 text-[11px] uppercase tracking-[0.18em] text-center select-none"
                   style={{
                     color: 'rgba(200, 169, 110, 0.72)',
                     fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+                    transform: isSplitDeck ? `translateX(${desktopClosedOffsetX}px)` : undefined,
                   }}
                 >
                   {isFanned ? 'Tap a card or deck to open' : 'Tap to fan • Tap again to open'}
@@ -2329,20 +2443,18 @@ export function MemoFolder({
                 </div>
 
                 {/* Docked Mini Open Archive Folder Control */}
-                <div
-                  className="mt-6 relative flex justify-center overflow-hidden"
-                  style={{ height: 112, perspective: '1000px' }}
-                >
+                <div className="mt-6 relative flex justify-center w-full">
                   <button
                     type="button"
                     onClick={closeFolder}
                     aria-label="Close Selected Work archive folder"
-                    className="relative w-[240px] h-[102px] rounded-t-[18px] border border-b-0 flex flex-col justify-end px-4 pb-3.5 text-left cursor-pointer"
+                    className="relative w-full max-w-[260px] rounded-[18px] border px-4 py-3.5 text-left cursor-pointer transition-colors"
                     style={{
                       background:
                         'radial-gradient(92% 52% at 50% -10%, rgba(200, 169, 110, 0.14) 0%, transparent 72%), linear-gradient(155deg, #1C1916 0%, #14110E 54%, #0F0D0B 100%)',
                       borderColor: 'rgba(200, 169, 110, 0.48)',
-                      boxShadow: 'inset 0 1px 0 rgba(230, 210, 175, 0.24), 0 -10px 28px rgba(6, 4, 3, 0.62)',
+                      boxShadow:
+                        'inset 0 1px 0 rgba(230, 210, 175, 0.24), inset 0 -1px 0 rgba(6, 4, 3, 0.55), 0 18px 36px -14px rgba(0, 0, 0, 0.72)',
                     }}
                   >
                     <div className="flex items-end justify-between gap-2">
