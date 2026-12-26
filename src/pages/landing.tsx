@@ -15,7 +15,6 @@ import { useSeoMeta } from '@/lib/seo';
 import { sendNexusMessage } from '@/lib/nexus-chat';
 import { trackSeoEvent } from '@/lib/analytics';
 import { SilkCurtainIntro } from '@/components/landing/SilkCurtainIntro';
-import { ChristmasSleigh } from '@/components/seasonal/ChristmasSleigh';
 
 let introPlayedInSession = false;
 
@@ -57,13 +56,6 @@ const NexusWidget = React.lazy(() => import('@/components/nexus/NexusWidget').th
 const CommandPalette = React.lazy(() =>
   import('@/components/landing/CommandPalette').then((m) => ({ default: m.CommandPalette }))
 );
-const RenderDiagnosticsOverlay = import.meta.env.DEV
-  ? React.lazy(() =>
-      import('@/components/shared/RenderDiagnosticsOverlay').then((m) => ({
-        default: m.RenderDiagnosticsOverlay,
-      }))
-    )
-  : null;
 
 /** Minimal skeleton shown while each section loads */
 function SectionSkeleton({ height = 200 }: { height?: number }) {
@@ -266,8 +258,6 @@ export function LandingPage() {
 
       <Nav introActive={showIntro} />
 
-      <ChristmasSleigh hidden={showIntro} />
-
       {showIntro && (
         <IntroErrorBoundary onError={handleIntroComplete}>
           <SilkCurtainIntro onComplete={handleIntroComplete} />
@@ -302,11 +292,6 @@ export function LandingPage() {
       <Suspense fallback={null}>
         <NexusWidget onSendMessage={handleTrackedNexusMessage} />
       </Suspense>
-      {RenderDiagnosticsOverlay && (
-        <Suspense fallback={null}>
-          <RenderDiagnosticsOverlay />
-        </Suspense>
-      )}
     </main>
   );
 }

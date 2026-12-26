@@ -251,6 +251,7 @@ export default function SelectedWorkShowcase() {
     <section
       ref={sectionRef}
       id="folio"
+      tabIndex={-1}
       aria-labelledby="selected-work-heading"
       data-theme="dark"
       className="dk-folio-archive relative z-[2] mt-0 overflow-x-clip px-5 sm:px-6 lg:px-[5%] pt-16 sm:pt-20 lg:pt-24 pb-16 sm:pb-24 lg:pb-28"
