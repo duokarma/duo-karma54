@@ -124,6 +124,7 @@ export const Hero = React.memo(function Hero({
     let targetProgress = 0;
     let smoothProgress = 0;
     let lastDrawnIndex = -1;
+    let lastFocusX = -1;
     let lastTickTime = 0;
     let isCompactViewport = false;
 
@@ -139,11 +140,12 @@ export const Hero = React.memo(function Hero({
 
     const getFocusX = (p: number): number => {
       // On landscape screens cover fills horizontally with minimal crop, so center.
-      // On portrait/narrow screens, pan smoothly from the sunlit desk (0.50) toward
-      // the engineer silhouette at the end of the sequence (0.28).
+      // On portrait/narrow screens, pan smoothly from the sunlit desk (0.50) to
+      // the engineer silhouette at the left of the frame (0.04) so the person
+      // stays completely visible instead of being cropped off the left edge.
       if (!isCompactViewport) return 0.5;
-      const panT = easeOutCubic(clamp((p - 0.52) / 0.4, 0, 1));
-      return lerp(0.5, 0.28, panT);
+      const panT = easeOutCubic(clamp((p - 0.52) / 0.36, 0, 1));
+      return lerp(0.5, 0.04, panT);
     };
 
     const resizeCanvas = () => {
@@ -183,7 +185,8 @@ export const Hero = React.memo(function Hero({
 
     const drawFrame = (index: number) => {
       const clampedIdx = clamp(index, 0, frameCount - 1);
-      if (clampedIdx === lastDrawnIndex) return;
+      const focusX = getFocusX(smoothProgress);
+      if (clampedIdx === lastDrawnIndex && Math.abs(focusX - lastFocusX) < 0.001) return;
       const found = findNearestLoadedFrame(clampedIdx);
       if (!found) return;
       drawImageFitted(
@@ -191,11 +194,12 @@ export const Hero = React.memo(function Hero({
         found.frame,
         canvas.width,
         canvas.height,
-        getFocusX(smoothProgress),
+        focusX,
         0.5
       );
       if (found.exact) {
         lastDrawnIndex = clampedIdx;
+        lastFocusX = focusX;
       }
     };
 
