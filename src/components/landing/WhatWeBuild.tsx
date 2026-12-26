@@ -272,18 +272,6 @@ function RolodexCard({
     return Math.max(0, 0.35 - (offset - 2) * 0.25);
   });
 
-  const filter = useTransform(activeIndex, (curr) => {
-    if (prefersReducedMotion) return 'blur(0px)';
-    const offset = index - curr;
-    if (offset < 0) {
-      return `blur(${Math.min(3, Math.abs(offset) * 2.5).toFixed(2)}px)`;
-    }
-    if (offset <= 0.15) return 'blur(0px)';
-    if (offset <= 1) return `blur(${(offset * 1).toFixed(2)}px)`;
-    if (offset <= 2) return `blur(${(1 + (offset - 1) * 1.5).toFixed(2)}px)`;
-    return `blur(${Math.min(4, 2.5 + (offset - 2) * 1).toFixed(2)}px)`;
-  });
-
   const rotateY = useTransform(activeIndex, (curr) => {
     if (isCompact || prefersReducedMotion) return 0;
     const offset = index - curr;
@@ -319,7 +307,6 @@ function RolodexCard({
         y,
         scale,
         opacity,
-        filter,
         rotateY,
         rotateX,
         zIndex,
@@ -330,7 +317,7 @@ function RolodexCard({
         boxShadow:
           '0 32px 72px -16px rgba(0, 0, 0, 0.68), 0 12px 28px -8px rgba(0, 0, 0, 0.44), inset 0 0 0 1px rgba(255, 255, 255, 0.6)',
         transformStyle: 'preserve-3d',
-        willChange: 'transform, opacity, filter',
+        willChange: 'transform, opacity',
       }}
     >
       {/* Card Top Row: Sequence + Category */}
@@ -471,9 +458,9 @@ export function WhatWeBuild() {
   });
   const mappedScrollIndex = useTransform(scrollYProgress, [0, 1], [0, maxIndex]);
   const smoothScrollIndex = useSpring(mappedScrollIndex, {
-    stiffness: 240,
-    damping: 32,
-    mass: 0.4,
+    stiffness: 95,
+    damping: 24,
+    mass: 0.85,
   });
 
   const activeIndex = usePinnedScroll ? smoothScrollIndex : manualIndex;
@@ -559,7 +546,7 @@ export function WhatWeBuild() {
         backgroundColor: '#11110F',
         borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         padding: usePinnedScroll ? 0 : isCompact ? '84px 0 72px' : '110px 0 90px',
-        height: usePinnedScroll ? '380vh' : undefined,
+        height: usePinnedScroll ? '520vh' : undefined,
         position: 'relative',
         overflowX: 'clip',
         userSelect: 'none',

@@ -208,19 +208,24 @@ export const Hero = React.memo(function Hero({
     };
 
     const applyVisualTransforms = (p: number) => {
-      const settle = easeOutCubic(clamp(p / 0.9, 0, 1));
       const midWave = Math.sin(p * Math.PI);
 
-      // Subtle 3D tilt (gentle on mobile portrait so edges never clip)
-      const tiltScale = fitMode === 'contain' ? 0.5 : 1;
-      const rotateX = lerp(1.6 * tiltScale, 0, settle);
-      const rotateY = lerp(-1.2 * tiltScale, 0, settle) + midWave * 0.55 * tiltScale;
-      const scale = fitMode === 'contain' ? 1 : lerp(1.03, 1.0, settle);
+      // Keep both resting frames (p=0 and p=1) completely flat and pixel-sharp
+      // (no GPU bilinear resampling blur on vertical architectural lines).
+      // Subtle 3D perspective tilt sweeps smoothly during active mid-scroll motion.
+      const tiltScale = fitMode === 'contain' ? 0.45 : 1;
+      const rotateX = midWave * 1.4 * tiltScale;
+      const rotateY = midWave * -0.9 * tiltScale;
+      const scale = fitMode === 'contain' ? 1 : 1 + midWave * 0.025;
 
       if (stage3DRef.current) {
-        stage3DRef.current.style.transform =
-          `perspective(1400px) rotateX(${rotateX.toFixed(3)}deg) ` +
-          `rotateY(${rotateY.toFixed(3)}deg) scale(${scale.toFixed(4)}) translateZ(0)`;
+        if (midWave < 0.004) {
+          stage3DRef.current.style.transform = 'none';
+        } else {
+          stage3DRef.current.style.transform =
+            `perspective(1400px) rotateX(${rotateX.toFixed(3)}deg) ` +
+            `rotateY(${rotateY.toFixed(3)}deg) scale(${scale.toFixed(4)}) translateZ(0)`;
+        }
       }
 
       // Opening statement fades cleanly early in scroll
@@ -308,8 +313,10 @@ export const Hero = React.memo(function Hero({
 
     let cursor = 0;
     const isSmall = window.innerWidth < 768;
-    const CONCURRENCY = isSmall ? 4 : 6;
+    const CONCURRENCY = isSmall ? 3 : 4;
     const canUseBitmap = typeof createImageBitmap === 'function';
+    let preloadTimer: number | null = null;
+    let bulkStarted = false;
 
     const storeFrame = (idx: number, frame: DrawableFrame) => {
       if (isDisposed) {
@@ -327,9 +334,8 @@ export const Hero = React.memo(function Hero({
       }
     };
 
-    const loadNext = () => {
-      if (isDisposed || cursor >= loadOrder.length) return;
-      const idx = loadOrder[cursor++];
+    const loadSingleFrame = (idx: number, onDone?: () => void) => {
+      if (isDisposed) return;
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
@@ -338,16 +344,30 @@ export const Hero = React.memo(function Hero({
           createImageBitmap(img)
             .then((bitmap) => storeFrame(idx, bitmap))
             .catch(() => storeFrame(idx, img))
-            .finally(() => loadNext());
+            .finally(() => onDone?.());
         } else {
           storeFrame(idx, img);
-          loadNext();
+          onDone?.();
         }
       };
       img.onerror = () => {
-        if (!isDisposed) loadNext();
+        if (!isDisposed) onDone?.();
       };
       img.src = `${frameBasePath}/frame_${String(idx).padStart(3, '0')}.webp`;
+    };
+
+    const loadNext = () => {
+      if (isDisposed || cursor >= loadOrder.length) return;
+      const idx = loadOrder[cursor++];
+      loadSingleFrame(idx, loadNext);
+    };
+
+    const startBulkPreload = () => {
+      if (isDisposed || bulkStarted) return;
+      bulkStarted = true;
+      for (let i = 0; i < CONCURRENCY; i++) {
+        loadNext();
+      }
     };
 
     resizeCanvas();
@@ -355,15 +375,24 @@ export const Hero = React.memo(function Hero({
     smoothProgress = targetProgress;
     applyVisualTransforms(smoothProgress);
 
-    for (let i = 0; i < CONCURRENCY; i++) {
-      loadNext();
-    }
+    // Load only frame 0 immediately so the intro curtain gets full GPU/CPU headroom;
+    // start bulk 240-frame preloading shortly after (or instantly on first scroll).
+    loadSingleFrame(loadOrder[cursor++]);
+    preloadTimer = window.setTimeout(startBulkPreload, 1100);
 
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const onScrollStartBulk = () => {
+      startBulkPreload();
+      onScroll();
+    };
+
+    window.addEventListener('scroll', onScrollStartBulk, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       isDisposed = true;
+      if (preloadTimer !== null) {
+        window.clearTimeout(preloadTimer);
+      }
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }
@@ -374,7 +403,7 @@ export const Hero = React.memo(function Hero({
         }
         frames[i] = null;
       }
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScrollStartBulk);
       window.removeEventListener('resize', onResize);
     };
   }, [useScrollScrub, frameBasePath, frameCount]);
@@ -399,11 +428,7 @@ export const Hero = React.memo(function Hero({
           ref={stage3DRef}
           className="relative w-full h-full will-change-transform bg-[#09090B]"
           style={{
-            transform: useScrollScrub
-              ? isPortrait
-                ? 'perspective(1400px) rotateX(0.8deg) rotateY(-0.6deg) scale(1) translateZ(0)'
-                : 'perspective(1400px) rotateX(1.6deg) rotateY(-1.2deg) scale(1.03) translateZ(0)'
-              : 'none',
+            transform: 'none',
           }}
         >
           {/* Fallback Poster Image (instant FCP & reduced-motion safety) */}

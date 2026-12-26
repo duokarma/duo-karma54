@@ -367,57 +367,27 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
           />
         </a>
 
-        {/* Centre (Desktop & Laptop >= 1024px): Dark Pill Capsule with Gliding Top Spotlight */}
+        {/* Centre (Desktop & Laptop >= 1024px): Minimal Floating Editorial Links with Gliding Gold Dot */}
         <nav
           ref={navRef}
           aria-label="Primary Navigation"
-          className="relative hidden lg:flex items-center justify-center gap-0.5 xl:gap-1 px-2.5 py-1.5 rounded-full overflow-hidden backdrop-blur-xl backdrop-saturate-150 border border-white/[0.11] min-w-0 shrink transition-shadow duration-300"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(7, 8, 11, 0.94) 0%, rgba(16, 18, 23, 0.90) 60%, rgba(25, 28, 35, 0.88) 100%)',
-            boxShadow:
-              '0 14px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45)',
-          }}
+          className="relative hidden lg:flex items-center justify-center gap-1 xl:gap-2 px-1 py-1.5 min-w-0 shrink"
         >
-          {/* Gliding Top Spotlight & Soft Radial Illumination */}
+          {/* Gliding Champagne-Gold Active Dot */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 left-0 will-change-transform"
+            className="pointer-events-none absolute bottom-0 left-0 flex justify-center will-change-transform"
             style={{
               width: spotlight.width,
               transform: `translate3d(${spotlight.left}px, 0, 0)`,
               opacity: spotlight.ready ? 1 : 0,
               transition:
-                'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), width 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease',
+                'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), width 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
             }}
           >
-            {/* Top light bar emitter */}
             <span
-              className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2.5px] rounded-b-full bg-white"
-              style={{
-                boxShadow:
-                  '0 1px 10px 2px rgba(255, 255, 255, 0.62), 0 0 4px rgba(255, 255, 255, 0.85)',
-              }}
-            />
-
-            {/* Soft downward radial spotlight glow */}
-            <span
-              className="absolute -top-1 left-1/2 -translate-x-1/2 w-[112px] h-[54px] pointer-events-none"
-              style={{
-                background:
-                  'radial-gradient(ellipse 56% 80% at 50% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0.015) 70%, transparent 90%)',
-                filter: 'blur(1px)',
-              }}
-            />
-
-            {/* Subtle illuminated pill surface behind active label */}
-            <span
-              className="absolute inset-y-1 inset-x-0 rounded-full"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 100%)',
-                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.09)',
-              }}
+              className="block w-1 h-1 rounded-full bg-[#D4AF6A]"
+              style={{ boxShadow: '0 0 8px rgba(212, 175, 106, 0.55)' }}
             />
           </div>
 
@@ -432,10 +402,10 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
                 type="button"
                 onClick={() => navigateTo(item)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative z-10 inline-flex items-center justify-center px-2.5 xl:px-3.5 py-2 rounded-full text-[11.5px] xl:text-[12px] tracking-[0.02em] leading-none whitespace-nowrap transition-colors duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+                className={`relative z-10 inline-flex items-center justify-center px-2.5 xl:px-3.5 py-2 text-[12px] xl:text-[12.5px] tracking-[0.02em] leading-none whitespace-nowrap transition-colors duration-250 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF6A]/60 rounded-sm ${
                   isActive
-                    ? 'text-white font-medium'
-                    : 'text-[#8B929E] hover:text-[#E2E6EE] font-[450]'
+                    ? 'text-[#F5F0E6] font-medium'
+                    : 'text-[#D4D0C8]/80 hover:text-[#F5F0E6] font-normal'
                 }`}
               >
                 <span>{item.label}</span>
@@ -450,10 +420,10 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
             type="button"
             onClick={scrollToFooter}
             style={{ touchAction: 'manipulation' }}
-            className={`hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
+            className={`hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF6A] ${
               isSolid
-                ? 'bg-white/[0.08] hover:bg-[#B9A078] text-[#F1F1EF] hover:text-[#111318] border border-white/[0.14] hover:border-[#B9A078]'
-                : 'bg-white/[0.06] backdrop-blur-[6px] hover:bg-[#FAF8F2] text-[#F6F2E9] hover:text-[#111520] border border-white/[0.20] hover:border-[#FAF8F2]'
+                ? 'bg-white/[0.06] hover:bg-[#D4AF6A] text-[#F5F0E6] hover:text-[#09090B] border border-[#D4AF6A]/45 hover:border-[#D4AF6A]'
+                : 'bg-white/[0.04] backdrop-blur-[6px] hover:bg-[#F5F0E6] text-[#F5F0E6] hover:text-[#09090B] border border-[#D4AF6A]/45 hover:border-[#F5F0E6]'
             }`}
           >
             <span

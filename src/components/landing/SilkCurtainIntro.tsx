@@ -6,16 +6,16 @@ interface SilkCurtainIntroProps {
   onComplete: () => void;
 }
 
-const SEGMENTS = 28;
+const SEGMENTS = 18;
 
 function sampleAutoPull(t: number): number {
-  if (t < 0.16) return 0;
-  if (t < 0.5) {
-    const p = (t - 0.16) / 0.34;
+  if (t < 0.1) return 0;
+  if (t < 0.36) {
+    const p = (t - 0.1) / 0.26;
     return 0.06 * Math.sin(p * Math.PI * 0.5);
   }
-  if (t < 2.9) {
-    const p = (t - 0.5) / 2.4;
+  if (t < 2.2) {
+    const p = (t - 0.36) / 1.84;
     const ease = 1 - Math.pow(1 - p, 2.8);
     const ripple = Math.sin(p * Math.PI * 2.0) * 0.02 * (1 - p);
     return Math.min(1.05, 0.06 + ease * 0.99 + ripple);
@@ -145,7 +145,8 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     let H = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Smooth gradients don't need 2x DPR; capping at 1.25 cuts fill rate by ~60%
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       W = Math.max(1, window.innerWidth);
       H = Math.max(1, window.innerHeight);
       canvas.width = Math.round(W * dpr);
@@ -219,7 +220,7 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
       ctx.fillStyle = silkBase;
       ctx.fillRect(0, 0, W, H);
 
-      const foldCount = 7;
+      const foldCount = 5;
       const curtainWidth = Math.max(40, W - baseLeftX + 60);
       for (let f = 0; f < foldCount; f++) {
         const t = f / foldCount;
