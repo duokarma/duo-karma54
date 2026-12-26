@@ -1,214 +1,67 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FOLIO_PROJECTS, type FolioProject } from '@/components/landing/magazine/folio-projects';
-import { MemoFolder, type MemoFolderItem } from '@/components/ui/memo-folder';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
+import { DkMonogram } from '@/components/shared/DkMonogram';
+import { PortfolioBackdrop } from './PortfolioBackdrop';
+import { PortfolioPodium } from './PortfolioPodium';
+import { PortfolioArchiveModal } from './PortfolioArchiveModal';
 import { trackSeoEvent } from '@/lib/analytics';
+import './folio.css';
 
-interface ScreenshotMeta {
-  alt: string;
-  width: number;
-  height: number;
-  image?: string;
-  imagePosition?: 'top' | 'center';
-  surface: string;
-  lightText: boolean;
-  tabSurface?: string;
-  tabTextColor?: string;
-  tabMetaColor?: string;
-  summary: string;
-  cardMeta: string;
+interface FannedCardSpec {
+  projectIndex: number;
+  leftPercent: string;
+  topOffsetPx: number;
+  rotateDeg: number;
+  zIndex: number;
+  theme: 'dark' | 'cream' | 'white' | 'obsidian';
 }
 
-const SCREENSHOT_META: Record<string, ScreenshotMeta> = {
-  ten11: {
-    alt: 'TEN11 luxury salon operating system interface screenshot',
-    width: 1280,
-    height: 860,
-    imagePosition: 'center',
-    surface: '#1C1A17',
-    lightText: true,
-    tabSurface: '#1C1A17',
-    tabTextColor: '#F5F4F0',
-    tabMetaColor: 'rgba(245, 244, 240, 0.62)',
-    summary: 'Salon admin portal for visits, staff schedules, inventory, and GST billing.',
-    cardMeta: 'Salon admin portal',
+const FANNED_CARDS: readonly FannedCardSpec[] = [
+  {
+    projectIndex: 3, // 04 LEVEL UP
+    leftPercent: '1%',
+    topOffsetPx: -40,
+    rotateDeg: -10.2,
+    zIndex: 8,
+    theme: 'dark',
   },
-  alvoun: {
-    alt: 'ALVOUN field sales and distribution PWA screenshot',
-    width: 1280,
-    height: 860,
-    imagePosition: 'center',
-    surface: '#F2ECE1',
-    lightText: false,
-    tabSurface: '#F2ECE1',
-    tabTextColor: '#1C1A17',
-    tabMetaColor: 'rgba(28, 26, 23, 0.62)',
-    summary: 'Field sales PWA for routes, billing, stock batches, and dues.',
-    cardMeta: 'Field sales PWA',
+  {
+    projectIndex: 2, // 03 PATHWAY
+    leftPercent: '18%',
+    topOffsetPx: -56,
+    rotateDeg: -4,
+    zIndex: 9,
+    theme: 'cream',
   },
-  pathway: {
-    alt: 'PATHWAY education consultancy website homepage screenshot',
-    width: 1280,
-    height: 860,
-    imagePosition: 'top',
-    surface: '#CBD0D6',
-    lightText: false,
-    tabSurface: '#CBD0D6',
-    tabTextColor: '#1C1A17',
-    tabMetaColor: 'rgba(28, 26, 23, 0.64)',
-    summary: 'Consultancy website paired with an internal admissions and visa CRM.',
-    cardMeta: 'Website & admissions CRM',
+  {
+    projectIndex: 1, // 02 ALVOUN
+    leftPercent: '35.5%',
+    topOffsetPx: -62,
+    rotateDeg: 2.2,
+    zIndex: 10,
+    theme: 'white',
   },
-  'level-up': {
-    alt: 'LEVEL UP pool and snooker club operations terminal screenshot',
-    width: 1280,
-    height: 860,
-    imagePosition: 'center',
-    surface: '#1A211C',
-    lightText: true,
-    tabSurface: '#1A211C',
-    tabTextColor: '#C8A96E',
-    tabMetaColor: 'rgba(200, 169, 110, 0.72)',
-    summary: 'Operations terminal with live table timers, F&B billing, and role access.',
-    cardMeta: 'Club operations terminal',
+  {
+    projectIndex: 0, // 01 TEN11
+    leftPercent: '52%',
+    topOffsetPx: -45,
+    rotateDeg: 8.5,
+    zIndex: 11,
+    theme: 'obsidian',
   },
-  'wow-salon': {
-    alt: 'WOW SALON About page and reception desk screenshot',
-    width: 1262,
-    height: 708,
-    image: '/folio/wow-salon-2.webp',
-    imagePosition: 'top',
-    surface: '#F9F8F5',
-    lightText: false,
-    summary: 'Salon website and branch suite for bookings, catalogs, and GST invoices.',
-    cardMeta: 'Website & branch suite',
-  },
-  'al-bhurani': {
-    alt: 'AL-BHURANI POS and barcode inventory project card',
-    width: 1280,
-    height: 800,
-    surface: '#181511',
-    lightText: true,
-    summary: 'POS billing with barcode scanning, thermal labels, and accounts.',
-    cardMeta: 'POS & barcode inventory',
-  },
-  'duokarma-gymos': {
-    alt: 'DuoKarma GymOS desktop dashboard screenshot for Forge Strength Club',
-    width: 1600,
-    height: 900,
-    image: '/folio/gymos-1.jpg',
-    imagePosition: 'center',
-    surface: '#181512',
-    lightText: true,
-    summary: 'Offline Windows gym suite with SQLite storage and QR check-in.',
-    cardMeta: 'Windows desktop · Flagship',
-  },
-  'vj-hair-salon': {
-    alt: 'VJ HAIR & BEAUTY salon portal project card',
-    width: 1280,
-    height: 800,
-    surface: '#F2EDE4',
-    lightText: false,
-    summary: 'Salon portal for appointments, client history, payouts, and PDF bills.',
-    cardMeta: 'Salon portal & billing',
-  },
-  'al-sayab': {
-    alt: 'AL SAYAB CONCIERGE WhatsApp assistant and 4-stage CRM pipeline screenshot',
-    width: 1280,
-    height: 860,
-    imagePosition: 'top',
-    surface: '#10141A',
-    lightText: true,
-    summary: 'WhatsApp concierge linked to a 4-stage real-estate CRM.',
-    cardMeta: 'CRM demo · Live showcase',
-  },
-  'evan-e-hakimi': {
-    alt: 'EVAN-E-HAKIMI and Qadri Hall banquet venue website screenshot',
-    width: 1024,
-    height: 426,
-    imagePosition: 'center',
-    surface: '#181511',
-    lightText: true,
-    summary: 'Dual-hall banquet venue site with availability enquiries and direct calls.',
-    cardMeta: 'Venue site · Live website',
-  },
-};
-
-function toMemoFolderItem(project: FolioProject): MemoFolderItem {
-  const meta = SCREENSHOT_META[project.id];
-  return {
-    id: project.id,
-    number: project.number,
-    title: project.name,
-    category: project.category,
-    sector: project.sector,
-    platform: project.platform,
-    status: project.status,
-    description: project.overview,
-    summary: meta?.summary,
-    cardMeta: meta?.cardMeta,
-    engineered: project.engineered,
-    features: project.features,
-    stack: project.stack,
-    accentColor: project.accentColor,
-    bg: project.bg,
-    surface: meta?.surface,
-    lightText: meta?.lightText,
-    tabSurface: meta?.tabSurface,
-    tabTextColor: meta?.tabTextColor,
-    tabMetaColor: meta?.tabMetaColor,
-    image: meta?.image ?? project.screenshots[0],
-    imageAlt: meta?.alt ?? `${project.name} ${project.category} screenshot`,
-    imagePosition: meta?.imagePosition ?? 'top',
-    width: meta?.width ?? 1280,
-    height: meta?.height ?? 800,
-    specKind: project.mockupKind,
-    logoUrl: project.logoUrl,
-    liveUrl: project.liveUrl,
-    demoUrl: project.demoUrl,
-  };
-}
-
-const GRAIN_SVG = `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
-
-const FOLIO_STYLES = `
-.dk-folio-archive {
-  --fl-bg-start: #050406;
-  --fl-bg-end: #08060A;
-  --fl-glow-violet: radial-gradient(ellipse 36% 32% at 69% 46%, rgba(124, 82, 184, 0.24) 0%, rgba(82, 52, 130, 0.09) 46%, transparent 74%),
-    radial-gradient(ellipse 38% 28% at 96% 86%, rgba(96, 62, 148, 0.20) 0%, rgba(56, 36, 92, 0.06) 52%, transparent 78%),
-    radial-gradient(ellipse 32% 24% at 4% 90%, rgba(88, 58, 138, 0.14) 0%, transparent 72%);
-  --fl-glow-gold: radial-gradient(ellipse 34% 26% at 62% 84%, rgba(214, 178, 118, 0.14) 0%, rgba(200, 169, 110, 0.04) 48%, transparent 76%);
-  --fl-vignette: radial-gradient(ellipse 90% 86% at 50% 48%, transparent 48%, rgba(3, 2, 5, 0.78) 100%);
-  --fl-text-primary: #F5F4F0;
-  --fl-text-secondary: #A9A6AD;
-  --fl-accent: #DFC08E;
-  --fl-accent-strong: #F2D6A2;
-  --fl-grain: 0.022;
-  background: linear-gradient(180deg, #040305 0%, var(--fl-bg-start) 38%, var(--fl-bg-end) 100%);
-  color: var(--fl-text-primary);
-}
-@media (max-width: 1023px) {
-  .dk-folio-archive {
-    --fl-glow-violet: radial-gradient(ellipse 68% 36% at 50% 66%, rgba(118, 78, 176, 0.20) 0%, rgba(74, 48, 118, 0.07) 48%, transparent 76%);
-    --fl-glow-gold: radial-gradient(ellipse 62% 24% at 50% 84%, rgba(214, 178, 118, 0.12) 0%, transparent 74%);
-  }
-}
-`;
-
-const METRICS = [
-  { value: '10+', label: 'Projects' },
-  { value: '04', label: 'Industries' },
-  { value: '03', label: 'Core Disciplines' },
-] as const;
+];
 
 export default function SelectedWorkShowcase() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [isOpen, setIsOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const [inView, setInView] = useState(false);
 
-  const items = useMemo(() => FOLIO_PROJECTS.map(toMemoFolderItem), []);
-
-  // Notify NexusWidget so its floating greeting stays clear while browsing the archive
+  // Notify NexusWidget so its floating greeting stays clear while browsing the portfolio stage
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -225,279 +78,339 @@ export default function SelectedWorkShowcase() {
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent('duokarma:folio-state', {
-        detail: { inView, isOpen },
+        detail: { inView, isOpen: archiveOpen },
       })
     );
-  }, [inView, isOpen]);
+  }, [inView, archiveOpen]);
 
-  const handleProjectNavigate = useCallback((item: MemoFolderItem, target: string) => {
+  const handleOpenProject = useCallback((projectIndex: number, source: string) => {
+    const project = FOLIO_PROJECTS[projectIndex] ?? FOLIO_PROJECTS[0];
+    setActiveProjectIndex(projectIndex);
+    setArchiveOpen(true);
     trackSeoEvent('project_click', {
-      source: 'memo_folder_archive',
-      project_id: item.id,
-      destination: target,
+      project_id: project.id,
+      project_name: project.name,
+      source,
     });
   }, []);
 
-  const handleInquiryClick = useCallback((item: MemoFolderItem) => {
-    trackSeoEvent('contact_click', {
-      method: 'cta',
-      location: 'memo_folder_project',
-      project_id: item.id,
-    });
-    document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<HTMLElement>) => {
+      if (prefersReducedMotion || window.innerWidth < 1024) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+      setParallax({ x: nx, y: ny });
+    },
+    [prefersReducedMotion]
+  );
+
+  const handleMouseLeave = useCallback(() => {
+    setParallax({ x: 0, y: 0 });
+  }, []);
+
+  const scrollToServices = useCallback(() => {
+    const el = document.getElementById('services');
+    if (el) {
+      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 84;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (headerHeight + 8));
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      id="folio"
-      tabIndex={-1}
-      aria-labelledby="selected-work-heading"
-      data-theme="dark"
-      className="dk-folio-archive relative z-[2] mt-0 overflow-x-clip px-5 sm:px-6 lg:px-[5%] pt-16 sm:pt-20 lg:pt-24 pb-16 sm:pb-24 lg:pb-28"
-      style={{ fontFamily: "'Inter', sans-serif" }}
-    >
-      <style>{FOLIO_STYLES}</style>
-
-      {/* Subtle violet atmospheric rim glows matching reference obsidian-violet mood */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ background: 'var(--fl-glow-violet)' }}
-      />
-
-      {/* Focused warm champagne spotlight glow around the pedestal */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ background: 'var(--fl-glow-gold)' }}
-      />
-
-      {/* Oversized faint DUOKARMA watermark behind the right half of the stage (hidden on small screens) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[3%] top-[22%] hidden lg:flex items-center justify-end select-none"
+    <>
+      <section
+        ref={sectionRef}
+        id="folio"
+        tabIndex={-1}
+        aria-labelledby="folio-heading"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        className="dk-portfolio-stage relative w-full md:h-[100svh] md:min-h-[760px] md:max-h-[980px] overflow-hidden border-y border-white/[0.06] text-[#F6F3EC]"
       >
-        <span
-          className="whitespace-nowrap font-normal uppercase tracking-[0.08em]"
-          style={{
-            fontFamily: "'Fraunces', serif",
-            fontSize: 'clamp(4.4rem, 7.6vw, 7.6rem)',
-            lineHeight: 0.9,
-            color: 'rgba(235, 232, 240, 0.068)',
-          }}
-        >
-          DUOKARMA
-        </span>
-      </div>
+        {/* Multi-layer 3D Ribbons, Purple/Gold Studio Glow, Watermark & Rocky Horizon */}
+        <PortfolioBackdrop parallaxX={parallax.x} parallaxY={parallax.y} />
 
-      {/* Sleek curved architectural dark obsidian metallic ribbon arc with bright gold specular rim */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1000 760"
-        fill="none"
-        preserveAspectRatio="xMaxYMid slice"
-        className="pointer-events-none absolute right-0 top-0 h-full w-[78%] hidden lg:block"
-      >
-        <defs>
-          <linearGradient id="dk-folio-arc-fill" x1="18%" y1="10%" x2="90%" y2="85%">
-            <stop offset="0%" stopColor="rgba(16, 14, 20, 0.25)" />
-            <stop offset="48%" stopColor="rgba(26, 22, 26, 0.72)" />
-            <stop offset="100%" stopColor="rgba(8, 7, 10, 0.92)" />
-          </linearGradient>
-          <linearGradient id="dk-folio-arc-stroke" x1="15%" y1="4%" x2="92%" y2="86%">
-            <stop offset="0%" stopColor="rgba(246, 223, 176, 0)" />
-            <stop offset="28%" stopColor="rgba(246, 223, 176, 0.85)" />
-            <stop offset="52%" stopColor="rgba(200, 169, 110, 0.55)" />
-            <stop offset="78%" stopColor="rgba(156, 116, 206, 0.22)" />
-            <stop offset="100%" stopColor="rgba(200, 169, 110, 0)" />
-          </linearGradient>
-          <linearGradient id="dk-folio-arc-violet" x1="0%" y1="40%" x2="100%" y2="60%">
-            <stop offset="0%" stopColor="rgba(128, 86, 192, 0)" />
-            <stop offset="45%" stopColor="rgba(138, 96, 204, 0.42)" />
-            <stop offset="100%" stopColor="rgba(128, 86, 192, 0)" />
-          </linearGradient>
-        </defs>
-        {/* Broad dark metallic ribbon body */}
-        <path
-          d="M 1060 92 C 660 66, 390 250, 326 520 C 296 646, 322 728, 390 788"
-          stroke="url(#dk-folio-arc-fill)"
-          strokeWidth="84"
-          strokeLinecap="round"
-        />
-        {/* Crisp upper specular champagne-gold edge highlight */}
-        <path
-          d="M 1052 54 C 646 28, 366 218, 294 494"
-          stroke="url(#dk-folio-arc-stroke)"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        {/* Subtle violet rim accent beneath the curve */}
-        <path
-          d="M 520 264 C 420 330, 358 418, 336 516"
-          stroke="url(#dk-folio-arc-violet)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        {/* Outer fine hairline */}
-        <path
-          d="M 1060 128 C 680 104, 422 280, 364 536 C 338 650, 364 726, 434 786"
-          stroke="rgba(223, 192, 142, 0.14)"
-          strokeWidth="1"
-        />
-      </svg>
-
-      {/* Soft dark vignette */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ background: 'var(--fl-vignette)' }}
-      />
-
-      {/* Subtle matte film-grain overlay matching surrounding DuoKarma sections */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: GRAIN_SVG,
-          backgroundRepeat: 'repeat',
-          backgroundSize: '200px 200px',
-          opacity: 'var(--fl-grain)',
-        }}
-      />
-
-      <div className="relative z-10 mx-auto max-w-[1400px]">
-        {/* Stage Layout: On desktop closed/hover, Editorial Column overlays left side cleanly while MemoFolder remains full-width (so 10-card open spread never remounts). On mobile, stacks vertically. */}
-        <div className="relative w-full">
-          {/* Left Editorial Column */}
-          <div
-            className={[
-              'transition-all duration-500 ease-out',
-              isOpen
-                ? 'mb-6 lg:mb-4 lg:max-w-[560px]'
-                : 'mb-12 lg:mb-0 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:left-0 lg:z-20 lg:w-[44%] lg:flex lg:flex-col lg:justify-center',
-            ].join(' ')}
-            style={{
-              opacity: isOpen ? 1 : 1,
-            }}
-          >
-            <div className={isOpen ? '' : 'lg:pointer-events-auto lg:pr-8'}>
-              {/* Two-Line Serif Display Headline */}
-              <h2
-                id="selected-work-heading"
-                className="m-0 font-normal tracking-[-0.028em]"
-                style={{
-                  color: 'var(--fl-text-primary)',
-                  fontFamily: "'Fraunces', serif",
-                  fontSize: isOpen
-                    ? 'clamp(1.75rem, 2.8vw, 2.45rem)'
-                    : 'clamp(2.35rem, 4.5vw, 4.15rem)',
-                  lineHeight: 1.03,
-                  transition: 'font-size 360ms ease',
-                }}
+        {/* Foreground Interactive Layout Container */}
+        <div className="relative z-[15] mx-auto h-full max-w-[1440px] px-5 sm:px-8 lg:px-14 pt-24 pb-14 md:pt-[102px] md:pb-8 flex flex-col justify-between md:block">
+          {/* TOP-LEFT EDITORIAL TYPOGRAPHY & METRICS */}
+          <div className="md:absolute md:left-10 lg:left-14 xl:left-20 md:top-[13%] lg:top-[14%] max-w-[440px] lg:max-w-[460px] z-[20]">
+            {/* Eyebrow */}
+            <div className="flex items-center gap-3 mb-3.5 sm:mb-4">
+              <span className="inline-flex items-center" aria-hidden="true">
+                <span className="w-[7px] h-[5px] bg-[#D8B478] rounded-[1px]" />
+                <span className="w-5 h-px bg-[#C6A46E]/75" />
+              </span>
+              <span
+                className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.24em] text-[#C8A670]"
+                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                <span className="block">A look inside what</span>
-                <span className="block">
-                  we&apos;ve{' '}
-                  <span style={{ color: 'var(--fl-accent)' }}>engineered.</span>
-                </span>
-              </h2>
+                PORTFOLIO / 2026
+              </span>
+            </div>
 
-              {/* Supporting Copy & Metrics Strip (hidden in open desktop spread to give the 10-card fan full stage breathing room) */}
-              <div
-                className={[
-                  'overflow-hidden transition-all duration-400 ease-out',
-                  isOpen ? 'max-h-0 opacity-0 mt-0 lg:pointer-events-none' : 'max-h-[420px] opacity-100 mt-5 sm:mt-6',
-                ].join(' ')}
-              >
-                <p
-                  className="m-0 max-w-[430px] text-[14.5px] sm:text-[15.5px] leading-[1.62]"
-                  style={{ color: 'var(--fl-text-secondary)' }}
+            {/* Editorial Serif Headline */}
+            <h2
+              id="folio-heading"
+              className="m-0 font-normal text-[#F7F4ED]"
+              style={{
+                fontFamily: "'Fraunces', Georgia, serif",
+                fontSize: 'clamp(2.15rem, 3.65vw, 3.45rem)',
+                lineHeight: 1.05,
+                letterSpacing: '-0.025em',
+              }}
+            >
+              A look inside what
+              <span className="block">
+                we&apos;ve <span className="dk-gold-engineered">engineered.</span>
+              </span>
+            </h2>
+
+            {/* Supporting Copy */}
+            <p
+              className="mt-3.5 sm:mt-4 mb-0 max-w-[400px] text-[14px] sm:text-[14.5px] leading-[1.56] text-[#B7B3BE]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              We build digital experiences, intelligent systems and software that help ambitious businesses grow.
+            </p>
+
+            {/* Three Metric Columns Separated by Fine Hairlines */}
+            <div className="mt-5 sm:mt-6 flex items-stretch gap-5 sm:gap-8">
+              <div>
+                <div
+                  className="text-[26px] sm:text-[31px] leading-none text-[#F7F4ED] font-normal tabular-nums"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
                 >
-                  We build digital experiences, intelligent systems and software that help ambitious businesses grow.
-                </p>
-
-                {/* 3-Column Metrics Strip */}
-                <div className="mt-7 sm:mt-8 flex items-stretch max-w-[420px]">
-                  {METRICS.map((metric, idx) => (
-                    <div
-                      key={metric.label}
-                      className={[
-                        'flex-1 min-w-0',
-                        idx > 0 ? 'pl-4 sm:pl-6 border-l' : 'pr-4 sm:pr-6',
-                        idx === 1 ? 'pr-4 sm:pr-6' : '',
-                      ].join(' ')}
-                      style={
-                        idx > 0
-                          ? { borderColor: 'rgba(200, 169, 110, 0.25)' }
-                          : undefined
-                      }
-                    >
-                      <div
-                        className="font-normal tracking-[-0.02em] leading-none"
-                        style={{
-                          color: 'var(--fl-accent)',
-                          fontFamily: "'Fraunces', serif",
-                          fontSize: 'clamp(1.55rem, 2.2vw, 2.05rem)',
-                        }}
-                      >
-                        {metric.value}
-                      </div>
-                      <div
-                        className="mt-2 text-[11px] sm:text-[11.5px] leading-snug tracking-[0.04em]"
-                        style={{ color: 'rgba(245, 244, 240, 0.64)' }}
-                      >
-                        {metric.label}
-                      </div>
-                    </div>
-                  ))}
+                  10+
+                </div>
+                <div
+                  className="mt-1.5 text-[11.5px] sm:text-[12px] text-[#8E8A96]"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
+                >
+                  Projects
                 </div>
               </div>
 
+              <div className="w-px bg-white/[0.15] my-0.5" aria-hidden="true" />
+
+              <div>
+                <div
+                  className="text-[26px] sm:text-[31px] leading-none text-[#F7F4ED] font-normal tabular-nums"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
+                  04
+                </div>
+                <div
+                  className="mt-1.5 text-[11.5px] sm:text-[12px] text-[#8E8A96]"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
+                >
+                  Industries
+                </div>
+              </div>
+
+              <div className="w-px bg-white/[0.15] my-0.5" aria-hidden="true" />
+
+              <div>
+                <div
+                  className="text-[26px] sm:text-[31px] leading-none text-[#F7F4ED] font-normal tabular-nums"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
+                  03
+                </div>
+                <div
+                  className="mt-1.5 text-[11.5px] sm:text-[12px] text-[#8E8A96]"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
+                >
+                  Core Disciplines
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Interactive 3D Memo Folder Centerpiece on Sleek Metallic Pedestal */}
-          <div className={isOpen ? 'w-full' : 'w-full lg:min-h-[540px] lg:flex lg:items-end'}>
-            <MemoFolder
-              items={items}
-              title="Selected Work"
-              subtitle={`${items.length} Projects • Our Digital Craft`}
-              theme="dark"
-              alignClosed="right"
-              showPedestal
-              onOpenChange={setIsOpen}
-              onProjectNavigate={handleProjectNavigate}
-              onInquiryClick={handleInquiryClick}
+          {/* CENTER LAYERED PROJECT CARD STACK & ILLUMINATED BRONZE PODIUM */}
+          <div className="relative mt-20 sm:mt-24 md:mt-0 md:absolute md:left-1/2 md:-translate-x-1/2 md:bottom-[4.5%] lg:bottom-[5.5%] z-[18] flex flex-col items-center">
+            {/* Interactive Fanned Cards + Front Signature Cover Card */}
+            <div className="relative w-[292px] sm:w-[376px] md:w-[392px] lg:w-[426px] h-[184px] sm:h-[234px] lg:h-[250px]">
+              {/* Four Layered Project Preview Cards Behind Cover */}
+              {FANNED_CARDS.map((card) => {
+                const proj = FOLIO_PROJECTS[card.projectIndex];
+                const previewImg = proj.screenshots[0];
+                const isLight = card.theme === 'cream' || card.theme === 'white';
+                const surfaceClass =
+                  card.theme === 'dark'
+                    ? 'bg-[#171918] border-[#4A4942]/70 text-[#EFECE4]'
+                    : card.theme === 'cream'
+                      ? 'bg-[#EAE9E4] border-white/80 text-[#191B1F]'
+                      : card.theme === 'white'
+                        ? 'bg-[#F6F5F1] border-white text-[#18191D]'
+                        : 'bg-[#111115] border-[#B9965B]/45 text-[#F4EFE4]';
+
+                return (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onClick={() => handleOpenProject(card.projectIndex, 'fanned_card')}
+                    aria-label={`Inspect ${proj.number} ${proj.name} project`}
+                    className={`dk-fanned-card group absolute w-[150px] sm:w-[192px] lg:w-[216px] h-[142px] sm:h-[178px] lg:h-[196px] rounded-[11px] border overflow-hidden text-left shadow-[0_14px_34px_rgba(0,0,0,0.72)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DFC08F] ${surfaceClass}`}
+                    style={{
+                      left: card.leftPercent,
+                      top: `${card.topOffsetPx}px`,
+                      zIndex: card.zIndex,
+                      transform: `rotate(${card.rotateDeg}deg)`,
+                      transformOrigin: 'center bottom',
+                    }}
+                  >
+                    {/* Card Header Label */}
+                    <div
+                      className={`px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 border-b ${
+                        isLight ? 'border-black/[0.08]' : 'border-white/[0.08]'
+                      }`}
+                    >
+                      <span
+                        className={`text-[8.5px] sm:text-[9.5px] tracking-[0.08em] ${
+                          isLight ? 'text-[#84693E]' : 'text-[#C8A772]'
+                        }`}
+                        style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                      >
+                        {proj.number}
+                      </span>
+                      <span
+                        className="text-[9px] sm:text-[10px] font-medium tracking-[0.08em] truncate"
+                        style={{ fontFamily: "'Inter', sans-serif" }}
+                      >
+                        {proj.name}
+                      </span>
+                    </div>
+
+                    {/* Peeking Real Project Screenshot */}
+                    <div className="relative h-full w-full overflow-hidden">
+                      {previewImg && (
+                        <img
+                          src={previewImg}
+                          alt={`${proj.name} — ${proj.category}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+
+              {/* Front Matte Brushed Obsidian Signature Card */}
+              <button
+                type="button"
+                onClick={() => handleOpenProject(0, 'selected_work_cover')}
+                aria-label="Open Selected Work — 10 DuoKarma projects"
+                className="dk-selected-work-card group relative z-20 flex h-full w-full flex-col justify-between rounded-[14px] p-5 sm:p-6 lg:p-7 text-left transition-transform duration-300 hover:-translate-y-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C792]"
+              >
+                {/* Top-Right DuoKarma Gold Monogram */}
+                <div className="relative z-10 flex justify-end">
+                  <DkMonogram
+                    className="h-6 sm:h-7 lg:h-8 w-auto transition-transform duration-300 group-hover:scale-[1.05]"
+                    fill="#DFC08E"
+                  />
+                </div>
+
+                {/* Bottom Row: Selected Work + 10 items */}
+                <div className="relative z-10 flex items-end justify-between gap-4">
+                  <div>
+                    <h3
+                      className="m-0 font-normal text-[23px] sm:text-[27px] lg:text-[31px] leading-[1.08] tracking-[-0.02em] text-[#F8F5EE]"
+                      style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                    >
+                      Selected Work
+                    </h3>
+                    <p
+                      className="mt-1 mb-0 text-[11.5px] sm:text-[12.5px] text-[#B5ABA0]"
+                      style={{ fontFamily: "'Inter', sans-serif" }}
+                    >
+                      10 Projects &bull; Our Digital Craft
+                    </p>
+                  </div>
+
+                  <span
+                    className="inline-flex items-center gap-1 text-[12px] sm:text-[13px] font-medium text-[#E5C690] group-hover:text-[#F7E3BE] transition-colors shrink-0"
+                    style={{ fontFamily: "'Inter', sans-serif" }}
+                  >
+                    <span>10 items</span>
+                    <ArrowUpRight
+                      size={13}
+                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            {/* Illuminated Circular Platform Directly Beneath Front Card */}
+            <div className="-mt-4 sm:-mt-5">
+              <PortfolioPodium />
+            </div>
+          </div>
+
+          {/* BOTTOM-LEFT SCROLL INDICATOR */}
+          <div className="hidden md:flex md:absolute md:left-10 lg:left-14 xl:left-20 md:bottom-[15%] lg:bottom-[17%] z-[20] items-end gap-3.5">
+            <div className="flex flex-col items-center">
+              <span
+                aria-hidden="true"
+                className="w-px h-14 bg-gradient-to-b from-transparent via-[#C6A46E]/55 to-[#C6A46E]/85 mb-2.5"
+              />
+              <button
+                type="button"
+                onClick={scrollToServices}
+                aria-label="Scroll to services"
+                className="group flex items-center gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C6A46E] rounded-sm"
+              >
+                <span className="relative flex items-start justify-center w-[21px] h-[34px] rounded-full border border-[#C6A46E]/75 group-hover:border-[#EED5AA] transition-colors pt-2">
+                  <span className="dk-scroll-dot block w-[2px] h-[6px] rounded-full bg-[#E5C690]" />
+                </span>
+                <span
+                  className="inline-flex items-center gap-1.5 text-[11.5px] text-[#B6B2BD] group-hover:text-[#F4ECE0] transition-colors"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
+                >
+                  <span>Scroll to explore</span>
+                  <ArrowDown size={12} className="text-[#C6A46E]" />
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* BOTTOM-RIGHT DISCIPLINE SIGNATURE */}
+          <div className="mt-6 md:mt-0 md:absolute md:right-10 lg:right-14 xl:right-20 md:bottom-[24.5%] z-[20] flex flex-col items-center md:items-end">
+            <div
+              className="text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.26em] text-[#D7B887] text-center md:text-right"
+              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+            >
+              IDEAS &bull; STRATEGY &bull; ENGINEERING
+            </div>
+            <div
+              aria-hidden="true"
+              className="mt-2.5 h-px w-[220px] sm:w-[270px] bg-gradient-to-r from-[#C6A46E]/75 via-[#C6A46E]/40 to-transparent"
             />
           </div>
         </div>
 
-        {/* Clean non-overlapping discipline tag aligned under the right stage edge */}
-        {!isOpen && (
-          <div
-            aria-hidden="true"
-            className="mt-10 lg:mt-14 flex flex-col items-center lg:items-end gap-2 select-none"
-          >
-            <span
-              className="uppercase font-medium tracking-[0.26em] text-[10px]"
-              style={{
-                color: 'rgba(223, 192, 142, 0.82)',
-                fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-              }}
-            >
-              IDEAS • STRATEGY • ENGINEERING
-            </span>
-            <span
-              className="block h-[1px] w-[220px] sm:w-[260px]"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(200, 169, 110, 0) 0%, rgba(223, 192, 142, 0.52) 55%, rgba(200, 169, 110, 0.14) 100%)',
-              }}
-            />
-          </div>
-        )}
-      </div>
-    </section>
+        {/* Semantic SEO & Screen-Reader Index of All 10 DuoKarma Production Projects */}
+        <div className="sr-only">
+          <h3>DuoKarma Selected Work — Complete 10-Project Archive</h3>
+          <ol>
+            {FOLIO_PROJECTS.map((p) => (
+              <li key={p.id}>
+                {p.number} {p.name} ({p.category}): {p.overview}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <PortfolioArchiveModal
+        open={archiveOpen}
+        activeIndex={activeProjectIndex}
+        onSelectIndex={setActiveProjectIndex}
+        onClose={() => setArchiveOpen(false)}
+      />
+    </>
   );
 }
