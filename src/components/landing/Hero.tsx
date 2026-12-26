@@ -33,24 +33,20 @@ function getFrameSize(img: DrawableFrame): { w: number; h: number } {
 }
 
 /**
- * Draw an image or ImageBitmap onto a canvas using object-fit: cover or contain.
- * - Portrait screens use 'contain' so the whole 16:9 composition fits unobstructed.
- * - Landscape / desktop screens use 'cover' for a full-bleed cinematic stage.
+ * Draw an image or ImageBitmap onto a canvas using object-fit: cover.
+ * Supports dynamic horizontal/vertical focal points (0..1) so portrait
+ * screens keep the key subject framed as the camera moves across frames.
  */
 function drawImageFitted(
   ctx: CanvasRenderingContext2D,
   img: DrawableFrame,
   canvasWidth: number,
   canvasHeight: number,
-  mode: 'cover' | 'contain'
+  focusX = 0.5,
+  focusY = 0.5
 ) {
   const { w: imgW, h: imgH } = getFrameSize(img);
   if (!imgW || !imgH || !canvasWidth || !canvasHeight) return;
-
-  if (mode === 'contain') {
-    ctx.fillStyle = '#09090B';
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-  }
 
   const imgRatio = imgW / imgH;
   const canvasRatio = canvasWidth / canvasHeight;
@@ -60,34 +56,24 @@ function drawImageFitted(
   let offsetX = 0;
   let offsetY = 0;
 
-  if (mode === 'cover') {
-    if (canvasRatio > imgRatio) {
-      drawH = canvasWidth / imgRatio;
-      offsetY = (canvasHeight - drawH) * 0.5;
-    } else {
-      drawW = canvasHeight * imgRatio;
-      offsetX = (canvasWidth - drawW) * 0.5;
-    }
+  if (canvasRatio > imgRatio) {
+    drawH = canvasWidth / imgRatio;
+    offsetY = (canvasHeight - drawH) * clamp(focusY, 0, 1);
   } else {
-    if (canvasRatio > imgRatio) {
-      drawW = canvasHeight * imgRatio;
-      offsetX = (canvasWidth - drawW) * 0.5;
-    } else {
-      drawH = canvasWidth / imgRatio;
-      offsetY = (canvasHeight - drawH) * 0.5;
-    }
+    drawW = canvasHeight * imgRatio;
+    offsetX = (canvasWidth - drawW) * clamp(focusX, 0, 1);
   }
 
   ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
 }
 
 /**
- * Full-bleed 16:9 scroll-scrubbed hero for DuoKarma (desktop & mobile).
+ * Full-bleed scroll-scrubbed hero for DuoKarma (all devices).
  *
  * Uses a pre-extracted 240-frame WebP sequence on a GPU-composited <canvas>
- * for smooth, refresh-rate-independent scrubbing across both desktop and phones.
- * On portrait screens, the full 16:9 frame is fitted with `contain` so nothing
- * is cropped. Falls back to the static poster under prefers-reduced-motion.
+ * rendered full-bleed (`cover`) on every screen size with adaptive focal
+ * framing on portrait viewports so there are never letterbox bars or clipped
+ * headlines. Falls back to the static poster under prefers-reduced-motion.
  */
 export const Hero = React.memo(function Hero({
   posterSrc = DEFAULT_POSTER_SRC,
@@ -139,15 +125,30 @@ export const Hero = React.memo(function Hero({
     let smoothProgress = 0;
     let lastDrawnIndex = -1;
     let lastTickTime = 0;
-    let fitMode: 'cover' | 'contain' = 'cover';
+    let isCompactViewport = false;
 
     const frames: Array<DrawableFrame | null> = new Array(frameCount).fill(null);
 
+    const getStageSize = () => {
+      const parent = canvas.parentElement;
+      if (parent && parent.clientWidth > 0 && parent.clientHeight > 0) {
+        return { width: parent.clientWidth, height: parent.clientHeight };
+      }
+      return { width: window.innerWidth, height: window.innerHeight };
+    };
+
+    const getFocusX = (p: number): number => {
+      // On landscape screens cover fills horizontally with minimal crop, so center.
+      // On portrait/narrow screens, pan smoothly from the sunlit desk (0.50) toward
+      // the engineer silhouette at the end of the sequence (0.28).
+      if (!isCompactViewport) return 0.5;
+      const panT = easeOutCubic(clamp((p - 0.52) / 0.4, 0, 1));
+      return lerp(0.5, 0.28, panT);
+    };
+
     const resizeCanvas = () => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      const portrait = height > width || width < 768;
-      fitMode = portrait ? 'contain' : 'cover';
+      const { width, height } = getStageSize();
+      isCompactViewport = height > width || width < 768;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const targetW = Math.round(width * dpr);
@@ -185,7 +186,14 @@ export const Hero = React.memo(function Hero({
       if (clampedIdx === lastDrawnIndex) return;
       const found = findNearestLoadedFrame(clampedIdx);
       if (!found) return;
-      drawImageFitted(ctx, found.frame, canvas.width, canvas.height, fitMode);
+      drawImageFitted(
+        ctx,
+        found.frame,
+        canvas.width,
+        canvas.height,
+        getFocusX(smoothProgress),
+        0.5
+      );
       if (found.exact) {
         lastDrawnIndex = clampedIdx;
       }
@@ -193,7 +201,8 @@ export const Hero = React.memo(function Hero({
 
     const computeScrollProgress = (): number => {
       const rect = container.getBoundingClientRect();
-      const scrollableDistance = Math.max(1, container.offsetHeight - window.innerHeight);
+      const { height: stageHeight } = getStageSize();
+      const scrollableDistance = Math.max(1, container.offsetHeight - stageHeight);
       return clamp(-rect.top / scrollableDistance, 0, 1);
     };
 
@@ -202,16 +211,14 @@ export const Hero = React.memo(function Hero({
 
       // Keep both resting frames (p=0 and p=1) completely flat and pixel-sharp
       // (no GPU bilinear resampling blur on vertical architectural lines).
-      // Subtle 3D perspective tilt sweeps smoothly during active mid-scroll motion.
-      const tiltScale = fitMode === 'contain' ? 0.45 : 1;
-      const rotateX = midWave * 1.4 * tiltScale;
-      const rotateY = midWave * -0.9 * tiltScale;
-      const scale = fitMode === 'contain' ? 1 : 1 + midWave * 0.025;
-
+      // Subtle 3D perspective tilt sweeps smoothly on desktop during mid-scroll.
       if (stage3DRef.current) {
-        if (midWave < 0.004) {
+        if (isCompactViewport || midWave < 0.004) {
           stage3DRef.current.style.transform = 'none';
         } else {
+          const rotateX = midWave * 1.4;
+          const rotateY = midWave * -0.9;
+          const scale = 1 + midWave * 0.025;
           stage3DRef.current.style.transform =
             `perspective(1400px) rotateX(${rotateX.toFixed(3)}deg) ` +
             `rotateY(${rotateY.toFixed(3)}deg) scale(${scale.toFixed(4)}) translateZ(0)`;
@@ -430,10 +437,10 @@ export const Hero = React.memo(function Hero({
             decoding="async"
             fetchPriority="high"
             draggable={false}
-            className="absolute inset-0 w-full h-full object-contain md:object-cover object-center select-none"
+            className="absolute inset-0 w-full h-full object-cover object-center select-none"
           />
 
-          {/* Scroll-Scrubbed WebP Frame Sequence Canvas (Desktop & Mobile) */}
+          {/* Scroll-Scrubbed WebP Frame Sequence Canvas (All Devices) */}
           {useScrollScrub && (
             <canvas
               ref={canvasRef}
@@ -445,13 +452,21 @@ export const Hero = React.memo(function Hero({
           )}
         </div>
 
-        {/* Layer 2: Light, crisp edge vignette preserving full video clarity & contrast */}
+        {/* Layer 2: Responsive scrims preserving video clarity & text legibility on all screens */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[2] hidden md:block"
+          className="pointer-events-none absolute inset-0 z-[2]"
           style={{
             background:
-              'radial-gradient(ellipse 92% 88% at 46% 50%, rgba(9, 9, 11, 0) 58%, rgba(9, 9, 11, 0.38) 100%)',
+              'radial-gradient(ellipse 92% 88% at 50% 50%, rgba(9, 9, 11, 0) 48%, rgba(9, 9, 11, 0.45) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[2] md:hidden"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(9, 9, 11, 0.72) 0%, rgba(9, 9, 11, 0.36) 28%, rgba(9, 9, 11, 0.08) 52%, rgba(9, 9, 11, 0.48) 72%, rgba(9, 9, 11, 0.88) 100%)',
           }}
         />
         <div
@@ -467,13 +482,13 @@ export const Hero = React.memo(function Hero({
         {useScrollScrub && (
           <div
             ref={introCopyRef}
-            className="absolute inset-0 z-[5] flex items-start md:items-center pt-24 md:pt-0 px-6 sm:px-10 md:px-20 will-change-transform"
+            className="absolute inset-0 z-[5] flex items-start md:items-center pt-24 sm:pt-28 md:pt-0 px-5 sm:px-10 md:px-16 lg:px-20 will-change-transform"
           >
-            <div className="max-w-[440px] md:pt-6">
-              <div className="flex items-center gap-3.5">
-                <span className="inline-block w-8 h-px bg-[#D4AF6A]" aria-hidden="true" />
+            <div className="w-full max-w-[380px] sm:max-w-[440px] md:pt-6">
+              <div className="flex items-center gap-3">
+                <span className="inline-block w-7 sm:w-8 h-px bg-[#D4AF6A]" aria-hidden="true" />
                 <p
-                  className="text-[11px] font-medium uppercase tracking-[0.32em] text-[#D8D1C4]"
+                  className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.28em] sm:tracking-[0.32em] text-[#D8D1C4]"
                   style={{ fontFamily: "'Montserrat', sans-serif" }}
                 >
                   DuoKarma
@@ -481,12 +496,12 @@ export const Hero = React.memo(function Hero({
               </div>
 
               <h2
-                className="mt-4 md:mt-5 text-[#F5F0E6] font-light tracking-[-0.02em]"
+                className="mt-3.5 md:mt-5 text-[#F5F0E6] font-light tracking-[-0.02em]"
                 style={{
                   fontFamily: "'Fraunces', serif",
-                  fontSize: 'clamp(1.75rem, 3.6vw, 3.4rem)',
+                  fontSize: 'clamp(1.85rem, 4.4vw, 3.4rem)',
                   lineHeight: 1.08,
-                  textShadow: '0 2px 24px rgba(9, 9, 11, 0.55)',
+                  textShadow: '0 2px 24px rgba(9, 9, 11, 0.65)',
                 }}
               >
                 Engineering
@@ -496,8 +511,11 @@ export const Hero = React.memo(function Hero({
               </h2>
 
               <p
-                className="mt-3.5 md:mt-5 text-[13.5px] sm:text-[15px] leading-[1.68] text-[#E6E0D4]/85 font-light max-w-[380px]"
-                style={{ fontFamily: "'Montserrat', sans-serif" }}
+                className="mt-3 md:mt-5 text-[13.5px] sm:text-[15px] leading-[1.65] text-[#E6E0D4]/90 font-light max-w-[360px] sm:max-w-[380px]"
+                style={{
+                  fontFamily: "'Montserrat', sans-serif",
+                  textShadow: '0 1px 16px rgba(9, 9, 11, 0.65)',
+                }}
               >
                 Custom software, SaaS platforms, and enterprise systems built for enduring performance.
               </p>
@@ -508,20 +526,20 @@ export const Hero = React.memo(function Hero({
         {/* Layer 3B: Primary Headline */}
         <div
           ref={finalHeadlineRef}
-          className={`absolute inset-0 z-[6] flex items-end md:items-center pb-12 md:pb-0 ${
+          className={`absolute inset-0 z-[6] flex items-end md:items-center pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] sm:pb-20 md:pb-0 ${
             useScrollScrub
-              ? 'justify-start md:justify-end px-6 sm:px-10 md:px-20 lg:px-24 opacity-0'
-              : 'justify-center md:justify-end px-6 sm:px-12 md:px-20 opacity-100'
+              ? 'justify-start md:justify-end px-5 sm:px-10 md:px-16 lg:px-24 opacity-0'
+              : 'justify-start sm:justify-center md:justify-end px-5 sm:px-12 md:px-16 lg:px-24 opacity-100'
           } will-change-transform`}
           style={{
             pointerEvents: useScrollScrub ? 'none' : 'auto',
           }}
         >
-          <div className="w-full max-w-[540px] md:max-w-[490px] lg:max-w-[540px] text-left">
-            <div className="flex items-center gap-3.5 mb-3.5 md:mb-5">
-              <span className="inline-block w-8 h-px bg-[#D4AF6A]" aria-hidden="true" />
+          <div className="w-full max-w-[440px] sm:max-w-[520px] md:max-w-[490px] lg:max-w-[540px] text-left">
+            <div className="flex items-center gap-3 mb-3 md:mb-5">
+              <span className="inline-block w-7 sm:w-8 h-px bg-[#D4AF6A]" aria-hidden="true" />
               <span
-                className="text-[11px] font-medium uppercase tracking-[0.32em] text-[#D8D1C4]"
+                className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.28em] sm:tracking-[0.32em] text-[#D8D1C4]"
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
               >
                 DuoKarma
@@ -532,9 +550,9 @@ export const Hero = React.memo(function Hero({
               className="text-[#F5F0E6] font-light tracking-[-0.025em]"
               style={{
                 fontFamily: "'Fraunces', serif",
-                fontSize: 'clamp(2.05rem, 4.8vw, 4.4rem)',
+                fontSize: 'clamp(2.05rem, 5.2vw, 4.4rem)',
                 lineHeight: 1.05,
-                textShadow: '0 4px 28px rgba(9, 9, 11, 0.65)',
+                textShadow: '0 4px 28px rgba(9, 9, 11, 0.72)',
               }}
             >
               Your vision,
@@ -544,13 +562,16 @@ export const Hero = React.memo(function Hero({
             </h1>
 
             <p
-              className="mt-4 md:mt-6 text-[13.5px] sm:text-[15.5px] leading-[1.68] text-[#E6E0D4]/82 font-light max-w-[430px]"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
+              className="mt-3.5 md:mt-6 text-[13.5px] sm:text-[15.5px] leading-[1.65] text-[#E6E0D4]/90 font-light max-w-[420px]"
+              style={{
+                fontFamily: "'Montserrat', sans-serif",
+                textShadow: '0 1px 16px rgba(9, 9, 11, 0.65)',
+              }}
             >
               We design and build custom software, SaaS platforms, and intelligent systems that scale with your business.
             </p>
 
-            <div className="mt-6 md:mt-9 flex flex-wrap items-center gap-4 sm:gap-8">
+            <div className="mt-5 md:mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-8">
               <button
                 type="button"
                 onClick={() => {
@@ -558,7 +579,7 @@ export const Hero = React.memo(function Hero({
                   scrollToSection('folio');
                 }}
                 style={{ fontFamily: "'Montserrat', sans-serif" }}
-                className="group inline-flex items-center gap-3 h-10 md:h-11 px-6 md:px-7 rounded-full bg-[#F5F0E6] hover:bg-[#E8E0D0] text-[#09090B] text-[12.5px] md:text-[13px] font-medium tracking-[0.02em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3B1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]"
+                className="group inline-flex items-center gap-2.5 sm:gap-3 h-10 md:h-11 px-5 sm:px-7 rounded-full bg-[#F5F0E6] hover:bg-[#E8E0D0] text-[#09090B] text-[12.5px] md:text-[13px] font-medium tracking-[0.02em] transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6D3B1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]"
               >
                 <span>Explore Our Work</span>
                 <ArrowRight
