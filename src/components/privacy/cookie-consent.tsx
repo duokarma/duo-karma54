@@ -202,8 +202,8 @@ export function CookieConsentManager() {
                 'linear-gradient(180deg, rgba(25, 28, 34, 0.94) 0%, rgba(17, 19, 24, 0.96) 100%)',
               boxShadow:
                 '0 -10px 32px -12px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(185, 160, 120, 0.14) inset',
-              backdropFilter: 'blur(18px)',
-              WebkitBackdropFilter: 'blur(18px)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
             }}
           >
             {/* Subtle top gold hairline accent */}

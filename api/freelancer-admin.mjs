@@ -2,6 +2,7 @@ import {
   applyCors,
   checkDistributedRateLimit,
   getClientIp,
+  isPayloadTooLarge,
   timingSafeEqualStr,
 } from './_security.mjs';
 import {
@@ -22,14 +23,15 @@ const ALLOWED_STATUSES = new Set([
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const MAX_ADMIN_BODY_BYTES = 16 * 1024;
+const AUTH_FAIL_LIMIT = 10;
+const AUTH_FAIL_WINDOW_MS = 10 * 60_000;
+
 function verifyAdminAuth(req) {
-  const secret = (
-    process.env.FREELANCER_ADMIN_SECRET ||
-    process.env.CHAT_MONITOR_SECRET ||
-    process.env.CRON_SECRET ||
-    ''
-  ).trim();
-  if (!secret) return false;
+  // Strictly require the dedicated FREELANCER_ADMIN_SECRET (never fall back to cron/monitor secrets)
+  const secret = (process.env.FREELANCER_ADMIN_SECRET || '').trim();
+  const isProd = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
+  if (!secret || (isProd && secret.length < 16)) return false;
 
   const authHeader = req?.headers?.authorization;
   if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
@@ -51,13 +53,23 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: 'Origin not allowed.' });
   }
 
-  const rate = await checkDistributedRateLimit(`freelancer-admin:${getClientIp(req)}`, 60, 60_000);
+  const clientIp = getClientIp(req);
+  const rate = await checkDistributedRateLimit(`freelancer-admin:${clientIp}`, 60, 60_000);
   if (!rate.allowed) {
     res.setHeader('Retry-After', String(rate.retryAfterSec));
     return res.status(429).json({ error: 'Too many requests.' });
   }
 
   if (!verifyAdminAuth(req)) {
+    const authFailRate = await checkDistributedRateLimit(
+      `freelancer-admin-authfail:${clientIp}`,
+      AUTH_FAIL_LIMIT,
+      AUTH_FAIL_WINDOW_MS
+    );
+    if (!authFailRate.allowed) {
+      res.setHeader('Retry-After', String(authFailRate.retryAfterSec));
+      return res.status(429).json({ error: 'Too many failed authentication attempts. Try again later.' });
+    }
     return res.status(401).json({ error: 'Administrator authentication required.' });
   }
 
@@ -78,6 +90,8 @@ export default async function handler(req, res) {
         return res.status(404).json({ error: 'CV file not found.' });
       }
       res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', 'sandbox');
       res.setHeader(
         'Content-Disposition',
         `attachment; filename="${(app.cvFilename || 'resume.pdf').replace(/[^a-zA-Z0-9._-]/g, '_')}"`
@@ -110,6 +124,9 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
+    if (isPayloadTooLarge(req, MAX_ADMIN_BODY_BYTES)) {
+      return res.status(413).json({ error: 'Request payload is too large.' });
+    }
     let body = req.body;
     if (typeof body === 'string') {
       try {
@@ -156,6 +173,9 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'PATCH') {
+    if (isPayloadTooLarge(req, MAX_ADMIN_BODY_BYTES)) {
+      return res.status(413).json({ error: 'Request payload is too large.' });
+    }
     let body = req.body;
     if (typeof body === 'string') {
       try {

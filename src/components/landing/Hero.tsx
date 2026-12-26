@@ -295,7 +295,20 @@ export const Hero = React.memo(function Hero({
       scheduleTick();
     };
 
-    // Progressive loading order: endpoints, then coarse keyframes, then dense 24fps fill
+    // Progressive loading order: endpoints, then coarse keyframes, then dense fill.
+    // On save-data / slow connections / low-memory devices, stride by 2–4 frames
+    // to dramatically cut bandwidth & decoded ImageBitmap RAM while keeping smooth scrubbing.
+    const nav = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    const isSmall = window.innerWidth < 768;
+    const saveData = Boolean(nav.connection?.saveData);
+    const effectiveType = nav.connection?.effectiveType ?? '';
+    const isSlowNet = effectiveType === 'slow-2g' || effectiveType === '2g' || effectiveType === '3g';
+    const isLowMem = (nav.deviceMemory ?? 4) <= 2;
+    const frameStride = saveData || isSlowNet ? 4 : isLowMem || isSmall ? 2 : 1;
+
     const loadOrder: number[] = [];
     const seen = new Set<number>();
     const addIndex = (i: number) => {
@@ -309,12 +322,15 @@ export const Hero = React.memo(function Hero({
     for (let i = 0; i < frameCount; i += 16) addIndex(i);
     for (let i = 0; i < frameCount; i += 8) addIndex(i);
     for (let i = 0; i < frameCount; i += 4) addIndex(i);
-    for (let i = 0; i < frameCount; i += 2) addIndex(i);
-    for (let i = 0; i < frameCount; i++) addIndex(i);
+    if (frameStride <= 2) {
+      for (let i = 0; i < frameCount; i += 2) addIndex(i);
+    }
+    if (frameStride === 1) {
+      for (let i = 0; i < frameCount; i++) addIndex(i);
+    }
 
     let cursor = 0;
-    const isSmall = window.innerWidth < 768;
-    const CONCURRENCY = isSmall ? 3 : 4;
+    const CONCURRENCY = saveData || isSlowNet ? 2 : isSmall ? 3 : 4;
     const canUseBitmap = typeof createImageBitmap === 'function';
     let preloadTimer: number | null = null;
     let bulkStarted = false;

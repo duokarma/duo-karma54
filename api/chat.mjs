@@ -18,6 +18,7 @@ const CHAT_RATE_LIMIT_MAX = 20;
 const CHAT_RATE_LIMIT_WINDOW_MS = 60_000;
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   if (!applyCors(req, res, 'GET, POST, OPTIONS')) {
     return res.status(403).json({ error: 'Origin not allowed' });
   }

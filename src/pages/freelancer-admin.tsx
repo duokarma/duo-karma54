@@ -110,6 +110,9 @@ export function FreelancerAdminPage() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           setAuthenticated(false);
+          if (res.status === 401 || res.status === 403) {
+            setToken('');
+          }
           setAuthError(data?.error || 'Authentication failed.');
           return;
         }
@@ -286,9 +289,11 @@ export function FreelancerAdminPage() {
             <input
               id="admin-token"
               type="password"
+              autoComplete="off"
+              spellCheck={false}
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              placeholder="Enter FREELANCER_ADMIN_SECRET"
+              placeholder="Enter administrator token"
               className="w-full rounded-md bg-[#111318] border border-white/[0.14] px-3.5 py-2.5 text-[14px] text-[#F5F2EB] focus:outline-none focus:border-[#B9A078]"
             />
           </div>
@@ -331,14 +336,29 @@ export function FreelancerAdminPage() {
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={() => fetchApplications(token.trim(), specFilter, statusFilter)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.14] text-[13px] text-[#E6E2D8] hover:border-white/30 transition-colors cursor-pointer"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            <span>Refresh</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => fetchApplications(token.trim(), specFilter, statusFilter)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.14] text-[13px] text-[#E6E2D8] hover:border-white/30 transition-colors cursor-pointer"
+            >
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+              <span>Refresh</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthenticated(false);
+                setToken('');
+                setApplications([]);
+                setSelectedId(null);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.14] text-[13px] text-[#C2C9D6] hover:border-[#E5989B]/60 hover:text-[#E5989B] transition-colors cursor-pointer"
+            >
+              <Lock size={14} />
+              <span>Lock</span>
+            </button>
+          </div>
         </div>
 
         {/* Filters */}

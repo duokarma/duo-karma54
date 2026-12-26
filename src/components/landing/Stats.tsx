@@ -186,10 +186,10 @@ export function Stats() {
         style={{ background: 'var(--svc-vignette)' }}
       />
 
-      {/* Fine matte paper grain overlay (~2% opacity) */}
+      {/* Fine matte paper grain overlay (desktop only to avoid mobile SVG noise rasterization) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 hidden md:block"
         style={{
           backgroundImage: FRACTAL_GRAIN_BG,
           backgroundRepeat: 'repeat',

@@ -121,6 +121,10 @@ export default defineConfig(({ command }) => {
           if (id.includes('framer-motion')) {
             return 'vendor-motion';
           }
+          // ── React core (long-term cacheable across deploys) ────────────
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/react-router')) {
+            return 'vendor-react';
+          }
         },
       },
     },

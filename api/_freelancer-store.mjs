@@ -107,10 +107,19 @@ export async function findApplicationByIdempotencyKey(idempotencyKey) {
   return null;
 }
 
+const SAFE_CV_KEY_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9]+_[a-zA-Z0-9._-]+\.pdf$/i;
+
+function isSafeCvKey(cvKey) {
+  return typeof cvKey === 'string' && !cvKey.includes('..') && SAFE_CV_KEY_RE.test(cvKey);
+}
+
 export async function saveNewApplication(application, cvBuffer) {
   const supa = getSupabaseConfig();
   if (supa) {
     if (cvBuffer && application.cvKey) {
+      if (!isSafeCvKey(application.cvKey)) {
+        throw new Error('Invalid CV storage key format.');
+      }
       const uploadRes = await fetch(`${supa.base}/storage/v1/object/freelancer-cvs/${application.cvKey}`, {
         method: 'POST',
         headers: {
@@ -353,6 +362,7 @@ export async function retrievePrivateCv(application) {
 
   const supa = getSupabaseConfig();
   if (supa) {
+    if (!isSafeCvKey(application.cvKey)) return null;
     const resp = await fetch(`${supa.base}/storage/v1/object/freelancer-cvs/${application.cvKey}`, {
       headers: { apikey: supa.key, Authorization: `Bearer ${supa.key}` },
     });

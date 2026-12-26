@@ -125,15 +125,11 @@ function App() {
   useEffect(() => {
     const onContextMenu = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
-      if (!target) return;
-      // Preserve normal context menu on editable inputs and selectable prose
-      if (target.closest('input, textarea, select, [contenteditable="true"], a[href]')) {
+      // Preserve normal context menu inside editable form fields only
+      if (target && target.closest('input, textarea, [contenteditable="true"]')) {
         return;
       }
-      // Block context menu on media, canvases, logos, and protected decorative frames
-      if (target.closest('img, video, canvas, svg, [data-protect-media="true"]')) {
-        e.preventDefault();
-      }
+      e.preventDefault();
     };
 
     const onDragStart = (e: DragEvent) => {

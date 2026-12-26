@@ -671,9 +671,11 @@ export function MemoSheet({
           ? '0 28px 54px -18px rgba(6, 4, 3, 0.78), 0 6px 16px rgba(6, 4, 3, 0.42)'
           : isSelectedMode
             ? '0 14px 32px -14px rgba(6, 4, 3, 0.56)'
-            : mode === 'hover'
-              ? '0 24px 44px -18px rgba(6, 4, 3, 0.74), 0 4px 12px rgba(6, 4, 3, 0.36)'
-              : '0 18px 36px -18px rgba(6, 4, 3, 0.68), 0 2px 8px rgba(6, 4, 3, 0.32)',
+            : isCompact
+              ? '0 14px 28px -16px rgba(6, 4, 3, 0.65)'
+              : mode === 'hover'
+                ? '0 24px 44px -18px rgba(6, 4, 3, 0.74), 0 4px 12px rgba(6, 4, 3, 0.36)'
+                : '0 18px 36px -18px rgba(6, 4, 3, 0.68), 0 2px 8px rgba(6, 4, 3, 0.32)',
       }}
       className={cn(
         'group absolute left-1/2 bottom-0 rounded-[12px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E] focus-visible:ring-offset-2',
@@ -827,7 +829,7 @@ function FolderBack({
         willChange: 'transform',
       }}
     >
-      {/* Elliptical ground contact shadow reacting to lift & opening */}
+      {/* Elliptical ground contact shadow reacting to lift & opening (gradient-only for 60/120fps on mobile) */}
       <motion.div
         aria-hidden="true"
         initial={false}
@@ -838,11 +840,12 @@ function FolderBack({
           y: isHover ? 8 : 0,
         }}
         transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
-        className="pointer-events-none absolute -bottom-4 left-[3%] h-11 w-[94%] rounded-[50%] blur-2xl"
+        className="pointer-events-none absolute -bottom-6 left-[-4%] h-16 w-[108%] rounded-[50%]"
         style={{
+          willChange: 'transform, opacity',
           background: isHover
-            ? 'radial-gradient(ellipse at center, rgba(6, 4, 3, 0.94) 0%, rgba(18, 14, 10, 0.50) 58%, transparent 100%)'
-            : 'radial-gradient(ellipse at center, rgba(6, 4, 3, 0.86) 0%, rgba(12, 10, 8, 0.38) 68%, transparent 100%)',
+            ? 'radial-gradient(ellipse at center, rgba(6, 4, 3, 0.88) 0%, rgba(18, 14, 10, 0.42) 45%, transparent 72%)'
+            : 'radial-gradient(ellipse at center, rgba(6, 4, 3, 0.82) 0%, rgba(12, 10, 8, 0.34) 48%, transparent 72%)',
         }}
       />
 
@@ -852,9 +855,11 @@ function FolderBack({
         fill="none"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
-        style={{
-          filter: 'drop-shadow(0 28px 56px rgba(6, 4, 3, 0.78))',
-        }}
+        style={
+          canHover
+            ? { filter: 'drop-shadow(0 24px 48px rgba(6, 4, 3, 0.72))' }
+            : undefined
+        }
       >
         <defs>
           <linearGradient id="dk-folder-back" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1060,16 +1065,18 @@ function FolderFront({
           }}
         />
 
-        {/* Ultra-fine matte metallic grain */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.09] mix-blend-overlay"
-          style={{
-            backgroundImage: GRAIN_TEXTURE,
-            backgroundRepeat: 'repeat',
-            backgroundSize: '180px 180px',
-          }}
-        />
+        {/* Ultra-fine matte metallic grain (desktop/fine-pointer only to avoid feTurbulence+mix-blend repaint lag on mobile 3D transforms) */}
+        {canHover && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.09] mix-blend-overlay"
+            style={{
+              backgroundImage: GRAIN_TEXTURE,
+              backgroundRepeat: 'repeat',
+              backgroundSize: '180px 180px',
+            }}
+          />
+        )}
 
         {/* Crisp upper chamfer sheen & grounded dark lower edge */}
         <div
@@ -1082,7 +1089,7 @@ function FolderFront({
         />
 
         {/* Pointer-responsive brushed satin antique-brass light sweep (original motion unchanged) */}
-        {!prefersReducedMotion && (
+        {!prefersReducedMotion && canHover && (
           <motion.div
             aria-hidden="true"
             style={{
@@ -1099,9 +1106,11 @@ function FolderFront({
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-[18px] right-[20px] flex items-center justify-center opacity-95"
-          style={{
-            filter: 'drop-shadow(0 1px 0 rgba(6, 4, 3, 0.72))',
-          }}
+          style={
+            canHover
+              ? { filter: 'drop-shadow(0 1px 0 rgba(6, 4, 3, 0.72))' }
+              : undefined
+          }
         >
           <DkMonogram
             fill="#C8A96E"
@@ -2108,15 +2117,13 @@ export function MemoFolder({
             {!isOpen ? (
               <motion.div
                 key="deck-closed"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="relative flex flex-col items-center justify-end w-full"
                 style={{
-                  minHeight: isFanned
-                    ? metrics.closedStageHeight + (metrics.tier === 'mobile' ? 76 : 92)
-                    : metrics.closedStageHeight,
+                  minHeight: metrics.closedStageHeight + (metrics.tier === 'mobile' ? 76 : 92),
                 }}
               >
                 <motion.div
@@ -2192,7 +2199,7 @@ export function MemoFolder({
                       y: -(metrics.pocketHeight + peekPx - mobileSheetH * scale),
                       z: 0,
                       rotateX: 0,
-                      rotateY: isFanned ? norm * 4 : 0,
+                      rotateY: 0,
                       rotateZ: norm * maxAngle,
                       scale,
                       opacity: 1,
@@ -2257,10 +2264,10 @@ export function MemoFolder({
             ) : selectedIndex !== null ? (
               <motion.div
                 key="deck-selected"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 18 }}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full"
               >
                 <FocusedProjectCard
@@ -2281,10 +2288,10 @@ export function MemoFolder({
             ) : (
               <motion.div
                 key="deck-open"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full flex flex-col items-center"
               >
                 {/* Touch-Friendly 3D Swipeable Stack (Tablet shows 5 fanned, Mobile shows focused + peeking sides) */}

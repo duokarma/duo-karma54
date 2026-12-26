@@ -477,9 +477,9 @@ export function FreelancerCollaboration() {
             }}
             className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] overflow-y-auto"
             style={{
-              backgroundColor: 'rgba(9, 9, 12, 0.56)',
-              backdropFilter: 'blur(20px) saturate(135%)',
-              WebkitBackdropFilter: 'blur(20px) saturate(135%)',
+              backgroundColor: 'rgba(9, 9, 12, 0.72)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
             }}
           >
             {/* Ambient champagne illumination behind floating glass */}
@@ -501,9 +501,7 @@ export function FreelancerCollaboration() {
               className="relative w-full max-w-[900px] max-h-[88dvh] my-auto flex flex-col rounded-[22px] border border-[#C6AD7A]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_32px_96px_rgba(0,0,0,0.68)] overflow-hidden"
               style={{
                 background:
-                  'linear-gradient(155deg, rgba(30, 30, 36, 0.72) 0%, rgba(18, 18, 22, 0.66) 100%)',
-                backdropFilter: 'blur(28px) saturate(145%)',
-                WebkitBackdropFilter: 'blur(28px) saturate(145%)',
+                  'linear-gradient(155deg, rgba(28, 28, 34, 0.94) 0%, rgba(16, 16, 20, 0.96) 100%)',
               }}
             >
               {/* Subtle top specular glass reflection */}

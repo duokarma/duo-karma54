@@ -9,12 +9,49 @@ import {
   updateRenderDiagnostics,
 } from "@/lib/render-diagnostics";
 
-function CrystalCore() {
+type QualityTier = 'low' | 'medium' | 'high';
+
+function detectQualityTier(): QualityTier {
+  if (typeof window === 'undefined') return 'medium';
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const cores = nav.hardwareConcurrency ?? 4;
+  const mem = nav.deviceMemory ?? 4;
+  const isMobile = window.innerWidth < 768;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion || mem <= 2 || cores <= 2) return 'low';
+  if (isMobile || mem <= 4 || cores <= 4) return 'medium';
+  return 'high';
+}
+
+const QUALITY_SETTINGS: Record<
+  QualityTier,
+  {
+    samples: number;
+    resolution: number;
+    envResolution: number;
+    sparkles: number;
+    dpr: [number, number];
+    antialias: boolean;
+  }
+> = {
+  low: { samples: 3, resolution: 192, envResolution: 128, sparkles: 16, dpr: [1, 1], antialias: false },
+  medium: { samples: 5, resolution: 256, envResolution: 128, sparkles: 24, dpr: [1, 1.5], antialias: true },
+  high: { samples: 8, resolution: 512, envResolution: 256, sparkles: 40, dpr: [1, 2], antialias: true },
+};
+
+function CrystalCore({ tier }: { tier: QualityTier }) {
   const meshRef = useRef<THREE.Mesh>(null);
   const { viewport } = useThree();
   const mouse = useRef({ x: 0, y: 0 });
+  const settings = QUALITY_SETTINGS[tier];
 
   const geometry = useMemo(() => new THREE.IcosahedronGeometry(1.3, 0), []);
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
 
   useFrame((state) => {
     if (!meshRef.current) return;
@@ -26,20 +63,22 @@ function CrystalCore() {
     mouse.current.y += (state.pointer.y - mouse.current.y) * 0.03;
   });
 
+  const scale = Math.min(viewport.width / 6, 1.4);
+
   return (
     <Float speed={1.4} rotationIntensity={0.3} floatIntensity={0.6}>
-      <mesh ref={meshRef} geometry={geometry} scale={Math.min(viewport.width / 6, 1.4)}>
+      <mesh ref={meshRef} geometry={geometry} scale={scale}>
         <MeshTransmissionMaterial
           backside
           backsideThickness={0.5}
-          samples={10}
-          resolution={512}
+          samples={settings.samples}
+          resolution={settings.resolution}
           thickness={0.8}
-          chromaticAberration={0.55}
-          anisotropy={0.4}
+          chromaticAberration={tier === 'low' ? 0.25 : 0.55}
+          anisotropy={tier === 'low' ? 0.1 : 0.4}
           distortion={0.2}
           distortionScale={0.3}
-          temporalDistortion={0.1}
+          temporalDistortion={tier === 'low' ? 0 : 0.1}
           iridescence={1}
           iridescenceIOR={1.3}
           iridescenceThicknessRange={[0, 1400]}
@@ -47,12 +86,11 @@ function CrystalCore() {
           roughness={0}
           ior={1.5}
           envMapIntensity={2.2}
-          clearcoat={1}
+          clearcoat={tier === 'low' ? 0 : 1}
         />
       </mesh>
       {/* Inner emissive core so the crystal reads as a light source, not a void */}
-      <mesh scale={Math.min(viewport.width / 6, 1.4) * 0.5}>
-        <icosahedronGeometry args={[1.3, 0]} />
+      <mesh geometry={geometry} scale={scale * 0.5}>
         <meshBasicMaterial color="#6366f1" transparent opacity={0.18} />
       </mesh>
     </Float>
@@ -60,9 +98,9 @@ function CrystalCore() {
 }
 
 /** Procedural studio environment built from emissive panels — no external HDR fetch required. */
-function StudioEnvironment() {
+function StudioEnvironment({ resolution }: { resolution: number }) {
   return (
-    <Environment resolution={256}>
+    <Environment resolution={resolution}>
       <Lightformer form="rect" intensity={3} color="#6366f1" position={[3, 2, 2]} scale={[3, 3, 1]} />
       <Lightformer form="rect" intensity={3} color="#22d3ee" position={[-3, -1, -2]} scale={[3, 3, 1]} />
       <Lightformer form="rect" intensity={2.5} color="#a855f7" position={[0, 3, -3]} scale={[4, 2, 1]} />
@@ -84,17 +122,16 @@ function Lighting() {
 }
 
 /**
- * Inner scene that conditionally pauses the render loop when `active` is false.
- * R3F's useFrame receives the active flag and skips rendering when false —
- * this is the standard R3F pattern for pausing individual scenes.
+ * Inner scene that pauses rendering when off-screen via Canvas frameloop.
  */
-function Scene() {
+function Scene({ tier }: { tier: QualityTier }) {
+  const settings = QUALITY_SETTINGS[tier];
   return (
     <>
-      <StudioEnvironment />
+      <StudioEnvironment resolution={settings.envResolution} />
       <Lighting />
-      <CrystalCore />
-      <Sparkles count={40} scale={6} size={1.5} speed={0.3} color="#9bb8ff" opacity={0.5} />
+      <CrystalCore tier={tier} />
+      <Sparkles count={settings.sparkles} scale={6} size={1.5} speed={0.3} color="#9bb8ff" opacity={0.5} />
     </>
   );
 }
@@ -123,6 +160,8 @@ export function CrystalScene({ className }: { className?: string }) {
   const [isVisible, setIsVisible] = useState(true);
   const [webglSupported, setWebglSupported] = useState(true);
   const [contextLost, setContextLost] = useState(false);
+  const qualityTier = useMemo<QualityTier>(() => detectQualityTier(), []);
+  const quality = QUALITY_SETTINGS[qualityTier];
 
   useEffect(() => {
     const supported = probeWebGLSupport();
@@ -169,8 +208,8 @@ export function CrystalScene({ className }: { className?: string }) {
         <Canvas
           camera={{ position: [0, 0, 5], fov: 40 }}
           frameloop={isVisible ? "always" : "never"}
-          dpr={[1, 2]}
-          gl={{ antialias: true, alpha: true, powerPreference: "default" }}
+          dpr={quality.dpr}
+          gl={{ antialias: quality.antialias, alpha: true, powerPreference: qualityTier === "low" ? "low-power" : "default" }}
           onCreated={({ gl }) => {
             contextCleanupRef.current?.();
             const dom = gl.domElement;
@@ -194,7 +233,7 @@ export function CrystalScene({ className }: { className?: string }) {
           }}
         >
           <Suspense fallback={null}>
-            <Scene />
+            <Scene tier={qualityTier} />
           </Suspense>
         </Canvas>
       </CrystalWebGLErrorBoundary>
