@@ -68,6 +68,7 @@ const SERVICES_STYLES = `
   --svc-divider: rgba(200, 169, 110, 0.18);
   --svc-divider-active: #C8A96E;
   --svc-section-border: rgba(200, 169, 110, 0.16);
+  --svc-blend-bottom: linear-gradient(180deg, rgba(17, 17, 15, 0) 0%, rgba(17, 17, 15, 0.42) 45%, rgba(17, 17, 15, 0.88) 78%, #11110F 100%);
   --svc-grain: 0.022;
   background: var(--svc-bg);
   color: var(--svc-heading);
@@ -85,6 +86,7 @@ const SERVICES_STYLES = `
   --svc-divider: rgba(155, 126, 72, 0.24);
   --svc-divider-active: #B5945B;
   --svc-section-border: rgba(155, 126, 72, 0.18);
+  --svc-blend-bottom: transparent;
   --svc-grain: 0.02;
 }
 
@@ -167,8 +169,7 @@ export function Stats() {
       id="services"
       aria-labelledby="services-heading"
       data-theme={theme}
-      className="dk-services relative z-[2] -mt-px overflow-x-clip px-[5%] sm:px-[6%] lg:px-[7%] py-16 sm:py-24 lg:py-28 border-b"
-      style={{ borderColor: 'var(--svc-section-border)' }}
+      className="dk-services relative z-[2] -mt-px overflow-x-clip px-[5%] sm:px-[6%] lg:px-[7%] py-16 sm:py-24 lg:py-28"
     >
       <style>{SERVICES_STYLES}</style>
 
@@ -196,6 +197,13 @@ export function Stats() {
           backgroundSize: '200px 200px',
           opacity: 'var(--svc-grain)',
         }}
+      />
+
+      {/* Seamless bottom blend into the What We Build section (#11110F) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-36 md:h-44 z-[5]"
+        style={{ background: 'var(--svc-blend-bottom)' }}
       />
 
       <div className="relative z-10 mx-auto max-w-[1260px]">

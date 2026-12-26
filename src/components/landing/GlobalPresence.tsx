@@ -59,12 +59,32 @@ export function GlobalPresence() {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.1 }}
-      className="relative w-full md:min-h-screen flex items-center justify-center overflow-hidden font-sans py-12 md:py-0 border-b border-white/[0.06]"
+      className="relative -mt-px w-full md:min-h-screen flex items-center justify-center overflow-hidden font-sans py-12 md:py-0"
       style={{
         background:
           'radial-gradient(ellipse 76% 68% at 50% 48%, #0E1525 0%, #090C14 55%, #05070B 100%)',
       }}
     >
+      {/* Seamless top blend from Founders (#05070B) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20 sm:h-28 md:h-36 z-[1]"
+        style={{
+          background:
+            'linear-gradient(180deg, #05070B 0%, rgba(5, 7, 11, 0.55) 48%, rgba(5, 7, 11, 0) 100%)',
+        }}
+      />
+
+      {/* Seamless bottom blend into FreelancerCollaboration (#1B1E24) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32 md:h-40 z-[1]"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(27, 30, 36, 0) 0%, rgba(27, 30, 36, 0.46) 48%, rgba(27, 30, 36, 0.88) 80%, #1B1E24 100%)',
+        }}
+      />
+
       {/* Subtle cinematic studio lighting & soft gold reflection */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div

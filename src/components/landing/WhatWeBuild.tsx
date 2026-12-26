@@ -544,7 +544,7 @@ export function WhatWeBuild() {
         background:
           'radial-gradient(ellipse 60% 50% at 68% 50%, rgba(198, 178, 145, 0.09) 0%, rgba(28, 26, 22, 0.4) 50%, rgba(17, 17, 15, 1) 100%)',
         backgroundColor: '#11110F',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        marginTop: -1,
         padding: usePinnedScroll ? 0 : isCompact ? '84px 0 72px' : '110px 0 90px',
         height: usePinnedScroll ? '520vh' : undefined,
         position: 'relative',
@@ -552,6 +552,16 @@ export function WhatWeBuild() {
         userSelect: 'none',
       }}
     >
+      {/* Seamless top blend from the services section (#11110F) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-24 sm:h-32 md:h-36 z-[2]"
+        style={{
+          background:
+            'linear-gradient(180deg, #11110F 0%, rgba(17, 17, 15, 0.72) 38%, rgba(17, 17, 15, 0) 100%)',
+        }}
+      />
+
       <div
         className={
           usePinnedScroll

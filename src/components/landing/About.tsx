@@ -32,10 +32,20 @@ export function About() {
   return (
     <section
       id="about"
-      className="px-[5%] py-12 sm:py-18 lg:py-24 border-b border-[#252830]"
+      className="relative -mt-px px-[5%] py-12 sm:py-18 lg:py-24"
       style={{ background: '#15171C' }}
     >
-      <div className="max-w-[1200px] mx-auto">
+      {/* Seamless bottom blend into the Founders section (#0B0B0D) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-28 md:h-36 z-0"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(11, 11, 13, 0) 0%, rgba(11, 11, 13, 0.5) 52%, #0B0B0D 100%)',
+        }}
+      />
+
+      <div className="relative z-10 max-w-[1200px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Sticky Editorial Header Column */}
           <div className="lg:col-span-4 lg:sticky lg:top-28">

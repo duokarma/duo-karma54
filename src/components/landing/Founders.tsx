@@ -458,8 +458,18 @@ export function Founders() {
     <section
       id="founders"
       aria-labelledby="founders-heading"
-      className="relative overflow-hidden px-[5%] py-14 sm:py-24 lg:py-36 border-b border-[#C5A880]/20 bg-[#0B0B0D] text-[#F4F1EC]"
+      className="relative -mt-px overflow-hidden px-[5%] py-14 sm:py-24 lg:py-36 bg-[#0B0B0D] text-[#F4F1EC]"
     >
+      {/* Seamless bottom blend into GlobalPresence (#05070B) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32 md:h-40 z-[5]"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(5, 7, 11, 0) 0%, rgba(5, 7, 11, 0.48) 50%, #05070B 100%)',
+        }}
+      />
+
       <div className="relative z-10 max-w-[1200px] mx-auto">
         {/* Editorial Section Header */}
         <Reveal>

@@ -113,7 +113,7 @@ export function Process() {
     <section
       id="process"
       aria-labelledby="process-exhibition-heading"
-      className="relative overflow-hidden border-b border-[#D5D2C8]"
+      className="relative -mt-px overflow-hidden"
       style={{
         background: 'linear-gradient(180deg, #FAF8F2 0%, #F3F0E7 100%)',
       }}
@@ -146,8 +146,18 @@ export function Process() {
         }
       `}</style>
 
+      {/* Seamless top blend from the What We Build section (#11110F) into warm ivory */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20 sm:h-32 md:h-40 z-0"
+        style={{
+          background:
+            'linear-gradient(180deg, #11110F 0%, rgba(17, 17, 15, 0.74) 22%, rgba(17, 17, 15, 0.34) 52%, rgba(17, 17, 15, 0.08) 78%, rgba(17, 17, 15, 0) 100%)',
+        }}
+      />
+
       {/* Gallery Entrance Wall */}
-      <div className="px-[5%] pt-16 pb-10 sm:pt-32 sm:pb-24 border-b border-[#181715]/10">
+      <div className="relative z-10 px-[5%] pt-16 pb-10 sm:pt-32 sm:pb-24 border-b border-[#181715]/10">
         <div className="max-w-[1240px] mx-auto">
           <Reveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
@@ -481,7 +491,16 @@ export function Process() {
       </div>
 
       {/* Installation 06 — EVOLUTION (Closing Horizon Wall) */}
-      <div className="dk-exhibit-wall overflow-hidden px-[5%] py-12 sm:py-28 bg-[#181B18] text-[#FAF8F2]">
+      <div className="dk-exhibit-wall relative overflow-hidden px-[5%] py-12 sm:py-28 bg-[#181B18] text-[#FAF8F2]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-28 md:h-36 z-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(21, 23, 28, 0) 0%, rgba(21, 23, 28, 0.55) 55%, #15171C 100%)',
+          }}
+        />
+        <div className="relative z-10">
         <StageSwipe direction="left">
           <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5">
@@ -523,6 +542,7 @@ export function Process() {
             </div>
           </div>
         </StageSwipe>
+        </div>
       </div>
     </section>
   );

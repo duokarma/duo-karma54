@@ -366,6 +366,16 @@ export default function SelectedWorkShowcase() {
         }}
       />
 
+      {/* Seamless bottom blend into the services section (#0A0B0E) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-36 md:h-44 z-[5]"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(10, 11, 14, 0) 0%, rgba(10, 11, 14, 0.42) 45%, rgba(10, 11, 14, 0.88) 78%, #0A0B0E 100%)',
+        }}
+      />
+
       <div className="relative z-10 mx-auto max-w-[1400px]">
         {/* Stage Layout: On desktop closed/hover, Editorial Column overlays left side cleanly while MemoFolder remains full-width (so 10-card open spread never remounts). On mobile, stacks vertically. */}
         <div className="relative w-full">
