@@ -85,7 +85,6 @@ export const Hero = React.memo(function Hero({
   const stage3DRef = useRef<HTMLDivElement>(null);
   const introCopyRef = useRef<HTMLDivElement>(null);
   const finalHeadlineRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined'
@@ -246,10 +245,6 @@ export const Hero = React.memo(function Hero({
         finalHeadlineRef.current.style.opacity = reveal.toFixed(3);
         finalHeadlineRef.current.style.transform = `translate3d(0, ${headlineY.toFixed(1)}px, 0)`;
         finalHeadlineRef.current.style.pointerEvents = reveal > 0.45 ? 'auto' : 'none';
-      }
-
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
       }
     };
 
@@ -628,20 +623,6 @@ export const Hero = React.memo(function Hero({
             </div>
           </div>
         </div>
-
-        {/* Hairline Scrub Progress Bar */}
-        {useScrollScrub && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] z-[7] bg-[#141417]/80"
-          >
-            <div
-              ref={progressBarRef}
-              className="h-full w-full origin-left bg-[#D4AF6A]"
-              style={{ transform: 'scaleX(0)' }}
-            />
-          </div>
-        )}
       </div>
     </section>
   );
