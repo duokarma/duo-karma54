@@ -1928,8 +1928,8 @@ export function MemoFolder({
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              {selectedIndex !== null && (
+            {selectedIndex !== null && (
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={backToSpread}
@@ -1943,22 +1943,8 @@ export function MemoFolder({
                   <ArrowLeft size={13} />
                   <span>Back to all {total}</span>
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={closeFolder}
-                aria-label="Close archive folder"
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full text-[12px] font-medium border cursor-pointer transition-colors"
-                style={{
-                  backgroundColor: isLight ? '#141418' : 'rgba(200,169,110,0.12)',
-                  borderColor: isLight ? '#141418' : 'rgba(200,169,110,0.34)',
-                  color: isLight ? '#FAF6EE' : '#F3E3C2',
-                }}
-              >
-                <X size={13.5} />
-                <span>Close</span>
-              </button>
-            </div>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -2117,10 +2103,10 @@ export function MemoFolder({
             {!isOpen ? (
               <motion.div
                 key="deck-closed"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 10 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 18 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 14 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 className="relative flex flex-col items-center justify-end w-full"
                 style={{
                   minHeight: metrics.closedStageHeight + (metrics.tier === 'mobile' ? 76 : 92),
@@ -2264,10 +2250,10 @@ export function MemoFolder({
             ) : selectedIndex !== null ? (
               <motion.div
                 key="deck-selected"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 36 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full"
               >
                 <FocusedProjectCard
@@ -2288,10 +2274,10 @@ export function MemoFolder({
             ) : (
               <motion.div
                 key="deck-open"
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 36 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 56 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full flex flex-col items-center"
               >
                 {/* Touch-Friendly 3D Swipeable Stack (Tablet shows 5 fanned, Mobile shows focused + peeking sides) */}

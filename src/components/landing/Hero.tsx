@@ -11,7 +11,8 @@ export interface HeroProps {
   frameCount?: number;
 }
 
-const DEFAULT_POSTER_SRC = '/assets/duokarma-poster.jpg';
+const HERO_MEDIA_VERSION = '2';
+const DEFAULT_POSTER_SRC = `/assets/duokarma-poster.jpg?v=${HERO_MEDIA_VERSION}`;
 const DEFAULT_FRAME_BASE = '/assets/hero-frames';
 const DEFAULT_FRAME_COUNT = 240;
 
@@ -350,7 +351,7 @@ export const Hero = React.memo(function Hero({
       img.onerror = () => {
         if (!isDisposed) onDone?.();
       };
-      img.src = `${frameBasePath}/frame_${String(idx).padStart(3, '0')}.webp`;
+      img.src = `${frameBasePath}/frame_${String(idx).padStart(3, '0')}.webp?v=${HERO_MEDIA_VERSION}`;
     };
 
     const loadNext = () => {

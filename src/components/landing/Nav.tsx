@@ -52,7 +52,6 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
 
   const location = useLocation();
   const navigate = useNavigate();
-  const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<NavLinkId>('home');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [spotlight, setSpotlight] = useState<{ left: number; width: number; ready: boolean }>({
@@ -92,7 +91,6 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
 
   const resolveActiveSection = useCallback(() => {
     const y = window.scrollY;
-    setScrolled(y > 28);
 
     if (location.pathname !== '/' || manualScrollLockRef.current) return;
 
@@ -314,19 +312,13 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
     window.setTimeout(() => scrollToTarget('footer'), 40);
   };
 
-  const isSolid = scrolled || mobileOpen;
-
   return (
     <header
       ref={headerRef}
-      className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
-        isSolid
-          ? 'backdrop-blur-md border-b border-white/[0.08] shadow-[0_6px_20px_rgba(0,0,0,0.14)]'
-          : 'border-b border-transparent shadow-none'
-      }`}
+      className="fixed top-0 left-0 right-0 z-[100] transition-all duration-300 bg-transparent border-b border-transparent shadow-none"
       style={{
         fontFamily: "'Inter', sans-serif",
-        backgroundColor: isSolid ? 'rgba(17, 19, 24, 0.72)' : 'transparent',
+        backgroundColor: 'transparent',
       }}
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-[64px] sm:h-[76px] lg:h-[84px] flex items-center justify-between gap-3 lg:gap-4">
@@ -420,28 +412,14 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
             type="button"
             onClick={scrollToFooter}
             style={{ touchAction: 'manipulation' }}
-            className={`hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF6A] ${
-              isSolid
-                ? 'bg-white/[0.06] hover:bg-[#D4AF6A] text-[#F5F0E6] hover:text-[#09090B] border border-[#D4AF6A]/45 hover:border-[#D4AF6A]'
-                : 'bg-white/[0.04] backdrop-blur-[6px] hover:bg-[#F5F0E6] text-[#F5F0E6] hover:text-[#09090B] border border-[#D4AF6A]/45 hover:border-[#F5F0E6]'
-            }`}
+            className="hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF6A] bg-white/[0.04] backdrop-blur-[6px] hover:bg-[#F5F0E6] text-[#F5F0E6] hover:text-[#09090B] border border-[#D4AF6A]/45 hover:border-[#F5F0E6]"
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                isSolid
-                  ? 'bg-[#B9A078] group-hover:bg-[#111318]'
-                  : 'bg-[#DFC8A2] group-hover:bg-[#111520]'
-              }`}
-            />
+            <span className="w-1.5 h-1.5 rounded-full transition-colors duration-300 bg-[#DFC8A2] group-hover:bg-[#111520]" />
             <span>Let&apos;s Talk</span>
             <ArrowUpRight
               size={13}
               strokeWidth={1.75}
-              className={`group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 ${
-                isSolid
-                  ? 'text-[#AAB4C2] group-hover:text-[#111318]'
-                  : 'text-[#DFC8A2] group-hover:text-[#111520]'
-              }`}
+              className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 text-[#DFC8A2] group-hover:text-[#111520]"
             />
           </button>
 
