@@ -53,7 +53,6 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState<NavLinkId>('home');
-  const [isOnLight, setIsOnLight] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [spotlight, setSpotlight] = useState<{ left: number; width: number; ready: boolean }>({
     left: 0,
@@ -90,38 +89,8 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
     }, 1000);
   }, []);
 
-  const detectLightBackground = useCallback(() => {
-    const headerEl = headerRef.current;
-    if (!headerEl || typeof document.elementsFromPoint !== 'function') return;
-
-    const headerHeight = headerEl.getBoundingClientRect().height || 76;
-    const sampleY = Math.max(4, Math.min(headerHeight * 0.5, window.innerHeight - 4));
-    const sampleX = window.innerWidth * 0.5;
-    const stack = document.elementsFromPoint(sampleX, sampleY);
-
-    let light = false;
-    for (const node of stack) {
-      if (!(node instanceof HTMLElement)) continue;
-      if (headerEl.contains(node)) continue;
-      const bg = window.getComputedStyle(node).backgroundColor;
-      const match = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-      if (!match) continue;
-      const alpha = match[4] !== undefined ? parseFloat(match[4]) : 1;
-      if (alpha < 0.35) continue;
-      const r = Number(match[1]);
-      const g = Number(match[2]);
-      const b = Number(match[3]);
-      const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      light = luminance > 160;
-      break;
-    }
-
-    setIsOnLight((prev) => (prev === light ? prev : light));
-  }, []);
-
   const resolveActiveSection = useCallback(() => {
     const y = window.scrollY;
-    detectLightBackground();
 
     if (location.pathname !== '/') {
       if (location.pathname.startsWith('/founders')) {
@@ -157,7 +126,7 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
       }
     }
     setActiveId(matched);
-  }, [location.pathname, detectLightBackground]);
+  }, [location.pathname]);
 
   useEffect(() => {
     let rafId: number | null = null;
@@ -355,10 +324,10 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
   return (
     <header
       ref={headerRef}
-      className="fixed top-0 left-0 right-0 z-[100] transition-all duration-300 bg-transparent border-b border-transparent shadow-none"
+      className="fixed top-0 left-0 right-0 z-[100] transition-all duration-300 backdrop-blur-md border-b border-white/[0.06] shadow-none"
       style={{
         fontFamily: "'Inter', sans-serif",
-        backgroundColor: 'transparent',
+        backgroundColor: 'rgba(11, 13, 17, 0.42)',
       }}
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 h-[64px] sm:h-[76px] lg:h-[84px] flex items-center justify-between gap-3 lg:gap-4">
@@ -395,9 +364,7 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
           </svg>
           <DuoKarmaWordmark
             style={{ fontFamily: "'Fraunces', serif" }}
-            className={`text-[1.2rem] sm:text-[1.4rem] lg:text-[1.5rem] xl:text-[1.65rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 whitespace-nowrap ${
-              isOnLight && !mobileOpen ? 'text-[#191815]' : 'text-[#F6F2E9]'
-            }`}
+            className="text-[1.2rem] sm:text-[1.4rem] lg:text-[1.5rem] xl:text-[1.65rem] font-normal tracking-[-0.02em] leading-none transition-colors duration-300 text-[#F6F2E9] whitespace-nowrap"
           />
         </a>
 
@@ -420,14 +387,8 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
             }}
           >
             <span
-              className={`block w-1 h-1 rounded-full transition-colors duration-300 ${
-                isOnLight ? 'bg-[#9B7A4D]' : 'bg-[#D4AF6A]'
-              }`}
-              style={{
-                boxShadow: isOnLight
-                  ? '0 0 6px rgba(155, 122, 77, 0.45)'
-                  : '0 0 8px rgba(212, 175, 106, 0.55)',
-              }}
+              className="block w-1 h-1 rounded-full bg-[#D4AF6A]"
+              style={{ boxShadow: '0 0 8px rgba(212, 175, 106, 0.55)' }}
             />
           </div>
 
@@ -443,13 +404,9 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
                 onClick={() => navigateTo(item)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative z-10 inline-flex items-center justify-center px-2.5 xl:px-3.5 py-2 text-[12px] xl:text-[12.5px] tracking-[0.02em] leading-none whitespace-nowrap transition-colors duration-250 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF6A]/60 rounded-sm ${
-                  isOnLight
-                    ? isActive
-                      ? 'text-[#191815] font-medium'
-                      : 'text-[#191815]/70 hover:text-[#191815] font-normal'
-                    : isActive
-                      ? 'text-[#F5F0E6] font-medium'
-                      : 'text-[#D4D0C8]/80 hover:text-[#F5F0E6] font-normal'
+                  isActive
+                    ? 'text-[#DFC8A2] font-medium'
+                    : 'text-[#F5F0E6]/85 hover:text-[#DFC8A2] font-normal'
                 }`}
               >
                 <span>{item.label}</span>
@@ -464,28 +421,14 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
             type="button"
             onClick={scrollToFooter}
             style={{ touchAction: 'manipulation' }}
-            className={`hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF6A] ${
-              isOnLight
-                ? 'bg-[#191815]/[0.05] hover:bg-[#191815] text-[#191815] hover:text-[#F6F2E9] border border-[#9B7A4D]/55 hover:border-[#191815]'
-                : 'bg-white/[0.04] backdrop-blur-[6px] hover:bg-[#F5F0E6] text-[#F5F0E6] hover:text-[#09090B] border border-[#D4AF6A]/45 hover:border-[#F5F0E6]'
-            }`}
+            className="hidden lg:inline-flex group items-center gap-2 pl-3.5 pr-3 py-1.5 xl:py-2 rounded-full text-[12px] xl:text-[12.5px] font-medium tracking-[0.015em] whitespace-nowrap transition-all duration-300 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D4AF6A] bg-white/[0.05] backdrop-blur-[6px] hover:bg-[#DFC8A2] text-[#F5F0E6] hover:text-[#09090B] border border-[#D4AF6A]/55 hover:border-[#DFC8A2]"
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                isOnLight
-                  ? 'bg-[#9B7A4D] group-hover:bg-[#F6F2E9]'
-                  : 'bg-[#DFC8A2] group-hover:bg-[#111520]'
-              }`}
-            />
+            <span className="w-1.5 h-1.5 rounded-full transition-colors duration-300 bg-[#DFC8A2] group-hover:bg-[#111520]" />
             <span>Let&apos;s Talk</span>
             <ArrowUpRight
               size={13}
               strokeWidth={1.75}
-              className={`group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 ${
-                isOnLight
-                  ? 'text-[#9B7A4D] group-hover:text-[#F6F2E9]'
-                  : 'text-[#DFC8A2] group-hover:text-[#111520]'
-              }`}
+              className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 text-[#DFC8A2] group-hover:text-[#111520]"
             />
           </button>
 
@@ -496,11 +439,7 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             style={{ touchAction: 'manipulation' }}
-            className={`lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border backdrop-blur-[6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078] ${
-              isOnLight && !mobileOpen
-                ? 'border-[#191815]/20 bg-[#F6F2E9]/70 text-[#191815] hover:border-[#191815]/40'
-                : 'border-white/[0.16] bg-[#0B0D11]/80 text-[#F6F2E9] hover:border-white/35'
-            }`}
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/[0.16] bg-[#0B0D11]/70 backdrop-blur-[6px] text-[#F6F2E9] hover:border-white/35 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B9A078]"
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
