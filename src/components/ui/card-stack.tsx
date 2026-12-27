@@ -119,6 +119,14 @@ export function CardStack<T extends CardStackItem>({
 
   const [active, setActive] = React.useState(() => wrapIndex(initialIndex, len));
   const [hovering, setHovering] = React.useState(false);
+  const swipeRef = React.useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    pointerId: number | null;
+    active: boolean;
+  }>({ startX: 0, startY: 0, startTime: 0, pointerId: null, active: false });
+  const didSwipeRef = React.useRef(false);
 
   React.useEffect(() => {
     setActive((a) => wrapIndex(a, len));
@@ -167,6 +175,39 @@ export function CardStack<T extends CardStackItem>({
     return () => window.clearInterval(id);
   }, [autoAdvance, intervalMs, hovering, pauseOnHover, reduceMotion, len, loop, active, next]);
 
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    didSwipeRef.current = false;
+    swipeRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      pointerId: e.pointerId,
+      active: true,
+    };
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipeRef.current;
+    if (!s.active || s.pointerId !== e.pointerId) return;
+    s.active = false;
+    const dx = e.clientX - s.startX;
+    const dy = e.clientY - s.startY;
+    const elapsed = Math.max(1, performance.now() - s.startTime);
+    const vx = Math.abs(dx) / elapsed;
+
+    // Trigger swipe if horizontal travel dominates vertical scroll intent
+    if (Math.abs(dx) > Math.abs(dy) * 1.1 && (Math.abs(dx) > 36 || vx > 0.35)) {
+      didSwipeRef.current = true;
+      if (dx < 0) next();
+      else prev();
+    }
+  };
+
+  const onPointerCancel = () => {
+    swipeRef.current.active = false;
+  };
+
   if (!len) return null;
 
   const activeItem = items[active]!;
@@ -179,10 +220,13 @@ export function CardStack<T extends CardStackItem>({
     >
       {/* Stage */}
       <div
-        className="relative w-full focus-visible:outline-none"
-        style={{ height: Math.max(360, cardHeight + 76) }}
+        className="relative w-full focus-visible:outline-none cursor-grab active:cursor-grabbing"
+        style={{ height: Math.max(360, cardHeight + 76), touchAction: 'pan-y' }}
         tabIndex={0}
         onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
         role="region"
         aria-roledescription="carousel"
         aria-label="Service capabilities"
@@ -222,25 +266,6 @@ export function CardStack<T extends CardStackItem>({
               const rotateX = isActive ? 0 : tiltXDeg;
               const zIndex = 100 - abs;
               const opacity = isActive ? 1 : Math.max(0.45, 0.9 - abs * 0.18);
-
-              const dragProps = isActive
-                ? {
-                    drag: 'x' as const,
-                    dragConstraints: { left: 0, right: 0 },
-                    dragElastic: 0.18,
-                    onDragEnd: (
-                      _e: MouseEvent | TouchEvent | PointerEvent,
-                      info: { offset: { x: number }; velocity: { x: number } }
-                    ) => {
-                      if (reduceMotion) return;
-                      const travel = info.offset.x;
-                      const v = info.velocity.x;
-                      const threshold = Math.min(140, cardWidth * 0.22);
-                      if (travel > threshold || v > 600) prev();
-                      else if (travel < -threshold || v < -600) next();
-                    },
-                  }
-                : {};
 
               return (
                 <motion.div
@@ -283,14 +308,15 @@ export function CardStack<T extends CardStackItem>({
                     damping: springDamping,
                   }}
                   onClick={() => {
-                    if (isActive) {
-                      onCardClick?.(item, i, true);
-                    } else {
-                      setActive(i);
-                      onCardClick?.(item, i, false);
+                    if (didSwipeRef.current) {
+                      didSwipeRef.current = false;
+                      return;
                     }
+                    if (!isActive) {
+                      setActive(i);
+                    }
+                    onCardClick?.(item, i, isActive);
                   }}
-                  {...dragProps}
                 >
                   <div
                     className="h-full w-full"

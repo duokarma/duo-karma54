@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { m as motion, useReducedMotion } from 'framer-motion';
 import {
-  ArrowUpRight,
   Globe,
   Layers,
   Palette,
@@ -152,7 +151,7 @@ function ServiceFanCard({
         {service.number}
       </span>
 
-      {/* Top Row: Sculpted Icon Badge + Action Arrow */}
+      {/* Top Row: Sculpted Icon Badge */}
       <div className="relative z-10 flex items-start justify-between gap-4">
         <div
           className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] flex items-center justify-center"
@@ -170,21 +169,6 @@ function ServiceFanCard({
             className={isLight ? 'text-[#8C6B38]' : 'text-[#DFC8A2]'}
           />
         </div>
-
-        <span
-          className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors duration-300"
-          style={{
-            border: active
-              ? '1px solid rgba(212, 175, 106, 0.55)'
-              : isLight
-                ? '1px solid rgba(25,24,21,0.14)'
-                : '1px solid rgba(255,255,255,0.14)',
-            background: active ? 'rgba(212, 175, 106, 0.14)' : 'transparent',
-            color: active ? '#DFC8A2' : isLight ? '#575147' : 'rgba(245,240,230,0.6)',
-          }}
-        >
-          <ArrowUpRight size={15} strokeWidth={1.75} />
-        </span>
       </div>
 
       {/* Category, Title & Summary */}
@@ -294,12 +278,6 @@ export function Stats() {
   const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
   const cardWidth = isMobile ? Math.min(316, viewportWidth - 48) : isTablet ? 400 : 460;
   const cardHeight = isMobile ? 350 : 340;
-
-  const handleCardClick = useCallback((_item: ServiceItem, _idx: number, isActive: boolean) => {
-    if (isActive) {
-      document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, []);
 
   return (
     <section
@@ -475,7 +453,6 @@ export function Stats() {
             pauseOnHover
             showDots
             showArrows
-            onCardClick={handleCardClick}
             renderCard={(item, { active }) => (
               <ServiceFanCard service={item} active={active} isLight={isLight} />
             )}
