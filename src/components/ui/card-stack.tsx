@@ -62,7 +62,7 @@ export type CardStackProps<T extends CardStackItem> = {
   onCardClick?: (item: T, index: number, isActive: boolean) => void;
 
   /** Custom renderer (optional) */
-  renderCard?: (item: T, state: { active: boolean }) => React.ReactNode;
+  renderCard?: (item: T, state: { active: boolean; offset: number }) => React.ReactNode;
 };
 
 function wrapIndex(n: number, len: number) {
@@ -221,7 +221,7 @@ export function CardStack<T extends CardStackItem>({
       {/* Stage */}
       <div
         className="relative w-full focus-visible:outline-none cursor-grab active:cursor-grabbing"
-        style={{ height: Math.max(360, cardHeight + 76), touchAction: 'pan-y' }}
+        style={{ height: Math.max(380, cardHeight + 104), touchAction: 'pan-y' }}
         tabIndex={0}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
@@ -231,21 +231,22 @@ export function CardStack<T extends CardStackItem>({
         aria-roledescription="carousel"
         aria-label="Service capabilities"
       >
-        {/* Warm champagne spotlight behind the fanned deck */}
+        {/* Warm restrained spotlight behind the center card */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-6 mx-auto h-48 w-[64%] rounded-full blur-3xl"
-          style={{ background: 'rgba(212, 175, 106, 0.10)' }}
+          className="pointer-events-none absolute inset-x-0 top-10 mx-auto h-52 w-[48%] rounded-full blur-3xl"
+          style={{ background: 'rgba(212, 175, 106, 0.08)' }}
           aria-hidden="true"
         />
+        {/* Grounded contact shadow beneath the deck */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-36 w-[72%] rounded-full blur-3xl"
-          style={{ background: 'rgba(0, 0, 0, 0.45)' }}
+          className="pointer-events-none absolute inset-x-0 bottom-1 mx-auto h-16 w-[68%] rounded-full blur-2xl"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 72%)' }}
           aria-hidden="true"
         />
 
         <div
-          className="absolute inset-0 flex items-end justify-center overflow-x-clip"
-          style={{ perspective: `${perspectivePx}px` }}
+          className="absolute inset-0 flex items-center justify-center"
+          style={{ perspective: `${perspectivePx}px`, transformStyle: 'preserve-3d' }}
         >
           <AnimatePresence initial={false}>
             {items.map((item, i) => {
@@ -255,23 +256,24 @@ export function CardStack<T extends CardStackItem>({
 
               if (!visible) return null;
 
-              const rotateZ = off * stepDeg;
+              const rotateZ = off * (stepDeg * 0.42);
+              const rotateY = -off * (maxOffset > 1 ? 14 : 8);
               const x = off * cardSpacing;
-              const y = abs * 12;
+              const y = abs * 16 + 6;
               const z = -abs * depthPx;
 
               const isActive = off === 0;
-              const scale = isActive ? activeScale : Math.max(0.8, inactiveScale - (abs - 1) * 0.04);
+              const scale = isActive ? activeScale : Math.max(0.82, inactiveScale - (abs - 1) * 0.05);
               const lift = isActive ? -activeLiftPx : 0;
-              const rotateX = isActive ? 0 : tiltXDeg;
-              const zIndex = 100 - abs;
-              const opacity = isActive ? 1 : Math.max(0.45, 0.9 - abs * 0.18);
+              const rotateX = isActive ? 0 : tiltXDeg * 0.35;
+              const zIndex = 100 - abs * 10;
+              const opacity = isActive ? 1 : abs === 1 ? 0.96 : Math.max(0.82, 0.94 - (abs - 1) * 0.08);
 
               return (
                 <motion.div
                   key={item.id}
                   className={cn(
-                    'absolute bottom-2 rounded-[24px] overflow-hidden',
+                    'absolute rounded-[20px]',
                     'will-change-transform select-none',
                     isActive ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                   )}
@@ -280,28 +282,33 @@ export function CardStack<T extends CardStackItem>({
                     height: cardHeight,
                     zIndex,
                     transformStyle: 'preserve-3d',
+                    transformOrigin: 'center bottom',
                   }}
                   initial={
                     reduceMotion
                       ? false
                       : {
                           opacity: 0,
-                          y: y + 40,
+                          y: y + 36,
                           x,
+                          z: z - 80,
                           rotateZ,
+                          rotateY,
                           rotateX,
-                          scale,
+                          scale: scale * 0.95,
                         }
                   }
                   animate={{
                     opacity,
                     x,
                     y: y + lift,
+                    z,
                     rotateZ,
+                    rotateY,
                     rotateX,
                     scale,
                   }}
-                  exit={{ opacity: 0, scale: 0.88 }}
+                  exit={{ opacity: 0, scale: 0.9, z: -depthPx * 2 }}
                   transition={{
                     type: 'spring',
                     stiffness: springStiffness,
@@ -318,19 +325,11 @@ export function CardStack<T extends CardStackItem>({
                     onCardClick?.(item, i, isActive);
                   }}
                 >
-                  <div
-                    className="h-full w-full"
-                    style={{
-                      transform: `translateZ(${z}px)`,
-                      transformStyle: 'preserve-3d',
-                    }}
-                  >
-                    {renderCard ? (
-                      renderCard(item, { active: isActive })
-                    ) : (
-                      <DefaultFanCard item={item} active={isActive} />
-                    )}
-                  </div>
+                  {renderCard ? (
+                    renderCard(item, { active: isActive, offset: off })
+                  ) : (
+                    <DefaultFanCard item={item} active={isActive} />
+                  )}
                 </motion.div>
               );
             })}

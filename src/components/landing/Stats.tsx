@@ -78,129 +78,155 @@ const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as [number, number, number, number];
 function ServiceFanCard({
   service,
   active,
+  offset,
   isLight,
 }: {
   service: ServiceItem;
   active: boolean;
+  offset: number;
   isLight: boolean;
 }) {
+  const depth = Math.abs(offset);
+  const scrimOpacity = isLight ? Math.min(0.28, depth * 0.12) : Math.min(0.54, depth * 0.24);
+
   return (
     <article
-      className="group relative h-full w-full flex flex-col justify-between rounded-[24px] p-6 sm:p-8 overflow-hidden transition-shadow duration-500"
+      className="group relative h-full w-full flex flex-col justify-between rounded-[20px] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-500"
       style={{
         background: isLight
-          ? 'linear-gradient(160deg, #FFFFFF 0%, #F4EFE5 100%)'
-          : 'linear-gradient(160deg, #1B1E26 0%, #0E0F14 100%)',
+          ? 'linear-gradient(165deg, #FFFFFF 0%, #F4F0E7 58%, #EAE3D5 100%)'
+          : 'linear-gradient(165deg, #1A1B20 0%, #121317 52%, #0C0D10 100%)',
         border: active
-          ? '1px solid rgba(212, 175, 106, 0.55)'
+          ? isLight
+            ? '1px solid rgba(155, 126, 72, 0.45)'
+            : '1px solid rgba(212, 175, 106, 0.42)'
           : isLight
-            ? '1px solid rgba(155, 126, 72, 0.24)'
-            : '1px solid rgba(255, 255, 255, 0.10)',
+            ? '1px solid rgba(155, 126, 72, 0.18)'
+            : '1px solid rgba(255, 255, 255, 0.08)',
         boxShadow: active
-          ? '0 32px 72px -20px rgba(0, 0, 0, 0.85), 0 0 42px -12px rgba(212, 175, 106, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
-          : '0 24px 54px -22px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+          ? isLight
+            ? '0 34px 70px -18px rgba(24, 20, 14, 0.28), 0 12px 24px -10px rgba(24, 20, 14, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9)'
+            : '0 40px 80px -20px rgba(0, 0, 0, 0.95), 0 18px 36px -14px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 106, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.11)'
+          : isLight
+            ? '0 22px 44px -18px rgba(24, 20, 14, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7)'
+            : '0 26px 52px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
       }}
     >
-      {/* Top ambient card glow */}
+      {/* Subtle tactile grain texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
         style={{
-          opacity: active ? 1 : 0.35,
-          background: `radial-gradient(380px circle at 22% 16%, ${service.accent}, transparent 68%)`,
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
         }}
       />
 
-      {/* Oversized faint watermark index */}
+      {/* Restrained directional top-edge sheen on active card only */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 transition-opacity duration-500"
+        style={{
+          opacity: active ? 1 : 0,
+          background: isLight
+            ? 'linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 100%)'
+            : 'linear-gradient(180deg, rgba(212,175,106,0.09) 0%, rgba(212,175,106,0) 100%)',
+        }}
+      />
+
+      {/* Engraved index numeral inside card bounds with smooth vertical fade */}
       <span
         aria-hidden="true"
-        className="pointer-events-none select-none absolute -right-2 -top-5 text-[104px] sm:text-[124px] font-light leading-none tracking-[-0.04em]"
+        className="pointer-events-none select-none absolute right-6 top-5 text-[52px] sm:text-[64px] font-light leading-none tracking-[-0.04em]"
         style={{
           fontFamily: "'Fraunces', serif",
           color: isLight
-            ? 'rgba(155, 126, 72, 0.08)'
+            ? active
+              ? 'rgba(130, 102, 54, 0.22)'
+              : 'rgba(130, 102, 54, 0.12)'
             : active
-              ? 'rgba(212, 175, 106, 0.10)'
-              : 'rgba(212, 175, 106, 0.05)',
+              ? 'rgba(212, 175, 106, 0.22)'
+              : 'rgba(212, 175, 106, 0.08)',
+          maskImage: 'linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.12) 100%)',
+          WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.12) 100%)',
         }}
       >
         {service.number}
       </span>
 
-      {/* Category, Title & Summary */}
-      <div className="relative z-10 my-auto py-4">
-        <div
-          className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.22em] mb-2.5"
-          style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            color: isLight ? '#8C6B38' : '#C8A96E',
-          }}
-        >
-          <span>{service.number}</span>
-          <span aria-hidden="true" className="opacity-45">
-            /
-          </span>
-          <span>{service.category}</span>
-        </div>
+      {/* Top Metadata Row */}
+      <div
+        className="relative z-10 flex items-center gap-2.5 pb-4 border-b text-[10px] uppercase tracking-[0.22em]"
+        style={{
+          fontFamily: "'IBM Plex Mono', monospace",
+          color: isLight ? '#8C6B38' : '#C8A96E',
+          borderColor: isLight ? 'rgba(155, 126, 72, 0.16)' : 'rgba(255, 255, 255, 0.07)',
+        }}
+      >
+        <span className="font-medium">{service.number}</span>
+        <span aria-hidden="true" className="opacity-35">
+          /
+        </span>
+        <span className={isLight ? 'text-[#6A6254]' : 'text-[#9E9DA5]'}>{service.category}</span>
+      </div>
 
+      {/* Title & Summary */}
+      <div className="relative z-10 my-auto py-4 pr-10">
         <h3
           className="m-0 font-normal tracking-[-0.02em]"
           style={{
             fontFamily: "'Fraunces', serif",
-            fontSize: 'clamp(1.35rem, 2.2vw, 1.8rem)',
+            fontSize: 'clamp(1.32rem, 2.05vw, 1.72rem)',
             lineHeight: 1.16,
-            color: isLight ? '#141311' : '#F5F2EA',
+            color: isLight ? '#141311' : '#F4F1E8',
           }}
         >
           {service.title}
         </h3>
 
         <p
-          className="mt-3 mb-0 text-[13.5px] sm:text-[14.5px] leading-[1.62]"
+          className="mt-3 mb-0 text-[13.5px] sm:text-[14px] leading-[1.62]"
           style={{
             fontFamily: "'Inter', sans-serif",
-            color: isLight ? '#4A463E' : '#B4B5BE',
+            color: isLight ? '#4A463E' : '#A7A8B1',
           }}
         >
           {service.summary}
         </p>
       </div>
 
-      {/* Bottom Deliverable Pills */}
+      {/* Bottom Typographic Deliverables */}
       <div
-        className="relative z-10 pt-4 flex flex-wrap items-center gap-2 border-t"
+        className="relative z-10 pt-4 flex items-center justify-between gap-3 border-t text-[10.5px] tracking-[0.06em]"
         style={{
-          borderColor: isLight ? 'rgba(155, 126, 72, 0.16)' : 'rgba(255, 255, 255, 0.08)',
+          fontFamily: "'IBM Plex Mono', monospace",
+          borderColor: isLight ? 'rgba(155, 126, 72, 0.16)' : 'rgba(255, 255, 255, 0.07)',
+          color: isLight ? '#7A5E31' : '#C9B38A',
         }}
       >
-        {service.highlights.map((tag) => (
-          <span
-            key={tag}
-            className="inline-flex items-center px-3 py-1 rounded-full text-[10.5px] tracking-[0.04em] font-medium"
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              background: isLight
-                ? 'rgba(155, 126, 72, 0.10)'
-                : 'rgba(212, 175, 106, 0.10)',
-              border: isLight
-                ? '1px solid rgba(155, 126, 72, 0.24)'
-                : '1px solid rgba(212, 175, 106, 0.24)',
-              color: isLight ? '#7A5E31' : '#DFC8A2',
-            }}
-          >
-            {tag}
-          </span>
-        ))}
+        <span className="truncate">{service.highlights[0]}</span>
+        <span className="truncate text-right">{service.highlights[1]}</span>
       </div>
 
-      {/* Glowing Champagne-Gold Bottom Bar on active card */}
+      {/* Progressive Depth Shading Scrim for cards behind the active card */}
+      {depth > 0 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[20px] transition-opacity duration-500"
+          style={{
+            background: isLight ? '#E6DFD2' : '#050608',
+            opacity: scrimOpacity,
+          }}
+        />
+      )}
+
+      {/* Subtle gold bottom hairline accent on active card */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left transition-transform duration-500 ease-out"
+        className="pointer-events-none absolute inset-x-6 bottom-0 h-px origin-center transition-transform duration-500 ease-out"
         style={{
           transform: active ? 'scaleX(1)' : 'scaleX(0)',
           background:
-            'linear-gradient(90deg, rgba(212,175,106,0) 0%, #DFC8A2 45%, #B98F4E 100%)',
+            'linear-gradient(90deg, rgba(212,175,106,0) 0%, rgba(212,175,106,0.75) 50%, rgba(212,175,106,0) 100%)',
         }}
       />
     </article>
@@ -232,8 +258,15 @@ export function Stats() {
 
   const isMobile = viewportWidth < 640;
   const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
-  const cardWidth = isMobile ? Math.min(316, viewportWidth - 48) : isTablet ? 400 : 460;
-  const cardHeight = isMobile ? 350 : 340;
+  const isWide = viewportWidth >= 1280;
+  const cardWidth = isMobile
+    ? Math.min(300, viewportWidth - 64)
+    : isTablet
+      ? 356
+      : isWide
+        ? 416
+        : 380;
+  const cardHeight = isMobile ? 332 : 318;
 
   return (
     <section
@@ -248,14 +281,14 @@ export function Stats() {
         color: isLight ? '#141311' : '#F5F2EA',
       }}
     >
-      {/* Dual Atmospheric Glows */}
+      {/* Restrained Atmospheric Vignette */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background: isLight
-            ? 'radial-gradient(ellipse 56% 42% at 78% 18%, rgba(204,174,118,0.18), transparent 72%)'
-            : 'radial-gradient(ellipse 46% 38% at 16% 24%, rgba(212,175,106,0.12), transparent 70%), radial-gradient(ellipse 48% 36% at 88% 72%, rgba(124,88,180,0.12), transparent 72%)',
+            ? 'radial-gradient(ellipse 56% 42% at 78% 18%, rgba(204,174,118,0.16), transparent 72%)'
+            : 'radial-gradient(ellipse 52% 40% at 50% 58%, rgba(212,175,106,0.06), transparent 72%)',
         }}
       />
 
@@ -350,21 +383,21 @@ export function Stats() {
           <CardStack
             items={SERVICES}
             initialIndex={0}
-            maxVisible={isMobile ? 3 : 5}
+            maxVisible={viewportWidth < 768 ? 3 : 5}
             cardWidth={cardWidth}
             cardHeight={cardHeight}
-            overlap={isMobile ? 0.8 : isTablet ? 0.56 : 0.48}
-            spreadDeg={isMobile ? 10 : isTablet ? 20 : 28}
-            depthPx={isMobile ? 90 : 140}
-            tiltXDeg={isMobile ? 4 : 10}
-            activeLiftPx={isMobile ? 12 : 22}
+            overlap={isMobile ? 0.84 : isTablet ? 0.62 : isWide ? 0.56 : 0.6}
+            spreadDeg={isMobile ? 8 : isTablet ? 14 : 18}
+            depthPx={isMobile ? 70 : 120}
+            tiltXDeg={isMobile ? 3 : 6}
+            activeLiftPx={isMobile ? 10 : 16}
             autoAdvance
             intervalMs={3200}
             pauseOnHover
             showDots
             showArrows
-            renderCard={(item, { active }) => (
-              <ServiceFanCard service={item} active={active} isLight={isLight} />
+            renderCard={(item, { active, offset }) => (
+              <ServiceFanCard service={item} active={active} offset={offset} isLight={isLight} />
             )}
           />
         </motion.div>
