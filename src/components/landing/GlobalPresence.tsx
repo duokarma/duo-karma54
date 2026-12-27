@@ -61,17 +61,18 @@ export function GlobalPresence() {
       viewport={{ once: true, amount: 0.1 }}
       className="relative -mt-px w-full md:min-h-screen flex items-center justify-center overflow-hidden font-sans py-12 md:py-0"
       style={{
-        background:
-          'radial-gradient(ellipse 76% 68% at 50% 48%, #0E1525 0%, #090C14 55%, #05070B 100%)',
+        backgroundColor: '#05070B',
+        backgroundImage:
+          'radial-gradient(ellipse 76% 62% at 50% 52%, #0E1525 0%, #090C14 54%, #05070B 100%)',
       }}
     >
       {/* Seamless top blend from Founders (#05070B) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-20 sm:h-28 md:h-36 z-[1]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 sm:h-44 md:h-56 z-[2]"
         style={{
           background:
-            'linear-gradient(180deg, #05070B 0%, rgba(5, 7, 11, 0.55) 48%, rgba(5, 7, 11, 0) 100%)',
+            'linear-gradient(180deg, #05070B 0%, #05070B 18%, rgba(5, 7, 11, 0.72) 52%, rgba(5, 7, 11, 0.28) 78%, rgba(5, 7, 11, 0) 100%)',
         }}
       />
 
@@ -102,7 +103,7 @@ export function GlobalPresence() {
           }}
         />
         <div
-          className="absolute inset-0 opacity-[0.025] mix-blend-overlay"
+          className="absolute inset-0 opacity-[0.02]"
           style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")` }}
         />
       </div>

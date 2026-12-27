@@ -92,7 +92,16 @@ export function Nav({ introActive: _introActive = false }: NavProps) {
   const resolveActiveSection = useCallback(() => {
     const y = window.scrollY;
 
-    if (location.pathname !== '/' || manualScrollLockRef.current) return;
+    if (location.pathname !== '/') {
+      if (location.pathname.startsWith('/founders')) {
+        setActiveId('founders');
+      } else if (location.pathname.startsWith('/contact')) {
+        setActiveId('contact');
+      }
+      return;
+    }
+
+    if (manualScrollLockRef.current) return;
 
     if (y < 80) {
       setActiveId('home');

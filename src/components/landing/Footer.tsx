@@ -3,26 +3,30 @@ import { useConsent } from '@/hooks/use-consent';
 import { DuoKarmaWordmark } from '@/components/shared/DuoKarmaWordmark';
 import { trackSeoEvent } from '@/lib/analytics';
 
-export function ContactSection() {
+export function ContactSection({ showTopBlend = true }: { showTopBlend?: boolean }) {
   return (
     <section
       id="footer"
       aria-labelledby="contact-heading"
-      className="relative -mt-px px-[5%] pt-12 sm:pt-20 pb-10 sm:pb-14"
+      className={`relative -mt-px px-[5%] pt-12 sm:pt-20 pb-10 sm:pb-14 ${
+        showTopBlend ? '' : 'border-t border-[#DED6C5]'
+      }`}
       style={{
         background: '#F6F2E9',
         color: '#191815',
       }}
     >
       {/* Seamless top blend from FreelancerCollaboration (#1B1E24) into warm cream */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-12 sm:h-20 md:h-24 z-0"
-        style={{
-          background:
-            'linear-gradient(180deg, #1B1E24 0%, rgba(27, 30, 36, 0.72) 22%, rgba(27, 30, 36, 0.32) 52%, rgba(27, 30, 36, 0.08) 78%, rgba(27, 30, 36, 0) 100%)',
-        }}
-      />
+      {showTopBlend && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-12 sm:h-20 md:h-24 z-0"
+          style={{
+            background:
+              'linear-gradient(180deg, #1B1E24 0%, rgba(27, 30, 36, 0.72) 22%, rgba(27, 30, 36, 0.32) 52%, rgba(27, 30, 36, 0.08) 78%, rgba(27, 30, 36, 0) 100%)',
+          }}
+        />
+      )}
 
       <div className="relative z-10 max-w-6xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12">
@@ -163,10 +167,10 @@ export function FooterBar() {
   );
 }
 
-export function Footer() {
+export function Footer({ showTopBlend = true }: { showTopBlend?: boolean }) {
   return (
     <>
-      <ContactSection />
+      <ContactSection showTopBlend={showTopBlend} />
       <FooterBar />
     </>
   );

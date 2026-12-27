@@ -463,10 +463,10 @@ export function Founders() {
       {/* Seamless bottom blend into GlobalPresence (#05070B) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32 md:h-40 z-[5]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-48 md:h-56 z-[5]"
         style={{
           background:
-            'linear-gradient(180deg, rgba(5, 7, 11, 0) 0%, rgba(5, 7, 11, 0.48) 50%, #05070B 100%)',
+            'linear-gradient(180deg, rgba(5, 7, 11, 0) 0%, rgba(5, 7, 11, 0.28) 32%, rgba(5, 7, 11, 0.72) 64%, #05070B 88%, #05070B 100%)',
         }}
       />
 
