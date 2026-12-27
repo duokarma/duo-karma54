@@ -73,12 +73,6 @@ const SERVICES: ServiceItem[] = [
   },
 ];
 
-const MINI_STATS = [
-  { value: '06', label: 'Core Disciplines' },
-  { value: '100%', label: 'Tailor-Built Code' },
-  { value: 'End-to-End', label: 'Design to Launch' },
-] as const;
-
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 function ServiceFanCard({
@@ -349,46 +343,14 @@ export function Stats() {
 
           <div className="lg:col-span-5 flex flex-col gap-6 lg:items-end lg:text-right">
             <p
-              className="m-0 text-[15px] sm:text-[15.5px] leading-[1.68] max-w-[420px]"
+              className="m-0 text-[14.5px] sm:text-[15.5px] font-light leading-[1.75] tracking-[0.015em] max-w-[420px]"
               style={{
-                color: isLight ? '#4A463E' : '#B4B5BE',
-                fontFamily: "'Inter', sans-serif",
+                color: isLight ? '#4A463E' : '#C8C6BE',
+                fontFamily: "'Montserrat', sans-serif",
               }}
             >
               We craft custom software, web platforms, and mobile apps that eliminate manual friction and scale cleanly with your growth.
             </p>
-
-            <div
-              className="flex items-center gap-5 sm:gap-7 pt-4 border-t w-full max-w-[420px] lg:justify-end"
-              style={{
-                borderColor: isLight
-                  ? 'rgba(155, 126, 72, 0.22)'
-                  : 'rgba(212, 175, 106, 0.18)',
-              }}
-            >
-              {MINI_STATS.map((stat) => (
-                <div key={stat.label} className="text-left lg:text-right">
-                  <div
-                    className="text-[18px] sm:text-[20px] font-normal leading-none tracking-[-0.02em]"
-                    style={{
-                      fontFamily: "'Fraunces', serif",
-                      color: isLight ? '#8C6B38' : '#DFC8A2',
-                    }}
-                  >
-                    {stat.value}
-                  </div>
-                  <div
-                    className="mt-1.5 text-[10px] sm:text-[10.5px] uppercase tracking-[0.1em]"
-                    style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      color: isLight ? '#6B6355' : 'rgba(245,240,230,0.52)',
-                    }}
-                  >
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </motion.div>
 
