@@ -1,404 +1,92 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { recordRenderError, updateRenderDiagnostics } from '@/lib/render-diagnostics';
+import { updateRenderDiagnostics } from '@/lib/render-diagnostics';
 import { DuoKarmaWordmark } from '@/components/shared/DuoKarmaWordmark';
 
 interface SilkCurtainIntroProps {
   onComplete: () => void;
 }
 
-const SEGMENTS = 12;
-
-function sampleAutoPull(t: number): number {
-  if (t < 0.1) return 0;
-  if (t < 0.36) {
-    const p = (t - 0.1) / 0.26;
-    return 0.06 * Math.sin(p * Math.PI * 0.5);
-  }
-  if (t < 2.2) {
-    const p = (t - 0.36) / 1.84;
-    const ease = 1 - Math.pow(1 - p, 2.8);
-    const ripple = Math.sin(p * Math.PI * 2.0) * 0.02 * (1 - p);
-    return Math.min(1.05, 0.06 + ease * 0.99 + ripple);
-  }
-  return 1.05;
-}
+const SILK_CURTAIN_BACKGROUND = [
+  // 5 vertical silk folds with soft champagne-gold sheen highlights
+  'repeating-linear-gradient(90deg, rgba(0,0,0,0.58) 0%, rgba(210,174,110,0.08) 9%, rgba(245,222,175,0.055) 13%, rgba(0,0,0,0.62) 20%)',
+  // Base obsidian drape tone
+  'linear-gradient(90deg, #141312 0%, #0b0b0c 22%, #111011 58%, #080809 100%)',
+].join(', ');
 
 export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const brandLockupRef = useRef<HTMLDivElement>(null);
-
+  const [opened, setOpened] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [exiting, setExiting] = useState(false);
-  const [useCssFallback, setUseCssFallback] = useState(false);
-  const [cssOpened, setCssOpened] = useState(false);
-  const dismissTimerRef = useRef<number | null>(null);
+  const exitStartedRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
 
-  const stateRef = useRef({
-    autoTime: 0,
-    pullProgress: 0,
-    targetProgress: 0,
-    velocity: 0,
-    gripY: 0.42,
-    targetGripY: 0.42,
-    revealed: false,
-    autoExitStarted: false,
-    edgeOffsets: new Array<number>(SEGMENTS + 1).fill(0),
-    edgeVelocities: new Array<number>(SEGMENTS + 1).fill(0),
-  });
+  const clearTimers = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  }, []);
 
   const dismissIntro = useCallback(
     (immediate = false) => {
-      if (stateRef.current.autoExitStarted) return;
-      stateRef.current.autoExitStarted = true;
+      if (exitStartedRef.current) return;
+      exitStartedRef.current = true;
       updateRenderDiagnostics({ silkCurtainStatus: 'completed' });
       setExiting(true);
-      const delay = immediate ? 0 : 320;
-      dismissTimerRef.current = window.setTimeout(() => {
+      const delay = immediate ? 0 : 280;
+      const id = window.setTimeout(() => {
         document.body.style.overflow = '';
         onComplete();
       }, delay);
+      timersRef.current.push(id);
     },
     [onComplete]
   );
 
   useEffect(() => {
+    exitStartedRef.current = false;
     document.body.style.overflow = 'hidden';
 
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motionMq.matches) {
       dismissIntro(true);
+      return;
     }
+
+    updateRenderDiagnostics({ silkCurtainStatus: 'css-fallback' });
+
     const onMotionChange = (e: MediaQueryListEvent) => {
-      if (e.matches) {
-        dismissIntro(true);
-      }
+      if (e.matches) dismissIntro(true);
     };
     motionMq.addEventListener('change', onMotionChange);
 
+    // Kick off GPU-composited slide on next paint frame (zero CPU canvas redraw)
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setOpened(true);
+      });
+    });
+
+    const revealTimer = window.setTimeout(() => {
+      setRevealed(true);
+    }, 340);
+
+    const exitTimer = window.setTimeout(() => {
+      dismissIntro();
+    }, 2050);
+
+    timersRef.current.push(revealTimer, exitTimer);
+
     return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      clearTimers();
       document.body.style.overflow = '';
       motionMq.removeEventListener('change', onMotionChange);
-      if (dismissTimerRef.current !== null) {
-        window.clearTimeout(dismissTimerRef.current);
-        dismissTimerRef.current = null;
-      }
     };
-  }, [dismissIntro]);
-
-  // Adaptive CSS fallback lifecycle when 2D canvas is unavailable or errors
-  useEffect(() => {
-    if (!useCssFallback) return;
-    updateRenderDiagnostics({ silkCurtainStatus: 'css-fallback' });
-    const startRaf = requestAnimationFrame(() => {
-      setCssOpened(true);
-      stateRef.current.revealed = true;
-      setRevealed(true);
-    });
-    const doneTimer = window.setTimeout(() => {
-      dismissIntro();
-    }, 2800);
-    return () => {
-      cancelAnimationFrame(startRaf);
-      window.clearTimeout(doneTimer);
-    };
-  }, [useCssFallback, dismissIntro]);
-
-  useEffect(() => {
-    if (useCssFallback) return;
-
-    // Reset state cleanly for React StrictMode double-invocation
-    const s = stateRef.current;
-    s.autoTime = 0;
-    s.pullProgress = 0;
-    s.targetProgress = 0;
-    s.velocity = 0;
-    s.gripY = 0.42;
-    s.targetGripY = 0.42;
-    s.revealed = false;
-    s.autoExitStarted = false;
-    s.edgeOffsets.fill(0);
-    s.edgeVelocities.fill(0);
-    setRevealed(false);
-
-    const canvas = canvasRef.current;
-    if (!canvas) {
-      setUseCssFallback(true);
-      return;
-    }
-
-    let ctx: CanvasRenderingContext2D | null = null;
-    try {
-      ctx = canvas.getContext('2d');
-    } catch (err) {
-      recordRenderError('SilkCurtain', err);
-      ctx = null;
-    }
-    if (!ctx) {
-      updateRenderDiagnostics({ silkCurtainStatus: 'css-fallback' });
-      setUseCssFallback(true);
-      return;
-    }
-
-    updateRenderDiagnostics({ silkCurtainStatus: 'canvas' });
-
-    let W = 0;
-    let H = 0;
-    let silkPattern: CanvasPattern | null = null;
-    let shadowGrad: CanvasGradient | null = null;
-    let ribbonGrad: CanvasGradient | null = null;
-    let prevMinX = 0;
-    const edgeXs = new Float32Array(SEGMENTS + 1);
-    const edgeYs = new Float32Array(SEGMENTS + 1);
-    const hasDOMMatrix = typeof DOMMatrix !== 'undefined';
-    const patternMatrix = hasDOMMatrix ? new DOMMatrix() : null;
-
-    const buildCachedAssets = () => {
-      // Pre-render the obsidian base + 5 vertical silk folds into a 1px-tall strip
-      // so drawCurtain allocates zero gradients and never calls ctx.clip() per frame.
-      const stripWidth = Math.max(1, Math.ceil(W));
-      const stripCanvas = document.createElement('canvas');
-      stripCanvas.width = stripWidth;
-      stripCanvas.height = 1;
-      const sctx = stripCanvas.getContext('2d');
-      if (sctx) {
-        const silkBase = sctx.createLinearGradient(0, 0, stripWidth, 0);
-        silkBase.addColorStop(0, '#141312');
-        silkBase.addColorStop(0.18, '#0b0b0c');
-        silkBase.addColorStop(0.55, '#111011');
-        silkBase.addColorStop(1, '#080809');
-        sctx.fillStyle = silkBase;
-        sctx.fillRect(0, 0, stripWidth, 1);
-
-        const foldCount = 5;
-        const foldW = stripWidth / foldCount;
-        for (let f = 0; f < foldCount; f++) {
-          const foldX = f * foldW;
-          const foldGrad = sctx.createLinearGradient(
-            foldX - foldW * 0.4,
-            0,
-            foldX + foldW * 0.6,
-            0
-          );
-          foldGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
-          foldGrad.addColorStop(0.45, 'rgba(210, 174, 110, 0.065)');
-          foldGrad.addColorStop(0.65, 'rgba(245, 222, 175, 0.04)');
-          foldGrad.addColorStop(1, 'rgba(0, 0, 0, 0.62)');
-          sctx.fillStyle = foldGrad;
-          sctx.fillRect(foldX - foldW * 0.4, 0, foldW, 1);
-        }
-
-        silkPattern = ctx!.createPattern(stripCanvas, 'repeat-y');
-      } else {
-        silkPattern = null;
-      }
-
-      // Shadow gradient is drawn in local X space after translating by baseLeftX
-      const sg = ctx!.createLinearGradient(-110, 0, 10, 0);
-      sg.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      sg.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
-      shadowGrad = sg;
-
-      // Vertical champagne-gold ribbon gradient (only varies in Y)
-      const rg = ctx!.createLinearGradient(0, 0, 0, H);
-      rg.addColorStop(0, '#7c5f30');
-      rg.addColorStop(0.42, '#f5dfa9');
-      rg.addColorStop(1, '#7c5f30');
-      ribbonGrad = rg;
-    };
-
-    const resize = () => {
-      // Smooth gradients and vertical folds look sharp at 1x DPR with minimal fill rate
-      const dpr = 1;
-      W = Math.max(1, window.innerWidth);
-      H = Math.max(1, window.innerHeight);
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      canvas.style.width = `${W}px`;
-      canvas.style.height = `${H}px`;
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      for (let i = 0; i <= SEGMENTS; i++) {
-        edgeYs[i] = (i / SEGMENTS) * H;
-      }
-      prevMinX = 0;
-      buildCachedAssets();
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    // Safety guard: never leave visitor trapped if rAF is throttled/paused
-    const safetyTimer = window.setTimeout(() => {
-      if (!stateRef.current.autoExitStarted) {
-        dismissIntro();
-      }
-    }, 5500);
-
-    const onWindowPointerMove = (e: PointerEvent) => {
-      if (!brandLockupRef.current || W === 0 || H === 0) return;
-      const nx = (e.clientX / W - 0.5) * 2;
-      const ny = (e.clientY / H - 0.5) * 2;
-      brandLockupRef.current.style.transform = `rotateY(${nx * 6}deg) rotateX(${-ny * 5}deg)`;
-    };
-    window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
-
-    let lastTime = 0;
-    let rafId = 0;
-
-    const traceLeadingEdge = (offsetX = 0) => {
-      ctx.moveTo(edgeXs[0] + offsetX, edgeYs[0]);
-      for (let i = 1; i < SEGMENTS; i++) {
-        const xc = (edgeXs[i] + edgeXs[i + 1]) * 0.5 + offsetX;
-        const yc = (edgeYs[i] + edgeYs[i + 1]) * 0.5;
-        ctx.quadraticCurveTo(edgeXs[i] + offsetX, edgeYs[i], xc, yc);
-      }
-      ctx.lineTo(edgeXs[SEGMENTS] + offsetX, edgeYs[SEGMENTS]);
-    };
-
-    const drawCurtain = (now: number) => {
-      const st = stateRef.current;
-      const baseLeftX = st.pullProgress * (W + 20);
-
-      let minEdgeX = Infinity;
-      for (let i = 0; i <= SEGMENTS; i++) {
-        const x = baseLeftX + st.edgeOffsets[i];
-        edgeXs[i] = x;
-        if (x < minEdgeX) minEdgeX = x;
-      }
-
-      const curMinX = Math.max(0, Math.floor(minEdgeX - 116));
-      const clearStart = Math.min(prevMinX, curMinX);
-      if (clearStart < W) {
-        ctx.clearRect(clearStart, 0, W - clearStart, H);
-      }
-      prevMinX = curMinX;
-
-      if (minEdgeX > W + 16) return;
-
-      // 1. Soft diagonal cast shadow onto the revealed brand lockup
-      if (shadowGrad) {
-        ctx.save();
-        ctx.translate(baseLeftX, 0);
-        ctx.fillStyle = shadowGrad;
-        ctx.beginPath();
-        ctx.moveTo(-110, 0);
-        for (let i = 0; i <= SEGMENTS; i++) {
-          const lx = edgeXs[i] - baseLeftX;
-          if (i === 0) {
-            ctx.lineTo(lx, edgeYs[0]);
-          } else if (i < SEGMENTS) {
-            const nx = edgeXs[i + 1] - baseLeftX;
-            ctx.quadraticCurveTo(lx, edgeYs[i], (lx + nx) * 0.5, (edgeYs[i] + edgeYs[i + 1]) * 0.5);
-          } else {
-            ctx.lineTo(lx, edgeYs[SEGMENTS]);
-          }
-        }
-        ctx.lineTo(-110, H);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // 2. Main Obsidian Silk Curtain (single polygon fill, zero clip, zero gradient alloc)
-      ctx.beginPath();
-      traceLeadingEdge(0);
-      ctx.lineTo(W + 60, H);
-      ctx.lineTo(W + 60, 0);
-      ctx.closePath();
-
-      if (silkPattern) {
-        if (patternMatrix && silkPattern.setTransform) {
-          const curtainWidth = Math.max(40, W - baseLeftX + 60);
-          const scaleX = Math.max(0.08, curtainWidth / Math.max(1, W));
-          const sway = Math.sin(now * 0.0011) * (3 + st.pullProgress * 8);
-          patternMatrix.a = scaleX;
-          patternMatrix.b = 0;
-          patternMatrix.c = 0;
-          patternMatrix.d = 1;
-          patternMatrix.e = baseLeftX + sway;
-          patternMatrix.f = 0;
-          silkPattern.setTransform(patternMatrix);
-        }
-        ctx.fillStyle = silkPattern;
-      } else {
-        ctx.fillStyle = '#0e0d0e';
-      }
-      ctx.fill();
-
-      // 3. Woven Metallic Champagne-Gold Border Ribbon along the leading edge
-      ctx.beginPath();
-      traceLeadingEdge(2);
-      ctx.strokeStyle = 'rgba(240, 215, 162, 0.22)';
-      ctx.lineWidth = 10;
-      ctx.stroke();
-
-      ctx.strokeStyle = ribbonGrad || '#c8a263';
-      ctx.lineWidth = 4;
-      ctx.stroke();
-    };
-
-    const animate = (now: number) => {
-      if (lastTime === 0) lastTime = now;
-      const st = stateRef.current;
-      const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
-      lastTime = now;
-
-      st.autoTime += dt;
-      st.targetProgress = sampleAutoPull(st.autoTime);
-      st.targetGripY = 0.42 + Math.sin(st.autoTime * 1.7) * 0.04;
-
-      if (!st.autoExitStarted && (st.pullProgress >= 0.99 || st.autoTime > 4.5)) {
-        dismissIntro();
-      }
-
-      const stiffness = 12;
-      const damping = 0.78;
-      st.velocity += (st.targetProgress - st.pullProgress) * stiffness * dt;
-      st.velocity *= Math.pow(damping, dt * 60);
-      st.pullProgress += st.velocity * dt;
-      st.pullProgress = Math.max(-0.02, Math.min(1.06, st.pullProgress));
-
-      st.gripY += (st.targetGripY - st.gripY) * Math.min(1, dt * 10);
-
-      if (st.pullProgress > 0.28 && !st.revealed) {
-        st.revealed = true;
-        setRevealed(true);
-      }
-
-      for (let i = 0; i <= SEGMENTS; i++) {
-        const normY = i / SEGMENTS;
-        const distFromGrip = Math.abs(normY - st.gripY);
-        const lag =
-          Math.pow(distFromGrip, 1.45) * Math.max(-180, Math.min(180, -st.velocity * 185));
-        const organicWave =
-          Math.sin(normY * Math.PI * 3.1 + now * 0.0022) *
-            (10 + st.pullProgress * 16) *
-            Math.min(1, Math.abs(st.velocity) * 2.2 + 0.12) +
-          Math.sin(normY * Math.PI * 6.0 - now * 0.0014) * 4;
-
-        const targetOffset = lag + (st.pullProgress > 0.02 ? organicWave : 0);
-        st.edgeVelocities[i] += (targetOffset - st.edgeOffsets[i]) * 38 * dt;
-        st.edgeVelocities[i] *= Math.pow(0.72, dt * 60);
-        st.edgeOffsets[i] += st.edgeVelocities[i] * dt;
-      }
-
-      try {
-        drawCurtain(now);
-      } catch (err) {
-        recordRenderError('SilkCurtain', err);
-        setUseCssFallback(true);
-        return;
-      }
-      rafId = requestAnimationFrame(animate);
-    };
-
-    rafId = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.clearTimeout(safetyTimer);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onWindowPointerMove);
-    };
-  }, [dismissIntro, useCssFallback]);
+  }, [dismissIntro, clearTimers]);
 
   return (
     <div
@@ -432,8 +120,8 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           background:
             radial-gradient(circle at 50% 44%, rgba(200, 162, 99, 0.11) 0%, transparent 55%),
             radial-gradient(circle at 50% 50%, var(--bg-glow) 0%, var(--bg) 78%);
-          perspective: 1200px;
           user-select: none;
+          overflow: hidden;
         }
         #dk-silk-intro .brand-lockup {
           position: relative;
@@ -442,23 +130,20 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           flex-direction: column;
           align-items: center;
           text-align: center;
-          transform-style: preserve-3d;
-          will-change: transform;
-          transition: transform 0.25s ease-out;
         }
         #dk-silk-intro .emblem-wrap {
           width: clamp(135px, 20vw, 195px);
           height: clamp(135px, 20vw, 195px);
           margin-bottom: 24px;
-          filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.72));
           opacity: 0;
-          transform: translateY(18px) scale(0.94);
+          transform: translate3d(0, 18px, 0) scale(0.94);
           transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
                       transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+          will-change: opacity, transform;
         }
         #dk-silk-intro .brand-lockup.revealed .emblem-wrap {
           opacity: 1;
-          transform: translateY(0) scale(1);
+          transform: translate3d(0, 0, 0) scale(1);
         }
         #dk-silk-intro .wordmark {
           font-family: 'Cinzel', serif;
@@ -467,9 +152,10 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           letter-spacing: 0.34em;
           padding-left: 0.34em;
           opacity: 0;
-          transform: translateY(14px);
+          transform: translate3d(0, 14px, 0);
           transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
                       transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+          will-change: opacity, transform;
         }
         #dk-silk-intro .dk-silk-gold-text {
           background: linear-gradient(125deg, #b89151 0%, #f5e2b8 38%, #c9a362 65%, #f0d7a2 100%);
@@ -479,17 +165,19 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         }
         #dk-silk-intro .brand-lockup.revealed .wordmark {
           opacity: 1;
-          transform: translateY(0);
+          transform: translate3d(0, 0, 0);
         }
         #dk-silk-intro .hairline {
-          width: 0;
+          width: min(320px, 64vw);
           height: 1px;
           margin: 18px 0 16px;
           background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
-          transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+          transform: scaleX(0);
+          transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+          will-change: transform;
         }
         #dk-silk-intro .brand-lockup.revealed .hairline {
-          width: min(320px, 64vw);
+          transform: scaleX(1);
         }
         #dk-silk-intro .tagline {
           font-family: 'Montserrat', sans-serif;
@@ -500,31 +188,52 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           text-transform: uppercase;
           color: var(--text-muted);
           opacity: 0;
-          transform: translateY(10px);
+          transform: translate3d(0, 10px, 0);
           transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.18s,
                       transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.18s;
+          will-change: opacity, transform;
         }
         #dk-silk-intro .brand-lockup.revealed .tagline {
           opacity: 1;
-          transform: translateY(0);
+          transform: translate3d(0, 0, 0);
         }
-        #dk-silk-intro .curtain-canvas {
+        #dk-silk-intro .silk-curtain-panel {
           position: fixed;
-          inset: 0;
-          width: 100%;
-          height: 100%;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
           z-index: 10;
           pointer-events: none;
+          transform: translate3d(0, 0, 0);
+          transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1);
           will-change: transform;
-          transform: translateZ(0);
+        }
+        #dk-silk-intro .silk-curtain-panel.opened {
+          transform: translate3d(104vw, 0, 0);
+        }
+        #dk-silk-intro .silk-gold-edge {
+          position: absolute;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          width: 4px;
+          background: linear-gradient(180deg, #7c5f30 0%, #f5dfa9 42%, #7c5f30 100%);
+          box-shadow: 0 0 14px rgba(240, 215, 162, 0.42);
+        }
+        #dk-silk-intro .silk-cast-shadow {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: -110px;
+          width: 110px;
+          background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.72) 100%);
+          pointer-events: none;
         }
       `}</style>
 
       <div className="stage">
-        <div
-          ref={brandLockupRef}
-          className={`brand-lockup ${revealed ? 'revealed' : ''}`}
-        >
+        <div className={`brand-lockup ${revealed ? 'revealed' : ''}`}>
           <div className="emblem-wrap">
             <svg
               viewBox="90 116 367 312"
@@ -579,23 +288,14 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
         </div>
       </div>
 
-      {useCssFallback ? (
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 z-10 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(90deg, #141312 0%, #0b0b0c 22%, #111011 58%, #080809 100%)',
-            borderLeft: '4px solid #c8a263',
-            boxShadow: '-18px 0 48px rgba(0, 0, 0, 0.72)',
-            transform: cssOpened ? 'translate3d(105%, 0, 0)' : 'translate3d(0, 0, 0)',
-            transition: 'transform 2.4s cubic-bezier(0.22, 1, 0.36, 1)',
-            willChange: 'transform',
-          }}
-        />
-      ) : (
-        <canvas ref={canvasRef} className="curtain-canvas" aria-hidden="true" />
-      )}
+      <div
+        aria-hidden="true"
+        className={`silk-curtain-panel ${opened ? 'opened' : ''}`}
+        style={{ background: SILK_CURTAIN_BACKGROUND }}
+      >
+        <div className="silk-cast-shadow" />
+        <div className="silk-gold-edge" />
+      </div>
     </div>
   );
 }
