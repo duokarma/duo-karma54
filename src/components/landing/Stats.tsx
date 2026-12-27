@@ -259,20 +259,6 @@ export function Stats() {
         }}
       />
 
-      {/* Architectural Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: isLight
-            ? 'linear-gradient(to right, rgba(25,24,21,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(25,24,21,0.04) 1px, transparent 1px)'
-            : 'linear-gradient(to right, rgba(255,255,255,0.028) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.028) 1px, transparent 1px)',
-          backgroundSize: '72px 72px',
-          maskImage: 'radial-gradient(ellipse 84% 72% at 50% 46%, black 24%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 84% 72% at 50% 46%, black 24%, transparent 100%)',
-        }}
-      />
-
       {/* Seamless bottom blend into WhatWeBuild (#11110F) */}
       {!isLight && (
         <div
