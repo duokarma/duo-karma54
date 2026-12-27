@@ -1,14 +1,5 @@
 import { useEffect, useState } from 'react';
 import { m as motion, useReducedMotion } from 'framer-motion';
-import {
-  Globe,
-  Layers,
-  Palette,
-  Smartphone,
-  Sparkles,
-  Workflow,
-  type LucideIcon,
-} from 'lucide-react';
 import { CardStack, type CardStackItem } from '@/components/ui/card-stack';
 
 interface ServiceItem extends CardStackItem {
@@ -16,7 +7,6 @@ interface ServiceItem extends CardStackItem {
   category: string;
   summary: string;
   highlights: [string, string];
-  icon: LucideIcon;
   accent: string;
 }
 
@@ -29,7 +19,6 @@ const SERVICES: ServiceItem[] = [
     summary:
       'Replace messy spreadsheets with one unified system built around your daily workflows, teams, and reporting.',
     highlights: ['ERP & Inventory', 'Role-Based Dashboards'],
-    icon: Layers,
     accent: 'rgba(212, 175, 106, 0.24)',
   },
   {
@@ -40,7 +29,6 @@ const SERVICES: ServiceItem[] = [
     summary:
       'Fast, reliable web apps and client portals where customers can browse, book, track, and pay seamlessly online.',
     highlights: ['Booking & Payments', 'Admin Synced'],
-    icon: Globe,
     accent: 'rgba(185, 160, 120, 0.24)',
   },
   {
@@ -51,7 +39,6 @@ const SERVICES: ServiceItem[] = [
     summary:
       'Dependable iOS, Android, and PWA apps engineered for field teams on-site and customers on the move.',
     highlights: ['iOS, Android & PWA', 'Offline Ready'],
-    icon: Smartphone,
     accent: 'rgba(164, 134, 210, 0.22)',
   },
   {
@@ -62,7 +49,6 @@ const SERVICES: ServiceItem[] = [
     summary:
       'Connect your tools and automate repetitive admin work, lead qualification, and follow-ups so teams focus on growth.',
     highlights: ['AI Concierges', 'WhatsApp & CRM'],
-    icon: Sparkles,
     accent: 'rgba(223, 192, 142, 0.26)',
   },
   {
@@ -73,7 +59,6 @@ const SERVICES: ServiceItem[] = [
     summary:
       'Unify your CRM, billing, inventory, and APIs so data stays synchronized automatically with zero manual re-entry.',
     highlights: ['API Architecture', 'Real-Time Sync'],
-    icon: Workflow,
     accent: 'rgba(130, 162, 210, 0.22)',
   },
   {
@@ -84,7 +69,6 @@ const SERVICES: ServiceItem[] = [
     summary:
       'Refined, easy-to-use interfaces engineered to load instantaneously and turn visitors into loyal clients.',
     highlights: ['Design Systems', 'Conversion Focused'],
-    icon: Palette,
     accent: 'rgba(206, 170, 118, 0.24)',
   },
 ];
@@ -106,8 +90,6 @@ function ServiceFanCard({
   active: boolean;
   isLight: boolean;
 }) {
-  const Icon = service.icon;
-
   return (
     <article
       className="group relative h-full w-full flex flex-col justify-between rounded-[24px] p-6 sm:p-8 overflow-hidden transition-shadow duration-500"
@@ -150,26 +132,6 @@ function ServiceFanCard({
       >
         {service.number}
       </span>
-
-      {/* Top Row: Sculpted Icon Badge */}
-      <div className="relative z-10 flex items-start justify-between gap-4">
-        <div
-          className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] flex items-center justify-center"
-          style={{
-            background: isLight
-              ? 'linear-gradient(145deg, rgba(200,169,110,0.22), rgba(200,169,110,0.06))'
-              : 'linear-gradient(145deg, rgba(212,175,106,0.24), rgba(212,175,106,0.05))',
-            border: '1px solid rgba(212, 175, 106, 0.38)',
-            boxShadow: '0 10px 26px -10px rgba(212, 175, 106, 0.35)',
-          }}
-        >
-          <Icon
-            size={22}
-            strokeWidth={1.6}
-            className={isLight ? 'text-[#8C6B38]' : 'text-[#DFC8A2]'}
-          />
-        </div>
-      </div>
 
       {/* Category, Title & Summary */}
       <div className="relative z-10 my-auto py-4">
