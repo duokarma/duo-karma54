@@ -6,15 +6,7 @@ interface SilkCurtainIntroProps {
   onComplete: () => void;
 }
 
-const SILK_CURTAIN_BACKGROUND = [
-  // 5 vertical silk folds with soft champagne-gold sheen highlights
-  'repeating-linear-gradient(90deg, rgba(0,0,0,0.58) 0%, rgba(210,174,110,0.08) 9%, rgba(245,222,175,0.055) 13%, rgba(0,0,0,0.62) 20%)',
-  // Base obsidian drape tone
-  'linear-gradient(90deg, #141312 0%, #0b0b0c 22%, #111011 58%, #080809 100%)',
-].join(', ');
-
 export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
-  const [opened, setOpened] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [exiting, setExiting] = useState(false);
   const exitStartedRef = useRef(false);
@@ -60,28 +52,20 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
     };
     motionMq.addEventListener('change', onMotionChange);
 
-    // Kick off GPU-composited slide on next paint frame (zero CPU canvas redraw)
-    let raf1 = 0;
-    let raf2 = 0;
-    raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => {
-        setOpened(true);
-      });
-    });
-
-    const revealTimer = window.setTimeout(() => {
+    // Reveal DuoKarma emblem, wordmark, and tagline immediately on first frame
+    let rafId = 0;
+    rafId = requestAnimationFrame(() => {
       setRevealed(true);
-    }, 340);
+    });
 
     const exitTimer = window.setTimeout(() => {
       dismissIntro();
-    }, 2050);
+    }, 1500);
 
-    timersRef.current.push(revealTimer, exitTimer);
+    timersRef.current.push(exitTimer);
 
     return () => {
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
+      cancelAnimationFrame(rafId);
       clearTimers();
       document.body.style.overflow = '';
       motionMq.removeEventListener('change', onMotionChange);
@@ -197,39 +181,6 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           opacity: 1;
           transform: translate3d(0, 0, 0);
         }
-        #dk-silk-intro .silk-curtain-panel {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100vw;
-          height: 100vh;
-          z-index: 10;
-          pointer-events: none;
-          transform: translate3d(0, 0, 0);
-          transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1);
-          will-change: transform;
-        }
-        #dk-silk-intro .silk-curtain-panel.opened {
-          transform: translate3d(104vw, 0, 0);
-        }
-        #dk-silk-intro .silk-gold-edge {
-          position: absolute;
-          top: 0;
-          left: 0;
-          bottom: 0;
-          width: 4px;
-          background: linear-gradient(180deg, #7c5f30 0%, #f5dfa9 42%, #7c5f30 100%);
-          box-shadow: 0 0 14px rgba(240, 215, 162, 0.42);
-        }
-        #dk-silk-intro .silk-cast-shadow {
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          left: -110px;
-          width: 110px;
-          background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.72) 100%);
-          pointer-events: none;
-        }
       `}</style>
 
       <div className="stage">
@@ -286,15 +237,6 @@ export function SilkCurtainIntro({ onComplete }: SilkCurtainIntroProps) {
           <div className="hairline" />
           <p className="tagline">Your Vision Engineered</p>
         </div>
-      </div>
-
-      <div
-        aria-hidden="true"
-        className={`silk-curtain-panel ${opened ? 'opened' : ''}`}
-        style={{ background: SILK_CURTAIN_BACKGROUND }}
-      >
-        <div className="silk-cast-shadow" />
-        <div className="silk-gold-edge" />
       </div>
     </div>
   );
