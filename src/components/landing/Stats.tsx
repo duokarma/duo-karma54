@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { m as motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -10,11 +10,11 @@ import {
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
+import { CardStack, type CardStackItem } from '@/components/ui/card-stack';
 
-interface ServiceItem {
+interface ServiceItem extends CardStackItem {
   number: string;
   category: string;
-  title: string;
   summary: string;
   highlights: [string, string];
   icon: LucideIcon;
@@ -23,6 +23,7 @@ interface ServiceItem {
 
 const SERVICES: ServiceItem[] = [
   {
+    id: 'core-operations',
     number: '01',
     category: 'CORE OPERATIONS',
     title: 'Custom Business Software',
@@ -30,9 +31,10 @@ const SERVICES: ServiceItem[] = [
       'Replace messy spreadsheets with one unified system built around your daily workflows, teams, and reporting.',
     highlights: ['ERP & Inventory', 'Role-Based Dashboards'],
     icon: Layers,
-    accent: 'rgba(212, 175, 106, 0.22)',
+    accent: 'rgba(212, 175, 106, 0.24)',
   },
   {
+    id: 'web-platforms',
     number: '02',
     category: 'WEB PLATFORMS',
     title: 'Websites & Customer Portals',
@@ -40,9 +42,10 @@ const SERVICES: ServiceItem[] = [
       'Fast, reliable web apps and client portals where customers can browse, book, track, and pay seamlessly online.',
     highlights: ['Booking & Payments', 'Admin Synced'],
     icon: Globe,
-    accent: 'rgba(185, 160, 120, 0.22)',
+    accent: 'rgba(185, 160, 120, 0.24)',
   },
   {
+    id: 'mobile-experience',
     number: '03',
     category: 'MOBILE EXPERIENCE',
     title: 'Mobile Apps for Teams & Customers',
@@ -50,9 +53,10 @@ const SERVICES: ServiceItem[] = [
       'Dependable iOS, Android, and PWA apps engineered for field teams on-site and customers on the move.',
     highlights: ['iOS, Android & PWA', 'Offline Ready'],
     icon: Smartphone,
-    accent: 'rgba(164, 134, 210, 0.20)',
+    accent: 'rgba(164, 134, 210, 0.22)',
   },
   {
+    id: 'automation-ai',
     number: '04',
     category: 'AUTOMATION & AI',
     title: 'Automated Workflows & AI Tools',
@@ -60,9 +64,10 @@ const SERVICES: ServiceItem[] = [
       'Connect your tools and automate repetitive admin work, lead qualification, and follow-ups so teams focus on growth.',
     highlights: ['AI Concierges', 'WhatsApp & CRM'],
     icon: Sparkles,
-    accent: 'rgba(223, 192, 142, 0.24)',
+    accent: 'rgba(223, 192, 142, 0.26)',
   },
   {
+    id: 'infrastructure',
     number: '05',
     category: 'INFRASTRUCTURE',
     title: 'Reliable Systems & Integrations',
@@ -70,9 +75,10 @@ const SERVICES: ServiceItem[] = [
       'Unify your CRM, billing, inventory, and APIs so data stays synchronized automatically with zero manual re-entry.',
     highlights: ['API Architecture', 'Real-Time Sync'],
     icon: Workflow,
-    accent: 'rgba(130, 162, 210, 0.20)',
+    accent: 'rgba(130, 162, 210, 0.22)',
   },
   {
+    id: 'design-growth',
     number: '06',
     category: 'DESIGN & GROWTH',
     title: 'UI/UX Design & Performance',
@@ -80,7 +86,7 @@ const SERVICES: ServiceItem[] = [
       'Refined, easy-to-use interfaces engineered to load instantaneously and turn visitors into loyal clients.',
     highlights: ['Design Systems', 'Conversion Focused'],
     icon: Palette,
-    accent: 'rgba(206, 170, 118, 0.22)',
+    accent: 'rgba(206, 170, 118, 0.24)',
   },
 ];
 
@@ -92,133 +98,99 @@ const MINI_STATS = [
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
-function ServiceCard({
+function ServiceFanCard({
   service,
-  index,
+  active,
   isLight,
-  prefersReducedMotion,
 }: {
   service: ServiceItem;
-  index: number;
+  active: boolean;
   isLight: boolean;
-  prefersReducedMotion: boolean | null;
 }) {
   const Icon = service.icon;
 
-  const handleMouseMove = useCallback((e: MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--cx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--cy', `${e.clientY - rect.top}px`);
-  }, []);
-
-  const handleClick = useCallback(() => {
-    document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
-
   return (
-    <motion.article
-      onMouseMove={handleMouseMove}
-      onClick={handleClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleClick();
-        }
-      }}
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.16 }}
-      transition={{
-        duration: 0.65,
-        delay: prefersReducedMotion ? 0 : (index % 3) * 0.09 + Math.floor(index / 3) * 0.06,
-        ease: EASE_OUT_EXPO,
-      }}
-      className="group relative flex flex-col justify-between rounded-[22px] p-6 sm:p-7 overflow-hidden cursor-pointer transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]"
+    <article
+      className="group relative h-full w-full flex flex-col justify-between rounded-[24px] p-6 sm:p-8 overflow-hidden transition-shadow duration-500"
       style={{
         background: isLight
-          ? 'linear-gradient(160deg, rgba(255,255,255,0.92) 0%, rgba(244,239,229,0.9) 100%)'
-          : 'linear-gradient(160deg, rgba(26,28,35,0.88) 0%, rgba(14,15,20,0.96) 100%)',
-        border: isLight
-          ? '1px solid rgba(155, 126, 72, 0.22)'
-          : '1px solid rgba(255, 255, 255, 0.08)',
-        boxShadow: isLight
-          ? '0 18px 42px -24px rgba(25, 24, 21, 0.18)'
-          : '0 24px 60px -28px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
-        transform: 'translateZ(0)',
+          ? 'linear-gradient(160deg, #FFFFFF 0%, #F4EFE5 100%)'
+          : 'linear-gradient(160deg, #1B1E26 0%, #0E0F14 100%)',
+        border: active
+          ? '1px solid rgba(212, 175, 106, 0.55)'
+          : isLight
+            ? '1px solid rgba(155, 126, 72, 0.24)'
+            : '1px solid rgba(255, 255, 255, 0.10)',
+        boxShadow: active
+          ? '0 32px 72px -20px rgba(0, 0, 0, 0.85), 0 0 42px -12px rgba(212, 175, 106, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
+          : '0 24px 54px -22px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
       }}
     >
-      {/* Interactive cursor spotlight */}
+      {/* Top ambient card glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         style={{
-          background: `radial-gradient(360px circle at var(--cx, 50%) var(--cy, 25%), ${service.accent}, transparent 68%)`,
-        }}
-      />
-
-      {/* Metallic hover border glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[22px] opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          boxShadow: 'inset 0 0 0 1px rgba(212, 175, 106, 0.42)',
+          opacity: active ? 1 : 0.35,
+          background: `radial-gradient(380px circle at 22% 16%, ${service.accent}, transparent 68%)`,
         }}
       />
 
       {/* Oversized faint watermark index */}
       <span
         aria-hidden="true"
-        className="pointer-events-none select-none absolute -right-2 -top-4 text-[92px] sm:text-[108px] font-light leading-none tracking-[-0.04em] transition-all duration-500 group-hover:translate-y-1"
+        className="pointer-events-none select-none absolute -right-2 -top-5 text-[104px] sm:text-[124px] font-light leading-none tracking-[-0.04em]"
         style={{
           fontFamily: "'Fraunces', serif",
-          color: isLight ? 'rgba(155, 126, 72, 0.08)' : 'rgba(212, 175, 106, 0.055)',
+          color: isLight
+            ? 'rgba(155, 126, 72, 0.08)'
+            : active
+              ? 'rgba(212, 175, 106, 0.10)'
+              : 'rgba(212, 175, 106, 0.05)',
         }}
       >
         {service.number}
       </span>
 
-      {/* Top Row: Sculpted Icon Badge + Arrow */}
-      <div className="relative z-10 flex items-start justify-between gap-4 mb-7">
+      {/* Top Row: Sculpted Icon Badge + Action Arrow */}
+      <div className="relative z-10 flex items-start justify-between gap-4">
         <div
-          className="relative w-12 h-12 rounded-[14px] flex items-center justify-center transition-all duration-500 group-hover:scale-105"
+          className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-[14px] flex items-center justify-center"
           style={{
             background: isLight
               ? 'linear-gradient(145deg, rgba(200,169,110,0.22), rgba(200,169,110,0.06))'
-              : 'linear-gradient(145deg, rgba(212,175,106,0.20), rgba(212,175,106,0.04))',
-            border: '1px solid rgba(212, 175, 106, 0.34)',
-            boxShadow: '0 8px 24px -10px rgba(212, 175, 106, 0.35)',
+              : 'linear-gradient(145deg, rgba(212,175,106,0.24), rgba(212,175,106,0.05))',
+            border: '1px solid rgba(212, 175, 106, 0.38)',
+            boxShadow: '0 10px 26px -10px rgba(212, 175, 106, 0.35)',
           }}
         >
           <Icon
-            size={21}
+            size={22}
             strokeWidth={1.6}
             className={isLight ? 'text-[#8C6B38]' : 'text-[#DFC8A2]'}
           />
         </div>
 
         <span
-          className="inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 group-hover:bg-[#D4AF6A] group-hover:border-[#D4AF6A] group-hover:text-[#0B0C0F]"
+          className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors duration-300"
           style={{
-            border: isLight
-              ? '1px solid rgba(25,24,21,0.14)'
-              : '1px solid rgba(255,255,255,0.12)',
-            color: isLight ? '#575147' : 'rgba(245,240,230,0.65)',
+            border: active
+              ? '1px solid rgba(212, 175, 106, 0.55)'
+              : isLight
+                ? '1px solid rgba(25,24,21,0.14)'
+                : '1px solid rgba(255,255,255,0.14)',
+            background: active ? 'rgba(212, 175, 106, 0.14)' : 'transparent',
+            color: active ? '#DFC8A2' : isLight ? '#575147' : 'rgba(245,240,230,0.6)',
           }}
         >
-          <ArrowUpRight
-            size={15}
-            strokeWidth={1.75}
-            className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
+          <ArrowUpRight size={15} strokeWidth={1.75} />
         </span>
       </div>
 
-      {/* Category & Title & Summary */}
-      <div className="relative z-10 flex-1">
+      {/* Category, Title & Summary */}
+      <div className="relative z-10 my-auto py-4">
         <div
-          className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.2em] mb-2.5"
+          className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.22em] mb-2.5"
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
             color: isLight ? '#8C6B38' : '#C8A96E',
@@ -232,11 +204,11 @@ function ServiceCard({
         </div>
 
         <h3
-          className="m-0 font-normal tracking-[-0.02em] transition-colors duration-300"
+          className="m-0 font-normal tracking-[-0.02em]"
           style={{
             fontFamily: "'Fraunces', serif",
-            fontSize: 'clamp(1.32rem, 1.8vw, 1.6rem)',
-            lineHeight: 1.2,
+            fontSize: 'clamp(1.35rem, 2.2vw, 1.8rem)',
+            lineHeight: 1.16,
             color: isLight ? '#141311' : '#F5F2EA',
           }}
         >
@@ -244,10 +216,10 @@ function ServiceCard({
         </h3>
 
         <p
-          className="mt-3 mb-0 text-[13.5px] sm:text-[14.2px] leading-[1.64]"
+          className="mt-3 mb-0 text-[13.5px] sm:text-[14.5px] leading-[1.62]"
           style={{
             fontFamily: "'Inter', sans-serif",
-            color: isLight ? '#4A463E' : '#A9AAB4',
+            color: isLight ? '#4A463E' : '#B4B5BE',
           }}
         >
           {service.summary}
@@ -256,23 +228,23 @@ function ServiceCard({
 
       {/* Bottom Deliverable Pills */}
       <div
-        className="relative z-10 mt-6 pt-4 flex flex-wrap items-center gap-2 border-t"
+        className="relative z-10 pt-4 flex flex-wrap items-center gap-2 border-t"
         style={{
-          borderColor: isLight ? 'rgba(155, 126, 72, 0.16)' : 'rgba(255, 255, 255, 0.07)',
+          borderColor: isLight ? 'rgba(155, 126, 72, 0.16)' : 'rgba(255, 255, 255, 0.08)',
         }}
       >
         {service.highlights.map((tag) => (
           <span
             key={tag}
-            className="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] tracking-[0.04em] font-medium transition-colors duration-300"
+            className="inline-flex items-center px-3 py-1 rounded-full text-[10.5px] tracking-[0.04em] font-medium"
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
               background: isLight
                 ? 'rgba(155, 126, 72, 0.10)'
-                : 'rgba(212, 175, 106, 0.08)',
+                : 'rgba(212, 175, 106, 0.10)',
               border: isLight
-                ? '1px solid rgba(155, 126, 72, 0.22)'
-                : '1px solid rgba(212, 175, 106, 0.18)',
+                ? '1px solid rgba(155, 126, 72, 0.24)'
+                : '1px solid rgba(212, 175, 106, 0.24)',
               color: isLight ? '#7A5E31' : '#DFC8A2',
             }}
           >
@@ -281,33 +253,52 @@ function ServiceCard({
         ))}
       </div>
 
-      {/* Animated Champagne-Gold Bottom Bar */}
+      {/* Glowing Champagne-Gold Bottom Bar on active card */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-out"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left transition-transform duration-500 ease-out"
         style={{
+          transform: active ? 'scaleX(1)' : 'scaleX(0)',
           background:
             'linear-gradient(90deg, rgba(212,175,106,0) 0%, #DFC8A2 45%, #B98F4E 100%)',
         }}
       />
-    </motion.article>
+    </article>
   );
 }
 
 export function Stats() {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const [viewportWidth, setViewportWidth] = useState(
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
   const prefersReducedMotion = useReducedMotion();
   const isLight = theme === 'light';
 
   useEffect(() => {
     const syncTheme = (e: Event) => {
       const next = (e as CustomEvent<'light' | 'dark'>).detail;
-      if (next === 'light' || next === 'dark') {
-        setTheme(next);
-      }
+      if (next === 'light' || next === 'dark') setTheme(next);
     };
+    const onResize = () => setViewportWidth(window.innerWidth);
+    onResize();
     window.addEventListener('dk-editorial-theme', syncTheme);
-    return () => window.removeEventListener('dk-editorial-theme', syncTheme);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      window.removeEventListener('dk-editorial-theme', syncTheme);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  const isMobile = viewportWidth < 640;
+  const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
+  const cardWidth = isMobile ? Math.min(316, viewportWidth - 48) : isTablet ? 400 : 460;
+  const cardHeight = isMobile ? 350 : 340;
+
+  const handleCardClick = useCallback((_item: ServiceItem, _idx: number, isActive: boolean) => {
+    if (isActive) {
+      document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
+    }
   }, []);
 
   return (
@@ -323,7 +314,7 @@ export function Stats() {
         color: isLight ? '#141311' : '#F5F2EA',
       }}
     >
-      {/* Dual Atmospheric Glows (Champagne Gold + Subtle Deep Violet) */}
+      {/* Dual Atmospheric Glows */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -334,7 +325,7 @@ export function Stats() {
         }}
       />
 
-      {/* Fine Architectural Grid with Soft Radial Mask */}
+      {/* Architectural Grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -367,7 +358,7 @@ export function Stats() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
-          className="mb-12 sm:mb-16 lg:mb-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end"
+          className="mb-10 sm:mb-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end"
         >
           <div className="lg:col-span-7">
             <div
@@ -427,7 +418,6 @@ export function Stats() {
               We craft custom software, web platforms, and mobile apps that eliminate manual friction and scale cleanly with your growth.
             </p>
 
-            {/* Refined 3-Stat Strip */}
             <div
               className="flex items-center gap-5 sm:gap-7 pt-4 border-t w-full max-w-[420px] lg:justify-end"
               style={{
@@ -462,18 +452,35 @@ export function Stats() {
           </div>
         </motion.div>
 
-        {/* 2×3 Premium Animated Capability Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {SERVICES.map((service, index) => (
-            <ServiceCard
-              key={service.number}
-              service={service}
-              index={index}
-              isLight={isLight}
-              prefersReducedMotion={prefersReducedMotion}
-            />
-          ))}
-        </div>
+        {/* Interactive 3D Fan CardStack */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.75, delay: 0.1, ease: EASE_OUT_EXPO }}
+        >
+          <CardStack
+            items={SERVICES}
+            initialIndex={0}
+            maxVisible={isMobile ? 3 : 5}
+            cardWidth={cardWidth}
+            cardHeight={cardHeight}
+            overlap={isMobile ? 0.8 : isTablet ? 0.56 : 0.48}
+            spreadDeg={isMobile ? 10 : isTablet ? 20 : 28}
+            depthPx={isMobile ? 90 : 140}
+            tiltXDeg={isMobile ? 4 : 10}
+            activeLiftPx={isMobile ? 12 : 22}
+            autoAdvance
+            intervalMs={3200}
+            pauseOnHover
+            showDots
+            showArrows
+            onCardClick={handleCardClick}
+            renderCard={(item, { active }) => (
+              <ServiceFanCard service={item} active={active} isLight={isLight} />
+            )}
+          />
+        </motion.div>
       </div>
     </section>
   );
