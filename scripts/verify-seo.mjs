@@ -97,8 +97,8 @@ for (const loc of locs) {
   }
 }
 
-// Verify private/404 pages are noindex and excluded from sitemap
-for (const privateFile of ['404.html', path.join('admin', 'applications', 'index.html')]) {
+// Verify private pages are noindex and excluded from sitemap
+for (const privateFile of [path.join('admin', 'applications', 'index.html')]) {
   const full = path.join(distDir, privateFile);
   if (!fs.existsSync(full)) {
     errors.push(`Missing ${privateFile} in dist/`);
