@@ -82,7 +82,6 @@ export const Hero = React.memo(function Hero({
 }: HeroProps) {
   const containerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stage3DRef = useRef<HTMLDivElement>(null);
   const introCopyRef = useRef<HTMLDivElement>(null);
   const finalHeadlineRef = useRef<HTMLDivElement>(null);
 
@@ -210,23 +209,9 @@ export const Hero = React.memo(function Hero({
     };
 
     const applyVisualTransforms = (p: number) => {
-      const midWave = Math.sin(p * Math.PI);
-
-      // Keep both resting frames (p=0 and p=1) completely flat and pixel-sharp
-      // (no GPU bilinear resampling blur on vertical architectural lines).
-      // Subtle 3D perspective tilt sweeps smoothly on desktop during mid-scroll.
-      if (stage3DRef.current) {
-        if (isCompactViewport || midWave < 0.004) {
-          stage3DRef.current.style.transform = 'none';
-        } else {
-          const rotateX = midWave * 1.4;
-          const rotateY = midWave * -0.9;
-          const scale = 1 + midWave * 0.025;
-          stage3DRef.current.style.transform =
-            `perspective(1400px) rotateX(${rotateX.toFixed(3)}deg) ` +
-            `rotateY(${rotateY.toFixed(3)}deg) scale(${scale.toFixed(4)}) translateZ(0)`;
-        }
-      }
+      // Keep the hero stage completely flat and pixel-sharp throughout scroll.
+      // Avoiding 3D perspective/rotation CSS transforms prevents GPU bilinear
+      // resampling blur on vertical architectural lines, wood slats, and UI text.
 
       // Opening statement fades cleanly early in scroll
       if (introCopyRef.current) {
@@ -435,20 +420,16 @@ export const Hero = React.memo(function Hero({
     >
       {/* Sticky Full-Bleed Viewport Stage */}
       <div className="sticky top-0 h-[100svh] md:h-screen w-full overflow-hidden bg-[#09090B] flex items-center justify-center">
-        {/* Layer 1: GPU-Composited 3D Perspective Stage */}
+        {/* Layer 1: Full-Bleed Flat Sharp Media Stage (no 3D transform resampling blur) */}
         <div
-          ref={stage3DRef}
-          className="relative w-full h-full will-change-transform bg-[#09090B]"
-          style={{
-            transform: 'none',
-          }}
+          className="relative w-full h-full bg-[#09090B]"
         >
           {/* Fallback Poster Image (instant FCP & reduced-motion safety) */}
           <img
             src={posterSrc}
             alt="DuoKarma architectural engineering studio"
-            width={1920}
-            height={1080}
+            width={2560}
+            height={1440}
             decoding="async"
             fetchPriority="high"
             draggable={false}
@@ -467,13 +448,13 @@ export const Hero = React.memo(function Hero({
           )}
         </div>
 
-        {/* Layer 2: Responsive scrims preserving video clarity & text legibility on all screens */}
+        {/* Layer 2: Subtle responsive scrims preserving architectural clarity & text legibility */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[2]"
           style={{
             background:
-              'radial-gradient(ellipse 92% 88% at 50% 50%, rgba(9, 9, 11, 0) 48%, rgba(9, 9, 11, 0.45) 100%)',
+              'radial-gradient(ellipse 96% 92% at 50% 50%, rgba(9, 9, 11, 0) 58%, rgba(9, 9, 11, 0.24) 100%)',
           }}
         />
         <div
@@ -481,7 +462,7 @@ export const Hero = React.memo(function Hero({
           className="pointer-events-none absolute inset-0 z-[2] md:hidden"
           style={{
             background:
-              'linear-gradient(180deg, rgba(9, 9, 11, 0.72) 0%, rgba(9, 9, 11, 0.36) 28%, rgba(9, 9, 11, 0.08) 52%, rgba(9, 9, 11, 0.48) 72%, rgba(9, 9, 11, 0.88) 100%)',
+              'linear-gradient(180deg, rgba(9, 9, 11, 0.56) 0%, rgba(9, 9, 11, 0.20) 26%, rgba(9, 9, 11, 0) 50%, rgba(9, 9, 11, 0.30) 74%, rgba(9, 9, 11, 0.72) 100%)',
           }}
         />
         <div
@@ -489,7 +470,7 @@ export const Hero = React.memo(function Hero({
           className="pointer-events-none absolute inset-0 z-[2] hidden md:block"
           style={{
             background:
-              'linear-gradient(180deg, rgba(9, 9, 11, 0.24) 0%, rgba(9, 9, 11, 0) 16%, rgba(9, 9, 11, 0) 82%, rgba(9, 9, 11, 0.58) 100%)',
+              'linear-gradient(180deg, rgba(9, 9, 11, 0.14) 0%, rgba(9, 9, 11, 0) 14%, rgba(9, 9, 11, 0) 84%, rgba(9, 9, 11, 0.40) 100%)',
           }}
         />
         {/* Seamless bottom blend into the portfolio section (#040305) */}
