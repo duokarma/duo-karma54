@@ -1814,7 +1814,7 @@ function App({
   embedded?: boolean;
   onBookStateChange?: (state: { bookOpen: boolean; chapter: number; at: number }) => void;
 }) {
-  const { brand, edition, eyebrow, headline, headlineAccent, intro, scrollHint, year, projects } = useContent();
+  const { brand, edition, headline, headlineAccent, intro, scrollHint, projects } = useContent();
   const internalRunway = useRef<HTMLElement>(null);
   const runwayRef = externalRef ?? internalRunway;
   const deskRef = useRef<HTMLDivElement>(null);
