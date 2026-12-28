@@ -94,6 +94,7 @@ export function LandingPage() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdMounted, setCmdMounted] = useState(false);
   const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowIntro());
+  const [heroNavHidden, setHeroNavHidden] = useState<boolean>(true);
   const [hasFinePointer, setHasFinePointer] = useState<boolean>(() => getInitialFinePointer());
   const nexusStartedRef = useRef(false);
   const handleTrackedNexusMessage = useCallback(
@@ -184,6 +185,21 @@ export function LandingPage() {
     window.scrollTo(0, 0);
   }, []);
 
+  useEffect(() => {
+    const syncTopNav = () => {
+      const heroEl = document.getElementById('home');
+      const heroHeight = heroEl?.offsetHeight || window.innerHeight || 720;
+      setHeroNavHidden(window.scrollY < heroHeight * 0.72);
+    };
+    syncTopNav();
+    window.addEventListener('scroll', syncTopNav, { passive: true });
+    window.addEventListener('resize', syncTopNav, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', syncTopNav);
+      window.removeEventListener('resize', syncTopNav);
+    };
+  }, []);
+
   // ⌘K / Ctrl+K — mount CommandPalette on first use
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -256,7 +272,16 @@ export function LandingPage() {
         />
       )}
 
-      <Nav introActive={showIntro} />
+      <div
+        aria-hidden={heroNavHidden}
+        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
+          heroNavHidden
+            ? 'opacity-0 pointer-events-none -translate-y-2'
+            : 'opacity-100 pointer-events-auto translate-y-0'
+        }`}
+      >
+        <Nav introActive={showIntro} />
+      </div>
 
       {showIntro && (
         <IntroErrorBoundary onError={handleIntroComplete}>
@@ -271,7 +296,7 @@ export function LandingPage() {
         </Suspense>
       )}
 
-      <Hero />
+      <Hero introActive={showIntro} />
 
       <MagazineSection />
       <Stats />
