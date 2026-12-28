@@ -7,11 +7,11 @@ function FolioPlaceholder() {
     <section
       id="folio"
       tabIndex={-1}
-      className="relative z-[2] bg-[#0A0B0E] text-[#F2EFE8] min-h-[720px] flex flex-col items-center justify-center px-[5%]"
+      className="relative z-[2] bg-[#040305] text-[#F5F4F0] min-h-[70svh] flex flex-col items-center justify-center px-[5%]"
       aria-label="Loading selected work"
     >
       <div
-        className="text-[14px] text-[#A6A198]"
+        className="text-[14px] text-[#A1A1AA]"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
         Loading selected work…

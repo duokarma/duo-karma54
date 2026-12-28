@@ -137,6 +137,8 @@ const REDUCED_TRANSITION: Transition = {
   ease: 'easeOut',
 };
 
+const GRAIN_TEXTURE = `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+
 function computeCardHeight(cardWidth: number, isCompact: boolean): number {
   const screenshotHeight = Math.round((cardWidth * 2) / 3); // natural 3:2 framing
   const textArea = isCompact ? 94 : 104;
@@ -664,46 +666,43 @@ export function MemoSheet({
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
         backgroundColor: palette.surface,
-        borderRadius: isPeek ? 3 : 10,
-        borderColor: isHovered ? palette.hoverBorder : isPeek ? 'rgba(128, 115, 95, 0.25)' : palette.border,
+        borderColor: isHovered ? palette.hoverBorder : palette.border,
         boxShadow: isHovered
-          ? '0 28px 54px -18px rgba(20, 12, 5, 0.55), 0 6px 16px rgba(20, 12, 5, 0.28)'
+          ? '0 28px 54px -18px rgba(6, 4, 3, 0.78), 0 6px 16px rgba(6, 4, 3, 0.42)'
           : isSelectedMode
-            ? '0 14px 32px -14px rgba(20, 12, 5, 0.36)'
-            : isPeek
-              ? '0 1px 0 rgba(255,255,255,.35) inset, 0 2px 2px rgba(20,12,5,.3), -12px 14px 22px rgba(20,12,5,.3)'
-              : isCompact
-                ? '0 14px 28px -16px rgba(20, 12, 5, 0.42)'
-                : '0 18px 36px -18px rgba(20, 12, 5, 0.45), 0 2px 8px rgba(20, 12, 5, 0.22)',
+            ? '0 14px 32px -14px rgba(6, 4, 3, 0.56)'
+            : isCompact
+              ? '0 14px 28px -16px rgba(6, 4, 3, 0.65)'
+              : mode === 'hover'
+                ? '0 24px 44px -18px rgba(6, 4, 3, 0.74), 0 4px 12px rgba(6, 4, 3, 0.36)'
+                : '0 18px 36px -18px rgba(6, 4, 3, 0.68), 0 2px 8px rgba(6, 4, 3, 0.32)',
       }}
       className={cn(
-        'group absolute left-1/2 bottom-0 border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E] focus-visible:ring-offset-2',
-        isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#0A0B0E]'
+        'group absolute left-1/2 bottom-0 rounded-[12px] border overflow-hidden text-left flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E] focus-visible:ring-offset-2',
+        isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#0B0908]'
       )}
     >
       {/* Minimal peek edge caption shown only while fanned inside the folder */}
       {isPeek && (
         <div
           className={cn(
-            'relative shrink-0 flex items-center justify-between gap-2',
-            isCompact ? 'px-2.5 py-2' : 'px-3.5 py-2.5'
+            'shrink-0 flex items-center justify-between gap-2',
+            isCompact ? 'px-2.5 py-1.5' : 'px-3 py-1.5'
           )}
           style={{
             backgroundColor: palette.tabSurface,
-            borderBottom: '1px solid rgba(128,115,95,.4)',
-            fontFamily: "'Cormorant Garamond', serif",
-            zIndex: 1,
+            borderBottom: `1px solid ${palette.hairline}`,
           }}
         >
           <span
             className={cn(
-              'truncate font-normal tracking-[0.06em]',
-              isCompact ? 'text-[12px]' : 'text-[15px]'
+              'truncate font-medium tracking-[0.04em]',
+              isCompact ? 'text-[9.5px]' : 'text-[10.5px]'
             )}
             style={{ color: palette.tabTextColor }}
           >
             <span
-              className="tabular-nums mr-2.5 font-normal"
+              className="tabular-nums mr-1.5 font-normal"
               style={{ color: palette.tabMetaColor }}
             >
               {item.number}
@@ -715,10 +714,7 @@ export function MemoSheet({
 
       {/* Authentic Product Screenshot / Honest Editorial Plate */}
       <div
-        className={cn(
-          'relative overflow-hidden',
-          isPeek ? 'mx-3 my-2 rounded-[2px]' : 'w-full shrink-0'
-        )}
+        className="relative w-full shrink-0 overflow-hidden"
         style={{
           aspectRatio: '3 / 2',
           borderBottom: !isPeek && item.image ? `1px solid ${palette.hairline}` : undefined,
@@ -867,14 +863,14 @@ function FolderBack({
       >
         <defs>
           <linearGradient id="dk-folder-back" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2F1E15" />
-            <stop offset="50%" stopColor="#24160F" />
-            <stop offset="100%" stopColor="#1A0F0A" />
+            <stop offset="0%" stopColor="#26211B" />
+            <stop offset="46%" stopColor="#171310" />
+            <stop offset="100%" stopColor="#0D0B09" />
           </linearGradient>
           <linearGradient id="dk-folder-rim" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#C9A571" stopOpacity="0.32" />
-            <stop offset="50%" stopColor="#DEC4A0" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#C9A571" stopOpacity="0.28" />
+            <stop offset="0%" stopColor="#C8A96E" stopOpacity="0.46" />
+            <stop offset="50%" stopColor="#E6D2AF" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="#C8A96E" stopOpacity="0.40" />
           </linearGradient>
         </defs>
         <path
@@ -1018,7 +1014,7 @@ function FolderFront({
         willChange: 'transform',
       }}
     >
-      {/* Hinged Front Espresso Leather Pocket Button */}
+      {/* Hinged Front Metallic Pocket Button */}
       <motion.button
         ref={folderButtonRef}
         type="button"
@@ -1036,42 +1032,63 @@ function FolderFront({
           backfaceVisibility: 'hidden',
           WebkitBackfaceVisibility: 'hidden',
           willChange: 'transform',
-          background: 'linear-gradient(160deg, #382419 0%, #24170F 100%)',
-          color: '#F2EFE8',
-          borderRadius: 14,
+          backgroundColor: '#120F0C',
+          border: '1px solid rgba(200, 169, 110, 0.55)',
           boxShadow: isHover
-            ? 'inset 0 1px 0 rgba(255, 240, 214, 0.22), 0 32px 64px -16px rgba(0, 0, 0, 0.72)'
-            : 'inset 0 1px 0 rgba(255, 240, 214, 0.16), 0 28px 56px -18px rgba(0, 0, 0, 0.65)',
+            ? 'inset 0 1px 0 rgba(230, 210, 175, 0.34), inset 0 -1px 0 rgba(6, 4, 3, 0.65), 0 -14px 30px -10px rgba(6, 4, 3, 0.82), 0 28px 60px -14px rgba(0, 0, 0, 0.85), 0 8px 20px -6px rgba(6, 4, 3, 0.65)'
+            : 'inset 0 1px 0 rgba(230, 210, 175, 0.24), inset 0 -1px 0 rgba(6, 4, 3, 0.55), 0 -10px 24px -10px rgba(6, 4, 3, 0.72), 0 22px 48px -14px rgba(0, 0, 0, 0.78), 0 6px 16px -6px rgba(6, 4, 3, 0.56)',
         }}
         className={cn(
-          'pointer-events-auto absolute inset-x-0 bottom-0 w-full overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E] focus-visible:ring-offset-4',
-          isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#0A0B0E]'
+          'pointer-events-auto absolute inset-x-0 bottom-0 w-full rounded-[20px] overflow-hidden cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96E] focus-visible:ring-offset-4',
+          isLight ? 'focus-visible:ring-offset-[#F5F3EE]' : 'focus-visible:ring-offset-[#0B0908]'
         )}
       >
-        {/* Very faint leather grain texture */}
-        <svg
+        {/* Anodized Dark Bronze-Charcoal Brushed Metallic Surface */}
+        <div
           aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
           style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            mixBlendMode: 'soft-light',
-            opacity: 0.22,
-            borderRadius: 14,
-            pointerEvents: 'none',
+            background: [
+              'radial-gradient(88% 52% at 50% -10%, rgba(200, 169, 110, 0.14) 0%, rgba(200, 169, 110, 0.04) 46%, transparent 74%)',
+              'linear-gradient(155deg, #1C1916 0%, #15120F 48%, #0F0D0B 100%)',
+            ].join(', '),
           }}
-        >
-          <filter id="dk-leather-f" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="4" seed="3" />
-            <feDiffuseLighting surfaceScale="2.2" lightingColor="#fff">
-              <feDistantLight azimuth="225" elevation="30" />
-            </feDiffuseLighting>
-          </filter>
-          <rect width="100%" height="100%" filter="url(#dk-leather-f)" />
-        </svg>
+        />
 
-        {/* Pointer-responsive warm light sheen */}
+        {/* Subtle brushed anodized horizontal satin lines */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.42]"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(180deg, rgba(230, 210, 175, 0.025) 0px, rgba(230, 210, 175, 0.025) 1px, transparent 1px, transparent 3px)',
+          }}
+        />
+
+        {/* Ultra-fine matte metallic grain (desktop/fine-pointer only to avoid feTurbulence+mix-blend repaint lag on mobile 3D transforms) */}
+        {canHover && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.09] mix-blend-overlay"
+            style={{
+              backgroundImage: GRAIN_TEXTURE,
+              backgroundRepeat: 'repeat',
+              backgroundSize: '180px 180px',
+            }}
+          />
+        )}
+
+        {/* Crisp upper chamfer sheen & grounded dark lower edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(230, 210, 175, 0.08) 0%, transparent 28%, transparent 62%, rgba(6, 4, 3, 0.36) 100%)',
+          }}
+        />
+
+        {/* Pointer-responsive brushed satin antique-brass light sweep (original motion unchanged) */}
         {!prefersReducedMotion && canHover && (
           <motion.div
             aria-hidden="true"
@@ -1079,16 +1096,21 @@ function FolderFront({
               x: sheenX,
               opacity: sheenOpacity,
               background:
-                'linear-gradient(112deg, transparent 22%, rgba(255, 240, 214, 0.08) 42%, rgba(200, 169, 110, 0.16) 50%, rgba(255, 240, 214, 0.06) 58%, transparent 78%)',
+                'linear-gradient(112deg, transparent 20%, rgba(230, 210, 175, 0.12) 40%, rgba(200, 169, 110, 0.30) 50%, rgba(230, 210, 175, 0.10) 60%, transparent 80%)',
             }}
             className="pointer-events-none absolute inset-0 w-[160%] -left-[30%]"
           />
         )}
 
-        {/* Original DuoKarma Geometric Monogram Emblem */}
+        {/* Duokarma Geometric Monogram Emblem in Muted Champagne Brass */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-[24px] top-[20px] flex items-center justify-center opacity-95"
+          className="pointer-events-none absolute top-[18px] right-[20px] flex items-center justify-center opacity-95"
+          style={
+            canHover
+              ? { filter: 'drop-shadow(0 1px 0 rgba(6, 4, 3, 0.72))' }
+              : undefined
+          }
         >
           <DkMonogram
             fill="#C8A96E"
@@ -1096,30 +1118,29 @@ function FolderFront({
           />
         </div>
 
-        {/* Cover Typography — Warm Ivory Cormorant Garamond + Inter */}
-        <div className="absolute left-[26px] right-[26px] sm:left-[30px] bottom-[24px] sm:bottom-[26px] flex items-end justify-between gap-3">
+        {/* Cover Typography — Crisp Warm Ivory Serif + Warm Sand Subtitle */}
+        <div className="absolute inset-x-[22px] bottom-[20px] flex items-end justify-between gap-3">
           <div className="min-w-0">
             <div
-              className="text-[30px] sm:text-[36px] font-normal leading-none text-[#F2EFE8]"
-              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              className="text-[24px] sm:text-[26px] font-medium tracking-[-0.022em] leading-[1.06] text-[#F5F4F0]"
+              style={{ fontFamily: "'Fraunces', serif" }}
             >
               {title}
             </div>
-            <div
-              className="mt-[10px] text-[12px] sm:text-[13px] font-normal text-[#A6A198] truncate"
-              style={{ fontFamily: "'Inter', sans-serif" }}
-            >
+            <div className="mt-1 text-[12.5px] sm:text-[13.5px] font-normal text-[#C8BFA8]/82 truncate">
               {subtitle}
             </div>
           </div>
 
           <span
-            className="shrink-0 inline-flex items-center gap-1 text-[12.5px] sm:text-[13px] font-semibold text-[#F2EFE8] whitespace-nowrap"
-            style={{ fontFamily: "'Inter', sans-serif" }}
+            className="shrink-0 inline-flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-medium text-[#C8A96E] whitespace-nowrap pb-0.5 border-b border-transparent transition-colors"
+            style={{
+              borderBottomColor: isOpen || isSelected ? 'rgba(200, 169, 110, 0.65)' : 'transparent',
+            }}
           >
             <span>{statusLabel}</span>
             {!isOpen && !isSelected && (
-              <ArrowUpRight size={14} className="text-[#F2EFE8]" aria-hidden="true" />
+              <ArrowUpRight size={13} className="text-[#C8A96E]" aria-hidden="true" />
             )}
           </span>
         </div>
@@ -1433,7 +1454,8 @@ function FocusedProjectCard({
 }
 
 /**
- * Architectural limestone plinth shelf beneath the closed/fanned espresso leather folio.
+ * Sleek dark circular metallic pedestal ring with a razor-thin warm brass rim
+ * highlight and soft grounded drop shadow beneath the closed/fanned deck.
  */
 function FolderPedestal({
   width,
@@ -1446,63 +1468,63 @@ function FolderPedestal({
   isOpen: boolean;
   prefersReducedMotion: boolean | null;
 }) {
-  const plinthW = Math.round(width * 1.54);
+  const ringW = Math.round(width * 1.48);
+  const ringH = Math.round(ringW * 0.22);
 
   return (
     <motion.div
       aria-hidden="true"
       initial={false}
       animate={{
-        opacity: isOpen ? 0 : isHover ? 1 : 1,
-        scale: isOpen ? 0.94 : 1,
+        opacity: isOpen ? 0 : isHover ? 1 : 0.94,
+        scale: isOpen ? 0.88 : isHover ? 1.03 : 1,
       }}
       transition={prefersReducedMotion ? REDUCED_TRANSITION : FOLDER_SPRING}
       className="pointer-events-none absolute left-1/2 -translate-x-1/2 select-none"
       style={{
-        bottom: -44,
-        width: plinthW,
-        maxWidth: '94vw',
-        height: 60,
+        bottom: -Math.round(ringH * 0.32),
+        width: ringW,
+        height: ringH,
         zIndex: 0,
       }}
     >
-      {/* Limestone top slab */}
+      {/* Broad soft floor shadow beneath the pedestal */}
       <div
-        className="relative w-full overflow-hidden"
+        className="absolute inset-x-[6%] bottom-[-18%] h-[78%] rounded-[50%] blur-2xl"
         style={{
-          height: 44,
-          background: '#D9CFBC',
-          boxShadow: 'inset 0 2px 0 #EFE7D7',
+          background:
+            'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92) 0%, rgba(10, 7, 5, 0.56) 52%, transparent 80%)',
         }}
-      >
-        <svg
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            mixBlendMode: 'soft-light',
-            opacity: 0.9,
-            pointerEvents: 'none',
-          }}
-        >
-          <filter id="dk-plinth-st" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="5" seed="5" />
-            <feDiffuseLighting surfaceScale="4" lightingColor="#fff">
-              <feDistantLight azimuth="225" elevation="30" />
-            </feDiffuseLighting>
-          </filter>
-          <rect width="100%" height="100%" filter="url(#dk-plinth-st)" />
-        </svg>
-      </div>
-      {/* Limestone front bevel edge + grounded shadow */}
+      />
+
+      {/* Outer dark obsidian metallic disc base with bright champagne-brass rim */}
       <div
-        className="w-full"
+        className="absolute inset-0 rounded-[50%]"
         style={{
-          height: 16,
-          background: '#9E9280',
-          boxShadow: '-40px 30px 40px -10px rgba(60, 45, 25, 0.4)',
+          background:
+            'radial-gradient(74% 62% at 50% 42%, #18151A 0%, #0B0A0D 58%, #050406 100%)',
+          border: '1px solid rgba(235, 204, 148, 0.56)',
+          boxShadow:
+            'inset 0 1px 0 rgba(246, 223, 176, 0.42), inset 0 -10px 24px rgba(0, 0, 0, 0.9), 0 18px 46px -10px rgba(0, 0, 0, 0.96), 0 0 36px -12px rgba(214, 178, 118, 0.24)',
+        }}
+      />
+
+      {/* Razor-thin warm antique-brass inner rim ring */}
+      <div
+        className="absolute inset-x-[4%] inset-y-[9%] rounded-[50%]"
+        style={{
+          border: '1px solid rgba(223, 192, 142, 0.24)',
+          background:
+            'radial-gradient(64% 52% at 50% 48%, rgba(223, 192, 142, 0.08) 0%, rgba(124, 82, 184, 0.03) 55%, transparent 80%)',
+        }}
+      />
+
+      {/* Crisp champagne-brass specular highlight on the front lip */}
+      <div
+        className="absolute left-[14%] right-[14%] bottom-0 h-[2px] rounded-full opacity-90"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(246, 223, 176, 0.85) 50%, transparent 100%)',
         }}
       />
     </motion.div>
@@ -1892,9 +1914,9 @@ export function MemoFolder({
               <span
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border font-medium tabular-nums"
                 style={{
-                  backgroundColor: isLight ? 'rgba(246,241,230,0.72)' : 'rgba(200,169,110,0.09)',
-                  borderColor: isLight ? 'rgba(79,52,33,0.28)' : 'rgba(200,169,110,0.26)',
-                  color: isLight ? '#4F3421' : '#DEC491',
+                  backgroundColor: isLight ? 'rgba(181,148,91,0.10)' : 'rgba(200,169,110,0.09)',
+                  borderColor: isLight ? 'rgba(181,148,91,0.28)' : 'rgba(200,169,110,0.26)',
+                  color: isLight ? '#7A5F2E' : '#DEC491',
                 }}
               >
                 <Layers size={12.5} aria-hidden="true" />
@@ -2217,8 +2239,8 @@ export function MemoFolder({
                 <p
                   className="m-0 mt-10 text-[11px] uppercase tracking-[0.18em] text-center select-none"
                   style={{
-                    color: '#A6A198',
-                    fontFamily: "'Inter', sans-serif",
+                    color: 'rgba(200, 169, 110, 0.72)',
+                    fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
                     transform: isSplitDeck ? `translateX(${desktopClosedOffsetX}px)` : undefined,
                   }}
                 >
@@ -2392,12 +2414,7 @@ export function MemoFolder({
                   <button
                     type="button"
                     onClick={() => handleSelectProject(activeCarouselIndex)}
-                    className={cn(
-                      'flex-1 min-h-[44px] px-4 rounded-full text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors',
-                      isLight
-                        ? 'bg-[#382419] hover:bg-[#4A3021] text-[#F1E9DA]'
-                        : 'bg-[#C8A96E] hover:bg-[#D8BC84] text-[#111318]'
-                    )}
+                    className="flex-1 min-h-[44px] px-4 rounded-full bg-[#C8A96E] hover:bg-[#D8BC84] text-[#111318] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span className="truncate">Open {items[activeCarouselIndex]?.title}</span>
                     <ArrowUpRight size={14} className="shrink-0" />
@@ -2424,23 +2441,25 @@ export function MemoFolder({
                     type="button"
                     onClick={closeFolder}
                     aria-label="Close Selected Work archive folder"
-                    className="relative w-full max-w-[260px] rounded-[12px] px-4 py-3.5 text-left cursor-pointer transition-colors"
+                    className="relative w-full max-w-[260px] rounded-[18px] border px-4 py-3.5 text-left cursor-pointer transition-colors"
                     style={{
-                      background: 'linear-gradient(160deg, #382419 0%, #24170F 100%)',
+                      background:
+                        'radial-gradient(92% 52% at 50% -10%, rgba(200, 169, 110, 0.14) 0%, transparent 72%), linear-gradient(155deg, #1C1916 0%, #14110E 54%, #0F0D0B 100%)',
+                      borderColor: 'rgba(200, 169, 110, 0.48)',
                       boxShadow:
-                        'inset 0 1px 0 rgba(255, 240, 214, 0.16), 0 18px 36px -14px rgba(0, 0, 0, 0.65)',
+                        'inset 0 1px 0 rgba(230, 210, 175, 0.24), inset 0 -1px 0 rgba(6, 4, 3, 0.55), 0 18px 36px -14px rgba(0, 0, 0, 0.72)',
                     }}
                   >
-                    <div className="relative flex items-end justify-between gap-2 px-1">
+                    <div className="flex items-end justify-between gap-2">
                       <div>
-                        <div className="text-[18px] font-normal leading-none text-[#F2EFE8]" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+                        <div className="text-[14px] font-medium text-[#F5F4F0]" style={{ fontFamily: "'Fraunces', serif" }}>
                           {title}
                         </div>
-                        <div className="mt-1 text-[10.5px] text-[#A6A198]">
+                        <div className="text-[10.5px] text-[#C8BFA8]/80">
                           Swipe to browse • {total}
                         </div>
                       </div>
-                      <span className="text-[11px] font-semibold text-[#F2EFE8]">
+                      <span className="text-[11px] font-medium text-[#C8A96E] border-b border-[#C8A96E]/60 pb-0.5">
                         Close
                       </span>
                     </div>
