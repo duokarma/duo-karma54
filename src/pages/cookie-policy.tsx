@@ -110,7 +110,7 @@ export function CookiePolicyPage() {
                   <tr>
                     <td className="px-4 py-3 font-mono text-[#F1F1EF]">sb-*-auth-token</td>
                     <td className="px-4 py-3">localStorage (auth routes only)</td>
-                    <td className="px-4 py-3">Maintains signed-in studio workspace sessions.</td>
+                    <td className="px-4 py-3">Maintains signed-in workspace sessions.</td>
                   </tr>
                 </tbody>
               </table>

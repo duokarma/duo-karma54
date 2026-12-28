@@ -13,26 +13,26 @@ export const DUOKARMA_SERVICES: readonly DuoServiceItem[] = [
   {
     id: 'website-development',
     number: '01',
-    title: 'Website Development',
-    summary: 'Fast, responsive websites structured for brand authority, search crawlability, and client enquiries.',
+    title: 'Web Platforms & Websites',
+    summary: 'Fast, responsive websites and web platforms structured for brand authority, search crawlability, and client enquiries.',
     details:
-      'Editorial marketing websites and multi-page web platforms engineered for fast load performance, clean mobile responsiveness, structured metadata, and clear conversion journeys.',
+      'Editorial websites and multi-page web platforms engineered for fast load performance, clean mobile responsiveness, structured metadata, and clear user journeys.',
     deliverables: [
-      'Responsive editorial websites built on React and TypeScript',
+      'Responsive websites and web platforms built on React and TypeScript',
       'Technical SEO, structured schema, and Core Web Vitals optimization',
       'Direct enquiry workflows connected to email and CRM pipelines',
     ],
   },
   {
-    id: 'web-application-development',
+    id: 'web-mobile-applications',
     number: '02',
-    title: 'Web Application Development',
-    summary: 'Full-stack web applications and Progressive Web Apps tailored to real operational workflows.',
+    title: 'Web & Mobile Application Development',
+    summary: 'Full-stack web applications, Progressive Web Apps (PWAs), and mobile applications tailored to real operations.',
     details:
-      'Modular full-stack web software built with modern frontend frameworks, typed APIs, and relational databases to handle field operations, client bookings, and multi-branch teams.',
+      'Modular full-stack web software, Progressive Web Apps, and iOS/Android mobile applications built with modern frameworks, typed APIs, and relational databases.',
     deliverables: [
       'Next.js and React web applications with strict TypeScript architecture',
-      'Installable offline-resilient Progressive Web Apps (PWAs)',
+      'Mobile applications and installable offline-resilient PWAs',
       'PostgreSQL, Supabase, Prisma, and LibSQL database engineering',
     ],
   },
@@ -40,24 +40,24 @@ export const DUOKARMA_SERVICES: readonly DuoServiceItem[] = [
     id: 'ui-ux-design',
     number: '03',
     title: 'UI/UX Design',
-    summary: 'Clear, approachable interfaces designed around daily team speed and refined client presentation.',
+    summary: 'Clear, approachable interfaces designed around daily team speed and refined user experience.',
     details:
-      'Proportional typography, cohesive design systems, and device-tested interaction flows that work smoothly for both executive portals and consumer-facing websites.',
+      'Proportional typography, cohesive design systems, and device-tested interaction flows that work smoothly for both operational portals and customer-facing software.',
     deliverables: [
       'Design systems with reusable UI components and accessibility states',
       'Mobile-first layouts verified across phones, tablets, and desktops',
-      'Intuitive operational screens tailored for non-technical staff adoption',
+      'Intuitive operational screens tailored for non-technical team adoption',
     ],
   },
   {
     id: 'ai-integration-automation',
     number: '04',
-    title: 'AI Integration and Automation',
-    summary: 'Practical AI business assistants, automated lead qualification, and workflow integrations.',
+    title: 'Intelligent Automation Solutions',
+    summary: 'Practical workflow automation, grounded business assistants, and system integrations.',
     details:
-      'Grounded AI website assistants, WhatsApp inquiry automation, calendar scheduling integrations, and background tasks that reduce manual repetitive admin work.',
+      'Grounded website assistants, WhatsApp inquiry automation, calendar scheduling integrations, and automated tasks that eliminate manual repetitive admin work.',
     deliverables: [
-      'AI business assistants grounded in verified company knowledge',
+      'Business assistants grounded in verified company knowledge',
       'Automated lead qualification and calendar scheduling workflows',
       'Server-side provider failover, validation, and webhook integrations',
     ],
@@ -78,10 +78,10 @@ export const DUOKARMA_SERVICES: readonly DuoServiceItem[] = [
   {
     id: 'admin-dashboards-crm',
     number: '06',
-    title: 'Admin Dashboards and CRM Development',
+    title: 'Business Management, ERP & CRM Systems',
     summary: 'Secure management consoles uniting leads, branches, staff schedules, and reporting.',
     details:
-      'Role-based internal dashboards and custom CRM pipelines connecting public website enquiries directly to owner oversight, multi-branch analytics, and staff coordination.',
+      'Role-based internal dashboards and custom ERP/CRM pipelines connecting public enquiries directly to owner oversight, multi-branch analytics, and staff coordination.',
     deliverables: [
       'Owner and manager consoles with role-based permissions',
       'Sales pipeline tracking, client history, and automated follow-ups',
@@ -92,7 +92,7 @@ export const DUOKARMA_SERVICES: readonly DuoServiceItem[] = [
 
 /** Technologies verified directly in DuoKarma production systems (folio-projects.ts). */
 export const VERIFIED_TECHNOLOGIES: readonly { name: string; usage: string }[] = [
-  { name: 'React & TypeScript', usage: 'Editorial websites, admin portals, POS & studio dashboards' },
+  { name: 'React & TypeScript', usage: 'Web platforms, admin portals, POS & business dashboards' },
   { name: 'Next.js', usage: 'Full-stack web applications, PWAs, education CRMs & club terminals' },
   { name: 'Tailwind CSS & Framer Motion', usage: 'Responsive layouts, design systems & tactile motion' },
   { name: 'Supabase & PostgreSQL', usage: 'Role-secured databases, branch sync & real-time operations' },
@@ -109,7 +109,6 @@ export function buildServiceEntities() {
     serviceType: svc.title,
     description: svc.details,
     provider: { '@id': ORGANIZATION_ID },
-    areaServed: ['India', 'Worldwide'],
     url: `${SITE_URL}/`,
   }));
 }

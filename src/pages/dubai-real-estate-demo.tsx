@@ -883,7 +883,7 @@ export function DubaiRealEstateDemoPage() {
             <div className="flex items-center gap-2.5">
               <div className="h-2 w-2 rounded-full bg-amber-400" />
               <h2 className="text-[12px] font-semibold text-slate-200 uppercase tracking-wider">
-                Live Agency CRM Pipeline
+                Live Brokerage CRM Pipeline
               </h2>
               <span className="text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full font-mono">
                 Automated 4-Stage Routing

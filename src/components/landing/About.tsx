@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Eyebrow } from './ui/Eyebrow';
 import { Reveal } from './ui/Reveal';
 
@@ -32,6 +33,7 @@ export function About() {
   return (
     <section
       id="about"
+      aria-labelledby="about-heading"
       className="relative -mt-px px-[5%] py-12 sm:py-18 lg:py-24"
       style={{ background: '#15171C' }}
     >
@@ -50,8 +52,9 @@ export function About() {
           {/* Left Sticky Editorial Header Column */}
           <div className="lg:col-span-4 lg:sticky lg:top-28">
             <Reveal>
-              <Eyebrow accentColor="#B9A078">WHY DUOKARMA</Eyebrow>
+              <Eyebrow accentColor="#B9A078">ABOUT DUOKARMA</Eyebrow>
               <h2
+                id="about-heading"
                 className="mb-4 font-normal text-[#F3F2EE]"
                 style={{
                   fontFamily: "'Fraunces', serif",
@@ -66,13 +69,21 @@ export function About() {
                 className="m-0 text-[14.5px] leading-[1.65] text-[#A2AAB7]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
-                We build reliable software that makes everyday business work simpler, faster, and more organized.
+                DuoKarma is an independent technology and software company co-founded by{' '}
+                <Link to="/founders/hatim-suttar" className="text-[#DFC8A2] hover:underline">
+                  Hatim Suttar
+                </Link>{' '}
+                and{' '}
+                <Link to="/founders/moiz-dheela" className="text-[#DFC8A2] hover:underline">
+                  Moiz Dheela
+                </Link>
+                . We build custom software, web platforms, mobile applications, business management systems, and intelligent automation solutions.
               </p>
               <div className="mt-5 w-12 h-[2px] bg-[#B9A078]/70" />
             </Reveal>
           </div>
 
-          {/* Right Ruled Architectural Pillar List */}
+          {/* Right Ruled Architectural Pillar List + Product/Internal Clarification */}
           <div className="lg:col-span-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 lg:gap-x-10 gap-y-1">
               {APPROACH_PILLARS.map((pillar, i) => (
@@ -101,6 +112,38 @@ export function About() {
                   </div>
                 </Reveal>
               ))}
+            </div>
+
+            <div className="mt-4 pt-6 border-t border-[#282B34] grid grid-cols-1 sm:grid-cols-2 gap-x-8 lg:gap-x-10 gap-y-6">
+              <div>
+                <h3
+                  className="m-0 mb-1.5 text-[16px] font-normal text-[#F3F2EE]"
+                  style={{ fontFamily: "'Fraunces', serif" }}
+                >
+                  Client Products &amp; Services
+                </h3>
+                <p
+                  className="m-0 text-[13.5px] leading-[1.65] text-[#A2AAB7]"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
+                >
+                  Our engineering deliverables include custom business software, web platforms, Progressive Web Apps, mobile apps, ERP and CRM portals, industry management suites, and intelligent workflow automation built for client operations.
+                </p>
+              </div>
+
+              <div>
+                <h3
+                  className="m-0 mb-1.5 text-[16px] font-normal text-[#F3F2EE]"
+                  style={{ fontFamily: "'Fraunces', serif" }}
+                >
+                  Internal Operations &amp; Business Hub
+                </h3>
+                <p
+                  className="m-0 text-[13.5px] leading-[1.65] text-[#A2AAB7]"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
+                >
+                  DuoKarma Business Hub is an internal business management platform developed exclusively for DuoKarma&apos;s own operations—separate from the custom software, applications, and systems we engineer for clients.
+                </p>
+              </div>
             </div>
           </div>
         </div>

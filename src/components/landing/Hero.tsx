@@ -427,7 +427,7 @@ export const Hero = React.memo(function Hero({
           {/* Fallback Poster Image (instant FCP & reduced-motion safety) */}
           <img
             src={posterSrc}
-            alt="DuoKarma architectural engineering studio"
+            alt="DuoKarma software engineering platform visual"
             width={2560}
             height={1440}
             decoding="async"
@@ -522,7 +522,7 @@ export const Hero = React.memo(function Hero({
                   textShadow: '0 1px 16px rgba(9, 9, 11, 0.65)',
                 }}
               >
-                Custom software, SaaS platforms, and enterprise systems built for enduring performance.
+                Custom software, web platforms, mobile applications, and business management systems built for enduring performance.
               </p>
             </div>
           </div>
@@ -573,7 +573,7 @@ export const Hero = React.memo(function Hero({
                 textShadow: '0 1px 16px rgba(9, 9, 11, 0.65)',
               }}
             >
-              We design and build custom software, SaaS platforms, and intelligent systems that scale with your business.
+              We build custom software, web platforms, mobile applications, business management systems, and intelligent automation solutions.
             </p>
 
             <div className="mt-5 md:mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-8">

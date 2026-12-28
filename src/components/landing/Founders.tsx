@@ -458,18 +458,8 @@ export function Founders() {
     <section
       id="founders"
       aria-labelledby="founders-heading"
-      className="relative -mt-px overflow-hidden px-[5%] py-14 sm:py-24 lg:py-36 bg-[#0B0B0D] text-[#F4F1EC]"
+      className="relative overflow-hidden px-[5%] py-14 sm:py-24 lg:py-36 border-b border-[#C5A880]/20 bg-[#0B0B0D] text-[#F4F1EC]"
     >
-      {/* Seamless bottom blend into GlobalPresence (#05070B) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-48 md:h-56 z-[5]"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(5, 7, 11, 0) 0%, rgba(5, 7, 11, 0.28) 32%, rgba(5, 7, 11, 0.72) 64%, #05070B 88%, #05070B 100%)',
-        }}
-      />
-
       <div className="relative z-10 max-w-[1200px] mx-auto">
         {/* Editorial Section Header */}
         <Reveal>
@@ -491,7 +481,7 @@ export function Founders() {
                 className="mt-3 mb-0 text-[14.5px] sm:text-[15.5px] text-[#A39E96]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
-                Moiz Dheela and Hatim Suttar are the equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.
+                Hatim Suttar and Moiz Dheela are the Co-Founders of DuoKarma, an independent technology and software company. Both actively contribute to software engineering, product development, and technical architecture.
               </p>
             </div>
           </div>

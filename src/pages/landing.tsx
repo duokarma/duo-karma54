@@ -71,9 +71,9 @@ export function LandingPage() {
           '@type': 'WebPage',
           '@id': 'https://duokarma.in/#webpage',
           url: 'https://duokarma.in/',
-          name: 'DuoKarma | Technology & Software Engineering Company — Custom Software, SaaS & AI',
+          name: 'DuoKarma | Independent Technology & Software Company',
           description:
-            'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
+            'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.',
           isPartOf: { '@id': 'https://duokarma.in/#website' },
           about: { '@id': 'https://duokarma.in/#organization' },
         },
@@ -84,9 +84,9 @@ export function LandingPage() {
   );
 
   useSeoMeta({
-    title: 'DuoKarma | Technology & Software Engineering Company — Custom Software, SaaS & AI',
+    title: 'DuoKarma | Independent Technology & Software Company',
     description:
-      'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
+      'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.',
     canonicalPath: '/',
     robots: 'index, follow',
     jsonLd: landingJsonLd,
@@ -210,7 +210,25 @@ export function LandingPage() {
         * { box-sizing: border-box; }
         body { margin: 0; }
         ::selection { background: ${COLORS.accent}; color: ${COLORS.bg}; }
+        @media (prefers-reduced-motion: reduce) {
+          * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
       `}</style>
+
+      {/* Noise texture overlay */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          pointerEvents: 'none',
+          zIndex: 1,
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
+          backgroundRepeat: 'repeat',
+          backgroundSize: '180px',
+          opacity: 0.022,
+        }}
+      />
 
       {/* Soft page vignette */}
       <div

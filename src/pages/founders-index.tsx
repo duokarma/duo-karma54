@@ -14,9 +14,9 @@ export function FoundersIndexPage() {
   const jsonLd = useMemo(() => buildFoundersIndexJsonLd(), []);
 
   useSeoMeta({
-    title: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Technology & Software Engineering',
+    title: 'Hatim Suttar & Moiz Dheela — Co-Founders of DuoKarma | Independent Technology & Software Company',
     description:
-      'Moiz Dheela and Hatim Suttar are the equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
+      'Hatim Suttar and Moiz Dheela are the Co-Founders of DuoKarma, an independent technology and software company. Both actively contribute to software engineering, product development, and technical architecture.',
     canonicalPath: '/founders',
     robots: 'index, follow',
     jsonLd,
@@ -42,10 +42,10 @@ export function FoundersIndexPage() {
             className="text-3xl sm:text-5xl font-normal tracking-[-0.025em] max-w-[780px]"
             style={{ fontFamily: "'Fraunces', serif", lineHeight: 1.1 }}
           >
-            Moiz Dheela &amp; Hatim Suttar — Co-Founders of DuoKarma
+            Hatim Suttar &amp; Moiz Dheela &mdash; Co-Founders of DuoKarma
           </h1>
           <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[700px]">
-            Moiz Dheela and Hatim Suttar are the equal Co-Founders of DuoKarma in Gandhinagar, Gujarat, India. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.
+            Hatim Suttar and Moiz Dheela are the Co-Founders of DuoKarma, an independent technology and software company building custom software, web platforms, mobile applications, business management systems, and intelligent automation solutions.
           </p>
         </div>
       </section>
@@ -188,7 +188,7 @@ export function FoundersIndexPage() {
                 className="text-2xl font-normal text-[#191815]"
                 style={{ fontFamily: "'Fraunces', serif" }}
               >
-                Software Engineering &amp; AI Services
+                Software &amp; Engineering Capabilities
               </h2>
             </div>
             <Link
@@ -202,10 +202,10 @@ export function FoundersIndexPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              'Custom Software & Web Application Development',
-              'Custom ERP & CRM Software Development',
-              'Custom Admin Dashboards & SaaS Portals',
-              'AI Business Assistants & Workflow Automation',
+              'Custom Software & Web Platforms',
+              'Mobile Applications & PWAs',
+              'Business Management, ERP & CRM Systems',
+              'Intelligent Automation Solutions',
             ].map((title) => (
               <Link
                 key={title}
