@@ -37,7 +37,7 @@ export function MagazineSection() {
           observer.disconnect();
         }
       },
-      { rootMargin: '500px 0px' }
+      { rootMargin: '2600px 0px' }
     );
     observer.observe(el);
     return () => observer.disconnect();

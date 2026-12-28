@@ -1,7 +1,8 @@
 "use client";
 /* Scrollable Hero Portfolio by AutomateFlows.
    A portfolio book on a desk, light or dark: scroll to open the cover and turn its pages.
-   Physical book shell, cover curl, page-turn physics, and navigation preserved for DuoKarma. */
+   Original 18-band matrix3d PageTurn, Cover, spine shadows, and book depth preserved for DuoKarma,
+   paired with native sticky scroll runway when embedded so readers scroll smoothly through the volume. */
 import {
   createContext,
   useContext,
@@ -47,9 +48,9 @@ const STYLES = `
   cursor: pointer; font: inherit; letter-spacing: inherit; text-align: inherit;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.fw-page button:focus-visible { outline: 1px solid #cbb489; outline-offset: 2px; }
+.fw-page button:focus-visible { outline: 2px solid #cbb489; outline-offset: 2px; }
 
-/* ---- DuoKarma Editorial Inside Spread Typography (Smaller + Lighter Shade) ---- */
+/* ---- DuoKarma Inside-Book Editorial Content (Smaller + Lighter Shade + Proper Photo Cropping) ---- */
 .fw-dk-head {
   display: flex;
   align-items: baseline;
@@ -72,8 +73,6 @@ const STYLES = `
   color: #7d786f;
   white-space: nowrap;
 }
-
-/* Left Page — Project Information */
 .fw-dk-info-body {
   flex: 1;
   min-height: 0;
@@ -148,8 +147,6 @@ const STYLES = `
   font: 400 clamp(8.5px, 1.95cqw, 10.8px)/1.3 var(--fw-sans);
   color: #bdb6aa;
 }
-
-/* Right Page — Project Photo Sneak Peek Only */
 .fw-dk-visual-page {
   justify-content: space-between;
   background:
@@ -250,8 +247,6 @@ const STYLES = `
   color: #746f66;
   white-space: nowrap;
 }
-
-/* Spread 0 — Contents & Edition Preview Grid */
 .fw-dk-contents-title {
   font: 300 clamp(17px, 5.4cqw, 29px)/1.05 "Fraunces", "Literata Variable", Georgia, serif;
   letter-spacing: -0.025em;
@@ -350,8 +345,6 @@ const STYLES = `
   color: #dfd8ca;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
-
-/* Closing Colophon & Backplate */
 .fw-dk-private-list {
   display: flex;
   flex-direction: column;
@@ -405,7 +398,7 @@ const STYLES = `
   color: #7d776d;
 }
 
-/* ---- Preserved Outer Folio Geometry, Page Curl, Cover & Desk Lighting ---- */
+/* ---- Original 21st.dev PageTurn Curl, Specular Highlights, Shadows, Book Depth & Geometry ---- */
 .fw-sheet[data-active=false] *, .fw-sheet[data-active=false] *::before, .fw-sheet[data-active=false] *::after {
   animation-play-state: paused !important;
 }
@@ -427,33 +420,38 @@ const STYLES = `
   transform-origin: 0 0; transform-style: preserve-3d; will-change: transform;
 }
 .fw-turn-face {
-  position: absolute; inset: 0; overflow: hidden; background: #141518;
+  position: absolute; inset: 0; overflow: hidden; background: #dcdcd9;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
-.fw-turn-face-front { clip-path: var(--fw-cut-front); transform: translateZ(0.48px); }
+.fw-turn-face-front { clip-path: var(--fw-cut-front); transform: translateZ(.48px); }
 .fw-turn-face-back {
-  clip-path: var(--fw-cut-back); transform: rotateY(180deg) translateZ(0.48px);
+  clip-path: var(--fw-cut-back); transform: rotateY(180deg) translateZ(.48px);
   --fw-gradient-angle: 295.8deg;
 }
 .fw-turn-face::after {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 -1px 0 #2b2c30, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border: 1px solid #ffffff40;
+  box-shadow: inset 0 -1px 0 #3c3c3e, inset 0 1px 0 #ffffff55;
   background:
     linear-gradient(var(--fw-gradient-angle, 64.2deg), rgb(225 233 255 / var(--fw-light-start, 0)) var(--fw-start), rgb(225 233 255 / var(--fw-light-end, 0)) var(--fw-end)),
     linear-gradient(var(--fw-gradient-angle, 64.2deg), rgb(12 16 26 / var(--fw-shade-start, 0)) var(--fw-start), rgb(12 16 26 / var(--fw-shade-end, 0)) var(--fw-end));
 }
 .fw-turn-print { position: absolute; inset: 0; color: var(--ink, #dcd7cd); background: var(--paper, #131417); }
-.fw-turn-print::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #07080d66, transparent 9%); }
-.fw-turn-face-back .fw-turn-print::after { background: linear-gradient(270deg, #07080d66, transparent 9%); }
+.fw-turn-print::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #13131f56, transparent 9%); }
+.fw-turn-face-back .fw-turn-print::after { background: linear-gradient(270deg, #13131f56, transparent 9%); }
 .fw-turn-print *, .fw-turn-print *::before, .fw-turn-print *::after { animation-play-state: paused !important; }
 .fw-turn-shadow {
   position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
   pointer-events: none; opacity: var(--fw-shadow-alpha, 0);
 }
-.fw-turn-shadow-soft { fill: #080911; opacity: 0.46; filter: blur(calc(2.2 * var(--fw-penumbra, 5px))); }
-.fw-turn-shadow-core { fill: #06070d; opacity: 0.84; filter: blur(var(--fw-penumbra, 5px)); }
+.fw-turn-shadow-soft { fill: #080911; opacity: .46; filter: blur(calc(2.2 * var(--fw-penumbra, 5px))); }
+.fw-turn-shadow-core { fill: #06070d; opacity: .84; filter: blur(var(--fw-penumbra, 5px)); }
 
+.fw-runway {
+  position: relative;
+  width: 100%;
+  background: #030304;
+}
 .fw-desk {
   font-family: "Manrope Variable", "Manrope", Arial, sans-serif;
   color: #f4eee2;
@@ -463,6 +461,7 @@ const STYLES = `
   -webkit-font-smoothing: antialiased;
   --paper: #131417;
   --ink: #dcd7cd;
+  --copper: #d8d8d4;
   --fw-sans: "Manrope Variable", "Manrope", Arial, Helvetica, sans-serif;
   --fw-open: 0;
   --fw-volume-progress: 0;
@@ -471,8 +470,8 @@ const STYLES = `
   --fw-fg: var(--color-foreground, #111113);
   --fw-muted: var(--color-muted-foreground, #55565b);
   --fw-ring: var(--color-ring, #5b6cff);
-  --fw-desk-filter: grayscale(0.94) brightness(1.5) contrast(0.62);
-  --fw-pool-filter: grayscale(1) brightness(1.5) contrast(0.82);
+  --fw-desk-filter: grayscale(.94) brightness(1.5) contrast(.62);
+  --fw-pool-filter: grayscale(1) brightness(1.5) contrast(.82);
   --fw-pool-tint: #ffffff38;
   --fw-wash: radial-gradient(ellipse 86% 100% at 52% 52%, transparent 38%, #f3f2ee8c 72%, #f1f0ecd9 100%);
   --fw-left-wash: linear-gradient(90deg, #f2f1edc4, #f2f1ed70 30%, transparent 55%);
@@ -485,13 +484,17 @@ const STYLES = `
   overflow: clip;
   overscroll-behavior: none;
 }
+.fw-desk[data-embedded="true"] {
+  position: sticky;
+  top: 0;
+}
 .fw-desk[data-theme="dark"], :where(.dark) .fw-desk[data-theme="system"] {
   --fw-bg: var(--color-background, #030304);
   --fw-fg: var(--color-foreground, #f4f4f2);
   --fw-muted: var(--color-muted-foreground, #a6a7aa);
   --fw-ring: var(--color-ring, #cfd6ff);
-  --fw-desk-filter: grayscale(0.85) brightness(0.34) contrast(1.35);
-  --fw-pool-filter: grayscale(1) brightness(1.25) contrast(1.28) sepia(0.12) hue-rotate(175deg) saturate(0.9);
+  --fw-desk-filter: grayscale(.85) brightness(.34) contrast(1.35);
+  --fw-pool-filter: grayscale(1) brightness(1.25) contrast(1.28) sepia(.12) hue-rotate(175deg) saturate(.9);
   --fw-pool-tint: #dfe8ff1c;
   --fw-wash: radial-gradient(ellipse 86% 100% at 52% 52%, transparent 42%, #01010280 72%, #000000c8 100%);
   --fw-left-wash: linear-gradient(transparent, transparent);
@@ -508,7 +511,7 @@ const STYLES = `
   --desk-photo: url("https://cdn.21st.dev/assets/mirror/f6/f6fb9eac765f6a8d4543f71fe4839de512bce0c5d6f5fe8d9257f92063ab4257.webp") center 24% / cover no-repeat;
   position: absolute; z-index: -2; inset: -1%; pointer-events: none; isolation: isolate;
   background: var(--fw-bg);
-  transform: scale(calc(1 + 0.04 * var(--fw-open)));
+  transform: scale(calc(1 + .04 * var(--fw-open)));
 }
 .fw-scenery::before, .fw-scenery::after {
   content: ""; position: absolute; inset: 0; background: var(--desk-photo);
@@ -531,19 +534,19 @@ const STYLES = `
   display: flex; justify-content: space-between; align-items: center; gap: 20px; pointer-events: none;
 }
 .fw-brand {
-  display: inline-flex; align-items: center; gap: 0.66em;
-  font-weight: 700; font-size: clamp(17px, 1.7vw, 24px); letter-spacing: -0.055em; color: var(--fw-fg);
+  display: inline-flex; align-items: center; gap: .66em;
+  font-weight: 700; font-size: clamp(17px, 1.7vw, 24px); letter-spacing: -.055em; color: var(--fw-fg);
 }
 .fw-mark {
   position: relative; flex: none; width: 1.12em; height: 1.12em;
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.072em; transform: skewY(-22deg);
+  display: inline-flex; align-items: center; justify-content: center; gap: .072em; transform: skewY(-22deg);
 }
-.fw-mark i { background: currentColor; display: block; height: 0.82em; width: 0.22em; transform: skewY(34deg); }
+.fw-mark i { background: currentColor; display: block; height: .82em; width: .22em; transform: skewY(34deg); }
 .fw-mark i:nth-child(2) { height: 1.1em; }
-.fw-mark i:nth-child(3) { height: 0.70em; }
+.fw-mark i:nth-child(3) { height: .70em; }
 .fw-edition-head, .fw-label, .fw-reading-cue {
   font: 500 10px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
-  letter-spacing: 0.10em;
+  letter-spacing: .10em;
 }
 .fw-edition-head, .fw-reading-cue { color: var(--fw-muted); }
 .fw-edition-head { text-transform: uppercase; }
@@ -554,12 +557,12 @@ const STYLES = `
 }
 .fw-label {
   margin: 0 0 clamp(15px, 3vh, 32px); display: flex; gap: 10px; align-items: center;
-  color: var(--fw-muted); text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--fw-muted); text-transform: uppercase; letter-spacing: .14em;
 }
 .fw-label i { width: 6px; height: 6px; background: var(--fw-fg); border-radius: 50%; }
 .fw-intro h1, .fw-intro .fw-intro-heading {
-  margin: 0; font: 700 clamp(40px, 4.7vw, 84px)/0.98 var(--fw-sans);
-  letter-spacing: -0.06em; color: var(--fw-fg);
+  margin: 0; font: 700 clamp(40px, 4.7vw, 84px)/.98 var(--fw-sans);
+  letter-spacing: -.06em; color: var(--fw-fg);
 }
 .fw-intro h1 em, .fw-intro .fw-intro-heading em { font-style: normal; font-weight: 300; color: var(--fw-muted); }
 .fw-intro-copy {
@@ -580,7 +583,7 @@ const STYLES = `
   background: var(--fw-fg); border-radius: 2px; animation: fw-wheel-hint 2.6s ease-in-out infinite;
 }
 @keyframes fw-wheel-hint {
-  0%, 70%, 100% { transform: translateY(0); opacity: 0.65; }
+  0%, 70%, 100% { transform: translateY(0); opacity: .65; }
   35% { transform: translateY(6px); opacity: 1; }
 }
 .fw-book-rig {
@@ -591,7 +594,7 @@ const STYLES = `
     rotateX(calc(26deg - 12deg * var(--fw-open)))
     rotateY(calc(-3deg + 3deg * var(--fw-open)))
     rotateZ(calc(-9deg + 8deg * var(--fw-open)))
-    scale(calc(0.66 + 0.34 * var(--fw-open)));
+    scale(calc(.66 + .34 * var(--fw-open)));
   transform-origin: 50% 50%;
 }
 .fw-book-rig:focus-visible { outline: 1px solid color-mix(in srgb, var(--fw-fg) 30%, transparent); outline-offset: 12px; }
@@ -604,9 +607,9 @@ const STYLES = `
     0 5px 6px #000000d9, 10px 14px 30px #000000b3, 26px 30px 60px #00000080;
 }
 .fw-boards > span::after {
-  content: ""; position: absolute; top: 100%; left: 0.3%; right: 0.3%; height: 3px;
+  content: ""; position: absolute; top: 100%; left: .3%; right: .3%; height: 3px;
   border-radius: 0 0 3px 1px;
-  background: repeating-linear-gradient(178.8deg, #9b9b9a55 0 0.6px, #ededeb66 1px 1.8px);
+  background: repeating-linear-gradient(178.8deg, #9b9b9a55 0 .6px, #ededeb66 1px 1.8px);
 }
 .fw-boards > span:first-child { left: 0; opacity: var(--fw-open); }
 .fw-boards > span:last-child { right: 0; }
@@ -620,13 +623,13 @@ const STYLES = `
 .fw-leaf::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .fw-leaf-l::after {
   background:
-    linear-gradient(90deg, transparent 88%, #00000038 97%, #00000072),
-    linear-gradient(118deg, #ffffff08, transparent 34%, transparent 70%, #ffffff05);
+    linear-gradient(90deg, transparent 88%, #0000001f 97%, #00000052),
+    linear-gradient(118deg, #ffffff10, transparent 34%, transparent 70%, #ffffff08);
 }
 .fw-leaf-r::after {
   background:
-    linear-gradient(90deg, #00000072, #00000030 3%, transparent 12%),
-    linear-gradient(118deg, #ffffff07, transparent 40%, transparent 72%, #ffffff04);
+    linear-gradient(90deg, #00000052, #0000001a 3%, transparent 12%),
+    linear-gradient(118deg, #ffffff0c, transparent 40%, transparent 72%, #ffffff07);
 }
 .fw-frontboard {
   position: absolute; z-index: 16; top: 0; left: 50%; width: 50%; height: 100%;
@@ -649,21 +652,20 @@ const STYLES = `
   color: #ecece9;
 }
 .fw-matte-board::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0.16;
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .16;
   background-image: url("https://cdn.21st.dev/assets/mirror/f2/f22ffec16ef12d4ed07b8a622467e1b830f3012b1ac4b5abb6e50a6aa3cc6719.png");
-  background-size: 90px;
-  mix-blend-mode: overlay;
+  background-size: 90px; mix-blend-mode: overlay;
 }
 .fw-cover-word {
-  display: inline-flex; align-items: center; gap: 0.55em;
-  font: 700 3.4cqw/1 var(--fw-sans); letter-spacing: -0.04em; color: #fff;
+  display: inline-flex; align-items: center; gap: .55em;
+  font: 700 3.4cqw/1 var(--fw-sans); letter-spacing: -.04em; color: #fff;
 }
 .fw-cover-sub {
   font: 500 1.35cqw/1 ui-monospace, "Cascadia Mono", Consolas, monospace;
-  letter-spacing: 0.22em; text-transform: uppercase; color: #8e8f92;
+  letter-spacing: .22em; text-transform: uppercase; color: #8e8f92;
 }
 .fw-cover-inside.fw-endpaper {
-  display: grid; place-content: center; transform: rotateY(180deg) translateZ(0.4px);
+  display: grid; place-content: center; transform: rotateY(180deg) translateZ(.4px);
   background: #161618; background-image: none; color: #4b4c50;
   box-shadow: inset -1.5cqw 0 2cqw #00000055, inset 0 0 0 1px #ffffff0a;
 }
@@ -672,7 +674,7 @@ const STYLES = `
   bottom: clamp(14px, 3.3vh, 39px); left: clamp(18px, 4.5vw, 76px); right: clamp(18px, 4.5vw, 76px);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; pointer-events: none;
 }
-.fw-reading-cue { letter-spacing: 0.04em; }
+.fw-reading-cue { letter-spacing: .04em; }
 .fw-page-meter { font-size: 12px; color: var(--fw-fg); }
 .fw-page-meter b { font-weight: 560; }
 .fw-volume-track {
@@ -695,7 +697,7 @@ const STYLES = `
 }
 @media (max-width: 699px) {
   .fw-desk {
-    --leaf-w: min(88vw, calc((100svh - 170px) * 0.8), 440px);
+    --leaf-w: min(88vw, calc((100svh - 160px) * .8), 445px);
     --fw-left-wash: linear-gradient(180deg, #f2f1ede8, #f2f1edb8 34%, transparent 52%);
   }
   .fw-desk[data-theme="dark"] {
@@ -706,17 +708,17 @@ const STYLES = `
   .fw-label { margin-bottom: 9px; font-size: 8px; }
   .fw-intro h1, .fw-intro .fw-intro-heading { font-size: clamp(34px, 9.5vw, 58px); line-height: 1.05; }
   .fw-intro h1 br, .fw-intro .fw-intro-heading br { display: none; }
-  .fw-intro h1 em, .fw-intro .fw-intro-heading em { margin-inline-start: 0.14em; }
+  .fw-intro h1 em, .fw-intro .fw-intro-heading em { margin-inline-start: .14em; }
   .fw-intro-copy { font-size: 12px; margin: 9px 0; max-width: none; }
   .fw-scroll-cue { font-size: 11px; }
   .fw-book-rig {
     width: var(--leaf-w);
-    height: calc(var(--leaf-w) / 0.8);
-    top: calc(68% - 15% * var(--fw-open));
+    height: calc(var(--leaf-w) / .8);
+    top: calc(68% - 16% * var(--fw-open));
     transform: translate(-50%, -50%) perspective(1400px)
       rotateX(calc(18deg - 18deg * var(--fw-open)))
       rotateZ(calc(-8deg + 8deg * var(--fw-open)))
-      scale(calc(0.6 + 0.4 * var(--fw-open)));
+      scale(calc(.6 + .4 * var(--fw-open)));
   }
   .fw-frontboard, .fw-leaf, .fw-boards > span { width: 100%; left: 0; }
   .fw-leaf { position: absolute; inset: 0; border-radius: 3px; opacity: 1; }
@@ -732,13 +734,13 @@ const STYLES = `
 }
 @media (max-width: 699px) and (max-height: 640px) {
   .fw-intro-copy { display: none; }
-  .fw-book-rig { top: calc(72% - 22% * var(--fw-open)); }
+  .fw-book-rig { top: calc(72% - 20% * var(--fw-open)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .fw-desk *, .fw-desk *::before, .fw-desk *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: .01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
@@ -824,30 +826,160 @@ function useContent() {
   return useContext(ContentContext);
 }
 
-// ---- useBookPath.ts (preserved scroll-to-open & page turn mechanics + jump support) ----
+// ---- Embedded Sticky Scroll Driver (guarantees scrolling through every spread after Hero) ----
 type Stop = { at: number; to: number };
-type InputKind = "wheel" | "touch" | "keyboard";
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
-function useBookPath(
+const HOLD_START = 0.03; // closed book visible when entering section
+const COVER_TURN_SPAN = 0.095; // smooth cover open (-1 -> 0)
+const END_HOLD = 0.045; // brief rest on final spread before releasing downward scroll
+const REST_IN_TURN = 0.44; // flat reading window per spread; remaining 56% drives smooth 18-band curl
+
+function useEmbeddedBookScroll(
+  runwayRef: RefObject<HTMLElement | null>,
+  deskRef: RefObject<HTMLElement | null>,
+  single: boolean,
+  reduced: boolean,
+  spreadCount: number
+) {
+  const [stop, setStop] = useState<Stop>({ at: -1, to: -1 });
+  const progress = useRef(0);
+  const stopRef = useRef<Stop>({ at: -1, to: -1 });
+
+  useLayoutEffect(() => {
+    const runway = runwayRef.current;
+    const stage = deskRef.current;
+    if (!runway || !stage) return;
+
+    const count = Math.max(1, spreadCount * (single ? 2 : 1));
+    const turns = Math.max(1, count - 1);
+    const bodySpan = Math.max(0.1, 1 - HOLD_START - COVER_TURN_SPAN - END_HOLD);
+
+    function evaluate() {
+      const rect = runway!.getBoundingClientRect();
+      const maxScroll = Math.max(1, runway!.offsetHeight - stage!.offsetHeight);
+      const u = clamp(-rect.top / maxScroll);
+
+      let nextAt = -1;
+      let nextTo = -1;
+      let nextProgress = 0;
+      let cover = 0;
+
+      if (u <= HOLD_START) {
+        nextAt = -1;
+        nextTo = -1;
+        nextProgress = 0;
+        cover = 0;
+      } else if (u < HOLD_START + COVER_TURN_SPAN) {
+        const t = (u - HOLD_START) / COVER_TURN_SPAN;
+        nextAt = -1;
+        nextTo = 0;
+        nextProgress = reduced ? (t >= 0.5 ? 1 : 0) : clamp(t);
+        cover = nextProgress;
+      } else if (u >= 1 - END_HOLD) {
+        nextAt = count - 1;
+        nextTo = count - 1;
+        nextProgress = 0;
+        cover = 1;
+      } else {
+        cover = 1;
+        const pageFrac = clamp((u - HOLD_START - COVER_TURN_SPAN) / bodySpan) * turns;
+        const idx = Math.min(turns - 1, Math.floor(pageFrac));
+        const within = pageFrac - idx;
+        if (within <= REST_IN_TURN) {
+          nextAt = idx;
+          nextTo = idx;
+          nextProgress = 0;
+        } else {
+          const curlT = clamp((within - REST_IN_TURN) / (1 - REST_IN_TURN));
+          nextAt = idx;
+          nextTo = idx + 1;
+          nextProgress = reduced ? (curlT >= 0.5 ? 1 : 0) : curlT;
+        }
+      }
+
+      progress.current = nextProgress;
+      stage!.style.setProperty("--fw-open", String(cover));
+      const readingPosition = nextAt + (nextTo - nextAt) * nextProgress;
+      stage!.style.setProperty("--fw-volume-progress", String(clamp((readingPosition + 1) / count)));
+      if (nextAt !== nextTo && nextAt >= 0 && nextTo >= 0) {
+        stage!.dispatchEvent(new Event("fw-sheet-pose"));
+      }
+
+      if (stopRef.current.at !== nextAt || stopRef.current.to !== nextTo) {
+        const nextStop = { at: nextAt, to: nextTo };
+        stopRef.current = nextStop;
+        setStop(nextStop);
+      }
+    }
+
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(evaluate);
+    };
+
+    evaluate();
+    const ro = new ResizeObserver(evaluate);
+    ro.observe(runway);
+    ro.observe(stage);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", evaluate, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", evaluate);
+    };
+  }, [runwayRef, deskRef, single, reduced, spreadCount]);
+
+  const jumpToSpread = (targetSpread: number) => {
+    const runway = runwayRef.current;
+    const stage = deskRef.current;
+    if (!runway || !stage) return;
+    const count = Math.max(1, spreadCount * (single ? 2 : 1));
+    const turns = Math.max(1, count - 1);
+    const bodySpan = Math.max(0.1, 1 - HOLD_START - COVER_TURN_SPAN - END_HOLD);
+    const targetPageIndex = Math.max(0, Math.min(count - 1, single ? targetSpread * 2 : targetSpread));
+    const targetU =
+      targetPageIndex >= turns
+        ? 1 - END_HOLD * 0.5
+        : HOLD_START + COVER_TURN_SPAN + (targetPageIndex / turns) * bodySpan + (REST_IN_TURN * 0.35 * bodySpan) / turns;
+    const maxScroll = Math.max(0, runway.offsetHeight - stage.offsetHeight);
+    const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: runwayTop + targetU * maxScroll,
+      behavior: reduced ? "auto" : "smooth",
+    });
+  };
+
+  return { ...stop, progress, jumpToSpread };
+}
+
+// ---- Standalone Wheel/Touch Path (preserved verbatim from original 21st.dev component) ----
+type InputKind = "wheel" | "touch" | "keyboard";
+
+function useStandaloneBookPath(
   desk: RefObject<HTMLElement | null>,
   single: boolean,
   reduced: boolean,
   count: number,
-  embedded = false
+  enabled: boolean
 ) {
   const [stop, setStop] = useState<Stop>({ at: -1, to: -1 });
   const path = useRef({ at: -1, to: -1, target: 0, shown: 0 });
   const progress = useRef(0);
   const previousSingle = useRef(single);
-  const jumpRef = useRef<((targetSpread: number) => void) | null>(null);
+  const jumpRef = useRef<((spread: number) => void) | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     const stage = desk.current;
     if (!stage) return;
     const p = path.current;
     const last = count * (single ? 2 : 1) - 1;
-    const resting = p.shown >= 0.5 ? p.to : p.at;
+    const resting = p.shown >= .5 ? p.to : p.at;
     const index =
       resting < 0 || single === previousSingle.current
         ? resting
@@ -905,30 +1037,21 @@ function useBookPath(
       const dt = Math.min(50, Math.max(8, now - prevFrame));
       prevFrame = now;
       p.shown += (p.target - p.shown) * (1 - Math.exp(-dt / 30));
-      if (Math.abs(p.shown - p.target) < 0.002) p.shown = p.target;
+      if (Math.abs(p.shown - p.target) < .002) p.shown = p.target;
       paint();
       if (p.shown === p.target) {
         if (p.target === 1) land(p.to);
         else if (p.target === 0) land(p.at);
       } else frame = requestAnimationFrame(animate);
     }
-
     jumpRef.current = (targetSpread: number) => {
       const destIndex = single ? targetSpread * 2 : targetSpread;
       if (destIndex < 0 || destIndex > last || destIndex === p.at) return;
-      if (reduced) {
-        land(destIndex);
-        return;
-      }
-      p.to = destIndex;
-      p.target = 1;
+      if (reduced) { land(destIndex); return; }
+      p.to = destIndex; p.target = 1;
       setStop({ at: p.at, to: destIndex });
-      if (!frame) {
-        prevFrame = performance.now();
-        frame = requestAnimationFrame(animate);
-      }
+      if (!frame) { prevFrame = performance.now(); frame = requestAnimationFrame(animate); }
     };
-
     function move(delta: number, kind: InputKind, startedOnLeaf: boolean) {
       const sign = Math.sign(delta);
       if (!sign) return;
@@ -938,7 +1061,7 @@ function useBookPath(
         if (boundarySign !== sign) boundary = 0;
         boundarySign = sign;
         boundary += Math.abs(delta);
-        const gate = kind === "keyboard" ? 0 : startedOnLeaf ? 22 : 10;
+        const gate = kind === "keyboard" ? 0 : startedOnLeaf ? 36 : 10;
         if (boundary < gate) return;
         delta = sign * (boundary - gate);
         boundary = 0;
@@ -947,80 +1070,40 @@ function useBookPath(
       }
       const direction = Math.sign(p.to - p.at);
       if (kind === "keyboard") focusOnLanding = true;
-      const distance = Math.min(360, Math.max(180, stage!.clientHeight * (kind === "touch" ? 0.3 : 0.4)));
+      const distance = Math.min(360, Math.max(180, stage!.clientHeight * (kind === "touch" ? .3 : .4)));
       p.target =
         kind === "keyboard" || reduced
-          ? sign === direction
-            ? 1
-            : 0
+          ? sign === direction ? 1 : 0
           : clamp(p.target + (delta * direction) / distance);
       if (p.target === 1 || p.target === 0) tail = sign;
       else tail = 0;
-      if (reduced) {
-        land(p.target === 1 ? p.to : p.at);
-        return;
-      }
-      if (!frame) {
-        prevFrame = performance.now();
-        frame = requestAnimationFrame(animate);
-      }
+      if (reduced) { land(p.target === 1 ? p.to : p.at); return; }
+      if (!frame) { prevFrame = performance.now(); frame = requestAnimationFrame(animate); }
     }
     function leafOf(target: EventTarget | null) {
-      return target instanceof Element
-        ? target.closest<HTMLElement>(".fw-leaf:not([inert]) [data-fw-scroll]")
-        : null;
+      return target instanceof Element ? target.closest<HTMLElement>(".fw-leaf:not([inert]) [data-fw-scroll]") : null;
     }
     function canScroll(leaf: HTMLElement | null, delta: number) {
       if (!leaf) return false;
       return delta > 0 ? leaf.scrollTop + leaf.clientHeight < leaf.scrollHeight - 2 : leaf.scrollTop > 2;
     }
-    function isEmbeddedTurnReady(sign: number) {
-      if (!embedded) return true;
-      const rect = stage!.getBoundingClientRect();
-      if (p.at !== p.to || p.at >= 0) return true;
-      if (sign > 0 && rect.top > 120) return false;
-      if (sign < 0 && rect.bottom < window.innerHeight - 120) return false;
-      return true;
-    }
     function wheel(event: WheelEvent) {
       if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
-      const now = performance.now(),
-        sign = Math.sign(event.deltaY);
-      if (p.at === p.to && (p.at + sign < -1 || p.at + sign > last) && !canScroll(leafOf(event.target), event.deltaY)) {
-        return;
-      }
-      if (!isEmbeddedTurnReady(sign)) return;
+      const now = performance.now(), sign = Math.sign(event.deltaY);
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage!.clientHeight : 1;
-      const delta = event.deltaY * unit,
-        size = Math.abs(delta);
+      const delta = event.deltaY * unit, size = Math.abs(delta);
       const notch = event.deltaMode === 1 || size === 100 || size === 120;
-      const fresh =
-        sign !== wheelSign ||
-        now - wheelTime > 160 ||
-        (size >= 12 && size > Math.max(4, wheelSize) * 1.8) ||
-        (notch && now - wheelTime >= 95);
+      const fresh = sign !== wheelSign || now - wheelTime > 160 ||
+        (size >= 12 && size > Math.max(4, wheelSize) * 1.8) || (notch && now - wheelTime >= 95);
       const hit = leafOf(event.target);
-      if (fresh) {
-        tail = 0;
-        nativeGesture = false;
-        wheelLeaf = hit;
-      }
+      if (fresh) { tail = 0; nativeGesture = false; wheelLeaf = hit; }
       if (now - wheelTime > 260) boundary = 0;
-      wheelTime = now;
-      wheelSize = size;
-      wheelSign = sign;
-      if (tail && sign === tail) {
-        event.preventDefault();
-        return;
-      }
+      wheelTime = now; wheelSize = size; wheelSign = sign;
+      if (tail && sign === tail) { event.preventDefault(); return; }
       const leaf = wheelLeaf?.isConnected ? wheelLeaf : null;
       if (leaf && p.at === p.to && canScroll(leaf, delta)) {
-        nativeGesture = true;
-        boundary = 0;
-        if (hit !== leaf) {
-          event.preventDefault();
-          leaf.scrollBy({ top: delta, behavior: "instant" });
-        }
+        nativeGesture = true; boundary = 0;
+        if (hit !== leaf) { event.preventDefault(); leaf.scrollBy({ top: delta, behavior: "instant" }); }
         return;
       }
       event.preventDefault();
@@ -1028,102 +1111,49 @@ function useBookPath(
       move(delta, "wheel", !!leaf);
     }
     function touchStart(event: TouchEvent) {
-      if (event.touches.length !== 1) {
-        touch = null;
-        return;
-      }
+      if (event.touches.length !== 1) { touch = null; return; }
       const point = event.touches[0];
-      tail = 0;
-      boundary = 0;
-      touch = {
-        id: point.identifier,
-        x: point.clientX,
-        y: point.clientY,
-        lastY: point.clientY,
-        owner: "pending",
-        leaf: leafOf(event.target),
-      };
+      tail = 0; boundary = 0;
+      touch = { id: point.identifier, x: point.clientX, y: point.clientY, lastY: point.clientY, owner: "pending", leaf: leafOf(event.target) };
     }
     function touchMove(event: TouchEvent) {
       if (!touch || event.touches.length !== 1) return;
       const point = event.touches[0];
       if (point.identifier !== touch.id) return;
-      const dy = touch.y - point.clientY,
-        dx = touch.x - point.clientX;
+      const dy = touch.y - point.clientY, dx = touch.x - point.clientX;
       if (touch.owner === "pending") {
         if (Math.max(Math.abs(dy), Math.abs(dx)) < 7) return;
-        const sign = Math.sign(dy);
-        const atBoundary = p.at === p.to && (p.at + sign < -1 || p.at + sign > last);
-        if (atBoundary || !isEmbeddedTurnReady(sign)) {
-          touch.owner = "other";
-        } else {
-          touch.owner =
-            Math.abs(dx) > Math.abs(dy) ? "other" : p.at === p.to && canScroll(touch.leaf, dy) ? "page" : "book";
-        }
+        touch.owner = Math.abs(dx) > Math.abs(dy) ? "other" : p.at === p.to && canScroll(touch.leaf, dy) ? "page" : "book";
       }
       if (touch.owner === "book") {
         const delta = touch.lastY - point.clientY;
         const sign = Math.sign(delta);
-        if (p.at === p.to && (p.at + sign < -1 || p.at + sign > last)) {
-          touch.lastY = point.clientY;
-          return;
-        }
         if (event.cancelable) event.preventDefault();
-        if (sign !== tail) {
-          tail = 0;
-          move(delta, "touch", !!touch.leaf);
-        }
+        if (sign !== tail) { tail = 0; move(delta, "touch", !!touch.leaf); }
       }
       touch.lastY = point.clientY;
     }
-    function endTouch() {
-      touch = null;
-    }
-    function pointerOver(event: PointerEvent) {
-      pointedLeaf = leafOf(event.target);
-    }
+    function endTouch() { touch = null; }
+    function pointerOver(event: PointerEvent) { pointedLeaf = leafOf(event.target); }
     function key(event: KeyboardEvent) {
       const target = event.target;
-      if (embedded && !(target instanceof Node && stage!.contains(target))) return;
-      if (!embedded && target !== document.body && !(target instanceof Node && stage!.contains(target))) return;
-      if (
-        event.defaultPrevented ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        (target instanceof Element &&
-          target.closest(
-            "input,textarea,select,summary,[contenteditable=true],[role=slider],[role=tab],[role=radio],[role=menuitem],[role=option],[role=checkbox]"
-          ))
-      )
-        return;
-      const sign = ["ArrowDown", "PageDown"].includes(event.key)
-        ? 1
-        : ["ArrowUp", "PageUp"].includes(event.key)
-          ? -1
-          : event.key === " "
-            ? event.shiftKey
-              ? -1
-              : 1
-            : 0;
+      if (target !== document.body && !(target instanceof Node && stage!.contains(target))) return;
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+        (target instanceof Element && target.closest("input,textarea,select,summary,[contenteditable=true],[role=slider],[role=tab],[role=radio],[role=menuitem],[role=option],[role=checkbox]"))) return;
+      const sign = ["ArrowDown", "PageDown"].includes(event.key) ? 1 :
+        ["ArrowUp", "PageUp"].includes(event.key) ? -1 : event.key === " " ? (event.shiftKey ? -1 : 1) : 0;
       if (!sign || (event.key === " " && target instanceof Element && target.closest("button,a,[role=button]"))) return;
-      const leaf =
-        leafOf(target) ||
-        (pointedLeaf?.isConnected ? leafOf(pointedLeaf) : null) ||
-        stage!.querySelector<HTMLElement>(".fw-leaf:not([inert]) [data-fw-scroll]");
-      if (p.at === p.to && (p.at + sign < -1 || p.at + sign > last) && !canScroll(leaf, sign)) return;
       event.preventDefault();
+      const leaf = leafOf(target) || (pointedLeaf?.isConnected ? leafOf(pointedLeaf) : null) ||
+        stage!.querySelector<HTMLElement>(".fw-leaf:not([inert]) [data-fw-scroll]");
       if (p.at === p.to && canScroll(leaf, sign)) {
-        leaf!.scrollBy({
-          top: sign * (event.key.includes("Arrow") ? 54 : leaf!.clientHeight * 0.85),
-          behavior: "instant",
-        });
+        leaf!.scrollBy({ top: sign * (event.key.includes("Arrow") ? 54 : leaf!.clientHeight * .85), behavior: "instant" });
       } else if (!event.repeat || p.at !== p.to) move(sign * 500, "keyboard", !!leaf);
     }
     paint();
-    stage.addEventListener("wheel", wheel, { passive: false, capture: true });
-    stage.addEventListener("touchstart", touchStart, { passive: true, capture: true });
-    stage.addEventListener("touchmove", touchMove, { passive: false, capture: true });
+    stage.addEventListener("wheel", wheel, { passive: false });
+    stage.addEventListener("touchstart", touchStart, { passive: true });
+    stage.addEventListener("touchmove", touchMove, { passive: false });
     stage.addEventListener("touchend", endTouch);
     stage.addEventListener("touchcancel", endTouch);
     stage.addEventListener("pointerover", pointerOver);
@@ -1131,17 +1161,17 @@ function useBookPath(
     return () => {
       cancelAnimationFrame(frame);
       jumpRef.current = null;
-      stage.removeEventListener("wheel", wheel, true);
-      stage.removeEventListener("touchstart", touchStart, true);
-      stage.removeEventListener("touchmove", touchMove, true);
+      stage.removeEventListener("wheel", wheel);
+      stage.removeEventListener("touchstart", touchStart);
+      stage.removeEventListener("touchmove", touchMove);
       stage.removeEventListener("touchend", endTouch);
       stage.removeEventListener("touchcancel", endTouch);
       stage.removeEventListener("pointerover", pointerOver);
       window.removeEventListener("keydown", key);
     };
-  }, [desk, single, reduced, count, embedded]);
+  }, [desk, single, reduced, count, enabled]);
 
-  return { ...stop, progress, jumpToSpread: (spread: number) => jumpRef.current?.(spread) };
+  return { ...stop, progress, jumpToSpread: (s: number) => jumpRef.current?.(s) };
 }
 
 // ---- DuoKarma Inside-Book Spreads ----
@@ -1439,7 +1469,7 @@ function PageContent({ index, side, active, onJump }: PageProps) {
   );
 }
 
-// ---- PageTurn.tsx (preserved 18-band page turn curl & dynamic shadow mesh) ----
+// ---- PageTurn.tsx (exact verbatim 18-band matrix3d curl mesh + specular glint + cast shadow) ----
 type PageTurnProps = {
   from: number;
   to: number;
@@ -1451,8 +1481,8 @@ type Point = { x: number; y: number };
 type SpatialPoint = Point & { z: number };
 
 const bands = Array.from({ length: 18 }, (_, i) => i);
-const nx = Math.cos(-0.45);
-const ny = Math.sin(-0.45);
+const nx = Math.cos(-.45);
+const ny = Math.sin(-.45);
 const dot = (p: Point, height: number) => p.x * nx + (p.y - height / 2) * ny;
 
 function clip(points: Point[], value: number, side: 1 | -1, height: number) {
@@ -1479,7 +1509,7 @@ function shadowOutline(points: Point[]) {
       while (line.length >= 2) {
         const a = line[line.length - 2],
           b = line[line.length - 1];
-        if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) > 0.01) break;
+        if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) > .01) break;
         line.pop();
       }
       line.push(p);
@@ -1487,9 +1517,7 @@ function shadowOutline(points: Point[]) {
     line.pop();
     return line;
   };
-  return [...half(sorted), ...half(sorted.reverse())]
-    .map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1))
-    .join(" ");
+  return [...half(sorted), ...half(sorted.reverse())].map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
 }
 
 function PageTurn({ from, to, direction, progress, single }: PageTurnProps) {
@@ -1518,17 +1546,17 @@ function PageTurn({ from, to, direction, progress, single }: PageTurnProps) {
     function paint() {
       if (progress.current === lastPose) return;
       const speed = lastPose < 0 ? 0 : Math.abs(progress.current - lastPose);
-      const smear = Math.min(5, speed * width * 0.045);
-      blur?.setAttribute("stdDeviation", smear.toFixed(2) + " " + (smear * 0.12).toFixed(2));
-      root!.style.setProperty("--fw-turn-filter", smear > 0.25 ? "url(#fw-turn-blur)" : "none");
+      const smear = Math.min(5, speed * width * .045);
+      blur?.setAttribute("stdDeviation", smear.toFixed(2) + " " + (smear * .12).toFixed(2));
+      root!.style.setProperty("--fw-turn-filter", smear > .25 ? "url(#fw-turn-blur)" : "none");
       lastPose = progress.current;
       const t = direction === 1 ? lastPose : 1 - lastPose;
       const lift = Math.sin(Math.PI * t);
-      const hinge = Math.PI * t - 0.86 * lift;
+      const hinge = Math.PI * t - .86 * lift;
       const hingeCos = Math.cos(hinge),
         hingeSin = Math.sin(hinge);
-      const radius = width * (0.215 + 0.06 * (1 - lift));
-      const onset = (-height / 2) * ny + width * (0.075 + 0.46 * (1 - t) ** 2);
+      const radius = width * (.215 + .06 * (1 - lift));
+      const onset = (-height / 2) * ny + width * (.075 + .46 * (1 - t) ** 2);
       const endAngle = Math.min(2.72 * lift, Math.PI - hinge);
       const angleAt = (s: number) => Math.min(endAngle, Math.max(0, (s - onset) / radius));
       function crossSection(s: number) {
@@ -1548,95 +1576,85 @@ function PageTurn({ from, to, direction, progress, single }: PageTurnProps) {
       const projectShadow = (p: Point) => {
         const s = crossSection(dot(p, height));
         const q = place(p, s.u, s.z);
-        return { x: q.x + (single ? 0 : width) + q.z * 0.92, y: q.y + q.z * 0.46 };
+        return { x: q.x + (single ? 0 : width) + q.z * .92, y: q.y + q.z * .46 };
       };
       const shadow = shadowOutline(perimeter.map(projectShadow));
       for (const layer of shadows) layer.setAttribute("points", shadow);
-      root!.style.setProperty("--fw-shadow-alpha", String(Math.pow(lift, 0.78)));
-      root!.style.setProperty("--fw-penumbra", (3 + lift * width * 0.017).toFixed(1) + "px");
+      root!.style.setProperty("--fw-shadow-alpha", String(Math.pow(lift, .78)));
+      root!.style.setProperty("--fw-penumbra", (3 + lift * width * .017).toFixed(1) + "px");
       for (const [i, piece] of pieces.entries()) {
-        const s0 = startS + i * step,
-          s1 = s0 + step,
-          bandAngle = angleAt((s0 + s1) * 0.5);
-        const roll = bandAngle > 0 ? hinge + bandAngle : hinge;
-        const p0 = crossSection(s0);
-        const dx = p0.u - s0 * Math.cos(bandAngle),
-          dz = p0.z - s0 * Math.sin(bandAngle);
-        const tx = nx * dx * hingeCos - dz * hingeSin,
-          ty = ny * dx,
-          tz = nx * dx * hingeSin + dz * hingeCos;
+        const s0 = startS + i * step;
+        const a = crossSection(s0),
+          b = crossSection(s0 + step);
+        const du = (b.u - a.u) / step,
+          dz = (b.z - a.z) / step;
+        const origin = { x: 0, y: 0 };
+        const along = dot(origin, height) - s0;
+        const o = place(origin, a.u + along * du, a.z + along * dz);
+        const xx = nx * nx * du + ny * ny,
+          xy = nx * ny * (du - 1),
+          yy = ny * ny * du + nx * nx;
+        const ax = xx * hingeCos - nx * dz * hingeSin,
+          ay = xy,
+          az = xx * hingeSin + nx * dz * hingeCos;
+        const bx = xy * hingeCos - ny * dz * hingeSin,
+          by = yy,
+          bz = xy * hingeSin + ny * dz * hingeCos;
+        const normal = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
         piece.style.transform =
-          "translate3d(" +
-          tx.toFixed(2) +
-          "px," +
-          ty.toFixed(2) +
-          "px," +
-          tz.toFixed(2) +
-          "px) " +
-          "rotate3d(" +
-          (-ny).toFixed(5) +
-          "," +
-          nx.toFixed(5) +
-          ",0," +
-          (-roll).toFixed(5) +
-          "rad)";
-        const shade = Math.max(0, Math.sin(roll));
-        const light = Math.max(0, -Math.cos(roll * 1.4));
-        piece.style.setProperty("--fw-shade-start", (0.28 * shade).toFixed(3));
-        piece.style.setProperty("--fw-shade-end", (0.12 * shade).toFixed(3));
-        piece.style.setProperty("--fw-light-start", (0.06 * light).toFixed(3));
-        piece.style.setProperty("--fw-light-end", (0.02 * light).toFixed(3));
+          "matrix3d(" +
+          [ax, ay, az, 0, bx, by, bz, 0, ...normal, 0, o.x, o.y, o.z, 1].map((n) => n.toFixed(5)).join(",") +
+          ")";
+        for (const [edge, s] of [
+          ["start", s0],
+          ["end", s0 + step],
+        ] as const) {
+          const ang = angleAt(s);
+          const normalAngle = hinge + ang;
+          const glint = Math.exp(-((normalAngle - 1.60) ** 2) / .16);
+          const shade = Math.sin(normalAngle * .80);
+          piece.style.setProperty("--fw-light-" + edge, (lift * (.01 + .17 * glint)).toFixed(3));
+          piece.style.setProperty("--fw-shade-" + edge, (lift * (.07 + .34 * shade)).toFixed(3));
+        }
       }
     }
 
-    function measure() {
-      const box = root!.getBoundingClientRect();
-      width = single ? box.width : box.width / 2;
-      height = box.height;
-      root!.style.setProperty("--fw-leaf-width", width.toFixed(2) + "px");
-      const rect: Point[] = [
+    function resize() {
+      width = root!.clientWidth / (single ? 1 : 2);
+      height = root!.clientHeight;
+      if (!width || !height) return;
+      root!.style.setProperty("--fw-leaf-width", width + "px");
+      const corners = [
         { x: 0, y: 0 },
         { x: width, y: 0 },
         { x: width, y: height },
         { x: 0, y: height },
       ];
-      perimeter = rect;
-      const dots = rect.map((p) => dot(p, height));
-      startS = Math.min(...dots);
-      step = (Math.max(...dots) - startS) / bands.length;
+      startS = Math.min(...corners.map((p) => dot(p, height)));
+      step = (Math.max(...corners.map((p) => dot(p, height))) - startS) / pieces.length;
+      perimeter = corners;
       for (const [i, piece] of pieces.entries()) {
-        const s0 = startS + i * step,
-          s1 = s0 + step;
-        const poly = clip(clip(rect, s0, 1, height), s1, -1, height);
-        const toFront = (p: Point) => ((p.x / width) * 100).toFixed(2) + "% " + ((p.y / height) * 100).toFixed(2) + "%";
-        const toBack = (p: Point) =>
-          (((width - p.x) / width) * 100).toFixed(2) + "% " + ((p.y / height) * 100).toFixed(2) + "%";
-        const frontPoly = "polygon(" + poly.map(toFront).join(",") + ")";
-        const backPoly = "polygon(" + poly.map(toBack).join(",") + ")";
-        piece.style.setProperty("--fw-cut-front", frontPoly);
-        piece.style.setProperty("--fw-cut-back", backPoly);
-        const startPct = ((s0 - startS) / (bands.length * step)) * 100;
-        const endPct = ((s1 - startS) / (bands.length * step)) * 100;
-        piece.style.setProperty("--fw-start", startPct.toFixed(1) + "%");
-        piece.style.setProperty("--fw-end", endPct.toFixed(1) + "%");
+        const a = startS + i * step,
+          b = a + step;
+        const points = clip(clip(corners, a - .7, 1, height), b + .7, -1, height);
+        const poly = (back: boolean) =>
+          "polygon(" + points.map((p) => (back ? width - p.x : p.x).toFixed(2) + "px " + p.y.toFixed(2) + "px").join(",") + ")";
+        piece.style.setProperty("--fw-cut-front", poly(false));
+        piece.style.setProperty("--fw-cut-back", poly(true));
+        piece.style.setProperty("--fw-start", (100 * i) / pieces.length + "%");
+        piece.style.setProperty("--fw-end", (100 * (i + 1)) / pieces.length + "%");
+        perimeter = perimeter.concat(points);
       }
       lastPose = -1;
       paint();
     }
-
-    let raf = 0;
-    const onPose = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(paint);
-    };
-    const observer = new ResizeObserver(measure);
+    resize();
+    const observer = new ResizeObserver(resize);
     observer.observe(root);
-    stage?.addEventListener("fw-sheet-pose", onPose);
-    measure();
+    stage?.addEventListener("fw-sheet-pose", paint);
     return () => {
-      cancelAnimationFrame(raf);
+      stage?.removeEventListener("fw-sheet-pose", paint);
       observer.disconnect();
-      stage?.removeEventListener("fw-sheet-pose", onPose);
     };
   }, [from, to, direction, progress, single]);
 
@@ -1669,7 +1687,7 @@ function PageTurn({ from, to, direction, progress, single }: PageTurnProps) {
   );
 }
 
-// ---- Cover.tsx (preserved matte linen cover geometry) ----
+// ---- Cover.tsx ----
 function BrandMark() {
   return (
     <span className="fw-mark" aria-hidden="true">
@@ -1699,7 +1717,7 @@ function Cover({ closed }: { closed: boolean }) {
   );
 }
 
-// ---- Main Book Component ----
+// ---- Main Component ----
 function useMedia(query: string) {
   const [matches, setMatches] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia(query).matches : false
@@ -1742,19 +1760,19 @@ function App({
   onBookStateChange?: (state: { bookOpen: boolean; chapter: number; at: number }) => void;
 }) {
   const { brand, edition, eyebrow, headline, headlineAccent, intro, scrollHint, year, projects } = useContent();
-  const internalDesk = useRef<HTMLElement>(null);
-  const desk = externalRef ?? internalDesk;
+  const internalRunway = useRef<HTMLElement>(null);
+  const runwayRef = externalRef ?? internalRunway;
+  const deskRef = useRef<HTMLDivElement>(null);
   const single = useMedia("(max-width: 699px)");
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
 
-  const chapters = [
-    "Contents",
-    ...projects.map((p) => `${p.number} · ${p.name}`),
-    "Colophon",
-  ];
+  const chapters = ["Contents", ...projects.map((p) => `${p.number} · ${p.name}`), "Colophon"];
   const spreadCount = chapters.length;
 
-  const { at, to, progress, jumpToSpread } = useBookPath(desk, single, reduced, spreadCount, embedded);
+  const embeddedPath = useEmbeddedBookScroll(runwayRef, deskRef, single, reduced, spreadCount);
+  const standalonePath = useStandaloneBookPath(deskRef, single, reduced, spreadCount, !embedded);
+  const { at, to, progress, jumpToSpread } = embedded ? embeddedPath : standalonePath;
+
   const traveling = at !== to;
   const closed = at < 0 && !traveling;
   const bookOpen = at >= 0 && to >= 0;
@@ -1777,16 +1795,20 @@ function App({
   }, [bookOpen, chapter, at, onBookStateChange]);
 
   const TitleTag = embedded ? "h2" : "h1";
+  const turns = Math.max(1, count - 1);
+  const runwayHeight = single ? `${100 + 18 + 45 + turns * 28 + 25}svh` : `${100 + 20 + 52 + turns * 44 + 28}svh`;
 
-  return (
-    <section
-      ref={desk}
-      id={sectionId}
-      tabIndex={sectionId ? -1 : undefined}
-      className={"fw-desk" + (className ? " " + className : "")}
+  const deskElement = (
+    <div
+      ref={deskRef}
+      id={!embedded ? sectionId : undefined}
+      tabIndex={!embedded && sectionId ? -1 : undefined}
+      className={"fw-desk" + (!embedded && className ? " " + className : "")}
       data-theme={theme}
+      data-embedded={embedded ? "true" : undefined}
       data-phase={phase}
       data-side={visibleSide}
+      role="region"
       aria-label={edition + " interactive portfolio"}
     >
       <div className="fw-scenery" aria-hidden="true" />
@@ -1812,7 +1834,7 @@ function App({
         </p>
       </div>
       <p id="fw-instructions" className="fw-sr">
-        Scroll over the book to open the cover and turn spreads. Use Page Down and Page Up on the keyboard.
+        Scroll down to open the cover and turn through each project spread before continuing.
       </p>
       <div
         className="fw-book-rig"
@@ -1850,11 +1872,7 @@ function App({
       </div>
       <footer className="fw-readerbar">
         <div className="fw-reading-cue">
-          {closed
-            ? "Portfolio edition"
-            : last
-              ? "Scroll down to continue"
-              : "Scroll to turn pages"}
+          {closed ? "Scroll to open" : last ? "Scroll down to continue" : "Scroll to turn pages"}
         </div>
         <div className="fw-page-meter" aria-live="polite" aria-atomic="true">
           <b>{at < 0 ? year : chapters[chapter] ?? edition}</b>
@@ -1863,6 +1881,21 @@ function App({
           <i />
         </div>
       </footer>
+    </div>
+  );
+
+  if (!embedded) return deskElement;
+
+  return (
+    <section
+      ref={runwayRef}
+      id={sectionId}
+      tabIndex={sectionId ? -1 : undefined}
+      className={"fw-runway" + (className ? " " + className : "")}
+      style={{ height: runwayHeight }}
+      aria-label={edition + " interactive portfolio section"}
+    >
+      {deskElement}
     </section>
   );
 }

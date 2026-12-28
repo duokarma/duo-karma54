@@ -276,7 +276,7 @@ export function SelectedWorkShowcase() {
           trackSeoEvent('portfolio_open', { surface: 'engineering_folio_book' });
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.05 }
     );
     observer.observe(el);
     return () => observer.disconnect();
