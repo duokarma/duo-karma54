@@ -104,7 +104,7 @@ export function FounderDetailPage() {
               </h1>
 
               <p className="mt-4 text-[13.5px] text-[#A2AAB7]">
-                DuoKarma — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India
+                DuoKarma &mdash; Independent Technology &amp; Software Company
               </p>
 
               <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[680px]">
@@ -183,14 +183,14 @@ export function FounderDetailPage() {
                 className="text-[11px] uppercase tracking-[0.16em] text-[#8C6F47] mb-3"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
-                DUOKARMA STUDIO SERVICES
+                DUOKARMA CAPABILITIES
               </div>
               <div className="space-y-2.5">
                 {[
-                  'Custom Software & Web Application Development',
-                  'Custom ERP & CRM Software Development',
-                  'Custom Admin Dashboards & SaaS Portals',
-                  'AI Business Assistants & Workflow Automation',
+                  'Custom Software & Web Platforms',
+                  'Mobile Applications & PWAs',
+                  'Business Management, ERP & CRM Systems',
+                  'Intelligent Automation Solutions',
                 ].map((title) => (
                   <Link
                     key={title}

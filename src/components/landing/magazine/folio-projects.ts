@@ -244,11 +244,11 @@ export const FOLIO_PROJECTS: FolioProject[] = [
     challenge:
       'International property buyers inquire after hours across time zones and expect instant brochures, pricing clarity, and fast broker routing.',
     engineered:
-      'An interactive web showcase simulating an automated WhatsApp Business concierge connected to a live 4-stage agency CRM pipeline with buyer scoring and handover workflows.',
+      'An interactive web showcase simulating an automated WhatsApp Business concierge connected to a live 4-stage real-estate brokerage CRM pipeline with buyer scoring and handover workflows.',
     features: [
       'Interactive WhatsApp Business AI concierge conversation flow',
       'Automated property brochure & payment-plan card dispatch',
-      'Live 4-stage agency CRM lead qualification pipeline',
+      'Live 4-stage brokerage CRM lead qualification pipeline',
       'Instant buyer scoring & broker handover simulation',
     ],
     stack: ['React', 'TypeScript', 'Framer Motion', 'Tailwind CSS'],

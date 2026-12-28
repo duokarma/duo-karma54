@@ -24,40 +24,40 @@ export interface FounderProfile {
 
 export const SHARED_FOUNDER_FOCUS_AREAS = [
   'Software engineering, full-stack development & technical architecture',
-  'Product development, custom ERP/CRM systems & web applications',
-  'Technical decision-making, client collaboration & production delivery',
+  'Custom software, web platforms, mobile applications & business management systems',
+  'Intelligent automation solutions, product architecture & production delivery',
 ] as const;
 
 export const LEADERSHIP_FAQS = [
   {
     question: 'Who founded DuoKarma?',
     answer:
-      'DuoKarma was co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.',
+      'DuoKarma is an independent technology and software company co-founded by Hatim Suttar and Moiz Dheela.',
   },
   {
     question: 'Who are the co-founders of DuoKarma?',
     answer:
-      'Moiz Dheela and Hatim Suttar are the two equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
+      'Hatim Suttar and Moiz Dheela are the two Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building software systems.',
   },
   {
     question: 'Who is Moiz Dheela?',
     answer:
-      'Moiz Dheela is a Co-Founder of DuoKarma alongside Hatim Suttar. He actively participates in software development, engineering, technical decisions, product development, and building DuoKarma technology solutions.',
+      'Moiz Dheela is a Co-Founder of DuoKarma alongside Co-Founder Hatim Suttar. He actively participates in software development, engineering, technical architecture, product development, and building DuoKarma technology solutions.',
   },
   {
     question: 'Who is Hatim Suttar?',
     answer:
-      'Hatim Suttar is a Co-Founder of DuoKarma alongside Moiz Dheela. He actively participates in software development, engineering, technical decisions, product development, and building DuoKarma technology solutions.',
+      'Hatim Suttar is a Co-Founder of DuoKarma alongside Co-Founder Moiz Dheela. He actively participates in software development, engineering, technical architecture, product development, and building DuoKarma technology solutions.',
   },
   {
     question: 'Do both co-founders develop software?',
     answer:
-      'Yes. Both Moiz Dheela and Hatim Suttar actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.',
+      'Yes. Both Hatim Suttar and Moiz Dheela actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.',
   },
   {
     question: 'Who leads software engineering at DuoKarma?',
     answer:
-      'Software engineering and product development at DuoKarma are led jointly by both equal Co-Founders, Moiz Dheela and Hatim Suttar.',
+      'Software engineering and product development at DuoKarma are led jointly by both Co-Founders, Hatim Suttar and Moiz Dheela.',
   },
 ] as const;
 
@@ -77,13 +77,13 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     externalProfileUrl: 'https://www.linkedin.com/in/moiz-dheela-7829bb31b/',
     externalPlatform: 'LinkedIn',
     externalAriaLabel: 'Moiz Dheela on LinkedIn',
-    bio: 'Co-Founder of DuoKarma, actively contributing to software engineering, product development, technical decisions, and building practical digital solutions for businesses.',
+    bio: 'Co-Founder of DuoKarma, actively contributing to software engineering, product development, technical architecture, and building custom software systems.',
     extendedBio:
-      'Moiz Dheela is a Co-Founder of DuoKarma alongside Hatim Suttar. Both founders actively participate in software development, engineering, technical architecture, product development, and building DuoKarma’s technology solutions.',
+      'Moiz Dheela is a Co-Founder of DuoKarma alongside Co-Founder Hatim Suttar. Both co-founders actively contribute to software engineering, product development, technical architecture, web platforms, mobile applications, and business management software.',
     focusAreas: SHARED_FOUNDER_FOCUS_AREAS,
-    metaTitle: 'Moiz Dheela — Co-Founder of DuoKarma | Technology & Software Engineering Company',
+    metaTitle: 'Moiz Dheela — Co-Founder of DuoKarma | Independent Technology & Software Company',
     metaDescription:
-      'Moiz Dheela is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India. Alongside Co-Founder Hatim Suttar, both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
+      'Moiz Dheela is a Co-Founder of DuoKarma, an independent technology and software company, working alongside Co-Founder Hatim Suttar on software engineering, web platforms, mobile apps, and business systems.',
   },
   {
     id: 'hatim',
@@ -100,13 +100,13 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     externalProfileUrl: 'https://contra.com/hatim_suttar_i35iuwhz',
     externalPlatform: 'Contra',
     externalAriaLabel: 'Hatim Suttar on Contra',
-    bio: 'Co-Founder of DuoKarma, actively contributing to software engineering, product development, technical decisions, and building practical digital solutions for businesses.',
+    bio: 'Co-Founder of DuoKarma, actively contributing to software engineering, product development, technical architecture, and building custom software systems.',
     extendedBio:
-      'Hatim Suttar is a Co-Founder of DuoKarma alongside Moiz Dheela. Both founders actively participate in software development, engineering, technical architecture, product development, and building DuoKarma’s technology solutions.',
+      'Hatim Suttar is a Co-Founder of DuoKarma alongside Co-Founder Moiz Dheela. Both co-founders actively contribute to software engineering, product development, technical architecture, web platforms, mobile applications, and business management software.',
     focusAreas: SHARED_FOUNDER_FOCUS_AREAS,
-    metaTitle: 'Hatim Suttar — Co-Founder of DuoKarma | Technology & Software Engineering Company',
+    metaTitle: 'Hatim Suttar — Co-Founder of DuoKarma | Independent Technology & Software Company',
     metaDescription:
-      'Hatim Suttar is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India. Alongside Co-Founder Moiz Dheela, both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
+      'Hatim Suttar is a Co-Founder of DuoKarma, an independent technology and software company, working alongside Co-Founder Moiz Dheela on software engineering, web platforms, mobile apps, and business systems.',
   },
 ] as const;
 
@@ -129,12 +129,7 @@ export function buildFounderPersonEntity(founder: FounderProfile) {
     image: `${SITE_URL}${founder.image}`,
     url: `${SITE_URL}${founder.profilePath}`,
     sameAs: [founder.externalProfileUrl],
-    worksFor: {
-      '@type': 'Organization',
-      '@id': ORGANIZATION_ID,
-      name: 'DuoKarma',
-      url: `${SITE_URL}/`,
-    },
+    worksFor: { '@id': ORGANIZATION_ID },
   };
 }
 
@@ -174,9 +169,9 @@ export function buildFoundersIndexJsonLd(): Record<string, unknown> {
         '@type': 'CollectionPage',
         '@id': `${pageUrl}#webpage`,
         url: pageUrl,
-        name: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Technology & Software Engineering',
+        name: 'Hatim Suttar & Moiz Dheela — Co-Founders of DuoKarma | Independent Technology & Software Company',
         description:
-          'Meet Moiz Dheela and Hatim Suttar, Co-Founders of DuoKarma, a technology and software engineering company in Gandhinagar, Gujarat, India.',
+          'Meet Hatim Suttar and Moiz Dheela, Co-Founders of DuoKarma, an independent technology and software company.',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@id': ORGANIZATION_ID },
         mainEntity: FOUNDER_PROFILES_LIST.map((f) => ({ '@id': f.schemaId })),

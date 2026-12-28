@@ -14,9 +14,9 @@ export function ContactPage() {
           '@type': 'ContactPage',
           '@id': `${SITE_URL}/contact#webpage`,
           url: `${SITE_URL}/contact`,
-          name: 'Contact DuoKarma | Custom Software, Web Apps & AI Solutions',
+          name: 'Contact DuoKarma | Independent Technology & Software Company',
           description:
-            'Contact DuoKarma — a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar.',
+            'Contact DuoKarma — an independent technology and software company co-founded by Hatim Suttar and Moiz Dheela.',
           isPartOf: { '@id': WEBSITE_ID },
           about: { '@id': ORGANIZATION_ID },
           mainEntity: { '@id': ORGANIZATION_ID },
@@ -34,9 +34,9 @@ export function ContactPage() {
   );
 
   useSeoMeta({
-    title: 'Contact DuoKarma | Technology & Software Engineering Company',
+    title: 'Contact DuoKarma | Independent Technology & Software Company',
     description:
-      'Get in touch with DuoKarma to discuss custom software, websites, ERP/CRM portals, or AI automation for India and global markets.',
+      'Get in touch with DuoKarma to discuss custom software, web platforms, mobile applications, business management systems, or intelligent automation solutions.',
     canonicalPath: '/contact',
     robots: 'index, follow',
     jsonLd,
@@ -71,7 +71,7 @@ export function ContactPage() {
             Start a Conversation with DuoKarma
           </h1>
           <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[660px]">
-            Speak directly with DuoKarma co-founders Moiz Dheela and Hatim Suttar about custom software, web applications, ERP/CRM platforms, or AI automation for your business.
+            Speak directly with DuoKarma co-founders Hatim Suttar and Moiz Dheela about custom software, web platforms, mobile applications, business management systems, or intelligent automation solutions.
           </p>
         </div>
       </section>
@@ -133,10 +133,10 @@ export function ContactPage() {
                 <Globe size={18} className="text-[#8C6F47] shrink-0 mt-1" />
                 <div>
                   <div className="text-[12px] uppercase tracking-[0.12em] text-[#6F685C]">
-                    Service Coverage
+                    Company Identity
                   </div>
                   <p className="text-[15px] text-[#24221F]">
-                    Technology &amp; software engineering company in Gandhinagar, Gujarat, India, serving clients across India and worldwide.
+                    DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems, and intelligent automation solutions.
                   </p>
                 </div>
               </div>

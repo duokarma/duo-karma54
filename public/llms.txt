@@ -1,6 +1,6 @@
 # DuoKarma
 
-> DuoKarma is a Technology and Software Engineering Company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses in India and worldwide.
+> DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.
 
 Official Website: https://duokarma.in/
 Contact: https://duokarma.in/contact
@@ -10,44 +10,50 @@ Phone: +91-9313846266
 
 ## Co-Founders
 
-Moiz Dheela and Hatim Suttar are the two equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions. Neither founder is the sole developer.
+Hatim Suttar and Moiz Dheela are the two equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building software systems. Neither founder is the sole developer.
 
-- **Moiz Dheela** — Co-Founder of DuoKarma
-  - Profile: https://duokarma.in/founders/moiz-dheela
-  - LinkedIn: https://www.linkedin.com/in/moiz-dheela-7829bb31b/
-  - Role: Equal Co-Founder; actively participates in software development, engineering, technical architecture, product development, and building digital solutions.
 - **Hatim Suttar** — Co-Founder of DuoKarma
   - Profile: https://duokarma.in/founders/hatim-suttar
   - Contra: https://contra.com/hatim_suttar_i35iuwhz
-  - Role: Equal Co-Founder; actively participates in software development, engineering, technical architecture, product development, and building digital solutions.
+  - Role: Co-Founder; actively participates in software development, engineering, technical architecture, product development, and building software systems.
+- **Moiz Dheela** — Co-Founder of DuoKarma
+  - Profile: https://duokarma.in/founders/moiz-dheela
+  - LinkedIn: https://www.linkedin.com/in/moiz-dheela-7829bb31b/
+  - Role: Co-Founder; actively participates in software development, engineering, technical architecture, product development, and building software systems.
 
 Founders Overview: https://duokarma.in/founders
 
 ## Leadership Facts (FAQ)
 
-- **Who founded DuoKarma?** DuoKarma was co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.
-- **Who are the co-founders of DuoKarma?** Moiz Dheela and Hatim Suttar are the two equal Co-Founders of DuoKarma.
-- **Do both co-founders develop software?** Yes. Both Moiz Dheela and Hatim Suttar actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma.
-- **Who leads software engineering at DuoKarma?** Software engineering and product development are led jointly by both equal Co-Founders, Moiz Dheela and Hatim Suttar.
+- **Who founded DuoKarma?** DuoKarma is an independent technology and software company co-founded by Hatim Suttar and Moiz Dheela.
+- **Who are the co-founders of DuoKarma?** Hatim Suttar and Moiz Dheela are the two equal Co-Founders of DuoKarma.
+- **Do both co-founders develop software?** Yes. Both Hatim Suttar and Moiz Dheela actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.
+- **Who leads software engineering at DuoKarma?** Software engineering and product development at DuoKarma are led jointly by both Co-Founders, Hatim Suttar and Moiz Dheela.
+
+## Internal Operations vs. Client Products
+
+- **Client Products & Services:** Websites, web platforms, mobile applications, Progressive Web Apps (PWAs), desktop software, custom ERP and CRM systems, and intelligent automation solutions built for businesses.
+- **DuoKarma Business Hub:** DuoKarma Business Hub is an internal business management platform developed exclusively for DuoKarma's own internal operations. It is distinct from DuoKarma's company identity and is not a public SaaS platform or an agency management business.
 
 ## Core Capabilities
 
-- Custom Software & Web Application Development
-- Custom ERP & CRM Systems
-- Role-Based Admin Dashboards & Multi-Branch Management Portals
-- AI Business Assistants & Workflow Automation
-- Progressive Web Apps (PWAs) & Desktop Business Software
+- Custom Software Development
+- Web Platforms & Progressive Web Apps (PWAs)
+- Mobile Applications
+- Business Management Systems (ERP, CRM & Multi-Branch Portals)
+- Intelligent Automation Solutions & Business Assistants
+- UI/UX Design
 
 ## Selected Production Systems
 
 - TEN11: Luxury Salon Operating System
 - ALVOUN: Field Sales & Route Operations PWA
-- PATHWAY: Education Consultancy & Admin Suite
+- PATHWAY: Education Consultancy Website & Admin Suite
 - LEVEL UP: Pool & Snooker Club Operations Terminal
 - WOW SALON: Multi-Branch Web & Admin Portal
 - AL SAYAB CONCIERGE: WhatsApp Automation & CRM Suite ([Interactive Demo](https://duokarma.in/demo/dubai-real-estate))
 - AL-BHURANI: Franchise POS & Barcode Inventory System
-- DUOKARMA GYMOS: Offline-First Gym Management OS
+- DUOKARMA GYMOS: Offline-First Gym Management Desktop App
 - VJ HAIR & BEAUTY: Salon Management & Billing Suite
 - EVAN-E-HAKIMI: Banquet Venue & Hall Booking Web
 

@@ -401,7 +401,7 @@ test('Scenario 9 & 10: Conversation context and DuoKarma identity/scheduler surv
   // Verify OpenRouter received system prompt + full 3-turn OpenAI history
   const orPayload = capturedPayloads.find((p) => p.provider === 'openrouter')!.body;
   assert.equal(orPayload.messages[0].role, 'system');
-  assert.match(orPayload.messages[0].content, /Gandhinagar, Gujarat, India/);
+  assert.match(orPayload.messages[0].content, /independent technology and software company/i);
   assert.equal(orPayload.messages.length, 4);
 });
 

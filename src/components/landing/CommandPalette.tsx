@@ -61,7 +61,7 @@ function makeItems(onClose: () => void): CommandItem[] {
     {
       id: 'footer',
       label: 'Get in touch',
-      description: 'Phone, email & studio details',
+      description: 'Phone, email & company details',
       category: 'Actions',
       action: () => scrollTo('footer'),
       icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" /></svg>,

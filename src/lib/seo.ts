@@ -14,6 +14,10 @@ export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
 
+export const COMPANY_NAME = 'DuoKarma';
+export const OFFICIAL_COMPANY_POSITIONING =
+  'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.';
+
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
   if (!el) {

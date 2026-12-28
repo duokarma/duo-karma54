@@ -23,30 +23,33 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
+const OFFICIAL_POSITIONING =
+  'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.';
+
 const HOME_SERVICES = [
   {
     id: 'website-development',
-    name: 'Website Development',
+    name: 'Web Platforms & Websites',
     description:
-      'Editorial marketing websites and multi-page web platforms engineered for fast load performance, clean mobile responsiveness, structured metadata, and clear conversion journeys.',
+      'Editorial websites and multi-page web platforms engineered for fast load performance, clean mobile responsiveness, structured metadata, and clear user journeys.',
   },
   {
-    id: 'web-application-development',
-    name: 'Web Application Development',
+    id: 'web-mobile-applications',
+    name: 'Web & Mobile Application Development',
     description:
-      'Modular full-stack web software built with modern frontend frameworks, typed APIs, and relational databases to handle field operations, client bookings, and multi-branch teams.',
+      'Modular full-stack web software, Progressive Web Apps, and iOS/Android mobile applications built with modern frameworks, typed APIs, and relational databases.',
   },
   {
     id: 'ui-ux-design',
     name: 'UI/UX Design',
     description:
-      'Proportional typography, cohesive design systems, and device-tested interaction flows that work smoothly for both executive portals and consumer-facing websites.',
+      'Proportional typography, cohesive design systems, and device-tested interaction flows that work smoothly for both operational portals and customer-facing software.',
   },
   {
     id: 'ai-integration-automation',
-    name: 'AI Integration and Automation',
+    name: 'Intelligent Automation Solutions',
     description:
-      'Grounded AI website assistants, WhatsApp inquiry automation, calendar scheduling integrations, and background tasks that reduce manual repetitive admin work.',
+      'Grounded website assistants, WhatsApp inquiry automation, calendar scheduling integrations, and automated tasks that eliminate manual repetitive admin work.',
   },
   {
     id: 'custom-business-software',
@@ -56,9 +59,9 @@ const HOME_SERVICES = [
   },
   {
     id: 'admin-dashboards-crm',
-    name: 'Admin Dashboards and CRM Development',
+    name: 'Business Management, ERP & CRM Systems',
     description:
-      'Role-based internal dashboards and custom CRM pipelines connecting public website enquiries directly to owner oversight, multi-branch analytics, and staff coordination.',
+      'Role-based internal dashboards and custom ERP/CRM pipelines connecting public enquiries directly to owner oversight, multi-branch analytics, and staff coordination.',
   },
 ];
 
@@ -70,7 +73,6 @@ const buildServiceSchemas = () =>
     serviceType: svc.name,
     description: svc.description,
     provider: { '@id': ORGANIZATION_ID },
-    areaServed: ['India', 'Worldwide'],
     url: `${SITE_URL}/`,
   }));
 
@@ -81,9 +83,8 @@ const HOME_SCHEMA = {
       '@type': 'WebPage',
       '@id': `${SITE_URL}/#webpage`,
       url: `${SITE_URL}/`,
-      name: 'DuoKarma | Technology & Software Engineering Company — Custom Software, SaaS & AI',
-      description:
-        'DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by Moiz Dheela and Hatim Suttar. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses.',
+      name: 'DuoKarma | Independent Technology & Software Company',
+      description: OFFICIAL_POSITIONING,
       isPartOf: { '@id': WEBSITE_ID },
       about: { '@id': ORGANIZATION_ID },
     },
@@ -101,22 +102,23 @@ const HOME_BODY_HTML = `<div id="root"></div><noscript><main style="max-width:96
     </nav>
   </header>
   <section>
-    <h1 style="font-family:'Fraunces',serif;font-size:44px;line-height:1.1;margin:0 0 16px;">We build products. We engineer possibilities.</h1>
-    <p style="font-size:17px;line-height:1.7;color:#D7DCE4;max-width:660px;">As a technology and software engineering company, we design, develop and scale software products, SaaS platforms, web applications, and custom business management systems built around real operations.</p>
+    <h1 style="font-family:'Fraunces',serif;font-size:44px;line-height:1.1;margin:0 0 16px;">Your vision, engineered.</h1>
+    <p style="font-size:17px;line-height:1.7;color:#D7DCE4;max-width:680px;">${escapeHtml(OFFICIAL_POSITIONING)}</p>
   </section>
   <section style="margin-top:40px;">
-    <h2 style="font-family:'Fraunces',serif;font-size:28px;">Why DuoKarma</h2>
-    <p style="line-height:1.7;color:#C6CEDB;">DuoKarma is a technology and software engineering company in Gandhinagar, Gujarat, India, co-founded by <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> and <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>. It builds custom software, SaaS products, web applications, ERP and CRM systems, and AI automation for businesses in India and worldwide.</p>
+    <h2 style="font-family:'Fraunces',serif;font-size:28px;">About DuoKarma</h2>
+    <p style="line-height:1.7;color:#C6CEDB;">DuoKarma is an independent technology and software company co-founded by <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> and <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a>. Both Co-Founders contribute actively to software engineering, product development, technical architecture, web platforms, mobile applications, business management systems, and intelligent automation solutions.</p>
+    <p style="line-height:1.7;color:#C6CEDB;">DuoKarma Business Hub is an internal business management platform developed for DuoKarma's own operations—distinct from the custom software, websites, mobile applications, and client management systems DuoKarma builds for businesses.</p>
   </section>
   <section style="margin-top:40px;">
     <h2 style="font-family:'Fraunces',serif;font-size:28px;">Core Engineering Capabilities</h2>
     <ul style="line-height:1.8;color:#C6CEDB;">
-      <li>Website Development — Fast, responsive websites structured for brand authority and search crawlability.</li>
-      <li>Web Application Development — Full-stack web applications and Progressive Web Apps tailored to real operational workflows.</li>
+      <li>Web Platforms &amp; Websites — Fast, responsive websites and platforms structured for reliability and search crawlability.</li>
+      <li>Web &amp; Mobile Application Development — Full-stack web applications, Progressive Web Apps, and mobile applications tailored to real workflows.</li>
       <li>UI/UX Design — Clear, approachable interfaces designed around daily team speed.</li>
-      <li>AI Integration and Automation — Grounded AI business assistants, automated lead qualification, and workflow integrations.</li>
+      <li>Intelligent Automation Solutions — Grounded website assistants, automated lead qualification, and workflow integrations.</li>
       <li>Custom Business Software — Dedicated software systems replacing disconnected spreadsheets and manual records.</li>
-      <li>Admin Dashboards and CRM Development — Secure management consoles uniting leads, branches, staff schedules, and reporting.</li>
+      <li>Business Management, ERP &amp; CRM Systems — Secure management consoles uniting leads, branches, staff schedules, and reporting.</li>
     </ul>
   </section>
   <section style="margin-top:40px;">
@@ -128,62 +130,62 @@ const HOME_BODY_HTML = `<div id="root"></div><noscript><main style="max-width:96
       <li>LEVEL UP — Pool &amp; Snooker Club Operations</li>
       <li>WOW SALON — Multi-Branch Web &amp; Admin Portal</li>
       <li>AL-BHURANI — Franchise POS &amp; Barcode Inventory</li>
-      <li>DUOKARMA GYMOS — Offline-First Gym Management OS</li>
+      <li>DUOKARMA GYMOS — Offline-First Gym Management Desktop App</li>
     </ul>
   </section>
   <footer style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);font-size:14px;color:#A2AAB7;">
-    <p>DuoKarma — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India · <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a> · <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></p>
+    <p>DuoKarma — Independent Technology &amp; Software Company · <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a> · <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></p>
   </footer>
 </main></noscript>`;
 
 const ROUTES = [
   {
     path: '/contact',
-    title: 'Contact DuoKarma | Technology & Software Engineering Company',
+    title: 'Contact DuoKarma | Independent Technology & Software Company',
     description:
-      'Get in touch with DuoKarma to discuss custom software, SaaS products, web applications, ERP/CRM portals, or AI automation.',
+      'Get in touch with DuoKarma to discuss custom software, web platforms, mobile applications, business management systems, or intelligent automation solutions.',
     type: 'ContactPage',
     breadcrumbName: 'Contact',
     h1: 'Start a Conversation with DuoKarma',
-    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Official Business Contact</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Email: <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a></li><li>Phone / WhatsApp: <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></li><li>Location: Gandhinagar, Gujarat, India (serving India &amp; international clients)</li></ul></section>`,
+    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Official Business Contact</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Email: <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a></li><li>Phone / WhatsApp: <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></li><li>Co-Founders: <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> &amp; <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a></li></ul></section>`,
   },
   {
     path: '/founders',
-    title: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma | Technology & Software Engineering',
+    title: 'Hatim Suttar & Moiz Dheela — Co-Founders of DuoKarma | Independent Technology & Software Company',
     description:
-      'Moiz Dheela and Hatim Suttar are the equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
+      'Hatim Suttar and Moiz Dheela are the Co-Founders of DuoKarma, an independent technology and software company. Both actively contribute to software engineering, product development, and technical architecture.',
     type: 'CollectionPage',
     breadcrumbName: 'Founders',
-    h1: 'Moiz Dheela & Hatim Suttar — Co-Founders of DuoKarma',
-    bodyHtml: `<section style="margin-top:28px;"><ul style="line-height:1.8;color:#C6CEDB;"><li><a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> — Co-Founder of DuoKarma (Software Engineering, Product Development &amp; Technical Architecture)</li><li><a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> — Co-Founder of DuoKarma (Software Engineering, Product Development &amp; Technical Architecture)</li></ul></section><section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Frequently Asked Questions About DuoKarma's Co-Founders</h2><dl style="line-height:1.7;color:#C6CEDB;"><dt><strong>Who founded DuoKarma?</strong></dt><dd>DuoKarma was co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.</dd><dt><strong>Who are the co-founders of DuoKarma?</strong></dt><dd>Moiz Dheela and Hatim Suttar are the two equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.</dd><dt><strong>Do both co-founders develop software?</strong></dt><dd>Yes. Both Moiz Dheela and Hatim Suttar actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.</dd><dt><strong>Who leads software engineering at DuoKarma?</strong></dt><dd>Software engineering and product development at DuoKarma are led jointly by both equal Co-Founders, Moiz Dheela and Hatim Suttar.</dd></dl></section>`,
+    h1: 'Hatim Suttar & Moiz Dheela — Co-Founders of DuoKarma',
+    bodyHtml: `<section style="margin-top:28px;"><ul style="line-height:1.8;color:#C6CEDB;"><li><a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> — Co-Founder of DuoKarma (Software Engineering, Product Development &amp; Technical Architecture) · <a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer" style="color:#DFC8A2;">Contra</a></li><li><a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> — Co-Founder of DuoKarma (Software Engineering, Product Development &amp; Technical Architecture) · <a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">LinkedIn</a></li></ul></section><section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Frequently Asked Questions About DuoKarma's Co-Founders</h2><dl style="line-height:1.7;color:#C6CEDB;"><dt><strong>Who founded DuoKarma?</strong></dt><dd>DuoKarma is an independent technology and software company co-founded by Hatim Suttar and Moiz Dheela.</dd><dt><strong>Who are the co-founders of DuoKarma?</strong></dt><dd>Hatim Suttar and Moiz Dheela are the two Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building software systems.</dd><dt><strong>Do both co-founders develop software?</strong></dt><dd>Yes. Both Hatim Suttar and Moiz Dheela actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.</dd><dt><strong>Who leads software engineering at DuoKarma?</strong></dt><dd>Software engineering and product development at DuoKarma are led jointly by both Co-Founders, Hatim Suttar and Moiz Dheela.</dd></dl></section>`,
   },
   {
     path: '/founders/moiz-dheela',
-    title: 'Moiz Dheela — Co-Founder of DuoKarma | Technology & Software Engineering Company',
+    title: 'Moiz Dheela — Co-Founder of DuoKarma | Independent Technology & Software Company',
     description:
-      'Moiz Dheela is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India. Alongside Co-Founder Hatim Suttar, both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
+      'Moiz Dheela is a Co-Founder of DuoKarma, an independent technology and software company, working alongside Co-Founder Hatim Suttar on software engineering, web platforms, mobile apps, and business systems.',
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/founders/moiz-dheela#person`,
     breadcrumbName: 'Moiz Dheela',
     h1: 'Moiz Dheela — Co-Founder of DuoKarma',
-    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Moiz Dheela is a Co-Founder of <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>. Both founders actively participate in software development, engineering, technical architecture, product development, and building DuoKarma's technology solutions.</p><p><a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on LinkedIn</a></p></section>`,
+    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Moiz Dheela is a Co-Founder of <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>. Both co-founders actively contribute to software engineering, product development, technical architecture, web platforms, mobile applications, and business management software.</p><p><a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on LinkedIn</a></p></section>`,
   },
   {
     path: '/founders/hatim-suttar',
-    title: 'Hatim Suttar — Co-Founder of DuoKarma | Technology & Software Engineering Company',
+    title: 'Hatim Suttar — Co-Founder of DuoKarma | Independent Technology & Software Company',
     description:
-      'Hatim Suttar is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India. Alongside Co-Founder Moiz Dheela, both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
+      'Hatim Suttar is a Co-Founder of DuoKarma, an independent technology and software company, working alongside Co-Founder Moiz Dheela on software engineering, web platforms, mobile apps, and business systems.',
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/founders/hatim-suttar#person`,
     breadcrumbName: 'Hatim Suttar',
     h1: 'Hatim Suttar — Co-Founder of DuoKarma',
-    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Hatim Suttar is a Co-Founder of <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a>. Both founders actively participate in software development, engineering, technical architecture, product development, and building DuoKarma's technology solutions.</p><p><a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer" style="color:#DFC8A2;">Hatim Suttar on Contra</a></p></section>`,
+    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Hatim Suttar is a Co-Founder of <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a>. Both co-founders actively contribute to software engineering, product development, technical architecture, web platforms, mobile applications, and business management software.</p><p><a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer" style="color:#DFC8A2;">Hatim Suttar on Contra</a></p></section>`,
   },
   {
     path: '/insights',
     title: 'Engineering Insights & Guides | DuoKarma',
     description:
-      'Practical guides on custom ERP/CRM systems, multi-branch operations portals, and AI business automation for Indian and global businesses.',
+      'Practical guides on custom ERP and CRM systems, business management platforms, and intelligent automation solutions.',
     type: 'Blog',
     breadcrumbName: 'Insights',
   },
@@ -307,8 +309,8 @@ function buildRouteSchema(route, canonical) {
           ...(isFounders
             ? {
                 mainEntity: [
-                  { '@id': `${SITE_URL}/founders/moiz-dheela#person` },
                   { '@id': `${SITE_URL}/founders/hatim-suttar#person` },
+                  { '@id': `${SITE_URL}/founders/moiz-dheela#person` },
                 ],
               }
             : route.type === 'Blog'
@@ -326,7 +328,7 @@ function buildRouteSchema(route, canonical) {
                     name: 'Who founded DuoKarma?',
                     acceptedAnswer: {
                       '@type': 'Answer',
-                      text: 'DuoKarma was co-founded by Moiz Dheela and Hatim Suttar in Gandhinagar, Gujarat, India.',
+                      text: 'DuoKarma is an independent technology and software company co-founded by Hatim Suttar and Moiz Dheela.',
                     },
                   },
                   {
@@ -334,15 +336,7 @@ function buildRouteSchema(route, canonical) {
                     name: 'Who are the co-founders of DuoKarma?',
                     acceptedAnswer: {
                       '@type': 'Answer',
-                      text: 'Moiz Dheela and Hatim Suttar are the two equal Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building digital solutions.',
-                    },
-                  },
-                  {
-                    '@type': 'Question',
-                    name: 'Who is Moiz Dheela?',
-                    acceptedAnswer: {
-                      '@type': 'Answer',
-                      text: 'Moiz Dheela is a Co-Founder of DuoKarma alongside Hatim Suttar. He actively participates in software development, engineering, technical decisions, product development, and building DuoKarma technology solutions.',
+                      text: 'Hatim Suttar and Moiz Dheela are the two Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building software systems.',
                     },
                   },
                   {
@@ -350,7 +344,15 @@ function buildRouteSchema(route, canonical) {
                     name: 'Who is Hatim Suttar?',
                     acceptedAnswer: {
                       '@type': 'Answer',
-                      text: 'Hatim Suttar is a Co-Founder of DuoKarma alongside Moiz Dheela. He actively participates in software development, engineering, technical decisions, product development, and building DuoKarma technology solutions.',
+                      text: 'Hatim Suttar is a Co-Founder of DuoKarma alongside Co-Founder Moiz Dheela. He actively participates in software development, engineering, technical architecture, product development, and building DuoKarma technology solutions.',
+                    },
+                  },
+                  {
+                    '@type': 'Question',
+                    name: 'Who is Moiz Dheela?',
+                    acceptedAnswer: {
+                      '@type': 'Answer',
+                      text: 'Moiz Dheela is a Co-Founder of DuoKarma alongside Co-Founder Hatim Suttar. He actively participates in software development, engineering, technical architecture, product development, and building DuoKarma technology solutions.',
                     },
                   },
                   {
@@ -358,7 +360,7 @@ function buildRouteSchema(route, canonical) {
                     name: 'Do both co-founders develop software?',
                     acceptedAnswer: {
                       '@type': 'Answer',
-                      text: 'Yes. Both Moiz Dheela and Hatim Suttar actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.',
+                      text: 'Yes. Both Hatim Suttar and Moiz Dheela actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.',
                     },
                   },
                   {
@@ -366,7 +368,7 @@ function buildRouteSchema(route, canonical) {
                     name: 'Who leads software engineering at DuoKarma?',
                     acceptedAnswer: {
                       '@type': 'Answer',
-                      text: 'Software engineering and product development at DuoKarma are led jointly by both equal Co-Founders, Moiz Dheela and Hatim Suttar.',
+                      text: 'Software engineering and product development at DuoKarma are led jointly by both Co-Founders, Hatim Suttar and Moiz Dheela.',
                     },
                   },
                 ],
@@ -454,7 +456,7 @@ function buildRouteBodyHtml(route) {
     ${extra}
   </article>
   <footer style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);font-size:14px;color:#A2AAB7;">
-    <p>DuoKarma — Technology &amp; Software Engineering Company · Gandhinagar, Gujarat, India · <a href="/privacy-policy" style="color:#DFC8A2;">Privacy Policy</a> · <a href="/cookie-policy" style="color:#DFC8A2;">Cookie Policy</a></p>
+    <p>DuoKarma — Independent Technology &amp; Software Company · <a href="/privacy-policy" style="color:#DFC8A2;">Privacy Policy</a> · <a href="/cookie-policy" style="color:#DFC8A2;">Cookie Policy</a></p>
   </footer>
 </main></noscript>`;
 }
@@ -525,7 +527,7 @@ for (const route of ROUTES) {
   fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
 }
 
-// 2. Enhance root dist/index.html with homepage Service + FAQ schema + visible semantic body
+// 2. Enhance root dist/index.html with homepage Service + WebPage schema + semantic body
 const rootHtml = templateHtml
   .replace(
     '</head>',
@@ -551,7 +553,7 @@ fs.mkdirSync(adminDir, { recursive: true });
 fs.writeFileSync(path.join(adminDir, 'index.html'), adminHtml, 'utf8');
 
 // 4. Generate dist/sitemap.xml directly from canonical indexable routes
-const SITEMAP_DATE = '2026-12-24';
+const SITEMAP_DATE = '2026-12-28';
 const sitemapEntries = [
   { loc: `${SITE_URL}/`, lastmod: SITEMAP_DATE, changefreq: 'weekly', priority: '1.0' },
   ...ROUTES.map((route) => {

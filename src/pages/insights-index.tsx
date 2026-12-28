@@ -32,7 +32,7 @@ export function InsightsIndexPage() {
   useSeoMeta({
     title: 'Engineering Insights & Guides | DuoKarma',
     description:
-      'Practical guides on custom ERP/CRM systems, multi-branch operations portals, and AI business automation for Indian and global businesses.',
+      'Practical guides on custom ERP and CRM systems, business management platforms, and intelligent automation solutions.',
     canonicalPath: '/insights',
     robots: 'index, follow',
     jsonLd,
