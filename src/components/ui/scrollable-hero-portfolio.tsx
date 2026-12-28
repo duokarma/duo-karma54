@@ -378,12 +378,10 @@ const STYLES = `
   align-items: center;
   gap: 3.2cqw;
 }
-.fw-edition-seal {
+.fw-end-logo {
   width: 22cqw;
-  aspect-ratio: 1;
-  border-radius: 46% 50%;
-  background: repeating-linear-gradient(15deg, rgba(226, 220, 206, 0.28) 0 0.55cqw, transparent 0.65cqw 1.45cqw);
-  transform: rotate(-23deg);
+  height: auto;
+  display: block;
 }
 .fw-end-signature h2 {
   font: 300 clamp(18px, 6.2cqw, 34px)/1 "Fraunces", "Literata Variable", Georgia, serif;
@@ -637,12 +635,14 @@ const STYLES = `
   transform: perspective(1450px) rotateY(calc(-180deg * var(--fw-open)));
 }
 .fw-desk[data-phase="open"] .fw-frontboard { visibility: hidden; }
-.fw-desk[data-phase="cover-turn"] .fw-frontboard { opacity: clamp(0, calc((1 - var(--fw-open)) * 12), 1); }
 .fw-cover-face, .fw-cover-inside {
   position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   border-radius: 3px 6px 6px 3px;
 }
-.fw-cover-face { container-type: inline-size; }
+.fw-cover-face {
+  container-type: inline-size;
+  transform: translateZ(1px);
+}
 .fw-cover-face.fw-matte-board {
   overflow: hidden; display: grid; place-content: center; justify-items: center; gap: 2.2cqw;
   background:
@@ -650,6 +650,11 @@ const STYLES = `
     linear-gradient(160deg, #141416, #0a0a0b 60%, #050506);
   box-shadow: inset 0 0 0 1px #ffffff0d, inset -1px -2px 1px #00000099, inset 1.4cqw 0 1.2cqw -1cqw #ffffff0a;
   color: #ecece9;
+}
+.fw-cover-logo {
+  width: 12cqw;
+  height: auto;
+  display: block;
 }
 .fw-matte-board::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .16;
@@ -665,7 +670,7 @@ const STYLES = `
   letter-spacing: .22em; text-transform: uppercase; color: #8e8f92;
 }
 .fw-cover-inside.fw-endpaper {
-  display: grid; place-content: center; transform: rotateY(180deg) translateZ(.4px);
+  display: grid; place-content: center; transform: rotateY(180deg) translateZ(1px);
   background: #161618; background-image: none; color: #4b4c50;
   box-shadow: inset -1.5cqw 0 2cqw #00000055, inset 0 0 0 1px #ffffff0a;
 }
@@ -1422,7 +1427,7 @@ function BackPage() {
         <span className="fw-dk-tag">2026</span>
       </div>
       <div className="fw-end-signature">
-        <div className="fw-edition-seal" aria-hidden="true" />
+        <DkGoldLogo className="fw-end-logo" idPrefix="dkEnd" />
         <h2>{brand}.</h2>
         <p>Independent Technology & Software Company</p>
       </div>
@@ -1698,6 +1703,55 @@ function BrandMark() {
   );
 }
 
+function DkGoldLogo({ className, idPrefix = "dkCover" }: { className?: string; idPrefix?: string }) {
+  const g1 = `${idPrefix}Gold1`;
+  const g2 = `${idPrefix}Gold2`;
+  return (
+    <svg
+      viewBox="90 116 367 312"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="DuoKarma DK Logo"
+    >
+      <defs>
+        <linearGradient id={g1} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#f6e4bc" />
+          <stop offset="45%" stopColor="#c69d5c" />
+          <stop offset="100%" stopColor="#6f5228" />
+        </linearGradient>
+        <linearGradient id={g2} x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#e5c88d" />
+          <stop offset="50%" stopColor="#9e7840" />
+          <stop offset="100%" stopColor="#5a411f" />
+        </linearGradient>
+      </defs>
+      <g>
+        <path
+          d="M 94 120 L 210 120 A 152 152 0 0 1 355.74 228.83 L 322 271.02 A 112 112 0 0 0 210 160 L 134 160 L 134 172 L 168 172 L 220 234 L 192 258 L 134 189 L 134 349 L 266 193 L 294 217 L 164 372 L 134 372 L 134 384 L 210 384 A 112 112 0 0 0 283.48 356.53 L 313.66 383.17 A 152 152 0 0 1 210 424 L 94 424 Z"
+          fill={`url(#${g1})`}
+          stroke="#f9eccd"
+          strokeWidth="1.2"
+          strokeOpacity="0.35"
+        />
+        <path
+          d="M 453 120 L 396 120 A 152 152 0 0 0 307.73 148.25 L 334.18 178.6 A 112 112 0 0 1 396 160 L 414 160 L 414 166 Q 402 188 382 212 L 301 320 L 328 347 L 408 254 Q 453 200 453 152 Z"
+          fill={`url(#${g2})`}
+          stroke="#f9eccd"
+          strokeWidth="1.1"
+          strokeOpacity="0.28"
+        />
+        <path
+          d="M 258 280 L 230 304 C 275 378 332 422 398 424 L 453 424 L 453 392 Q 446 324 398 280 L 372 304 Q 404 346 414 384 L 394 384 C 344 382 298 342 258 280 Z"
+          fill={`url(#${g1})`}
+          stroke="#f9eccd"
+          strokeWidth="1.1"
+          strokeOpacity="0.3"
+        />
+      </g>
+    </svg>
+  );
+}
+
 function Cover({ closed }: { closed: boolean }) {
   const { brand, edition } = useContent();
   return (
@@ -1705,8 +1759,9 @@ function Cover({ closed }: { closed: boolean }) {
       <div
         className="fw-cover-face fw-matte-board"
         role="img"
-        aria-label={edition + ". A thin matte black cover with a white " + brand + " wordmark."}
+        aria-label={edition + ". A thin matte black cover with a golden DK emblem and white " + brand + " wordmark."}
       >
+        <DkGoldLogo className="fw-cover-logo" idPrefix="dkCover" />
         <span className="fw-cover-word">{brand}</span>
         <span className="fw-cover-sub">{edition} · Selected works</span>
       </div>
@@ -1759,7 +1814,7 @@ function App({
   embedded?: boolean;
   onBookStateChange?: (state: { bookOpen: boolean; chapter: number; at: number }) => void;
 }) {
-  const { brand, edition, eyebrow, headline, headlineAccent, intro, scrollHint, year, projects } = useContent();
+  const { brand, edition, headline, headlineAccent, intro, scrollHint, projects } = useContent();
   const internalRunway = useRef<HTMLElement>(null);
   const runwayRef = externalRef ?? internalRunway;
   const deskRef = useRef<HTMLDivElement>(null);
@@ -1819,9 +1874,6 @@ function App({
         </header>
       )}
       <div className="fw-intro" aria-hidden={!closed}>
-        <p className="fw-label">
-          <i /> {eyebrow}
-        </p>
         <TitleTag className="fw-intro-heading" aria-label={headline + " " + headlineAccent}>
           {headline}
           <br />
@@ -1872,10 +1924,10 @@ function App({
       </div>
       <footer className="fw-readerbar">
         <div className="fw-reading-cue">
-          {closed ? "Scroll to open" : last ? "Scroll down to continue" : "Scroll to turn pages"}
+          {closed ? "" : last ? "Scroll down to continue" : "Scroll to turn pages"}
         </div>
         <div className="fw-page-meter" aria-live="polite" aria-atomic="true">
-          <b>{at < 0 ? year : chapters[chapter] ?? edition}</b>
+          <b>{at < 0 ? "" : chapters[chapter] ?? edition}</b>
         </div>
         <div className="fw-volume-track" aria-hidden="true">
           <i />
