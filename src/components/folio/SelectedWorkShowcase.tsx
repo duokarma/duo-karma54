@@ -2,206 +2,292 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
 import {
   ScrollableHeroPortfolio,
-  type PortfolioNote,
+  type PortfolioPrivateEntry,
+  type PortfolioProjectEntry,
 } from '@/components/ui/scrollable-hero-portfolio';
 import { trackSeoEvent } from '@/lib/analytics';
 
-const DUOKARMA_FOLIO_NOTES: PortfolioNote[] = [
+const DUOKARMA_BOOK_PROJECTS: PortfolioProjectEntry[] = [
   {
-    eyebrow: "00 · Reader's Guide",
-    title: 'Inside DuoKarma Folio.',
-    copy: 'Each spread highlights production software engineered by DuoKarma across web platforms, mobile apps, and business management systems. Hover to animate or scroll each page for project specifications.',
-    theme: 'paper',
-    specs: [
-      ['Company', 'DuoKarma'],
-      ['Co-Founders', 'Hatim Suttar & Moiz Dheela'],
-      ['Navigation', 'Scroll at edge to turn sheet'],
+    number: '01',
+    name: 'TEN11',
+    subtitle: 'Luxury Salon Operating System',
+    sector: 'Luxury Grooming & Beauty',
+    delivery: 'Web Admin Portal',
+    status: 'Production',
+    overview:
+      'Salon administration system coordinating client visits, stylist schedules, product inventory, digital QR receipts, and daily branch accounts inside one unified workspace.',
+    highlights: [
+      'Real-time branch overview with daily revenue & visit tracking',
+      'Customer visit history, memberships & stylist scheduling',
+      'Inventory tracking, digital invoices & daily expense ledgers',
+    ],
+    images: [
+      {
+        src: '/folio/ten11-1.webp',
+        alt: 'TEN11 luxury salon operating portal interface',
+        caption: 'TEN11 · Secured Branch Workspace',
+        aspect: '1280 / 860',
+        position: 'center center',
+      },
     ],
   },
   {
-    eyebrow: '01 · TEN11',
-    title: 'Luxury Salon Operating System.',
-    copy: FOLIO_PROJECTS[0].overview,
-    theme: 'sand',
-    image: FOLIO_PROJECTS[0].screenshots[0],
-    alt: 'TEN11 luxury salon operating system interface',
-    position: 'center top',
-    specs: [
-      ['Platform', FOLIO_PROJECTS[0].platform],
-      ['Stack', FOLIO_PROJECTS[0].stack.slice(0, 4).join(' · ')],
+    number: '02',
+    name: 'ALVOUN',
+    subtitle: 'Field Sales & Route Operations',
+    sector: 'Distribution & Wholesale',
+    delivery: 'Installable Mobile Web App',
+    status: 'Production',
+    overview:
+      'Installable operations app built for field sales teams to manage territory routes, customer billing, procurement batches, and receivables seamlessly across phone and desktop.',
+    highlights: [
+      'Role-scoped access for distributed field representatives',
+      'Interactive territory routing & assigned visit console',
+      'Daily sales, receivables tracking & downloadable reports',
+    ],
+    images: [
+      {
+        src: '/folio/alvoun-1.webp',
+        alt: 'ALVOUN field sales and route operations interface',
+        caption: 'ALVOUN · Route & Sales Operations Console',
+        aspect: '1280 / 860',
+        position: 'center top',
+      },
     ],
   },
   {
-    eyebrow: '02 · ALVOUN',
-    title: 'Field Sales & Route PWA.',
-    copy: FOLIO_PROJECTS[1].overview,
-    theme: 'optic',
-    image: FOLIO_PROJECTS[1].screenshots[0],
-    alt: 'ALVOUN field sales and route operations PWA',
-    position: 'center top',
-    specs: [
-      ['Platform', FOLIO_PROJECTS[1].platform],
-      ['Stack', FOLIO_PROJECTS[1].stack.slice(0, 4).join(' · ')],
+    number: '03',
+    name: 'PATHWAY',
+    subtitle: 'Education Consultancy & Admissions CRM',
+    sector: 'Study Abroad & Admissions',
+    delivery: 'Public Website + Admin CRM',
+    status: 'Production',
+    overview:
+      'Editorial public platform paired with a dedicated admissions workspace allowing counsellors to coordinate student inquiries, university intakes, document records, and visa timelines.',
+    highlights: [
+      'Refined public showcase connected to admissions CRM',
+      'Live boards for exam dates, intakes & visa milestones',
+      'Organized student document records & inquiry routing',
+    ],
+    images: [
+      {
+        src: '/folio/pathway-1.webp',
+        alt: 'PATHWAY education consultancy public website showcase',
+        caption: 'PATHWAY · Editorial Web Showcase',
+        aspect: '1280 / 860',
+        position: 'center top',
+      },
+      {
+        src: '/folio/pathway-2.webp',
+        alt: 'PATHWAY internal admissions CRM workspace',
+        caption: 'PATHWAY · Admissions CRM Console',
+        aspect: '1280 / 860',
+        position: 'center top',
+      },
     ],
   },
   {
-    eyebrow: '03 · PATHWAY',
-    title: 'Education Consultancy CRM.',
-    copy: FOLIO_PROJECTS[2].overview,
-    theme: 'optic',
-    image: FOLIO_PROJECTS[2].screenshots[0],
-    alt: 'PATHWAY education consultancy website and admin CRM',
-    position: 'center top',
-    specs: [
-      ['Platform', FOLIO_PROJECTS[2].platform],
-      ['Stack', FOLIO_PROJECTS[2].stack.slice(0, 4).join(' · ')],
+    number: '04',
+    name: 'LEVEL UP',
+    subtitle: 'Club Operations Terminal',
+    sector: 'Hospitality & Gaming Lounge',
+    delivery: 'Operations Terminal',
+    status: 'Production',
+    overview:
+      'Live arena management terminal tailored for pool and snooker clubs with distinct manager and owner controls, automated session timing, player tabs, and snack billing.',
+    highlights: [
+      'Role-scoped floor manager and club owner access',
+      'Automated pool & snooker table timers with flexible rates',
+      'Integrated F&B add-ons, player tab tracking & shift ledgers',
+    ],
+    images: [
+      {
+        src: '/folio/levelup-1.webp',
+        alt: 'LEVEL UP pool and snooker club operations terminal',
+        caption: 'LEVEL UP · Role-Scoped Operations Terminal',
+        aspect: '1280 / 860',
+        position: 'center center',
+      },
     ],
   },
   {
-    eyebrow: '04 · DUOKARMA GYMOS',
-    title: 'Offline-First Gym Management OS.',
-    copy: FOLIO_PROJECTS[6].overview,
-    theme: 'night',
-    image: '/folio/gymos-1.jpg',
-    alt: 'DuoKarma GymOS desktop fitness club management software',
-    position: 'center center',
-    specs: [
-      ['Platform', FOLIO_PROJECTS[6].platform],
-      ['Stack', FOLIO_PROJECTS[6].stack.slice(0, 4).join(' · ')],
+    number: '05',
+    name: 'WOW SALON',
+    subtitle: 'Multi-Branch Web & Admin Suite',
+    sector: 'Luxury Salon & Grooming',
+    delivery: 'Customer Website + Admin Suite',
+    status: 'Production',
+    overview:
+      'Customer discovery website connected directly to a multi-branch salon portal unifying stylist appointments, service catalogs, digital invoicing, and complete client visit records.',
+    highlights: [
+      'Client-facing booking showcase synced to branch operations',
+      'Unified stylist scheduling, commissions & service menus',
+      'Client visit history, memberships & branch revenue reporting',
+    ],
+    images: [
+      {
+        src: '/folio/wow-salon-2.webp',
+        alt: 'WOW SALON public luxury grooming website',
+        caption: 'WOW SALON · Customer Discovery Experience',
+        aspect: '16 / 9',
+        position: 'center top',
+      },
+      {
+        src: '/folio/wow-salon-1.webp',
+        alt: 'WOW SALON multi-branch administration console',
+        caption: 'WOW SALON · Multi-Branch Management Portal',
+        aspect: '16 / 9',
+        position: 'center top',
+      },
     ],
   },
   {
-    eyebrow: '05 · LEVEL UP',
-    title: 'Club Operations Terminal.',
-    copy: FOLIO_PROJECTS[3].overview,
-    theme: 'night',
-    image: FOLIO_PROJECTS[3].screenshots[0],
-    alt: 'LEVEL UP pool and snooker club operations terminal',
-    position: 'center top',
-    specs: [
-      ['Platform', FOLIO_PROJECTS[3].platform],
-      ['Stack', FOLIO_PROJECTS[3].stack.slice(0, 4).join(' · ')],
+    number: '06',
+    name: 'DUOKARMA GYMOS',
+    subtitle: 'Offline-First Gym Management Suite',
+    sector: 'Gyms & Fitness Clubs',
+    delivery: 'Windows Desktop Suite',
+    status: 'Flagship Product',
+    overview:
+      'Dedicated offline-first desktop platform for gyms and fitness clubs built for uninterrupted front-desk operation, fast member check-in, invoicing, and per-branch data isolation.',
+    highlights: [
+      'Continuous offline front-desk reliability across power or network dips',
+      'Fast QR member attendance check-in & renewal tracking',
+      'Automated receipts, member messaging & branch analytics',
+    ],
+    images: [
+      {
+        src: '/folio/gymos-1.jpg',
+        alt: 'DuoKarma GymOS desktop fitness club management software',
+        caption: 'DuoKarma GymOS · Desktop Management Workspace',
+        aspect: '16 / 9',
+        position: 'center center',
+      },
     ],
   },
   {
-    eyebrow: '06 · WOW SALON',
-    title: 'Multi-Branch Web & Admin Suite.',
-    copy: FOLIO_PROJECTS[4].overview,
-    theme: 'ice',
-    image: FOLIO_PROJECTS[4].screenshots[1] ?? FOLIO_PROJECTS[4].screenshots[0],
-    alt: 'WOW SALON website and multi-branch booking portal',
-    position: 'center top',
-    specs: [
-      ['Platform', FOLIO_PROJECTS[4].platform],
-      ['Stack', FOLIO_PROJECTS[4].stack.slice(0, 4).join(' · ')],
+    number: '07',
+    name: 'AL SAYAB',
+    subtitle: 'Automated Concierge & CRM Suite',
+    sector: 'Luxury Real Estate',
+    delivery: 'Interactive Showcase & CRM',
+    status: 'Live Showcase',
+    overview:
+      'Interactive property concierge workspace automating round-the-clock inquiry replies, instant brochure and payment-plan sharing, buyer qualification, and broker handoff.',
+    highlights: [
+      'Automated concierge conversation flows for property inquiries',
+      'Instant digital brochure & payment-plan dispatch',
+      'Structured 4-stage lead qualification & broker handover',
+    ],
+    images: [
+      {
+        src: '/folio/al-sayab-1.webp',
+        alt: 'Al Sayab Real Estate concierge and CRM preview',
+        caption: 'AL SAYAB · Concierge & Pipeline Workspace',
+        aspect: '1280 / 860',
+        position: 'center top',
+      },
     ],
   },
   {
-    eyebrow: '07 · AL-BHURANI & VJ SALON',
-    title: 'Retail POS & Branch Suites.',
-    copy: `${FOLIO_PROJECTS[5].overview} ${FOLIO_PROJECTS[7].overview}`,
-    theme: 'ice',
-    specs: [
-      ['AL-BHURANI', FOLIO_PROJECTS[5].platform],
-      ['VJ Hair & Beauty', FOLIO_PROJECTS[7].platform],
+    number: '08',
+    name: 'EVAN-E-HAKIMI',
+    subtitle: 'Banquet Venue & Hall Booking Web',
+    sector: 'Events & Banquet Venues',
+    delivery: 'Public Venue Website',
+    status: 'Live Website',
+    overview:
+      'Dedicated venue showcase for Evan-e-Hakimi & Qadri Hall highlighting dual event spaces, photography galleries, availability checks, and direct booking contact with management.',
+    highlights: [
+      'Dual banquet showcase for Evan-e-Hakimi & Qadri Hall',
+      'Curated hall gallery and event capacity presentation',
+      'Direct hall availability requests & one-tap contact',
     ],
-  },
-  {
-    eyebrow: '08 · EVAN-E-HAKIMI',
-    title: 'Banquet Venue & Booking Web.',
-    copy: FOLIO_PROJECTS[9].overview,
-    theme: 'moss',
-    image: FOLIO_PROJECTS[9].screenshots[0],
-    alt: 'Evan-e-Hakimi and Qadri Hall banquet booking website',
-    position: 'center top',
-    specs: [
-      ['Platform', FOLIO_PROJECTS[9].platform],
-      ['Sector', FOLIO_PROJECTS[9].sector],
-    ],
-  },
-  {
-    eyebrow: '09 · AL SAYAB CONCIERGE',
-    title: 'Automated Concierge & CRM.',
-    copy: FOLIO_PROJECTS[8].overview,
-    theme: 'sand',
-    image: FOLIO_PROJECTS[8].screenshots[0],
-    alt: 'Al Sayab Concierge automated WhatsApp and CRM showcase',
-    position: 'center top',
-    specs: [
-      ['Platform', FOLIO_PROJECTS[8].platform],
-      ['Demo Route', '/demo/dubai-real-estate'],
-    ],
-  },
-  {
-    eyebrow: '10 · DUOKARMA',
-    title: 'Built Around Operations.',
-    copy: 'DuoKarma is an independent technology and software company building custom software, web platforms, mobile applications, business management systems, and intelligent automation solutions.',
-    theme: 'paper',
-    specs: [
-      ['Co-Founders', 'Hatim Suttar & Moiz Dheela'],
-      ['Contact', 'duokarma54@gmail.com'],
-    ],
-  },
-  {
-    eyebrow: '11 · COLOPHON',
-    title: 'Engineering Folio 2026.',
-    copy: 'Continue scrolling down to review capabilities, 3D system modules, our delivery process, and official company details.',
-    theme: 'night',
-    specs: [
-      ['Website', 'https://duokarma.in'],
-      ['Direct Line', '+91 93138 46266'],
+    images: [
+      {
+        src: '/folio/hakimi-1.webp',
+        alt: 'Evan-e-Hakimi banquet venue showcase website',
+        caption: 'EVAN-E-HAKIMI · Dual Banquet Venue Website',
+        aspect: '1024 / 426',
+        position: 'center center',
+      },
     ],
   },
 ];
 
-export default function SelectedWorkShowcase() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const openedTrackedRef = useRef(false);
+const DUOKARMA_PRIVATE_SYSTEMS: PortfolioPrivateEntry[] = [
+  {
+    name: 'AL-BHURANI',
+    subtitle: 'Franchise Billing & Barcode Inventory',
+    summary:
+      'Retail billing terminal with barcode sticker generation, fast receipt checkout, batch expiry tracking, and real-time stock control.',
+  },
+  {
+    name: 'VJ HAIR & BEAUTY',
+    subtitle: 'Salon Operations & Client Ledger',
+    summary:
+      'Private salon scheduling workspace organizing daily appointments, recurring packages, staff payouts, and automated digital billing.',
+  },
+  {
+    name: 'DuoKarma Business Hub',
+    subtitle: 'Internal Operations Platform',
+    summary:
+      'Private internal platform engineered solely to manage DuoKarma operations, separate from all software deliverables built for clients.',
+  },
+];
 
-  // Notify NexusWidget so its floating greeting stays clear while browsing the folio book
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setInView(Boolean(entries[0]?.isIntersecting));
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    window.dispatchEvent(
-      new CustomEvent('duokarma:folio-state', {
-        detail: { inView, isOpen },
-      })
-    );
-  }, [inView, isOpen]);
+export function SelectedWorkShowcase() {
+  const folioSectionRef = useRef<HTMLElement>(null);
+  const trackedRef = useRef(false);
+  const [bookOpen, setBookOpen] = useState(false);
 
   const handleBookStateChange = useCallback(
-    ({ bookOpen }: { bookOpen: boolean; chapter: number; at: number }) => {
-      setIsOpen(bookOpen);
-      if (bookOpen && !openedTrackedRef.current) {
-        openedTrackedRef.current = true;
-        trackSeoEvent('project_click', {
-          source: 'scrollable_folio_book',
-          project_id: 'engineering-folio',
-        });
-      }
+    ({ bookOpen: isOpen, chapter }: { bookOpen: boolean; chapter: number }) => {
+      setBookOpen((prev) => {
+        if (prev !== isOpen) {
+          window.dispatchEvent(
+            new CustomEvent('duokarma:folio-state', {
+              detail: { isOpen, chapter },
+            })
+          );
+        }
+        return isOpen;
+      });
     },
     []
   );
 
+  useEffect(() => {
+    const el = folioSectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const inView = entry.isIntersecting;
+        window.dispatchEvent(
+          new CustomEvent('duokarma:folio-state', {
+            detail: { isOpen: bookOpen, inView },
+          })
+        );
+        if (inView && !trackedRef.current) {
+          trackedRef.current = true;
+          trackSeoEvent('portfolio_open', { surface: 'engineering_folio_book' });
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [bookOpen]);
+
   return (
-    <div className="relative z-[2] -mt-px">
+    <>
       <ScrollableHeroPortfolio
         theme="dark"
         sectionId="folio"
-        sectionRef={sectionRef}
+        sectionRef={folioSectionRef}
         hideHeader
         embedded
         onBookStateChange={handleBookStateChange}
@@ -213,20 +299,23 @@ export default function SelectedWorkShowcase() {
         intro="Custom software, web platforms, mobile apps, and intelligent business systems."
         scrollHint="Scroll to open the book"
         year="2026"
-        notes={DUOKARMA_FOLIO_NOTES}
+        projects={DUOKARMA_BOOK_PROJECTS}
+        privateSystems={DUOKARMA_PRIVATE_SYSTEMS}
       />
 
-      {/* Semantic SEO & Screen-Reader Index of All 10 DuoKarma Production Projects */}
-      <div className="sr-only">
-        <h3>DuoKarma Selected Work — Complete 10-Project Archive</h3>
-        <ol>
-          {FOLIO_PROJECTS.map((p) => (
-            <li key={p.id}>
-              {p.number} {p.name} ({p.category}): {p.overview}
+      {/* Semantic crawlable archive links for accessibility & indexing */}
+      <div className="sr-only" aria-label="DuoKarma Software Portfolio Directory">
+        <h2>DuoKarma Software Portfolio</h2>
+        <ul>
+          {FOLIO_PROJECTS.map((project) => (
+            <li key={project.id}>
+              {project.number} {project.name} — {project.category} ({project.platform})
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
-    </div>
+    </>
   );
 }
+
+export default SelectedWorkShowcase;
