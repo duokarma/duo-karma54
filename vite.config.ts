@@ -2,16 +2,50 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
+import fs from 'fs'
 import { visualizer } from 'rollup-plugin-visualizer'
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => {
-  const isDev = command === 'serve';
-  const srcPath = path.resolve(__dirname, './src');
-  const aliasReplacement = isDev ? srcPath.replaceAll('$', '$$$$') : srcPath;
+export default defineConfig(() => {
+  const aliasReplacement = path.resolve(__dirname, './src');
+
+  const realViteClientPath = path.resolve(__dirname, 'node_modules/vite/dist/client/client.mjs').replaceAll('\\', '/');
+  const realViteEnvPath = path.resolve(__dirname, 'node_modules/vite/dist/client/env.mjs').replaceAll('\\', '/');
+  let clientInjectTransform: ((this: any, code: string, id: string, options?: any) => any) | null = null;
 
   return {
     plugins: [
+    {
+      name: 'vite-dollar-path-fix',
+      apply: 'serve',
+      configResolved(config) {
+        const plugin = config.plugins.find((p) => p.name === 'vite:client-inject');
+        const hook = plugin?.transform;
+        clientInjectTransform = typeof hook === 'function' ? hook : hook?.handler ?? null;
+      },
+      async load(id) {
+        // Vite's built-in RegExp aliases (/@vite/client, /@vite/env) collapse `$$$` -> `$$`
+        // when the workspace path contains `$` (e.g. C:\$$$\...). Supply the real file when collapsed.
+        const cleanId = id.split('?')[0];
+        if (cleanId.endsWith('/node_modules/vite/dist/client/client.mjs') && !fs.existsSync(cleanId)) {
+          return await fs.promises.readFile(realViteClientPath, 'utf8');
+        }
+        if (cleanId.endsWith('/node_modules/vite/dist/client/env.mjs') && !fs.existsSync(cleanId)) {
+          return await fs.promises.readFile(realViteEnvPath, 'utf8');
+        }
+      },
+      transform(code, id, options) {
+        const cleanId = id.split('?')[0];
+        if (!clientInjectTransform) return null;
+        if (cleanId.endsWith('/node_modules/vite/dist/client/client.mjs') && !fs.existsSync(cleanId)) {
+          return clientInjectTransform.call(this, code, realViteClientPath, options);
+        }
+        if (cleanId.endsWith('/node_modules/vite/dist/client/env.mjs') && !fs.existsSync(cleanId)) {
+          return clientInjectTransform.call(this, code, realViteEnvPath, options);
+        }
+        return null;
+      },
+    },
     react(),
     tailwindcss(),
     {
