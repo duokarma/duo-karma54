@@ -146,41 +146,20 @@ const HERO_STYLES = `
   pointer-events: none;
   margin: 0;
 }
-.dk-hero-scroll {
+.dk-hero-bottom-blend {
   position: absolute;
-  left: 50%;
-  bottom: 3.4vh;
-  width: 19px;
-  height: 33px;
-  margin-left: -9.5px;
-  border: 1px solid #a99a7d;
-  border-radius: 10px;
+  inset: auto 0 0 0;
+  height: clamp(96px, 18vh, 180px);
   z-index: 2;
   pointer-events: none;
-}
-.dk-hero-scroll::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  bottom: 39px;
-  width: 1px;
-  height: 14px;
-  background: linear-gradient(transparent, #8d7250);
-}
-.dk-hero-scroll::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 6px;
-  width: 1px;
-  height: 6px;
-  background: #ddd5bd;
-  animation: dk-hero-roll 2.4s ease-in-out infinite;
-}
-@keyframes dk-hero-roll {
-  0% { opacity: 0; transform: none; }
-  30% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(9px); }
+  background: linear-gradient(
+    180deg,
+    rgba(3, 3, 4, 0) 0%,
+    rgba(3, 3, 4, 0.28) 32%,
+    rgba(3, 3, 4, 0.68) 66%,
+    rgba(3, 3, 4, 0.94) 88%,
+    #030304 100%
+  );
 }
 .dk-hero-fallback {
   position: absolute;
@@ -218,13 +197,6 @@ const HERO_STYLES = `
   .dk-hero-title {
     bottom: 8.5vh;
     letter-spacing: 0.07em;
-  }
-  .dk-hero-scroll {
-    bottom: 2vh;
-    height: 28px;
-  }
-  .dk-hero-scroll::before {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1480,7 +1452,7 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
       </nav>
 
       <h1 className="dk-hero-title">We build products. We engineer possibilities.</h1>
-      <div className="dk-hero-scroll" aria-hidden="true" />
+      <div className="dk-hero-bottom-blend" aria-hidden="true" />
     </section>
   );
 });

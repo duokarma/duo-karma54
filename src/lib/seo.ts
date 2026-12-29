@@ -16,7 +16,7 @@ export const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
 
 export const COMPANY_NAME = 'DuoKarma';
 export const OFFICIAL_COMPANY_POSITIONING =
-  'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.';
+  'DuoKarma is an independent software engineering and technology company based in Gandhinagar, Gujarat, India, building custom software, SaaS platforms, web and mobile apps, ERP/CRM systems, and AI-powered automation.';
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;

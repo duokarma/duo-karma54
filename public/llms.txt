@@ -1,8 +1,9 @@
 # DuoKarma
 
-> DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.
+> DuoKarma is an independent software engineering and technology company based in Gandhinagar, Gujarat, India, building custom software, SaaS platforms, web and mobile applications, ERP and CRM systems, and AI-powered automation.
 
 Official Website: https://duokarma.in/
+Location: Gandhinagar, Gujarat, India
 Contact: https://duokarma.in/contact
 Instagram: https://www.instagram.com/duokarma53/
 Email: duokarma54@gmail.com
