@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as THREE from 'three';
+import { DkMonogram } from '@/components/shared/DkMonogram';
 import { trackSeoEvent } from '@/lib/analytics';
 
 export interface HeroProps {
@@ -11,230 +12,590 @@ export interface HeroProps {
 const FALLBACK_LOGO_SRC =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkQAAAISCAAAAAAIXI9sAAANsElEQVR42u2d147lNhAFdRrz/798/OIAe4Pvrhg6VL0YsOG5ElnqZubzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAdkQRVMXfVKD/U68+VNt6/xrr/q6Hfx4uGjaU+42n6OTSxaH2CqUXyeXLQjMcyuuRG5SExjiU0iO3KIZZEiXTyE1KQbMcSiSS+5TA18wBFk1WaDkTJfqzDoVASLSkLoVBd7KjKYPqBolIVLSN5K4FiESnPHLf0gsE+quSjUNEogX1LBQiEmWt694OEYkOBCN3LzUk2q2R+5cZEu3tqXlCiSHRzlkRzyguJNqX1zylqJBol0aeU1B08TcNQA5yCIk2uTDJISTaE4w8at1CsGt2gxCeVUJEovVKeJhDSLTeCo8rH7r4i3v7Hlg6SLRUI48sGyRaqJGHlgxtonWtnakOIdG6FvZYh5BoWTCa6xASrbJosENIxGg0EvXbWzREovGFiEVEIixCIlIaEqEREgE5DYkIRkhEMEIiLEIiwCIkomGERASjh5WNWEQkAkAiIJ09+fcms2Wo4sbxZLUmnysBD76WQf/6M+p2n6EPVo3L3nfmOjeNuaRF2v2Che8705B2yquMJtpEOYtHVRq8StEES5zO1H9UUBdKyJPaRJowuvzCIp18ITHY+KqadWQ2Vqkeq0s6G3OV+G8EIx1/F26jzt3Q/vsAmg+bvGLurHJe0+Y4p/ZpjAnYfR59bNGC3zcSNW9na0AUOimRJ91n7mGngbOeaGdA0IAwdFIij7mk4JOXVatSDbZFbLHIky62UA791XD88cejUbr81OopUQKXXDDuIVE6kXxidFwJHljt11j7mkfa9XmILUODdgOKTZN9xonccwSbSDTkmAQRiPqMWBOM6nwnwYe2t5A9YAogOPln/E3JvSdgW6Q095+LDI4hSzqsXCjOshRknkXjJPJDwyj9eQjBaMj+0jaRCIuwiDYRFm3O0sHwfsV2kYlEAy1y40BUI50Ri3K3sYIJ60n7MjS5YU0sytzZCxbPHLLIfQcMgiVY1WKR071JsJDv1KS+GWx85lxg5k2fsLuOfqvQa+hcuNOWl9Zlh0Qk2i/vPzHI6QQgndW7iPPbnJbDIjeR6N57+OQiSmfspDllcyDY8/mjv2xu+swnUeZWhT8JTvdfwNMl0pLhlj1L9/3Zv6dxfVkiJV6f40//iypnc3Xpnanap+ziz9+yi5+xFlykzo1EaU+R94wd1mo12FisHpYnNLfLg1Hxm/DRQJSkce28n248wy1ykac3Deu0FrlI/TlzG6LqBKxPnjpyP6GZLv6OD8Mnq+Y/sun0szt3ZyaeyRb97q9xlFqOdJbAIuftEZYKRKUXpflpt9C0pEMXJao2DbU0oZl01sIi5x7iLBSIjkmkbBaZY4p7tIkuWuSnSkIzEiW1KMEuMp96UmWUqMHWdGdZodajBR717xP3tZpRhWk7sXlxhxMuszTKNKyTbiRyGflN7yypRS6zStNV1pHGM8wiM9Dcsk100qLVW7dEIErSsJ66s9RNXijabGfxnZWuuac/NOl8okPH2blOPbl3m8hVLXKhSVdXCpPRKvD+VBOP24ypccft1R391eSeWbJpj70ZbecslIYfqBbPDIv2zmRqcIMo2wSsps9k1nQo2Sx+5kEXnXpwM+3R9dvWKS9d73tMtrJRVR0SE7C9E1rW5YFdAlG+dKaiDmnwaenRbZhVZZYpK+3q7wYNa83o3Otp08uN5sV7boPZ4OP2o/dH6odkxjjRu/JzqaHLqg4llUgV58KVxCHS2UuLNP3o9itPHCQzGkRdJVJBhzTUobyRSH1zWTeHEqczvfwfXKlGzATsnlJSU4caDVUXaFirmkN6Jiaz5L0ztVv90XPhUTQZ8lDd9lD5QNRlnCjJbIeegcksvURqNlAtlscWUa1Yg6h8IEovkXAof5CL+tOJOHQ7UUa3XHb3L2pax6yIRDpdK2IdWr9IpLPFh0Mt05l+4b95YidcdPGfTrPhmrEgtqBEOtczY7ajbSRS+bvB1Pk8nmDKrPoOIdLZq6+NqfscPYEZh1wdrA99+C8bOVRGIh0IRCcbRJ0cqhOJhENpR7WCObPFf0+z2kO1JNKzdYRIB21v5tDz1SMMlXLo6bZMMkqKozqCa8AloFEw/Gj9uYw0qsc0rKXvKpTNoTMhM1E0/mrQJUuXHuT9sx2ZMnrRhnXy2Q49LmM8EqWtFM0YIWLurOzVrtm6p0EgwqHhEuEQEpHLWuwliOGBCIeIRAM3CIlpj1zfdsHlsGLuDIc6hs7AIXLZXIlqOeTOTbhgugOHpko0ccO0mIAd7FD30YhggKhGIBLLY2lUdw6cgUN0ASZKNNAhIRHtod69gJgXiLgamC5+LYc8YaVB4BAO0SZijBGJmDKrL32QzHBoVsPaW06kyVtTYgdsdof89z/FoOiUdOZtFzTaODQjEnnnyekuUmXOaJdO1aYuO/T/ZzwqfSBy0ihV/2iZZRc4WKkd8saHndIm8v6/5cQOfdNqMxJdTWbeL6r339JuJLqYzFxvssO5B+9jQiD62CGXGlg3El1qEPnAD/nQUe9Golu9+0bXBdhIlKlRvfDj9sHXNxKlcyhDrfza1TdGonQOpUu+LtC8DhxaXClLK/WTRo+RKF8ccp6emWt09YNBxqWV4htfkJEoxQBRlkrRbz2GkehIMnO5NU8us38hiEMLf9gzd8EEWzvW/bSf51roNBJlSg051n+4UCwK4tCqX7/r0E2LAoeyVMnryGkkOri1o2v2NRIl2y7tgi04I9Ez+J4RVT7kMQhEnQ7sNBIlO/vDBU8rMRJVldmzY1EQiN4/SaqjG4xEydoiLnj8h5EoWZW44BEyHi/RlirRrFMkPVyicp/1hnMZxThRym9IebfMqn4oCo7sffNQex5YxSyKIQ6JM4YZbHxdJUr5WWuXWp4q0d5GtR7oL9HujpmWP5kTZ1+TzrY0L5StRvZk38mRyJlvOXC9Gxk8UKIjo4y5LFKXceuYNVK91CInbcJNTWfHZjvyxKKNTbjToSimzRhm+cDVqFkUzHZcqRJ1+jhjnEPrEtp2EbjvLG13OEOzSK36+TFwCZGuRwr1ikUxcRmaLn/YatZliZFLGVdZtN8GrjRveFGqT4shJOp3V7jvhcG0+SyGBiItOp+chHZdoovJTLfqWCxK675la/tj67Tu7i3R3dmOVYuuNT0OFW9YK4X+2+dchERpe/cXBq7Vs9EQjBCd6+iL3R7tHNJhi9S1lx+T20PrKkdK/LLuIpFSnoZ2dFus2LzYs1+2zqK9S6Zzh6IYPsx40KK+kx8x/GjPhW+hvI9s0tnWCtGZulHnUBTj58xUJOUob4nHBW/c5qP8OKGJo2V6N4i03yL1DkXHJbKfxjc3aKf2Gh+JnHez68pP/HtD1+q+Uz2OvoUbnpTpdsdSH6kTt1tC5H1TOsrynGKcKPNX7Z/MxmrCSXSBQwuWMf8opa2e3BfpLHMZFhm7ypnPuHmx1CC8GGxMXILqv/3JSJR+rUWvQVTSWWOLhESpi49Y1F4iPcSirLclkc6qzS6LSJS66DT2jIoREokBo8RlETi0+HcSW+TJEnFpIunsmTWgOS+hBYFo0AFwHiuRyv3Y9p6+iEQPk/q0iVonM7W2yDMlEoPX6UuFdEZKay+RmEnLb3bgUMlgJCIRKa3VEwWBaGshmzbROIfWN2PMZNHVclGT3JNs6/f6x/kiDm3/Mtx9FcIXDu0PruaktP4O7R/QMRJ1d6ikp4nWNwYO+WEWpKNE6jgeaLr4B4tDbceUleLRVb13pv9/+b4Ode2mnYxE+uBPqP3UlvqFooMS6VePXe3aStHtF1DZdPb9o3lvjub62u+KdPZbpS9WaaRZyi3WE7XocLe6nSKGLlE0i2dHzOK3H/hzl1MGgrOoKj+JiEQsfH4bjkwkoi1y54lMJGo4C+rau6O+UAiRGGzsthRD9SbPvohBGZ+0Vkg6NwErBFpdZFl2DanujM2g5YRa/G7qsZ4If94WYKL781R88+XAjctKd6W3mlwiOfi2sYG9M//wpfzha+MLuz2gXSTikCtgsPHKV0woRqIVIuER6ex1c0JcfYREC3RCIyTiHjYkyuANFiERsQiJsAiJsAiJejiDRUhELEKiDMJgERIxYIREKTKXkAhet35mByMkWtSCFhLB616YkAheN56FRPBaELEoDV7boaFL1YhESyPMzF4aEi32QqQzeO3EwJxGJFqfnYRE8NqG9C0jI1GBeVURidhF/doD0bAGvf8DJhLh0MOSRyLR9eofE4yQaGcAGaIREu2+HtUUGhe8Py3PAhSRqNjmn+7hiN7ZkWFm0SYiChGMiEQZIkXjpUZEonPJpm00QiId/S0jEQpxZCgSZegz9TvD+AuDOMMYiaqO2zTyaODdHuJa0cVl8EUIIh7dKVQjUO2AJCTqOXvlsoWhARcdipvXU0pURKOi01Uut/Ku272rzeY5XaCEdPu9P++ecNTvEr8oRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgKH8AQjRiJMQpo2FAAAAAElFTkSuQmCC';
 
+interface NavTarget {
+  label: string;
+  href: string;
+  sectionId: string | null;
+  route?: string;
+}
+
+const NAV_ITEMS: NavTarget[] = [
+  { label: 'Home', href: '#home', sectionId: null },
+  { label: 'Portfolio', href: '#folio', sectionId: 'folio' },
+  { label: 'Products', href: '#work', sectionId: 'work' },
+  { label: 'Process', href: '#process', sectionId: 'process' },
+  { label: 'About', href: '#about', sectionId: 'about' },
+  { label: 'Careers', href: '#collaborate', sectionId: 'collaborate' },
+  { label: 'Contact', href: '/contact', sectionId: null, route: '/contact' },
+];
+
 const HERO_STYLES = `
 .dk-hero {
-  --dk-hero-bg: #040403;
-  --dk-hero-ink: #eae6dc;
-  --dk-hero-mute: #96938a;
-  --dk-hero-accent: #a58d68;
-  --dk-hero-pad: clamp(22px, 4.6vw, 88px);
-  --dk-hero-serif: 'Cormorant Garamond', Georgia, serif;
-  --dk-hero-sans: 'Geist', 'Geist Variable', system-ui, sans-serif;
-  --cy: 46%;
+  --u: min(calc(100vw / 1672), calc(100svh / 941));
+  --x: calc((100vw - 1672 * var(--u)) / 2);
+  --gold: #cfb389;
+  --ivory: #d9cfc0;
+  --cy: 48%;
+  --cx: 53%;
   position: relative;
   width: 100%;
   height: 100svh;
-  min-height: 580px;
-  background: var(--dk-hero-bg);
-  color: var(--dk-hero-ink);
-  font-family: var(--dk-hero-sans);
+  min-height: 420px;
   overflow: hidden;
-  touch-action: manipulation;
+  background: #060504;
+  color: var(--ivory);
+  font: 400 calc(16 * var(--u))/1 'Figtree', system-ui, sans-serif;
   isolation: isolate;
+  touch-action: manipulation;
+}
+.dk-hero, .dk-hero * {
+  font-family: inherit;
 }
 .dk-hero *, .dk-hero *::before, .dk-hero *::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 .dk-hero a {
   color: inherit;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
-.dk-hero :focus-visible {
-  outline: 1px solid var(--dk-hero-accent);
+.dk-hero button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.dk-hero a:focus-visible,
+.dk-hero button:focus-visible {
+  outline: 1px solid var(--gold);
   outline-offset: 4px;
 }
-.dk-hero-amb, .dk-hero-vig {
+.dk-hero-stage {
   position: absolute;
+  inset: 0;
+}
+.dk-hero-amb,
+.dk-hero-vig,
+.dk-hero-canvas {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 .dk-hero-amb {
   inset: -4%;
   will-change: transform;
   background:
-    radial-gradient(ellipse 18% 28% at 50% var(--cy), rgba(160, 128, 88, 0.31), transparent 100%),
-    radial-gradient(ellipse 20% 24% at 42% calc(var(--cy) - 7%), rgba(141, 114, 80, 0.13), transparent 100%),
-    radial-gradient(ellipse 27% 22% at 60% calc(var(--cy) + 11%), rgba(141, 114, 80, 0.11), transparent 100%),
-    radial-gradient(ellipse 42% 52% at 50% var(--cy), rgba(141, 114, 80, 0.09), transparent 100%),
-    radial-gradient(ellipse 24% 6% at 47% 84%, rgba(190, 150, 100, 0.34), transparent 100%),
-    radial-gradient(ellipse 60% 13% at 50% 86%, rgba(141, 114, 80, 0.16), transparent 100%),
-    #040403;
+    radial-gradient(ellipse 20% 30% at var(--cx) var(--cy), rgba(168, 134, 92, 0.28), transparent 100%),
+    radial-gradient(ellipse 24% 24% at calc(var(--cx) - 7%) calc(var(--cy) - 6%), rgba(141, 114, 80, 0.11), transparent 100%),
+    radial-gradient(ellipse 28% 22% at calc(var(--cx) + 8%) calc(var(--cy) + 12%), rgba(196, 158, 108, 0.13), transparent 100%),
+    radial-gradient(ellipse 46% 52% at var(--cx) var(--cy), rgba(141, 114, 80, 0.08), transparent 100%),
+    radial-gradient(ellipse 28% 6% at 50% 82%, rgba(196, 158, 108, 0.28), transparent 100%),
+    radial-gradient(ellipse 62% 14% at 50% 85%, rgba(141, 114, 80, 0.14), transparent 100%),
+    #060504;
 }
 .dk-hero-vig {
-  inset: 0;
-  background: radial-gradient(ellipse 78% 82% at 50% 48%, transparent 42%, rgba(4, 4, 3, 0.82) 100%);
+  background: radial-gradient(ellipse 80% 84% at 52% 48%, transparent 40%, rgba(6, 5, 4, 0.84) 100%);
 }
 .dk-hero-canvas {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  pointer-events: none;
   z-index: 1;
-}
-.dk-hero-brand, .dk-hero-talk, .dk-hero-nav {
-  position: absolute;
-  z-index: 2;
-}
-.dk-hero-brand {
-  left: var(--dk-hero-pad);
-  top: 8.5vh;
-  font: 300 clamp(32px, 2.75vw, 54px)/1.2 var(--dk-hero-serif);
-  letter-spacing: 0.035em;
-  color: var(--dk-hero-ink);
-}
-.dk-hero-talk {
-  right: calc(2.7vw + 66px);
-  top: 9.3vh;
-  font: 300 clamp(19px, 1.45vw, 28px)/1.8 var(--dk-hero-serif);
-  letter-spacing: 0.05em;
-  color: var(--dk-hero-ink);
-}
-.dk-hero-nav {
-  top: 35.4%;
-  bottom: 24.8%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.dk-hero-nav-l {
-  left: var(--dk-hero-pad);
-  align-items: flex-start;
-}
-.dk-hero-nav-r {
-  right: var(--dk-hero-pad);
-  align-items: flex-end;
-}
-.dk-hero-nav a {
-  font: 300 clamp(24px, 2.02vw, 40px)/1 var(--dk-hero-serif);
-  letter-spacing: 0.05em;
-  padding: 10px 0;
-  color: var(--dk-hero-ink);
-  transition: color 0.25s ease;
-}
-.dk-hero:not(.is-ready) .dk-hero-nav a:hover,
-.dk-hero:not(.is-ready) .dk-hero-talk:hover,
-.dk-hero:not(.is-ready) .dk-hero-brand:hover {
-  color: var(--dk-hero-accent);
-}
-.dk-hero span[data-p] {
-  display: inline-block;
-  white-space: nowrap;
-  font-family: inherit;
-  font-weight: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-}
-/* Real text stays in the DOM for screen readers & click hit-targets; hidden once particles render */
-.dk-hero.is-ready span[data-p] {
-  color: transparent;
-}
-.dk-hero-title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 11.6vh;
-  text-align: center;
-  font: 400 clamp(16px, 1.3vw, 25px)/1.5 var(--dk-hero-serif);
-  letter-spacing: 0.14em;
-  color: #eae6dc;
-  text-shadow: 0 0 6px #0b0b0a, 0 0 14px #0b0b0a, 0 0 26px #0b0b0a;
-  padding: 0 20px;
-  z-index: 2;
-  pointer-events: none;
-  margin: 0;
-}
-.dk-hero-scroll {
-  position: absolute;
-  left: 50%;
-  bottom: 3.4vh;
-  width: 19px;
-  height: 33px;
-  margin-left: -9.5px;
-  border: 1px solid #a99a7d;
-  border-radius: 10px;
-  z-index: 2;
-  pointer-events: none;
-}
-.dk-hero-scroll::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  bottom: 39px;
-  width: 1px;
-  height: 14px;
-  background: linear-gradient(transparent, #8d7250);
-}
-.dk-hero-scroll::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 6px;
-  width: 1px;
-  height: 6px;
-  background: #ddd5bd;
-  animation: dk-hero-roll 2.4s ease-in-out infinite;
-}
-@keyframes dk-hero-roll {
-  0% { opacity: 0; transform: none; }
-  30% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(9px); }
 }
 .dk-hero-fallback {
   position: absolute;
-  left: 50%;
-  top: 45%;
-  width: min(60vw, 520px);
-  transform: translate(-50%, -50%);
+  left: 36%;
+  top: 28%;
+  width: 30%;
+  height: 36%;
+  filter: drop-shadow(0 0 24px #a8917055);
   display: none;
-  opacity: 0.4;
   z-index: 1;
   pointer-events: none;
+}
+.dk-hero-fallback svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .dk-hero.is-fallback .dk-hero-fallback {
   display: block;
 }
-@media (max-width: 760px) {
-  .dk-hero-nav {
-    top: auto;
-    bottom: 17vh;
-    height: max(24vh, 170px);
-  }
-  .dk-hero-nav a {
-    font-size: 23px;
-    padding: 7px 0;
-  }
-  .dk-hero-brand {
-    top: 18px;
-    font-size: 29px;
-  }
-  .dk-hero-talk {
-    top: 21px;
-    font-size: 17px;
-    right: 62px;
-  }
-  .dk-hero-title {
-    bottom: 8.5vh;
-    letter-spacing: 0.07em;
-  }
-  .dk-hero-scroll {
-    bottom: 2vh;
-    height: 28px;
-  }
-  .dk-hero-scroll::before {
-    display: none;
-  }
+.dk-hero-header {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(106 * var(--u));
+  z-index: 3;
 }
+.dk-hero-brand,
+.dk-hero-nav,
+.dk-hero-talk {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  top: calc(28 * var(--u));
+  height: calc(49 * var(--u));
+}
+.dk-hero-brand {
+  left: calc(73 * var(--u));
+  gap: calc(19 * var(--u));
+  color: var(--gold);
+  font: 400 calc(31.5 * var(--u))/1 'Libre Caslon Display', serif;
+}
+.dk-hero-brand svg {
+  width: calc(39 * var(--u));
+  height: calc(33 * var(--u));
+  flex-shrink: 0;
+}
+.dk-hero-brand span {
+  color: var(--ivory);
+}
+.dk-hero-nav {
+  left: calc(var(--x) + 530 * var(--u));
+  width: calc(690 * var(--u));
+  border: 1px solid #cfb38926;
+  border-radius: 99px;
+  background: #0a080666;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  justify-content: space-between;
+  padding: 0 calc(28 * var(--u)) 0 calc(38 * var(--u));
+}
+.dk-hero-nav a {
+  position: relative;
+  color: #9b9286;
+  line-height: calc(47 * var(--u));
+  transition: color 0.35s;
+  white-space: nowrap;
+}
+.dk-hero-nav a:hover,
+.dk-hero-nav a[aria-current='page'] {
+  color: #f3ebdd;
+}
+.dk-hero-nav a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: calc(-15 * var(--u));
+  top: 50%;
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  margin-top: calc(-3 * var(--u));
+  border-radius: 50%;
+  background: #ffe5bb;
+  box-shadow: 0 0 8px #ffd99a;
+}
+.dk-hero-nav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(-2 * var(--u)) 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe1b0, transparent);
+  box-shadow: 0 0 8px #ffd99a;
+}
+.dk-hero-talk {
+  right: calc(72 * var(--u));
+  width: calc(154 * var(--u));
+  justify-content: center;
+  gap: calc(11 * var(--u));
+  border: 1px solid #cfb38966;
+  border-radius: 99px;
+  transition: box-shadow 0.4s, border-color 0.4s;
+  white-space: nowrap;
+}
+.dk-hero-talk i {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: #ffe5bb;
+  box-shadow: 0 0 8px #ffd99a;
+}
+.dk-hero-talk:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 22px #cfb38944, inset 0 0 14px #cfb38922;
+}
+.dk-hero-arrow {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  margin-left: calc(5 * var(--u));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+.dk-hero a:hover > .dk-hero-arrow {
+  transform: translate(calc(5 * var(--u)));
+}
+.dk-hero-burger {
+  display: none;
+}
+.dk-hero-copy {
+  position: absolute;
+  left: calc(89 * var(--u));
+  top: calc(50% - 184 * var(--u));
+  z-index: 2;
+}
+.dk-hero-eyebrow {
+  font-size: calc(14.5 * var(--u));
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: #8c7e69;
+  line-height: calc(20 * var(--u));
+}
+.dk-hero-copy h1 {
+  font: 400 calc(114 * var(--u))/1 'Libre Caslon Display', serif;
+  letter-spacing: -0.012em;
+  margin: calc(2 * var(--u)) 0 0 calc(-5 * var(--u));
+  white-space: nowrap;
+  background: linear-gradient(170deg, #e6ddce 30%, #a99d8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dk-hero-lede {
+  font-weight: 300;
+  font-size: calc(21.5 * var(--u));
+  line-height: calc(35 * var(--u));
+  color: #9d9588;
+  margin-top: calc(10 * var(--u)) !important;
+}
+.dk-hero-lede em {
+  font-style: normal;
+  color: #c5a06c;
+}
+.dk-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  width: calc(203 * var(--u));
+  height: calc(51 * var(--u));
+  margin-top: calc(60 * var(--u)) !important;
+  border: 1px solid #cfb38977;
+  border-radius: 99px;
+  font-size: calc(16.5 * var(--u));
+  box-shadow: calc(5 * var(--u)) calc(5 * var(--u)) calc(16 * var(--u)) calc(-7 * var(--u)) #ffcf8a;
+  transition: box-shadow 0.4s, border-color 0.4s, background 0.4s;
+  white-space: nowrap;
+}
+.dk-hero-cta:hover {
+  background: #cfb38912;
+  border-color: #ecd3a8;
+  box-shadow: 0 0 calc(30 * var(--u)) #ffcf8a44;
+}
+.dk-hero-side {
+  position: absolute;
+  right: calc(60 * var(--u));
+  width: calc(58 * var(--u));
+  white-space: nowrap;
+  top: calc(50% - 165 * var(--u));
+  z-index: 2;
+  font-size: calc(15 * var(--u));
+}
+.dk-hero-side::before {
+  content: '';
+  position: absolute;
+  left: calc(-17 * var(--u));
+  top: calc(-3 * var(--u));
+  bottom: calc(-9 * var(--u));
+  width: 1px;
+  background: #cfb38926;
+}
+.dk-hero-side a {
+  display: block;
+  position: relative;
+  height: calc(47 * var(--u));
+  line-height: calc(27 * var(--u));
+  color: #706a61;
+  transition: color 0.35s, transform 0.35s;
+}
+.dk-hero-side a:hover {
+  color: var(--ivory);
+  transform: translate(calc(3 * var(--u)));
+}
+.dk-hero-side i {
+  position: absolute;
+  left: calc(-19.5 * var(--u));
+  top: calc(11 * var(--u));
+  width: calc(5 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 50%;
+  background: #4a433a;
+}
+.dk-hero-side a[aria-current='page'] {
+  color: #f3ebdd;
+}
+.dk-hero-side a[aria-current='page'] i {
+  left: calc(-21 * var(--u));
+  top: calc(9.5 * var(--u));
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  background: #ffe9c6;
+  box-shadow: 0 0 10px 2px #ffd99a88;
+}
+.dk-hero-tagline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(96 * var(--u));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.dk-hero-tagline span {
+  display: flex;
+  align-items: center;
+  gap: calc(22 * var(--u));
+  font: 500 calc(18 * var(--u))/1.2 'Cormorant Garamond', serif;
+  letter-spacing: 0.17em;
+  color: #b3a794;
+}
+.dk-hero-tagline span::before,
+.dk-hero-tagline span::after {
+  content: '';
+  width: calc(99 * var(--u));
+  height: 1px;
+  background: #cfb38955;
+}
+.dk-hero-trust {
+  position: absolute;
+  left: calc(72 * var(--u));
+  bottom: calc(58 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  font-size: calc(12.5 * var(--u));
+  color: #706a61;
+  z-index: 2;
+}
+.dk-hero-avatars {
+  display: flex;
+  padding: calc(5 * var(--u));
+  border: 1px solid #cfb3891c;
+  border-radius: 99px;
+}
+.dk-hero-avatars i {
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  border-radius: 50%;
+  border: 1px solid #d9cfc0aa;
+  background:
+    radial-gradient(circle at 50% 36%, #b7a48c 0 19%, transparent 21%),
+    radial-gradient(ellipse at 50% 92%, #7a6a57 0 40%, transparent 42%),
+    #2a241d;
+}
+.dk-hero-avatars i + i {
+  margin-left: calc(-9 * var(--u));
+}
+.dk-hero-down-wrap {
+  position: absolute;
+  right: calc(72 * var(--u));
+  bottom: calc(59 * var(--u));
+  z-index: 2;
+}
+.dk-hero-down {
+  display: grid;
+  place-items: center;
+  width: calc(49 * var(--u));
+  height: calc(49 * var(--u));
+  border: 1px solid #cfb38966 !important;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #cfb38922;
+  position: relative;
+  transition: border-color 0.35s, box-shadow 0.35s, background 0.35s;
+}
+.dk-hero-down:hover {
+  border-color: var(--gold) !important;
+  background: #cfb38912;
+  box-shadow: 0 0 22px #cfb38944;
+}
+.dk-hero-down::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: #ffe5bb;
+  box-shadow: 0 0 8px 2px #ffd99a;
+}
+.dk-hero-down svg {
+  width: calc(17 * var(--u));
+  height: calc(17 * var(--u));
+  animation: dk-hero-bob 2.2s ease-in-out infinite;
+}
+.dk-hero-scroll-label {
+  position: absolute;
+  left: calc(17 * var(--u));
+  top: calc(50% - 280 * var(--u));
+  width: calc(18 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  z-index: 2;
+  pointer-events: none;
+}
+.dk-hero-scroll-label b {
+  width: 1px;
+  height: calc(193 * var(--u));
+  background: linear-gradient(transparent, #cfb38950);
+}
+.dk-hero-scroll-label b.short {
+  height: calc(14 * var(--u));
+  margin-block: calc(-9 * var(--u));
+}
+.dk-hero-scroll-label span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: calc(10.5 * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  color: #a39884;
+}
+.dk-hero-scroll-label i {
+  width: calc(18 * var(--u));
+  height: calc(30 * var(--u));
+  border: 1px solid #cfb38966;
+  border-radius: 99px;
+  position: relative;
+}
+.dk-hero-scroll-label i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 2px;
+  height: 4px;
+  margin-left: -1px;
+  background: var(--gold);
+  animation: dk-hero-bob 2.2s ease-in-out infinite;
+}
+@keyframes dk-hero-bob {
+  50% { transform: translateY(3px); }
+}
+
+.dk-hero.is-mobile {
+  --u: 1px;
+  min-height: 560px;
+}
+.dk-hero.is-mobile .dk-hero-header {
+  height: 72px;
+}
+.dk-hero.is-mobile .dk-hero-brand {
+  left: 20px;
+  top: 14px;
+  height: 44px;
+  gap: 10px;
+  font-size: 23px;
+}
+.dk-hero.is-mobile .dk-hero-brand svg {
+  width: 28px;
+  height: 24px;
+}
+.dk-hero.is-mobile .dk-hero-talk {
+  right: 72px;
+  top: 16px;
+  height: 40px;
+  width: 112px;
+  gap: 7px;
+  font-size: 13px;
+}
+.dk-hero.is-mobile .dk-hero-burger {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+}
+.dk-hero-burger span {
+  width: 20px;
+  height: 1px;
+  background: var(--ivory);
+  display: block;
+}
+.dk-hero.is-mobile .dk-hero-nav {
+  display: none;
+}
+.dk-hero.is-mobile .dk-hero-nav.open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  left: auto;
+  right: 16px;
+  top: 66px;
+  width: 200px;
+  height: auto;
+  padding: 10px 30px;
+  border-radius: 14px;
+  background: #0c0a08f5;
+}
+.dk-hero.is-mobile .dk-hero-nav.open a {
+  line-height: 44px;
+  font-size: 15px;
+}
+.dk-hero.is-mobile .dk-hero-side,
+.dk-hero.is-mobile .dk-hero-scroll-label,
+.dk-hero.is-mobile .dk-hero-trust,
+.dk-hero.is-mobile .dk-hero-tagline,
+.dk-hero.is-mobile .dk-hero-down-wrap {
+  display: none;
+}
+.dk-hero.is-mobile .dk-hero-copy {
+  left: 24px;
+  right: 24px;
+  top: auto;
+  bottom: max(36px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.dk-hero.is-mobile .dk-hero-eyebrow {
+  font-size: 11px;
+}
+.dk-hero.is-mobile .dk-hero-copy h1 {
+  font-size: min(17vw, 76px);
+  margin: 12px 0 0;
+}
+.dk-hero.is-mobile .dk-hero-lede {
+  font-size: 16px;
+  line-height: 26px;
+  margin-top: 10px !important;
+}
+.dk-hero.is-mobile .dk-hero-cta {
+  width: 210px;
+  height: 50px;
+  font-size: 15px;
+  margin-top: 24px !important;
+  gap: 10px;
+}
+.dk-hero.is-mobile .dk-hero-arrow {
+  width: 15px;
+  height: 15px;
+}
+.dk-hero.is-mobile .dk-hero-fallback {
+  left: 24%;
+  top: 20%;
+  width: 52%;
+  height: 30%;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .dk-hero *, .dk-hero *::before, .dk-hero *::after {
-    transition: none !important;
+  .dk-hero *,
+  .dk-hero *::after {
     animation: none !important;
+    transition: none !important;
   }
 }
 `;
 
+/** Repair any non-finite buffer attributes and invalid bounds before WebGL upload */
 function sanitizeBufferGeometry(geometry: THREE.BufferGeometry, name: string): THREE.BufferGeometry {
   for (const [key, attribute] of Object.entries(geometry.attributes)) {
     const values = attribute.array as Float32Array;
@@ -247,7 +608,7 @@ function sanitizeBufferGeometry(geometry: THREE.BufferGeometry, name: string): T
     }
     if (repaired > 0) {
       attribute.needsUpdate = true;
-      console.warn(`${name}: repaired ${repaired} invalid ${key} values`);
+      console.warn(`Hero ${name}: repaired ${repaired} invalid ${key} coordinates`);
     }
   }
   const position = geometry.getAttribute('position');
@@ -261,21 +622,31 @@ function sanitizeBufferGeometry(geometry: THREE.BufferGeometry, name: string): T
       position.needsUpdate = true;
       geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0);
     }
-  } else {
-    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0);
   }
   return geometry;
+}
+
+function HeroArrow({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+      <path d="M2.5 8h11M9.5 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 export const Hero = React.memo(function Hero({ introActive = false }: HeroProps) {
   const heroRef = useRef<HTMLElement>(null);
   const ambRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const brandRef = useRef<HTMLAnchorElement>(null);
-  const navLeftRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
 
   const [particlesReady, setParticlesReady] = useState(false);
   const [webglFallback, setWebglFallback] = useState(false);
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 760 : false
+  );
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const scrollCleanupRef = useRef<(() => void) | null>(null);
   const introActiveRef = useRef(introActive);
@@ -289,6 +660,17 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
   }, [introActive]);
 
   useEffect(() => {
+    const syncViewport = () => {
+      const mobile = window.innerWidth <= 760;
+      setIsMobile(mobile);
+      if (!mobile) setMenuOpen(false);
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport, { passive: true });
+    return () => window.removeEventListener('resize', syncViewport);
+  }, []);
+
+  useEffect(() => {
     return () => {
       scrollCleanupRef.current?.();
       scrollCleanupRef.current = null;
@@ -296,6 +678,7 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
   }, []);
 
   const scrollToTarget = useCallback((sectionId: string | null) => {
+    setMenuOpen(false);
     scrollCleanupRef.current?.();
     scrollCleanupRef.current = null;
 
@@ -306,8 +689,13 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
       return;
     }
 
-    // Warm lazy chunks in parallel without delaying immediate scroll response
-    if (sectionId === 'folio' || sectionId === 'work' || sectionId === 'process' || sectionId === 'about' || sectionId === 'collaborate') {
+    if (
+      sectionId === 'folio' ||
+      sectionId === 'work' ||
+      sectionId === 'process' ||
+      sectionId === 'about' ||
+      sectionId === 'collaborate'
+    ) {
       void import('@/components/folio/SelectedWorkShowcase');
     }
     if (sectionId === 'process' || sectionId === 'about' || sectionId === 'collaborate') {
@@ -407,9 +795,9 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
     const hero = heroRef.current;
     const amb = ambRef.current;
     const canvas = canvasRef.current;
-    const head = brandRef.current;
-    const navLeftEl = navLeftRef.current;
-    if (!hero || !amb || !canvas || !head || !navLeftEl) return;
+    const headerEl = headerRef.current;
+    const copyEl = copyRef.current;
+    if (!hero || !amb || !canvas || !headerEl || !copyEl) return;
 
     let disposed = false;
     let resizeTimer = 0;
@@ -419,11 +807,13 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
     let renderer: THREE.WebGLRenderer | null = null;
     let geo: THREE.BufferGeometry | null = null;
     let dgeo: THREE.BufferGeometry | null = null;
+    let rgeo: THREE.BufferGeometry | null = null;
     let bgeo: THREE.BufferGeometry | null = null;
-    let textPoints: THREE.Points | null = null;
+    let trailGeo: THREE.BufferGeometry | null = null;
     let mat: THREE.ShaderMaterial | null = null;
-    let tmat: THREE.ShaderMaterial | null = null;
+    let rmat: THREE.ShaderMaterial | null = null;
     let bmat: THREE.ShaderMaterial | null = null;
+    let trailMat: THREE.ShaderMaterial | null = null;
 
     const cleanupFns: Array<() => void> = [];
 
@@ -439,7 +829,6 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
 
     (async () => {
       try {
-        // Verify WebGL support cleanly before constructing renderer
         const testGl =
           canvas.getContext('webgl2', { alpha: true }) ||
           canvas.getContext('webgl', { alpha: true }) ||
@@ -449,7 +838,6 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
           return;
         }
 
-        // Decode embedded DK knot mask image offscreen
         const maskImg = new Image();
         maskImg.src = FALLBACK_LOGO_SRC;
         await maskImg.decode();
@@ -469,7 +857,6 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
         g.drawImage(maskImg, 0, 0);
         const px = g.getImageData(0, 0, W, H).data;
 
-        // Euclidean-like chamfer distance to shape 3D relief body
         const d = new Float32Array(W * H);
         for (let i = 0; i < W * H; i++) d[i] = px[i * 4] > 128 ? 1e4 : 0;
         for (let y = 1; y < H - 1; y++) {
@@ -551,7 +938,7 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
         let ne = 0;
 
         const initialWidth = hero.clientWidth || window.innerWidth;
-        const small = initialWidth < 760;
+        const small = initialWidth <= 760;
         const N = small ? 38000 : initialWidth < 1100 ? 70000 : 130000;
         const DUST = small ? 110 : 300;
         const T = N + DUST;
@@ -728,64 +1115,80 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
           `,
         });
 
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
-        renderer.autoClear = false;
-        const scene = new THREE.Scene();
-        const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-        const knot = new THREE.Points(geo, mat);
-        knot.frustumCulled = false;
-        scene.add(knot);
+        // Tilted orbital elliptical particle ring with front focal flare around DK knot
+        const RN = small ? 6500 : 16500;
+        const rPos = new Float32Array(RN * 3);
+        const rSeed = new Float32Array(RN);
+        const rBand = new Float32Array(RN);
+        const gauss = () => Math.sqrt(-2 * Math.log(Math.max(1 - rnd(), 1e-7))) * Math.cos(6.283 * rnd());
 
-        const dust = new THREE.Points(dgeo, mat);
-        dust.frustumCulled = false;
-        scene.add(dust);
-        cam.position.z = 9;
+        for (let i = 0; i < RN; i++) {
+          const theta = rnd() * Math.PI * 2;
+          const veil = rnd() < 0.36 ? 1 : 0;
+          const radialSpread = veil ? gauss() * 0.42 : gauss() * 0.065;
+          const vertSpread = veil ? gauss() * 0.18 : gauss() * 0.025;
+          const rx = 3.55 + radialSpread;
+          const rz = 3.05 + radialSpread * 0.86;
+          rPos[i * 3] = Math.cos(theta) * rx;
+          rPos[i * 3 + 1] = vertSpread;
+          rPos[i * 3 + 2] = Math.sin(theta) * rz;
+          rSeed[i] = rnd();
+          rBand[i] = veil ? 0.32 : 1.0;
+        }
 
-        const stillMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const words = Array.from(hero.querySelectorAll<HTMLSpanElement>('span[data-p]'));
-        const C = words.length;
+        rgeo = new THREE.BufferGeometry();
+        rgeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
+        rgeo.setAttribute('seed', new THREE.BufferAttribute(rSeed, 1));
+        rgeo.setAttribute('band', new THREE.BufferAttribute(rBand, 1));
+        sanitizeBufferGeometry(rgeo, 'orbital-ring');
 
-        const TU = {
-          t: U.t,
-          intro: U.intro,
-          pr: U.pr,
-          force: U.force,
-          ptr: { value: new THREE.Vector2(-9999, -9999) },
-          hov: { value: new Array<number>(C).fill(0) },
-          H: { value: 1 },
-        };
-
-        tmat = new THREE.ShaderMaterial({
-          uniforms: TU,
+        rmat = new THREE.ShaderMaterial({
+          uniforms: U,
           transparent: true,
-          depthTest: false,
           depthWrite: false,
+          depthTest: true,
+          blending: THREE.AdditiveBlending,
           vertexShader: `
-            uniform float t, intro, pr, force, H;
-            uniform vec2 ptr;
-            uniform float hov[${C}];
-            attribute float seed, word, line, edge;
+            uniform float t, intro, pr, asp, force;
+            uniform vec2 mouse;
+            attribute float seed, band;
             varying vec3 col;
             varying float a;
             void main() {
-              int idx = clamp(int(word + 0.5), 0, ${Math.max(0, C - 1)});
-              float h = hov[idx];
-              float e = clamp(intro * 1.6 - seed * 0.6, 0.0, 1.0);
+              float spin = t * (0.04 + 0.03 * fract(seed * 17.0));
+              float c = cos(spin);
+              float s = sin(spin);
+              vec3 p = position;
+              p.xz = mat2(c, -s, s, c) * p.xz;
+
+              float e = clamp(intro * 1.45 - seed * 0.45, 0.0, 1.0);
               float invE = max(0.0, 1.0 - e);
               e = 1.0 - invE * invE * invE;
-              vec2 p = position.xy + (1.0 - e) * vec2(sin(seed * 91.0), cos(seed * 57.0)) * 60.0;
-              p += 0.09 * vec2(sin(t * 0.9 + seed * 40.0), cos(t * 0.8 + seed * 60.0));
-              p += h * vec2(sin(t * 2.6 + seed * 50.0 + position.y * 0.2), cos(t * 2.3 + seed * 70.0 + position.x * 0.12)) * 0.7;
-              vec2 d = p - ptr;
-              float near = exp(-dot(d, d) / 1500.0) * force;
-              p += d / (length(d) + 0.001) * near * (1.4 + seed * 3.6);
-              gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0.0, 1.0);
-              gl_PointSize = max((0.82 + (seed - 0.5) * 0.1) * pr, 1.05);
-              float sheenArg = (position.x + position.y * 0.6 - mod(t * 150.0, 4200.0) + 600.0) / 150.0;
-              float sheen = exp(-(sheenArg * sheenArg));
-              col = mix(vec3(0.73, 0.66, 0.53), vec3(0.918, 0.902, 0.863), line);
-              col = mix(col, vec3(1.0, 0.97, 0.88), max(sheen * 0.75, max(h, near))) + (seed - 0.5) * 0.07;
-              a = 0.96;
+              p *= mix(1.8, 1.0, e);
+
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              vec4 clip = projectionMatrix * mv;
+              float invW = abs(clip.w) > 1e-4 ? 1.0 / clip.w : 1.0;
+              vec2 diff = (mouse - clip.xy * invW) * vec2(asp, 1.0);
+              float near = exp(-dot(diff, diff) * 14.0) * force;
+              mv.xy += -diff / (length(diff) + 0.001) * near * 0.12 * (0.3 + seed);
+
+              gl_Position = projectionMatrix * mv;
+
+              // Localized golden star flare along lower-right front arc (near theta ~ +1.12 rad)
+              float ang = atan(p.z, p.x);
+              float flareDist = abs(sin((ang - 1.12) * 0.5));
+              float flare = exp(-(flareDist * flareDist) * 44.0) * band;
+              float frontness = smoothstep(-2.4, 2.6, p.z);
+              float glint = step(0.978, fract(seed * 53.0));
+
+              gl_PointSize = (0.65 + 1.1 * seed * band + flare * 2.1 + glint * 1.4) * pr * (9.2 / max(-mv.z, 0.5));
+              vec3 gold = vec3(0.76, 0.61, 0.42);
+              vec3 champagne = vec3(0.92, 0.83, 0.66);
+              vec3 bright = vec3(1.0, 0.94, 0.78);
+              col = mix(gold, champagne, 0.35 + 0.65 * frontness);
+              col = mix(col, bright, clamp(flare * 0.75 + glint * 0.45, 0.0, 1.0));
+              a = (0.08 + 0.20 * frontness * band + flare * 0.32 + glint * 0.16) * intro;
             }
           `,
           fragmentShader: `
@@ -794,144 +1197,29 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
             void main() {
               float r = length(gl_PointCoord - 0.5);
               if (r > 0.5) discard;
-              gl_FragColor = vec4(col, a * smoothstep(0.5, 0.3, r));
+              float falloff = max(0.0, 1.0 - r * 2.0);
+              gl_FragColor = vec4(col, a * falloff * falloff);
             }
           `,
         });
 
-        const tscene = new THREE.Scene();
-        const tcam = new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1);
-        const pad = document.createElement('canvas');
-        const pg = pad.getContext('2d', { willReadFrequently: true });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+        renderer.autoClear = false;
+        const scene = new THREE.Scene();
+        const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+        const knot = new THREE.Points(geo, mat);
+        knot.frustumCulled = false;
+        scene.add(knot);
 
-        function buildText() {
-          if (!pg || !hero || hero.clientWidth === 0 || hero.clientHeight === 0) return;
-          const hr = hero.getBoundingClientRect();
-          const P: number[] = [];
-          const SE: number[] = [];
-          const WO: number[] = [];
-          const LI: number[] = [];
-          const ED: number[] = [];
-          const curW = hero.clientWidth;
+        const orbitalRing = new THREE.Points(rgeo, rmat);
+        orbitalRing.frustumCulled = false;
+        orbitalRing.rotation.set(0.36, 0.0, -0.20);
+        scene.add(orbitalRing);
 
-          words.forEach((el, w) => {
-            const r = el.getBoundingClientRect();
-            const cs = getComputedStyle(el);
-            const fs = parseFloat(cs.fontSize);
-            if (!r.width || !r.height || !fs || !Number.isFinite(fs)) return;
-            const k = 4;
-            const cw = Math.max(1, Math.ceil((r.width + 10) * k));
-            const ch = Math.max(1, Math.ceil(fs * 1.6 * k));
-            pad.width = cw;
-            pad.height = ch;
-
-            pg.setTransform(k, 0, 0, k, 0, 0);
-            pg.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-            if ('letterSpacing' in pg) {
-              (pg as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
-                cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
-            }
-            pg.textBaseline = 'middle';
-            pg.fillStyle = '#fff';
-            pg.fillText(el.textContent ?? '', 5, fs * 0.8);
-
-            const data = pg.getImageData(0, 0, cw, ch).data;
-            const on = (x: number, y: number) => {
-              const ix = x | 0;
-              const iy = y | 0;
-              return ix >= 0 && iy >= 0 && ix < cw && iy < ch && data[(iy * cw + ix) * 4 + 3] > 127;
-            };
-
-            const x0 = r.left - hr.left - 5;
-            const y0 = r.top - hr.top + r.height / 2 - fs * 0.8;
-            const addPt = (x: number, y: number, edgeFlag: number) => {
-              const pxVal = x0 + x;
-              const pyVal = TU.H.value - (y0 + y);
-              if (!Number.isFinite(pxVal) || !Number.isFinite(pyVal)) return;
-              P.push(pxVal, pyVal, 0);
-              SE.push(Math.random());
-              WO.push(w);
-              LI.push(1 - Math.min(Math.max((y - fs * 0.45) / (fs * 0.7), 0), 1));
-              ED.push(edgeFlag);
-            };
-
-            const gap = 0.48;
-            const cells = new Map<string, [number, number]>();
-            for (let y = 1; y < ch - 1; y++) {
-              for (let x = 1; x < cw - 1; x++) {
-                if (!on(x, y) || (on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))) continue;
-                const cx = x / k;
-                const cy = y / k;
-                const gx = (cx / gap) | 0;
-                const gy = (cy / gap) | 0;
-                let free = true;
-                for (let a = -1; a < 2 && free; a++) {
-                  for (let b = -1; b < 2; b++) {
-                    const q = cells.get(`${gx + a},${gy + b}`);
-                    if (q && Math.hypot(q[0] - cx, q[1] - cy) < gap) {
-                      free = false;
-                      break;
-                    }
-                  }
-                }
-                if (free) {
-                  cells.set(`${gx},${gy}`, [cx, cy]);
-                  addPt(cx, cy, 1);
-                }
-              }
-            }
-
-            const sx = 0.68;
-            const sy = sx * 0.866;
-            for (let j = 0, y = 0; y < fs * 1.6; j++, y += sy) {
-              for (let x = (j & 1) * (sx / 2); x < r.width + 10; x += sx) {
-                const lx = x + (Math.random() - 0.5) * 0.12;
-                const ly = y + (Math.random() - 0.5) * 0.12;
-                const m = 0.2 * k;
-                if (on(lx * k, ly * k) && on(lx * k - m, ly * k) && on(lx * k + m, ly * k) && on(lx * k, ly * k - m) && on(lx * k, ly * k + m)) {
-                  addPt(lx, ly, 0);
-                }
-              }
-            }
-
-            const anchor = el.parentElement;
-            if (anchor) {
-              const talk = anchor.classList.contains('dk-hero-talk');
-              if (talk || anchor.hasAttribute('aria-current')) {
-                const ph = curW <= 760;
-                const from = r.width + (ph ? 14 : 22);
-                const len = ph ? 28 : talk ? 48 : 66;
-                for (let x = from; x < from + len; x += 0.5) {
-                  addPt(x, fs * 0.8 + 1, 0);
-                  addPt(x, fs * 0.8 + 1.7, 0);
-                }
-              }
-            }
-          });
-
-          const G = new THREE.BufferGeometry();
-          const tAttrs: Array<[string, number[], number]> = [
-            ['position', P, 3],
-            ['seed', SE, 1],
-            ['word', WO, 1],
-            ['line', LI, 1],
-            ['edge', ED, 1],
-          ];
-          for (const [attrName, vals, itemSize] of tAttrs) {
-            G.setAttribute(attrName, new THREE.Float32BufferAttribute(vals, itemSize));
-          }
-
-          if (textPoints) {
-            textPoints.geometry.dispose();
-            tscene.remove(textPoints);
-            textPoints = null;
-          }
-          sanitizeBufferGeometry(G, 'text');
-          textPoints = new THREE.Points(G, tmat!);
-          textPoints.frustumCulled = false;
-          textPoints.visible = P.length > 0;
-          tscene.add(textPoints);
-        }
+        const dust = new THREE.Points(dgeo, mat);
+        dust.frustumCulled = false;
+        scene.add(dust);
+        cam.position.z = 9;
 
         const BU = {
           m: { value: new THREE.Vector2(-999, -999) },
@@ -943,14 +1231,11 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
           pr: { value: 1 },
           res: { value: new THREE.Vector2(1, 1) },
           par: { value: new THREE.Vector2() },
-          ctr: { value: new THREE.Vector2() },
-          rad: { value: 1 },
         };
 
         const q = small ? 0.33 : 1;
         const bp: number[] = [];
         const bs: number[] = [];
-        const gauss = () => Math.sqrt(-2 * Math.log(Math.max(1 - rnd(), 1e-7))) * Math.cos(6.283 * rnd());
         const addBg = (count: number, f: (i: number) => number) => {
           for (let i = 0; i < count; i++) {
             const k = f(i);
@@ -1092,10 +1377,13 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
               float wv = exp(-(wvArg * wvArg)) * exp(-age * 1.8);
               p += c2 / cl * wv * 38.0 * (1.0 - haze);
               a *= 1.0 + wv * 1.5;
+
+              // Gently mask behind bottom tagline for crisp contrast
               vec2 tq = (p - vec2(res.x * 0.5, res.y * (res.x < 761.0 ? 0.098 : 0.13))) /
                 vec2(res.x < 761.0 ? res.x * 0.72 : min(res.x * 0.24, 380.0), max(res.y * 0.038, 1.0));
               float tqLen = dot(tq, tq);
               a *= 1.0 - (res.x < 761.0 ? 0.94 : 0.8) * exp(-(tqLen * tqLen));
+
               gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0.0, 1.0);
               gl_PointSize = size * pr * clamp(res.y / 900.0, 0.75, 1.4);
               col = mix(vec3(0.62, 0.49, 0.32), vec3(0.867, 0.835, 0.741), clamp(h1 * h1 + glint, 0.0, 1.0) * (1.0 - haze));
@@ -1117,20 +1405,100 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
         });
 
         const bscene = new THREE.Scene();
+        const tcam = new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1);
         const bg = new THREE.Points(bgeo, bmat);
         bg.frustumCulled = false;
         bscene.add(bg);
+
+        // Lightweight screen-space cursor particle trail
+        const TRAIL_COUNT = small ? 90 : 220;
+        const trailPos = new Float32Array(TRAIL_COUNT * 3);
+        const trailVel = new Float32Array(TRAIL_COUNT * 2);
+        const trailBirth = new Float32Array(TRAIL_COUNT).fill(-10);
+        const trailSeed = new Float32Array(TRAIL_COUNT);
+        for (let i = 0; i < TRAIL_COUNT; i++) trailSeed[i] = rnd();
+
+        trailGeo = new THREE.BufferGeometry();
+        const trailPosAttr = new THREE.BufferAttribute(trailPos, 3);
+        const trailBirthAttr = new THREE.BufferAttribute(trailBirth, 1);
+        trailGeo.setAttribute('position', trailPosAttr);
+        trailGeo.setAttribute('birth', trailBirthAttr);
+        trailGeo.setAttribute('seed', new THREE.BufferAttribute(trailSeed, 1));
+
+        trailMat = new THREE.ShaderMaterial({
+          uniforms: { t: U.t, pr: U.pr },
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `
+            uniform float t, pr;
+            attribute float birth, seed;
+            varying float alpha;
+            varying vec3 col;
+            void main() {
+              float age = t - birth;
+              float life = 1.0 - clamp(age / 0.72, 0.0, 1.0);
+              alpha = life * life * (birth >= 0.0 ? 0.85 : 0.0);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, 0.0, 1.0);
+              gl_PointSize = (1.1 + seed * 2.2) * pr * (0.45 + 0.55 * life);
+              col = mix(vec3(0.78, 0.64, 0.45), vec3(1.0, 0.96, 0.85), seed);
+            }
+          `,
+          fragmentShader: `
+            varying float alpha;
+            varying vec3 col;
+            void main() {
+              float r = length(gl_PointCoord - 0.5);
+              if (r > 0.5) discard;
+              float fall = max(0.0, 1.0 - r * 2.0);
+              gl_FragColor = vec4(col, alpha * fall * fall);
+            }
+          `,
+        });
+
+        const trailPts = new THREE.Points(trailGeo, trailMat);
+        trailPts.frustumCulled = false;
+        bscene.add(trailPts);
+
+        let trailHead = 0;
+        let lastPxX = -1;
+        let lastPxY = -1;
+        let curTime = 0;
+        let activeTrailParticles = 0;
+
+        const spawnTrail = (lx: number, ly: number, heroH: number, speedX: number, speedY: number) => {
+          const count = 3;
+          const speed = Math.hypot(speedX, speedY);
+          const dirX = speed > 1 ? -speedX / speed : -0.7;
+          const dirY = speed > 1 ? speedY / speed : 0.5;
+          for (let i = 0; i < count; i++) {
+            const idx = trailHead % TRAIL_COUNT;
+            trailHead++;
+            const spread = (rnd() - 0.5) * 14;
+            trailPos[idx * 3] = lx + (rnd() - 0.5) * 5;
+            trailPos[idx * 3 + 1] = heroH - ly + (rnd() - 0.5) * 5;
+            trailPos[idx * 3 + 2] = 0;
+            trailVel[idx * 2] = dirX * (22 + rnd() * 44) + spread;
+            trailVel[idx * 2 + 1] = dirY * (22 + rnd() * 44) + (rnd() - 0.5) * 14;
+            trailBirth[idx] = curTime;
+            activeTrailParticles = TRAIL_COUNT;
+          }
+          trailPosAttr.needsUpdate = true;
+          trailBirthAttr.needsUpdate = true;
+        };
+
+        const stillMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         const draw = () => {
           if (!renderer || disposed) return;
           renderer.clear();
           renderer.render(bscene, tcam);
           renderer.render(scene, cam);
-          renderer.render(tscene, tcam);
         };
 
         const size = () => {
-          if (!hero || !head || !navLeftEl || !renderer || disposed) return;
+          if (!hero || !headerEl || !copyEl || !renderer || disposed) return;
           const w = hero.clientWidth;
           const h = hero.clientHeight;
           if (!w || !h) return;
@@ -1146,39 +1514,48 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
           tcam.right = w;
           tcam.top = h;
           tcam.updateProjectionMatrix();
-          TU.H.value = h;
 
           const vh = 2 * cam.position.z * Math.tan((19 * Math.PI) / 180);
           const vw = (vh * w) / h;
           const unit = vh / h;
 
           if (phone) {
-            const from = head.offsetTop + head.offsetHeight + 14;
-            const to = navLeftEl.offsetTop - 10;
-            const span = Math.max(120, to - from);
-            knot.scale.setScalar(Math.min((span * unit) / 4.1, (vw * 0.92) / 4.4));
-            knot.position.y = (h / 2 - (from + to) / 2) * unit;
+            const from = headerEl.offsetTop + headerEl.offsetHeight + 10;
+            const to = Math.max(from + 120, copyEl.offsetTop - 16);
+            const span = to - from;
+            const s = Math.min((span * unit) / 4.2, (vw * 0.86) / 4.4);
+            knot.scale.setScalar(s);
+            knot.position.set(0, (h / 2 - (from + to) / 2) * unit, 0);
+            orbitalRing.scale.setScalar(s * 0.66);
+          } else if (w <= 1050) {
+            const s = Math.min((vh * 0.42) / 4.02, (w * 0.30 * unit) / 4.4);
+            knot.scale.setScalar(s);
+            knot.position.set(vw * 0.105, vh * 0.03, 0);
+            orbitalRing.scale.setScalar(s * 0.88);
           } else {
-            knot.scale.setScalar(Math.min((vh * 0.505) / 4.02, (w * (w < 1100 ? 0.44 : 0.318) * unit) / 4.4));
-            knot.position.y = vh * 0.025;
+            const s = Math.min((vh * 0.5) / 4.02, (w * 0.305 * unit) / 4.4);
+            knot.scale.setScalar(s);
+            // Offset slightly right of horizontal center so it balances cleanly against left copy
+            knot.position.set(vw * 0.032, vh * 0.035, 0);
+            orbitalRing.scale.setScalar(s);
           }
 
+          orbitalRing.position.copy(knot.position);
           dust.scale.set((vw / 14) * 1.1, (vh / 9) * 1.1, 1);
+
+          hero.style.setProperty('--cx', `${50 + (knot.position.x / vw) * 100}%`);
           hero.style.setProperty('--cy', `${50 - (knot.position.y / vh) * 100}%`);
           BU.res.value.set(w, h);
-          BU.ctr.value.set(w / 2, h / 2 + knot.position.y / unit);
-          BU.rad.value = (knot.scale.x * 2.2) / unit;
           BU.pr.value = pr;
 
-          buildText();
           if (stillMq.matches) draw();
         };
 
         const ptr = new THREE.Vector2();
+        const ptrPx = new THREE.Vector2(-999, -999);
         const aim = new THREE.Vector2();
         const zero = new THREE.Vector2();
         let active = 0;
-        let over = -1;
 
         const updatePointerFromEvent = (e: PointerEvent) => {
           const rect = hero.getBoundingClientRect();
@@ -1189,7 +1566,16 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
           const ny = -((ly / rect.height) * 2 - 1);
           if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
           ptr.set(nx, ny);
-          TU.ptr.value.set(lx, rect.height - ly);
+          ptrPx.set(lx, rect.height - ly);
+          if (!stillMq.matches && e.pointerType !== 'touch' && ly >= 0 && ly <= rect.height) {
+            const dx = lastPxX >= 0 ? lx - lastPxX : 0;
+            const dy = lastPxY >= 0 ? ly - lastPxY : 0;
+            if (Math.hypot(dx, dy) > 4) {
+              spawnTrail(lx, ly, rect.height, dx, dy);
+            }
+            lastPxX = lx;
+            lastPxY = ly;
+          }
           active = 1;
         };
 
@@ -1210,11 +1596,12 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
 
         const leave = () => {
           active = 0;
+          lastPxX = -1;
+          lastPxY = -1;
         };
         const onPointerUp = (e: PointerEvent) => {
           if (e.pointerType === 'touch') {
             leave();
-            over = -1;
           }
         };
 
@@ -1231,42 +1618,11 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
           window.removeEventListener('pointerup', onPointerUp);
         });
 
-        words.forEach((el, i) => {
-          const anchor = el.parentElement;
-          if (!anchor) return;
-          const onEnter = () => {
-            over = i;
-            if (stillMq.matches) {
-              TU.hov.value[i] = 0.001;
-              draw();
-            }
-          };
-          const onLeave = () => {
-            if (over === i) over = -1;
-            if (stillMq.matches) {
-              TU.hov.value[i] = 0;
-              draw();
-            }
-          };
-          anchor.addEventListener('pointerenter', onEnter);
-          anchor.addEventListener('pointerdown', onEnter);
-          anchor.addEventListener('focus', onEnter);
-          anchor.addEventListener('pointerleave', onLeave);
-          anchor.addEventListener('blur', onLeave);
-          cleanupFns.push(() => {
-            anchor.removeEventListener('pointerenter', onEnter);
-            anchor.removeEventListener('pointerdown', onEnter);
-            anchor.removeEventListener('focus', onEnter);
-            anchor.removeEventListener('pointerleave', onLeave);
-            anchor.removeEventListener('blur', onLeave);
-          });
-        });
-
         await Promise.race([
           Promise.all([
-            document.fonts.load('400 40px Geist'),
-            document.fonts.load("300 40px 'Cormorant Garamond'"),
-            document.fonts.load("300 20px 'Cormorant Garamond'"),
+            document.fonts.load('400 40px "Libre Caslon Display"'),
+            document.fonts.load('300 20px Figtree'),
+            document.fonts.load('500 18px "Cormorant Garamond"'),
             document.fonts.ready,
           ]).catch(() => {}),
           new Promise<void>((resolve) => window.setTimeout(resolve, 750)),
@@ -1318,6 +1674,7 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
               const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
               last = now;
               s += dt;
+              curTime = s;
               U.t.value = s;
 
               if (introActiveRef.current) {
@@ -1331,18 +1688,37 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
               aim.lerp(active ? ptr : zero, k(4));
               U.mouse.value.lerp(ptr, k(9));
               U.force.value += (active - U.force.value) * k(active ? 3 : 1.8);
-              TU.hov.value.forEach((v, idx) => {
-                TU.hov.value[idx] = v + ((over === idx ? 1 : 0) - v) * k(over === idx ? 7 : 3.5);
-              });
+
               knot.rotation.y += (aim.x * 0.42 + Math.sin(s * 0.28) * 0.08 - knot.rotation.y) * k(2.6);
               knot.rotation.x += (-aim.y * 0.24 + Math.sin(s * 0.21) * 0.05 - knot.rotation.x) * k(2.6);
+
+              orbitalRing.rotation.x += (0.36 - aim.y * 0.14 + Math.sin(s * 0.19) * 0.03 - orbitalRing.rotation.x) * k(2.2);
+              orbitalRing.rotation.y += (aim.x * 0.22 - orbitalRing.rotation.y) * k(2.2);
+              orbitalRing.rotation.z += (-0.20 + Math.cos(s * 0.17) * 0.02 - orbitalRing.rotation.z) * k(2.2);
+
               U.light.value.set(-0.5 + aim.x * 0.7, 0.6 + aim.y * 0.4, 0.65);
               amb.style.transform = `translate3d(${-aim.x * 9}px,${aim.y * 6}px,0)`;
               dust.position.x += (-aim.x * 0.22 - dust.position.x) * k(2);
               dust.position.y += (-aim.y * 0.14 + Math.sin(s * 0.12) * 0.08 - dust.position.y) * k(2);
               BU.par.value.set(-aim.x, -aim.y);
-              BU.m.value.lerp(TU.ptr.value, k(7));
+              BU.m.value.lerp(ptrPx, k(7));
               U.age.value += dt;
+
+              if (activeTrailParticles > 0) {
+                let live = 0;
+                for (let i = 0; i < TRAIL_COUNT; i++) {
+                  if (s - trailBirth[i] < 0.72) {
+                    trailPos[i * 3] += trailVel[i * 2] * dt;
+                    trailPos[i * 3 + 1] += trailVel[i * 2 + 1] * dt;
+                    trailVel[i * 2] *= 0.94;
+                    trailVel[i * 2 + 1] *= 0.94;
+                    live++;
+                  }
+                }
+                trailPosAttr.needsUpdate = true;
+                activeTrailParticles = live;
+              }
+
               draw();
             });
           }
@@ -1367,11 +1743,13 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
       }
       geo?.dispose();
       dgeo?.dispose();
+      rgeo?.dispose();
       bgeo?.dispose();
-      textPoints?.geometry.dispose();
+      trailGeo?.dispose();
       mat?.dispose();
-      tmat?.dispose();
+      rmat?.dispose();
       bmat?.dispose();
+      trailMat?.dispose();
     };
   }, []);
 
@@ -1380,107 +1758,178 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
       ref={heroRef}
       id="home"
       aria-label="DuoKarma Hero"
-      className={`dk-hero${particlesReady ? ' is-ready' : ''}${webglFallback ? ' is-fallback' : ''}`}
+      className={`dk-hero${particlesReady ? ' is-ready' : ''}${webglFallback ? ' is-fallback' : ''}${isMobile ? ' is-mobile' : ''}`}
     >
       <style>{HERO_STYLES}</style>
-      <div ref={ambRef} className="dk-hero-amb" aria-hidden="true" />
-      <div className="dk-hero-vig" aria-hidden="true" />
-      <canvas ref={canvasRef} className="dk-hero-canvas" aria-hidden="true" />
-      <img className="dk-hero-fallback" alt="DuoKarma Emblem" src={FALLBACK_LOGO_SRC} />
 
-      <a
-        ref={brandRef}
-        href="#home"
-        className="dk-hero-brand"
-        onClick={(e) => {
-          e.preventDefault();
-          scrollToTarget(null);
-        }}
-      >
-        <span data-p>DuoKarma</span>
-      </a>
+      <div className="dk-hero-stage">
+        <div ref={ambRef} className="dk-hero-amb" aria-hidden="true" />
+        <div className="dk-hero-vig" aria-hidden="true" />
+        <canvas ref={canvasRef} className="dk-hero-canvas" aria-hidden="true" />
+        <div className="dk-hero-fallback" aria-hidden="true">
+          <DkMonogram />
+        </div>
+      </div>
 
-      <Link
-        to="/contact"
-        className="dk-hero-talk"
-        onClick={() => trackSeoEvent('contact_click', { method: 'cta', location: 'hero_top_right' })}
-      >
-        <span data-p>Let&apos;s Talk</span>
-      </Link>
-
-      <nav ref={navLeftRef} className="dk-hero-nav dk-hero-nav-l" aria-label="Explore">
+      <header ref={headerRef} className="dk-hero-header">
         <a
           href="#home"
-          aria-current="page"
+          className="dk-hero-brand"
           onClick={(e) => {
             e.preventDefault();
             scrollToTarget(null);
           }}
         >
-          <span data-p>Home</span>
+          <DkMonogram />
+          <span>DuoKarma</span>
         </a>
+
+        <nav className={`dk-hero-nav${menuOpen ? ' open' : ''}`} aria-label="Primary navigation">
+          {NAV_ITEMS.map((item) =>
+            item.route ? (
+              <Link
+                key={item.label}
+                to={item.route}
+                onClick={() => {
+                  setMenuOpen(false);
+                  trackSeoEvent('contact_click', { method: 'nav', location: 'hero_top_nav' });
+                }}
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <a
+                key={item.label}
+                href={item.href}
+                aria-current={item.sectionId === null ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (item.sectionId === 'folio') {
+                    trackSeoEvent('project_click', { source: 'hero_nav_portfolio' });
+                  }
+                  scrollToTarget(item.sectionId);
+                }}
+              >
+                {item.label}
+              </a>
+            )
+          )}
+        </nav>
+
+        <Link
+          to="/contact"
+          className="dk-hero-talk"
+          onClick={() => {
+            setMenuOpen(false);
+            trackSeoEvent('contact_click', { method: 'cta', location: 'hero_top_right' });
+          }}
+        >
+          <i aria-hidden="true" />
+          <span>Let&apos;s Talk</span>
+          <HeroArrow className="dk-hero-arrow" />
+        </Link>
+
+        <button
+          type="button"
+          className="dk-hero-burger"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </header>
+
+      <div className="dk-hero-scroll-label" aria-hidden="true">
+        <b />
+        <span>SCROLL</span>
+        <b className="short" />
+        <i />
+      </div>
+
+      <div ref={copyRef} className="dk-hero-copy">
+        <p className="dk-hero-eyebrow">WE BUILD PRODUCTS.</p>
+        <h1>DuoKarma</h1>
+        <p className="dk-hero-lede">
+          We engineer possibilities.
+          <br />
+          Through <em>design, code</em> and creativity.
+        </p>
         <a
           href="#folio"
+          className="dk-hero-cta"
           onClick={(e) => {
             e.preventDefault();
-            trackSeoEvent('project_click', { source: 'hero_nav_portfolio' });
+            trackSeoEvent('project_click', { source: 'hero_explore_work_cta' });
             scrollToTarget('folio');
           }}
         >
-          <span data-p>Portfolio</span>
+          <span>Explore Our Work</span>
+          <HeroArrow className="dk-hero-arrow" />
         </a>
-        <a
-          href="#work"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToTarget('work');
-          }}
-        >
-          <span data-p>Products</span>
-        </a>
-        <a
-          href="#process"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToTarget('process');
-          }}
-        >
-          <span data-p>Process</span>
-        </a>
+      </div>
+
+      <nav className="dk-hero-side" aria-label="Section index">
+        {NAV_ITEMS.map((item) =>
+          item.route ? (
+            <Link
+              key={item.label}
+              to={item.route}
+              onClick={() => trackSeoEvent('contact_click', { method: 'nav', location: 'hero_side_rail' })}
+            >
+              <i aria-hidden="true" />
+              {item.label}
+            </Link>
+          ) : (
+            <a
+              key={item.label}
+              href={item.href}
+              aria-current={item.sectionId === null ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                if (item.sectionId === 'folio') {
+                  trackSeoEvent('project_click', { source: 'hero_side_portfolio' });
+                }
+                scrollToTarget(item.sectionId);
+              }}
+            >
+              <i aria-hidden="true" />
+              {item.label}
+            </a>
+          )
+        )}
       </nav>
 
-      <nav className="dk-hero-nav dk-hero-nav-r" aria-label="Company">
-        <a
-          href="#about"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToTarget('about');
-          }}
-        >
-          <span data-p>About</span>
-        </a>
-        <Link to="/founders">
-          <span data-p>Founders</span>
-        </Link>
-        <a
-          href="#collaborate"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToTarget('collaborate');
-          }}
-        >
-          <span data-p>Careers</span>
-        </a>
-        <Link
-          to="/contact"
-          onClick={() => trackSeoEvent('contact_click', { method: 'nav', location: 'hero_right_nav' })}
-        >
-          <span data-p>Contact</span>
-        </Link>
-      </nav>
+      <div className="dk-hero-trust">
+        <div className="dk-hero-avatars" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <span>Trusted by founders worldwide</span>
+      </div>
 
-      <h1 className="dk-hero-title">We build products. We engineer possibilities.</h1>
-      <div className="dk-hero-scroll" aria-hidden="true" />
+      <div className="dk-hero-tagline">
+        <span>We build products. We engineer possibilities.</span>
+      </div>
+
+      <div className="dk-hero-down-wrap">
+        <button
+          type="button"
+          className="dk-hero-down"
+          aria-label="Scroll to portfolio"
+          onClick={() => {
+            trackSeoEvent('project_click', { source: 'hero_down_button' });
+            scrollToTarget('folio');
+          }}
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+            <path d="M8 2.5v11M4 9.5l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
     </section>
   );
 });
