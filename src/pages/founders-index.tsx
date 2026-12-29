@@ -14,9 +14,9 @@ export function FoundersIndexPage() {
   const jsonLd = useMemo(() => buildFoundersIndexJsonLd(), []);
 
   useSeoMeta({
-    title: 'Hatim Suttar & Moiz Dheela — Co-Founders of DuoKarma | Independent Technology & Software Company',
+    title: 'Founders: Hatim Suttar & Moiz Dheela | DuoKarma',
     description:
-      'Hatim Suttar and Moiz Dheela are the Co-Founders of DuoKarma, an independent technology and software company. Both actively contribute to software engineering, product development, and technical architecture.',
+      'Meet Hatim Suttar and Moiz Dheela, the Co-Founders of DuoKarma, an independent software engineering and technology company in Gandhinagar, Gujarat, India.',
     canonicalPath: '/founders',
     robots: 'index, follow',
     jsonLd,

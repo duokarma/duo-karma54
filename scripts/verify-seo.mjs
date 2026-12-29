@@ -28,10 +28,8 @@ const OUTDATED_PATTERNS = [
   /marketing agency/i,
   /coworking/i,
   /digital solutions company/i,
-  /Gandhinagar/i,
   /Dahod/i,
   /LocalBusiness/i,
-  /PostalAddress/i,
 ];
 
 for (const loc of locs) {
@@ -137,7 +135,7 @@ if (
 }
 if (
   !homeHtml.includes(
-    'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.'
+    'DuoKarma is an independent software engineering and technology company based in Gandhinagar, Gujarat, India, building custom software, SaaS platforms, web and mobile apps, ERP/CRM systems, and AI-powered automation.'
   )
 ) {
   errors.push('Homepage missing official DuoKarma positioning statement');

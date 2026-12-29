@@ -5,6 +5,7 @@
    paired with native sticky scroll runway when embedded so readers scroll smoothly through the volume. */
 import {
   createContext,
+  memo,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -396,7 +397,7 @@ const STYLES = `
   color: #7d776d;
 }
 
-/* ---- Original 21st.dev PageTurn Curl, Specular Highlights, Shadows, Book Depth & Geometry ---- */
+/* ---- Hardware-Accelerated 3D PageTurn (GPU-composited single leaf, zero SVG blur / clip-path) ---- */
 .fw-sheet[data-active=false] *, .fw-sheet[data-active=false] *::before, .fw-sheet[data-active=false] *::after {
   animation-play-state: paused !important;
 }
@@ -409,41 +410,79 @@ const STYLES = `
 }
 .fw-turn {
   position: absolute; inset: 0; z-index: 12; pointer-events: none; user-select: none;
-  perspective: max(1250px, calc(var(--fw-leaf-width, 450px) * 4.8));
-  perspective-origin: 50% 75%;
-  filter: var(--fw-turn-filter, none);
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
+  contain: layout style;
 }
-.fw-turn-piece {
-  position: absolute; top: 0; left: 50%; height: 100%; width: var(--fw-leaf-width);
-  transform-origin: 0 0; transform-style: preserve-3d; will-change: transform;
+.fw-turn-cast {
+  position: absolute; top: 0; bottom: 0; width: 50%;
+  pointer-events: none;
+  will-change: opacity, transform;
 }
+.fw-turn-cast-left {
+  right: 50%;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.22) 38%, transparent 100%);
+  transform-origin: right center;
+  opacity: 0;
+}
+.fw-turn-cast-right {
+  left: 50%;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.22) 38%, transparent 100%);
+  transform-origin: left center;
+  opacity: 0;
+}
+.fw-turn[data-single="true"] .fw-turn-cast-left { display: none; }
+.fw-turn[data-single="true"] .fw-turn-cast-right { left: 0; width: 100%; }
+.fw-turn-leaf {
+  position: absolute; top: 0; left: 50%; height: 100%; width: 50%;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.fw-turn[data-single="true"] .fw-turn-leaf { left: 0; width: 100%; }
 .fw-turn-face {
-  position: absolute; inset: 0; overflow: hidden; background: #dcdcd9;
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--paper, #131417);
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
 }
-.fw-turn-face-front { clip-path: var(--fw-cut-front); transform: translateZ(.48px); }
+.fw-turn-face-front {
+  border-radius: 0 2px 2px 0;
+  transform: translateZ(0.5px);
+}
 .fw-turn-face-back {
-  clip-path: var(--fw-cut-back); transform: rotateY(180deg) translateZ(.48px);
-  --fw-gradient-angle: 295.8deg;
+  border-radius: 2px 0 0 2px;
+  transform: rotateY(180deg) translateZ(0.5px);
 }
-.fw-turn-face::after {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  border: 1px solid #ffffff40;
-  box-shadow: inset 0 -1px 0 #3c3c3e, inset 0 1px 0 #ffffff55;
-  background:
-    linear-gradient(var(--fw-gradient-angle, 64.2deg), rgb(225 233 255 / var(--fw-light-start, 0)) var(--fw-start), rgb(225 233 255 / var(--fw-light-end, 0)) var(--fw-end)),
-    linear-gradient(var(--fw-gradient-angle, 64.2deg), rgb(12 16 26 / var(--fw-shade-start, 0)) var(--fw-start), rgb(12 16 26 / var(--fw-shade-end, 0)) var(--fw-end));
+.fw-turn-print {
+  position: absolute; inset: 0;
+  color: var(--ink, #dcd7cd);
+  background: var(--paper, #131417);
 }
-.fw-turn-print { position: absolute; inset: 0; color: var(--ink, #dcd7cd); background: var(--paper, #131417); }
-.fw-turn-print::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #13131f56, transparent 9%); }
-.fw-turn-face-back .fw-turn-print::after { background: linear-gradient(270deg, #13131f56, transparent 9%); }
-.fw-turn-print *, .fw-turn-print *::before, .fw-turn-print *::after { animation-play-state: paused !important; }
-.fw-turn-shadow {
-  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
-  pointer-events: none; opacity: var(--fw-shadow-alpha, 0);
+.fw-turn-print::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), transparent 11%);
 }
-.fw-turn-shadow-soft { fill: #080911; opacity: .46; filter: blur(calc(2.2 * var(--fw-penumbra, 5px))); }
-.fw-turn-shadow-core { fill: #06070d; opacity: .84; filter: blur(var(--fw-penumbra, 5px)); }
+.fw-turn-face-back .fw-turn-print::after {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.34), transparent 11%);
+}
+.fw-turn-print *, .fw-turn-print *::before, .fw-turn-print *::after {
+  animation-play-state: paused !important;
+}
+.fw-turn-sheen {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+.fw-turn-sheen-shade {
+  background: linear-gradient(90deg, rgba(6, 8, 14, 0.52) 0%, rgba(6, 8, 14, 0.16) 45%, rgba(6, 8, 14, 0.32) 100%);
+}
+.fw-turn-sheen-light {
+  background: linear-gradient(108deg, transparent 22%, rgba(255, 246, 224, 0.16) 50%, transparent 78%);
+}
+.fw-turn-face-back .fw-turn-sheen-shade {
+  background: linear-gradient(270deg, rgba(6, 8, 14, 0.52) 0%, rgba(6, 8, 14, 0.16) 45%, rgba(6, 8, 14, 0.32) 100%);
+}
 
 .fw-runway {
   position: relative;
@@ -509,7 +548,9 @@ const STYLES = `
   --desk-photo: url("https://cdn.21st.dev/assets/mirror/f6/f6fb9eac765f6a8d4543f71fe4839de512bce0c5d6f5fe8d9257f92063ab4257.webp") center 24% / cover no-repeat;
   position: absolute; z-index: -2; inset: -1%; pointer-events: none; isolation: isolate;
   background: var(--fw-bg);
-  transform: scale(calc(1 + .04 * var(--fw-open)));
+  contain: strict;
+  transform: scale(calc(1 + .04 * var(--fw-open))) translateZ(0);
+  will-change: transform;
 }
 .fw-scenery::before, .fw-scenery::after {
   content: ""; position: absolute; inset: 0; background: var(--desk-photo);
@@ -522,6 +563,7 @@ const STYLES = `
 .fw-desk::before {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
   background:
+    linear-gradient(180deg, var(--fw-bg) 0%, color-mix(in srgb, var(--fw-bg) 82%, transparent) 9%, color-mix(in srgb, var(--fw-bg) 35%, transparent) 20%, transparent 34%),
     radial-gradient(ellipse 34% 44% at 50% 52%, var(--fw-pool-tint), transparent 75%),
     var(--fw-left-wash),
     var(--fw-wash);
@@ -594,6 +636,8 @@ const STYLES = `
     rotateZ(calc(-9deg + 8deg * var(--fw-open)))
     scale(calc(.66 + .34 * var(--fw-open)));
   transform-origin: 50% 50%;
+  will-change: transform;
+  contain: layout style;
 }
 .fw-book-rig:focus-visible { outline: 1px solid color-mix(in srgb, var(--fw-fg) 30%, transparent); outline-offset: 12px; }
 .fw-boards, .fw-spread { position: absolute; inset: 0; }
@@ -838,7 +882,7 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const HOLD_START = 0.03; // closed book visible when entering section
 const COVER_TURN_SPAN = 0.095; // smooth cover open (-1 -> 0)
 const END_HOLD = 0.045; // brief rest on final spread before releasing downward scroll
-const REST_IN_TURN = 0.44; // flat reading window per spread; remaining 56% drives smooth 18-band curl
+const REST_IN_TURN = 0.44; // flat reading window per spread; remaining 56% drives smooth GPU 3D turn
 
 function useEmbeddedBookScroll(
   runwayRef: RefObject<HTMLElement | null>,
@@ -859,8 +903,12 @@ function useEmbeddedBookScroll(
     const count = Math.max(1, spreadCount * (single ? 2 : 1));
     const turns = Math.max(1, count - 1);
     const bodySpan = Math.max(0.1, 1 - HOLD_START - COVER_TURN_SPAN - END_HOLD);
+    let lastCover = -1;
+    let lastVolume = -1;
+    let raf = 0;
 
     function evaluate() {
+      raf = 0;
       const rect = runway!.getBoundingClientRect();
       const maxScroll = Math.max(1, runway!.offsetHeight - stage!.offsetHeight);
       const u = clamp(-rect.top / maxScroll);
@@ -904,9 +952,16 @@ function useEmbeddedBookScroll(
       }
 
       progress.current = nextProgress;
-      stage!.style.setProperty("--fw-open", String(cover));
+      if (Math.abs(cover - lastCover) > 0.0005) {
+        lastCover = cover;
+        stage!.style.setProperty("--fw-open", cover.toFixed(4));
+      }
       const readingPosition = nextAt + (nextTo - nextAt) * nextProgress;
-      stage!.style.setProperty("--fw-volume-progress", String(clamp((readingPosition + 1) / count)));
+      const volume = clamp((readingPosition + 1) / count);
+      if (Math.abs(volume - lastVolume) > 0.0005) {
+        lastVolume = volume;
+        stage!.style.setProperty("--fw-volume-progress", volume.toFixed(4));
+      }
       if (nextAt !== nextTo && nextAt >= 0 && nextTo >= 0) {
         stage!.dispatchEvent(new Event("fw-sheet-pose"));
       }
@@ -918,24 +973,24 @@ function useEmbeddedBookScroll(
       }
     }
 
-    let raf = 0;
     const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(evaluate);
+      if (!raf) raf = requestAnimationFrame(evaluate);
     };
 
     evaluate();
-    const ro = new ResizeObserver(evaluate);
+    const ro = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(evaluate);
+    });
     ro.observe(runway);
     ro.observe(stage);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", evaluate, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", evaluate);
+      window.removeEventListener("resize", onScroll);
     };
   }, [runwayRef, deskRef, single, reduced, spreadCount]);
 
@@ -1240,6 +1295,7 @@ function OverviewMosaicPage({ projects }: { projects: PortfolioProjectEntry[] })
               src={item.image.src}
               alt={item.image.alt}
               draggable={false}
+              decoding="async"
               style={{ objectPosition: item.image.position ?? "center top" }}
             />
             <span className="fw-dk-mosaic-label">
@@ -1346,6 +1402,7 @@ function ProjectVisualPage({
               src={active.src}
               alt={active.alt}
               draggable={false}
+              decoding="async"
               style={{
                 objectFit: active.fit ?? "cover",
                 objectPosition: active.position ?? "center top",
@@ -1364,7 +1421,7 @@ function ProjectVisualPage({
                 aria-label={`Select ${project.name} view ${i + 1}`}
                 onClick={() => setSelectedIdx(i)}
               >
-                <img src={img.src} alt="" draggable={false} />
+                <img src={img.src} alt="" draggable={false} decoding="async" />
               </button>
             ))}
           </div>
@@ -1446,7 +1503,7 @@ type PageProps = {
   onJump?: (spread: number) => void;
 };
 
-function PageContent({ index, side, active, onJump }: PageProps) {
+const PageContent = memo(function PageContent({ index, side, active, onJump }: PageProps) {
   const { projects, privateSystems = [] } = useContent();
   const totalSpreads = projects.length + 2;
   const left = side === "left";
@@ -1472,9 +1529,9 @@ function PageContent({ index, side, active, onJump }: PageProps) {
       </div>
     </div>
   );
-}
+});
 
-// ---- PageTurn.tsx (exact verbatim 18-band matrix3d curl mesh + specular glint + cast shadow) ----
+// ---- GPU-Composited Single-Leaf 3D PageTurn (60/120fps, 2 faces instead of 36, zero SVG blur) ----
 type PageTurnProps = {
   from: number;
   to: number;
@@ -1482,51 +1539,21 @@ type PageTurnProps = {
   progress: RefObject<number>;
   single: boolean;
 };
-type Point = { x: number; y: number };
-type SpatialPoint = Point & { z: number };
 
-const bands = Array.from({ length: 18 }, (_, i) => i);
-const nx = Math.cos(-.45);
-const ny = Math.sin(-.45);
-const dot = (p: Point, height: number) => p.x * nx + (p.y - height / 2) * ny;
-
-function clip(points: Point[], value: number, side: 1 | -1, height: number) {
-  const result: Point[] = [];
-  let a = points[points.length - 1];
-  for (const b of points) {
-    const da = (dot(a, height) - value) * side;
-    const db = (dot(b, height) - value) * side;
-    if ((da >= 0) !== (db >= 0)) {
-      const t = da / (da - db);
-      result.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-    }
-    if (db >= 0) result.push(b);
-    a = b;
-  }
-  return result;
-}
-
-function shadowOutline(points: Point[]) {
-  const sorted = points.sort((a, b) => a.x - b.x || a.y - b.y);
-  const half = (input: Point[]) => {
-    const line: Point[] = [];
-    for (const p of input) {
-      while (line.length >= 2) {
-        const a = line[line.length - 2],
-          b = line[line.length - 1];
-        if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) > .01) break;
-        line.pop();
-      }
-      line.push(p);
-    }
-    line.pop();
-    return line;
-  };
-  return [...half(sorted), ...half(sorted.reverse())].map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+function easeInOutCubic(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 function PageTurn({ from, to, direction, progress, single }: PageTurnProps) {
   const overlay = useRef<HTMLDivElement>(null);
+  const leafRef = useRef<HTMLDivElement>(null);
+  const castLeftRef = useRef<HTMLDivElement>(null);
+  const castRightRef = useRef<HTMLDivElement>(null);
+  const frontShadeRef = useRef<HTMLDivElement>(null);
+  const frontLightRef = useRef<HTMLDivElement>(null);
+  const backShadeRef = useRef<HTMLDivElement>(null);
+  const backLightRef = useRef<HTMLDivElement>(null);
+
   const rightPrint = direction === 1 ? from : to;
   const leftPrint = direction === 1 ? to : from;
   const print = (n: number, side: "left" | "right") => ({
@@ -1536,158 +1563,73 @@ function PageTurn({ from, to, direction, progress, single }: PageTurnProps) {
 
   useLayoutEffect(() => {
     const root = overlay.current;
-    if (!root) return;
-    const pieces = Array.from(root.querySelectorAll<HTMLElement>(".fw-turn-piece"));
-    const shadows = Array.from(root.querySelectorAll<SVGPolygonElement>(".fw-turn-shadow polygon"));
+    const leaf = leafRef.current;
+    if (!root || !leaf) return;
     const stage = root.closest(".fw-desk");
-    const blur = root.querySelector<SVGFEGaussianBlurElement>("#fw-turn-blur feGaussianBlur");
-    let width = 0,
-      height = 0,
-      startS = 0,
-      step = 1,
-      lastPose = -1;
-    let perimeter: Point[] = [];
+    let lastPose = -1;
 
     function paint() {
-      if (progress.current === lastPose) return;
-      const speed = lastPose < 0 ? 0 : Math.abs(progress.current - lastPose);
-      const smear = Math.min(5, speed * width * .045);
-      blur?.setAttribute("stdDeviation", smear.toFixed(2) + " " + (smear * .12).toFixed(2));
-      root!.style.setProperty("--fw-turn-filter", smear > .25 ? "url(#fw-turn-blur)" : "none");
-      lastPose = progress.current;
-      const t = direction === 1 ? lastPose : 1 - lastPose;
+      const raw = progress.current;
+      if (raw === lastPose) return;
+      lastPose = raw;
+
+      const t = direction === 1 ? raw : 1 - raw;
+      const eased = easeInOutCubic(t);
       const lift = Math.sin(Math.PI * t);
-      const hinge = Math.PI * t - .86 * lift;
-      const hingeCos = Math.cos(hinge),
-        hingeSin = Math.sin(hinge);
-      const radius = width * (.215 + .06 * (1 - lift));
-      const onset = (-height / 2) * ny + width * (.075 + .46 * (1 - t) ** 2);
-      const endAngle = Math.min(2.72 * lift, Math.PI - hinge);
-      const angleAt = (s: number) => Math.min(endAngle, Math.max(0, (s - onset) / radius));
-      function crossSection(s: number) {
-        if (s <= onset) return { u: s, z: 0 };
-        const a = angleAt(s);
-        const free = Math.max(0, s - onset - radius * a);
-        return {
-          u: onset + radius * Math.sin(a) + free * Math.cos(a),
-          z: radius * (1 - Math.cos(a)) + free * Math.sin(a),
-        };
+      const angle = -180 * eased;
+      // Subtle Z lift so the turning leaf never z-fights the underlying pages
+      const zLift = (lift * 28).toFixed(2);
+      leaf!.style.transform = `translate3d(0, 0, ${zLift}px) rotateY(${angle.toFixed(2)}deg)`;
+
+      // Cast shadows across opposite resting page (compositor-only opacity/scaleX)
+      const rightShadow = clamp((1 - eased * 1.15) * lift * 0.85);
+      const leftShadow = clamp((eased * 1.15 - 0.15) * lift * 0.85);
+      if (castRightRef.current) {
+        castRightRef.current.style.opacity = rightShadow.toFixed(3);
+        castRightRef.current.style.transform = `scaleX(${(0.35 + lift * 0.65).toFixed(3)})`;
       }
-      function place(p: Point, u: number, z: number): SpatialPoint {
-        const axis = -ny * p.x + nx * (p.y - height / 2);
-        const x = nx * u - ny * axis;
-        return { x: x * hingeCos - z * hingeSin, y: ny * u + nx * axis + height / 2, z: x * hingeSin + z * hingeCos };
+      if (castLeftRef.current) {
+        castLeftRef.current.style.opacity = leftShadow.toFixed(3);
+        castLeftRef.current.style.transform = `scaleX(${(0.35 + lift * 0.65).toFixed(3)})`;
       }
-      const projectShadow = (p: Point) => {
-        const s = crossSection(dot(p, height));
-        const q = place(p, s.u, s.z);
-        return { x: q.x + (single ? 0 : width) + q.z * .92, y: q.y + q.z * .46 };
-      };
-      const shadow = shadowOutline(perimeter.map(projectShadow));
-      for (const layer of shadows) layer.setAttribute("points", shadow);
-      root!.style.setProperty("--fw-shadow-alpha", String(Math.pow(lift, .78)));
-      root!.style.setProperty("--fw-penumbra", (3 + lift * width * .017).toFixed(1) + "px");
-      for (const [i, piece] of pieces.entries()) {
-        const s0 = startS + i * step;
-        const a = crossSection(s0),
-          b = crossSection(s0 + step);
-        const du = (b.u - a.u) / step,
-          dz = (b.z - a.z) / step;
-        const origin = { x: 0, y: 0 };
-        const along = dot(origin, height) - s0;
-        const o = place(origin, a.u + along * du, a.z + along * dz);
-        const xx = nx * nx * du + ny * ny,
-          xy = nx * ny * (du - 1),
-          yy = ny * ny * du + nx * nx;
-        const ax = xx * hingeCos - nx * dz * hingeSin,
-          ay = xy,
-          az = xx * hingeSin + nx * dz * hingeCos;
-        const bx = xy * hingeCos - ny * dz * hingeSin,
-          by = yy,
-          bz = xy * hingeSin + ny * dz * hingeCos;
-        const normal = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
-        piece.style.transform =
-          "matrix3d(" +
-          [ax, ay, az, 0, bx, by, bz, 0, ...normal, 0, o.x, o.y, o.z, 1].map((n) => n.toFixed(5)).join(",") +
-          ")";
-        for (const [edge, s] of [
-          ["start", s0],
-          ["end", s0 + step],
-        ] as const) {
-          const ang = angleAt(s);
-          const normalAngle = hinge + ang;
-          const glint = Math.exp(-((normalAngle - 1.60) ** 2) / .16);
-          const shade = Math.sin(normalAngle * .80);
-          piece.style.setProperty("--fw-light-" + edge, (lift * (.01 + .17 * glint)).toFixed(3));
-          piece.style.setProperty("--fw-shade-" + edge, (lift * (.07 + .34 * shade)).toFixed(3));
-        }
-      }
+
+      // Dynamic shading & subtle warm highlight sheen as the leaf crosses vertical
+      const frontShade = clamp(eased * 0.72 * lift * 1.35);
+      const backShade = clamp((1 - eased) * 0.72 * lift * 1.35);
+      const glint = Math.pow(lift, 2) * 0.55;
+      if (frontShadeRef.current) frontShadeRef.current.style.opacity = frontShade.toFixed(3);
+      if (backShadeRef.current) backShadeRef.current.style.opacity = backShade.toFixed(3);
+      if (frontLightRef.current) frontLightRef.current.style.opacity = glint.toFixed(3);
+      if (backLightRef.current) backLightRef.current.style.opacity = glint.toFixed(3);
     }
 
-    function resize() {
-      width = root!.clientWidth / (single ? 1 : 2);
-      height = root!.clientHeight;
-      if (!width || !height) return;
-      root!.style.setProperty("--fw-leaf-width", width + "px");
-      const corners = [
-        { x: 0, y: 0 },
-        { x: width, y: 0 },
-        { x: width, y: height },
-        { x: 0, y: height },
-      ];
-      startS = Math.min(...corners.map((p) => dot(p, height)));
-      step = (Math.max(...corners.map((p) => dot(p, height))) - startS) / pieces.length;
-      perimeter = corners;
-      for (const [i, piece] of pieces.entries()) {
-        const a = startS + i * step,
-          b = a + step;
-        const points = clip(clip(corners, a - .7, 1, height), b + .7, -1, height);
-        const poly = (back: boolean) =>
-          "polygon(" + points.map((p) => (back ? width - p.x : p.x).toFixed(2) + "px " + p.y.toFixed(2) + "px").join(",") + ")";
-        piece.style.setProperty("--fw-cut-front", poly(false));
-        piece.style.setProperty("--fw-cut-back", poly(true));
-        piece.style.setProperty("--fw-start", (100 * i) / pieces.length + "%");
-        piece.style.setProperty("--fw-end", (100 * (i + 1)) / pieces.length + "%");
-        perimeter = perimeter.concat(points);
-      }
-      lastPose = -1;
-      paint();
-    }
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(root);
+    paint();
     stage?.addEventListener("fw-sheet-pose", paint);
     return () => {
       stage?.removeEventListener("fw-sheet-pose", paint);
-      observer.disconnect();
     };
   }, [from, to, direction, progress, single]);
 
   return (
     <div className="fw-turn" ref={overlay} data-single={single} aria-hidden="true" inert>
-      <svg className="fw-turn-shadow" aria-hidden="true">
-        <defs>
-          <filter id="fw-turn-blur" x="-5%" y="-5%" width="110%" height="110%">
-            <feGaussianBlur stdDeviation="0 0" />
-          </filter>
-        </defs>
-        <polygon className="fw-turn-shadow-soft" />
-        <polygon className="fw-turn-shadow-core" />
-      </svg>
-      {bands.map((i) => (
-        <div className="fw-turn-piece" key={i}>
-          <div className="fw-turn-face fw-turn-face-front">
-            <div className="fw-turn-print">
-              <PageContent {...print(rightPrint, "right")} active={false} />
-            </div>
+      <div className="fw-turn-cast fw-turn-cast-left" ref={castLeftRef} />
+      <div className="fw-turn-cast fw-turn-cast-right" ref={castRightRef} />
+      <div className="fw-turn-leaf" ref={leafRef}>
+        <div className="fw-turn-face fw-turn-face-front">
+          <div className="fw-turn-print">
+            <PageContent {...print(rightPrint, "right")} active={false} />
           </div>
-          <div className="fw-turn-face fw-turn-face-back">
-            <div className="fw-turn-print">
-              <PageContent {...print(leftPrint, "left")} active={false} />
-            </div>
-          </div>
+          <div className="fw-turn-sheen fw-turn-sheen-shade" ref={frontShadeRef} />
+          <div className="fw-turn-sheen fw-turn-sheen-light" ref={frontLightRef} />
         </div>
-      ))}
+        <div className="fw-turn-face fw-turn-face-back">
+          <div className="fw-turn-print">
+            <PageContent {...print(leftPrint, "left")} active={false} />
+          </div>
+          <div className="fw-turn-sheen fw-turn-sheen-shade" ref={backShadeRef} />
+          <div className="fw-turn-sheen fw-turn-sheen-light" ref={backLightRef} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -1823,6 +1765,36 @@ function App({
 
   const chapters = ["Contents", ...projects.map((p) => `${p.number} · ${p.name}`), "Colophon"];
   const spreadCount = chapters.length;
+
+  // Preload and decode all portfolio images in the background so pages open crisply with zero flicker
+  useEffect(() => {
+    const seen = new Set<string>();
+    const urls: string[] = [];
+    for (const p of projects) {
+      for (const img of p.images) {
+        if (img.src && !seen.has(img.src)) {
+          seen.add(img.src);
+          urls.push(img.src);
+        }
+      }
+    }
+    let cancelled = false;
+    const loaders = urls.map((src) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {
+          if (cancelled) return;
+        });
+      }
+      return img;
+    });
+    return () => {
+      cancelled = true;
+      loaders.length = 0;
+    };
+  }, [projects]);
 
   const embeddedPath = useEmbeddedBookScroll(runwayRef, deskRef, single, reduced, spreadCount);
   const standalonePath = useStandaloneBookPath(deskRef, single, reduced, spreadCount, !embedded);

@@ -81,9 +81,9 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     extendedBio:
       'Moiz Dheela is a Co-Founder of DuoKarma alongside Co-Founder Hatim Suttar. Both co-founders actively contribute to software engineering, product development, technical architecture, web platforms, mobile applications, and business management software.',
     focusAreas: SHARED_FOUNDER_FOCUS_AREAS,
-    metaTitle: 'Moiz Dheela — Co-Founder of DuoKarma | Independent Technology & Software Company',
+    metaTitle: 'Moiz Dheela — Co-Founder | DuoKarma',
     metaDescription:
-      'Moiz Dheela is a Co-Founder of DuoKarma, an independent technology and software company, working alongside Co-Founder Hatim Suttar on software engineering, web platforms, mobile apps, and business systems.',
+      'Moiz Dheela is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India, working alongside Co-Founder Hatim Suttar on custom software, SaaS platforms, web and mobile apps, and AI automation.',
   },
   {
     id: 'hatim',
@@ -104,9 +104,9 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     extendedBio:
       'Hatim Suttar is a Co-Founder of DuoKarma alongside Co-Founder Moiz Dheela. Both co-founders actively contribute to software engineering, product development, technical architecture, web platforms, mobile applications, and business management software.',
     focusAreas: SHARED_FOUNDER_FOCUS_AREAS,
-    metaTitle: 'Hatim Suttar — Co-Founder of DuoKarma | Independent Technology & Software Company',
+    metaTitle: 'Hatim Suttar — Co-Founder | DuoKarma',
     metaDescription:
-      'Hatim Suttar is a Co-Founder of DuoKarma, an independent technology and software company, working alongside Co-Founder Moiz Dheela on software engineering, web platforms, mobile apps, and business systems.',
+      'Hatim Suttar is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India, working alongside Co-Founder Moiz Dheela on custom software, SaaS platforms, web and mobile apps, and AI automation.',
   },
 ] as const;
 

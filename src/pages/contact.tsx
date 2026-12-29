@@ -14,9 +14,9 @@ export function ContactPage() {
           '@type': 'ContactPage',
           '@id': `${SITE_URL}/contact#webpage`,
           url: `${SITE_URL}/contact`,
-          name: 'Contact DuoKarma | Independent Technology & Software Company',
+          name: 'Contact DuoKarma | Custom Software & AI Engineering',
           description:
-            'Contact DuoKarma — an independent technology and software company co-founded by Hatim Suttar and Moiz Dheela.',
+            'Contact DuoKarma — an independent software engineering and technology company based in Gandhinagar, Gujarat, India, co-founded by Hatim Suttar and Moiz Dheela.',
           isPartOf: { '@id': WEBSITE_ID },
           about: { '@id': ORGANIZATION_ID },
           mainEntity: { '@id': ORGANIZATION_ID },
@@ -34,9 +34,9 @@ export function ContactPage() {
   );
 
   useSeoMeta({
-    title: 'Contact DuoKarma | Independent Technology & Software Company',
+    title: 'Contact DuoKarma | Custom Software & AI Engineering',
     description:
-      'Get in touch with DuoKarma to discuss custom software, web platforms, mobile applications, business management systems, or intelligent automation solutions.',
+      'Get in touch with DuoKarma in Gandhinagar, Gujarat, India to discuss custom software, SaaS platforms, web and mobile apps, ERP/CRM systems, or AI-powered automation.',
     canonicalPath: '/contact',
     robots: 'index, follow',
     jsonLd,

@@ -71,9 +71,9 @@ export function LandingPage() {
           '@type': 'WebPage',
           '@id': 'https://duokarma.in/#webpage',
           url: 'https://duokarma.in/',
-          name: 'DuoKarma | Independent Technology & Software Company',
+          name: 'DuoKarma | Custom Software, SaaS & AI Engineering',
           description:
-            'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.',
+            'DuoKarma is an independent software engineering and technology company based in Gandhinagar, Gujarat, India, building custom software, SaaS platforms, web and mobile apps, ERP/CRM systems, and AI-powered automation.',
           isPartOf: { '@id': 'https://duokarma.in/#website' },
           about: { '@id': 'https://duokarma.in/#organization' },
         },
@@ -84,9 +84,9 @@ export function LandingPage() {
   );
 
   useSeoMeta({
-    title: 'DuoKarma | Independent Technology & Software Company',
+    title: 'DuoKarma | Custom Software, SaaS & AI Engineering',
     description:
-      'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.',
+      'DuoKarma is an independent software engineering and technology company based in Gandhinagar, Gujarat, India, building custom software, SaaS platforms, web and mobile apps, ERP/CRM systems, and AI-powered automation.',
     canonicalPath: '/',
     robots: 'index, follow',
     jsonLd: landingJsonLd,

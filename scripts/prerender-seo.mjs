@@ -24,7 +24,7 @@ function escapeHtml(str) {
 }
 
 const OFFICIAL_POSITIONING =
-  'DuoKarma is an independent technology and software company that builds custom software, web platforms, mobile applications, business management systems and intelligent automation solutions.';
+  'DuoKarma is an independent software engineering and technology company based in Gandhinagar, Gujarat, India, building custom software, SaaS platforms, web and mobile apps, ERP/CRM systems, and AI-powered automation.';
 
 const HOME_SERVICES = [
   {
@@ -83,7 +83,7 @@ const HOME_SCHEMA = {
       '@type': 'WebPage',
       '@id': `${SITE_URL}/#webpage`,
       url: `${SITE_URL}/`,
-      name: 'DuoKarma | Independent Technology & Software Company',
+      name: 'DuoKarma | Custom Software, SaaS & AI Engineering',
       description: OFFICIAL_POSITIONING,
       isPartOf: { '@id': WEBSITE_ID },
       about: { '@id': ORGANIZATION_ID },
@@ -134,26 +134,26 @@ const HOME_BODY_HTML = `<div id="root"></div><noscript><main style="max-width:96
     </ul>
   </section>
   <footer style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);font-size:14px;color:#A2AAB7;">
-    <p>DuoKarma — Independent Technology &amp; Software Company · <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a> · <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></p>
+    <p>DuoKarma — Independent Software Engineering &amp; Technology Company · Gandhinagar, Gujarat, India · <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a> · <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></p>
   </footer>
 </main></noscript>`;
 
 const ROUTES = [
   {
     path: '/contact',
-    title: 'Contact DuoKarma | Independent Technology & Software Company',
+    title: 'Contact DuoKarma | Custom Software & AI Engineering',
     description:
-      'Get in touch with DuoKarma to discuss custom software, web platforms, mobile applications, business management systems, or intelligent automation solutions.',
+      'Get in touch with DuoKarma in Gandhinagar, Gujarat, India to discuss custom software, SaaS platforms, web and mobile apps, ERP/CRM systems, or AI-powered automation.',
     type: 'ContactPage',
     breadcrumbName: 'Contact',
     h1: 'Start a Conversation with DuoKarma',
-    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Official Business Contact</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Email: <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a></li><li>Phone / WhatsApp: <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></li><li>Co-Founders: <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> &amp; <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a></li></ul></section>`,
+    bodyHtml: `<section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Official Business Contact</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Location: Gandhinagar, Gujarat, India</li><li>Email: <a href="mailto:duokarma54@gmail.com" style="color:#DFC8A2;">duokarma54@gmail.com</a></li><li>Phone / WhatsApp: <a href="tel:+919313846266" style="color:#DFC8A2;">+91 9313846266</a></li><li>Co-Founders: <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> &amp; <a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a></li></ul></section>`,
   },
   {
     path: '/founders',
-    title: 'Hatim Suttar & Moiz Dheela — Co-Founders of DuoKarma | Independent Technology & Software Company',
+    title: 'Founders: Hatim Suttar & Moiz Dheela | DuoKarma',
     description:
-      'Hatim Suttar and Moiz Dheela are the Co-Founders of DuoKarma, an independent technology and software company. Both actively contribute to software engineering, product development, and technical architecture.',
+      'Meet Hatim Suttar and Moiz Dheela, the Co-Founders of DuoKarma, an independent software engineering and technology company in Gandhinagar, Gujarat, India.',
     type: 'CollectionPage',
     breadcrumbName: 'Founders',
     h1: 'Hatim Suttar & Moiz Dheela — Co-Founders of DuoKarma',
@@ -161,9 +161,9 @@ const ROUTES = [
   },
   {
     path: '/founders/moiz-dheela',
-    title: 'Moiz Dheela — Co-Founder of DuoKarma | Independent Technology & Software Company',
+    title: 'Moiz Dheela — Co-Founder | DuoKarma',
     description:
-      'Moiz Dheela is a Co-Founder of DuoKarma, an independent technology and software company, working alongside Co-Founder Hatim Suttar on software engineering, web platforms, mobile apps, and business systems.',
+      'Moiz Dheela is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India, working alongside Co-Founder Hatim Suttar on custom software, SaaS platforms, web and mobile apps, and AI automation.',
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/founders/moiz-dheela#person`,
     breadcrumbName: 'Moiz Dheela',
@@ -172,9 +172,9 @@ const ROUTES = [
   },
   {
     path: '/founders/hatim-suttar',
-    title: 'Hatim Suttar — Co-Founder of DuoKarma | Independent Technology & Software Company',
+    title: 'Hatim Suttar — Co-Founder | DuoKarma',
     description:
-      'Hatim Suttar is a Co-Founder of DuoKarma, an independent technology and software company, working alongside Co-Founder Moiz Dheela on software engineering, web platforms, mobile apps, and business systems.',
+      'Hatim Suttar is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India, working alongside Co-Founder Moiz Dheela on custom software, SaaS platforms, web and mobile apps, and AI automation.',
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/founders/hatim-suttar#person`,
     breadcrumbName: 'Hatim Suttar',
@@ -553,7 +553,7 @@ fs.mkdirSync(adminDir, { recursive: true });
 fs.writeFileSync(path.join(adminDir, 'index.html'), adminHtml, 'utf8');
 
 // 4. Generate dist/sitemap.xml directly from canonical indexable routes
-const SITEMAP_DATE = '2026-12-28';
+const SITEMAP_DATE = '2026-12-29';
 const sitemapEntries = [
   { loc: `${SITE_URL}/`, lastmod: SITEMAP_DATE, changefreq: 'weekly', priority: '1.0' },
   ...ROUTES.map((route) => {
