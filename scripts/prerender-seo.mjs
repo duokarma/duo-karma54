@@ -161,14 +161,16 @@ const ROUTES = [
   },
   {
     path: '/founders/moiz-dheela',
-    title: 'Moiz Dheela — Co-Founder | DuoKarma',
+    title: 'Moiz Dheela — Co-Founder, Software Engineer & AI Automation Developer | DuoKarma',
     description:
-      'Moiz Dheela is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India, working alongside Co-Founder Hatim Suttar on custom software, SaaS platforms, web and mobile apps, and AI automation.',
+      'Moiz Dheela is Co-Founder of DuoKarma, a software engineer, web developer, AI automation developer, and SaaS & product developer in Gandhinagar, Gujarat, India.',
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/founders/moiz-dheela#person`,
+    ogImage: `${SITE_URL}/founders/moiz-dheela-duokarma.webp`,
+    ogImageAlt: 'Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.',
     breadcrumbName: 'Moiz Dheela',
     h1: 'Moiz Dheela — Co-Founder of DuoKarma',
-    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Moiz Dheela is a Co-Founder of <a href="/" style="color:#DFC8A2;">DuoKarma</a> alongside Co-Founder <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>. Both co-founders actively contribute to software engineering, product development, technical architecture, web platforms, mobile applications, and business management software.</p><p><a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on LinkedIn</a></p></section>`,
+    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Moiz Dheela is a Co-Founder of <a href="/" style="color:#DFC8A2;">DuoKarma</a>, an independent software engineering and technology company based in Gandhinagar, Gujarat, India, alongside Co-Founder <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>. As a software engineer, web developer, AI automation developer, and SaaS and product developer, he builds custom websites and web applications, SaaS platforms, business management systems, ERP and CRM solutions, AI-powered applications, and intelligent workflow automations designed to optimize real business operations.</p><ul style="line-height:1.8;color:#C6CEDB;"><li>Custom website, web application &amp; full-stack software engineering</li><li>SaaS platforms, business management systems, ERP &amp; CRM solutions</li><li>AI-powered applications, intelligent automations &amp; workflow optimization</li><li>End-to-end product development &amp; scalable technical architecture</li></ul><p><a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on LinkedIn</a></p></section>`,
   },
   {
     path: '/founders/hatim-suttar',
@@ -514,6 +516,29 @@ for (const route of ROUTES) {
     );
   }
 
+  if (route.ogImage) {
+    html = html
+      .replace(
+        /<meta property="og:image" content="[^"]*"\s*\/>/,
+        `<meta property="og:image" content="${route.ogImage}" />`
+      )
+      .replace(
+        /<meta name="twitter:image" content="[^"]*"\s*\/>/,
+        `<meta name="twitter:image" content="${route.ogImage}" />`
+      );
+  }
+  if (route.ogImageAlt) {
+    html = html
+      .replace(
+        /<meta property="og:image:alt" content="[^"]*"\s*\/>/,
+        `<meta property="og:image:alt" content="${escapeHtml(route.ogImageAlt)}" />`
+      )
+      .replace(
+        /<meta name="twitter:image:alt" content="[^"]*"\s*\/>/,
+        `<meta name="twitter:image:alt" content="${escapeHtml(route.ogImageAlt)}" />`
+      );
+  }
+
   const routeSchema = buildRouteSchema(route, canonical);
   html = html.replace(
     '</head>',
@@ -552,10 +577,38 @@ const adminDir = path.join(distDir, 'admin', 'applications');
 fs.mkdirSync(adminDir, { recursive: true });
 fs.writeFileSync(path.join(adminDir, 'index.html'), adminHtml, 'utf8');
 
-// 4. Generate dist/sitemap.xml directly from canonical indexable routes
-const SITEMAP_DATE = '2026-12-29';
+// 4. Generate dist/sitemap.xml directly from canonical indexable routes (with Google Images tags)
+const SITEMAP_DATE = '2027-01-01';
+const IMAGE_ENTRIES = {
+  '/founders': [
+    {
+      loc: `${SITE_URL}/founders/moiz-dheela-duokarma.webp`,
+      title: 'Moiz Dheela — Co-Founder of DuoKarma',
+      caption: 'Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.',
+    },
+    {
+      loc: `${SITE_URL}/founders/hatim.jpg`,
+      title: 'Hatim Suttar — Co-Founder of DuoKarma',
+      caption: 'Hatim Suttar — Co-Founder of DuoKarma',
+    },
+  ],
+  '/founders/moiz-dheela': [
+    {
+      loc: `${SITE_URL}/founders/moiz-dheela-duokarma.webp`,
+      title: 'Moiz Dheela — Co-Founder, Software Engineer & AI Automation Developer at DuoKarma',
+      caption: 'Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.',
+    },
+  ],
+  '/founders/hatim-suttar': [
+    {
+      loc: `${SITE_URL}/founders/hatim.jpg`,
+      title: 'Hatim Suttar — Co-Founder of DuoKarma',
+      caption: 'Hatim Suttar — Co-Founder of DuoKarma',
+    },
+  ],
+};
 const sitemapEntries = [
-  { loc: `${SITE_URL}/`, lastmod: SITEMAP_DATE, changefreq: 'weekly', priority: '1.0' },
+  { loc: `${SITE_URL}/`, lastmod: SITEMAP_DATE, changefreq: 'weekly', priority: '1.0', images: [] },
   ...ROUTES.map((route) => {
     const isLegal = route.path === '/privacy-policy' || route.path === '/cookie-policy';
     const isCore = ['/contact', '/founders', '/founders/moiz-dheela', '/founders/hatim-suttar', '/insights'].includes(route.path);
@@ -564,14 +617,20 @@ const sitemapEntries = [
       lastmod: route.publishedAt || SITEMAP_DATE,
       changefreq: isLegal ? 'yearly' : 'monthly',
       priority: isLegal ? '0.3' : isCore ? '0.9' : '0.75',
+      images: IMAGE_ENTRIES[route.path] || [],
     };
   }),
 ];
-const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries
-  .map(
-    (entry) =>
-      `  <url>\n    <loc>${entry.loc}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
-  )
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemapEntries
+  .map((entry) => {
+    const imgXml = entry.images
+      .map(
+        (img) =>
+          `\n    <image:image>\n      <image:loc>${img.loc}</image:loc>\n      <image:title>${escapeHtml(img.title)}</image:title>\n      <image:caption>${escapeHtml(img.caption)}</image:caption>\n    </image:image>`
+      )
+      .join('');
+    return `  <url>\n    <loc>${entry.loc}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>${imgXml}\n  </url>`;
+  })
   .join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
 

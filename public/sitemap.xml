@@ -1,34 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://duokarma.in/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://duokarma.in/contact</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://duokarma.in/founders</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://duokarma.in/founders/moiz-dheela-duokarma.webp</image:loc>
+      <image:title>Moiz Dheela — Co-Founder of DuoKarma</image:title>
+      <image:caption>Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://duokarma.in/founders/hatim.jpg</image:loc>
+      <image:title>Hatim Suttar — Co-Founder of DuoKarma</image:title>
+      <image:caption>Hatim Suttar — Co-Founder of DuoKarma</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://duokarma.in/founders/moiz-dheela</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://duokarma.in/founders/moiz-dheela-duokarma.webp</image:loc>
+      <image:title>Moiz Dheela — Co-Founder, Software Engineer &amp; AI Automation Developer at DuoKarma</image:title>
+      <image:caption>Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://duokarma.in/founders/hatim-suttar</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://duokarma.in/founders/hatim.jpg</image:loc>
+      <image:title>Hatim Suttar — Co-Founder of DuoKarma</image:title>
+      <image:caption>Hatim Suttar — Co-Founder of DuoKarma</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://duokarma.in/insights</loc>

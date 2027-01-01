@@ -7,6 +7,7 @@ export interface FounderProfile {
   name: string;
   role: string;
   fullRole: string;
+  schemaJobTitle?: string;
   backdrop: string;
   image: string;
   alt: string;
@@ -18,6 +19,7 @@ export interface FounderProfile {
   bio: string;
   extendedBio: string;
   focusAreas: readonly string[];
+  knowsAbout?: readonly string[];
   metaTitle: string;
   metaDescription: string;
 }
@@ -69,21 +71,37 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     name: 'Moiz Dheela',
     role: 'Co-Founder',
     fullRole: 'Co-Founder of DuoKarma',
+    schemaJobTitle: 'Co-Founder, Software Engineer & AI Automation Developer',
     backdrop: 'CO-FOUNDER',
-    image: '/founders/moiz.jpg',
-    alt: 'Moiz Dheela — Co-Founder of DuoKarma',
+    image: '/founders/moiz-dheela-duokarma.webp',
+    alt: 'Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.',
     profilePath: '/founders/moiz-dheela',
     schemaId: `${SITE_URL}/founders/moiz-dheela#person`,
     externalProfileUrl: 'https://www.linkedin.com/in/moiz-dheela-7829bb31b/',
     externalPlatform: 'LinkedIn',
     externalAriaLabel: 'Moiz Dheela on LinkedIn',
-    bio: 'Co-Founder of DuoKarma, actively contributing to software engineering, product development, technical architecture, and building custom software systems.',
+    bio: 'Moiz Dheela is a Co-Founder of DuoKarma, working as a software engineer, web developer, AI automation developer, and SaaS and product developer in Gandhinagar, Gujarat, India. He focuses on full-stack product engineering, custom business management systems, ERP and CRM solutions, and workflow automation that helps growing businesses operate smoothly.',
     extendedBio:
-      'Moiz Dheela is a Co-Founder of DuoKarma alongside Co-Founder Hatim Suttar. Both co-founders actively contribute to software engineering, product development, technical architecture, web platforms, mobile applications, and business management software.',
-    focusAreas: SHARED_FOUNDER_FOCUS_AREAS,
-    metaTitle: 'Moiz Dheela — Co-Founder | DuoKarma',
+      'Moiz Dheela is a Co-Founder of DuoKarma, an independent software engineering and technology company based in Gandhinagar, Gujarat, India, alongside Co-Founder Hatim Suttar. As a software engineer, web developer, AI automation developer, and SaaS and product developer, he builds custom websites and web applications, SaaS platforms, business management systems, ERP and CRM solutions, AI-powered applications, and intelligent workflow automations designed to optimize real business operations.',
+    focusAreas: [
+      'Custom website, web application & full-stack software engineering',
+      'SaaS platforms, business management systems, ERP & CRM solutions',
+      'AI-powered applications, intelligent automations & workflow optimization',
+      'End-to-end product development & scalable technical architecture',
+    ],
+    knowsAbout: [
+      'Software Engineering',
+      'Web Development',
+      'AI Automation Development',
+      'SaaS and Product Development',
+      'ERP and CRM Solutions',
+      'Business Management Systems',
+      'Workflow Automation',
+      'Full-Stack Software Engineering',
+    ],
+    metaTitle: 'Moiz Dheela — Co-Founder, Software Engineer & AI Automation Developer | DuoKarma',
     metaDescription:
-      'Moiz Dheela is a Co-Founder of DuoKarma in Gandhinagar, Gujarat, India, working alongside Co-Founder Hatim Suttar on custom software, SaaS platforms, web and mobile apps, and AI automation.',
+      'Moiz Dheela is Co-Founder of DuoKarma, a software engineer, web developer, AI automation developer, and SaaS & product developer in Gandhinagar, Gujarat, India.',
   },
   {
     id: 'hatim',
@@ -124,10 +142,11 @@ export function buildFounderPersonEntity(founder: FounderProfile) {
     '@type': 'Person',
     '@id': founder.schemaId,
     name: founder.name,
-    jobTitle: founder.role,
+    jobTitle: founder.schemaJobTitle ?? founder.role,
     description: founder.extendedBio,
     image: `${SITE_URL}${founder.image}`,
     url: `${SITE_URL}${founder.profilePath}`,
+    ...(founder.knowsAbout?.length ? { knowsAbout: founder.knowsAbout } : {}),
     sameAs: [founder.externalProfileUrl],
     worksFor: { '@id': ORGANIZATION_ID },
   };

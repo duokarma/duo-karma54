@@ -6,6 +6,8 @@ export interface SeoMetaOptions {
   canonicalPath?: string;
   robots?: string;
   ogType?: 'website' | 'article' | 'profile';
+  ogImage?: string;
+  ogImageAlt?: string;
   jsonLd?: Record<string, unknown> | null;
 }
 
@@ -49,6 +51,8 @@ export function useSeoMeta({
   canonicalPath,
   robots = 'index, follow',
   ogType = 'website',
+  ogImage,
+  ogImageAlt,
   jsonLd = null,
 }: SeoMetaOptions) {
   useEffect(() => {
@@ -72,6 +76,15 @@ export function useSeoMeta({
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
 
+    if (ogImage) {
+      upsertMeta('property', 'og:image', ogImage);
+      upsertMeta('name', 'twitter:image', ogImage);
+    }
+    if (ogImageAlt) {
+      upsertMeta('property', 'og:image:alt', ogImageAlt);
+      upsertMeta('name', 'twitter:image:alt', ogImageAlt);
+    }
+
     const existingScript = document.getElementById('dk-route-schema');
     if (jsonLd) {
       const script = existingScript ?? document.createElement('script');
@@ -84,5 +97,5 @@ export function useSeoMeta({
     } else if (existingScript) {
       existingScript.remove();
     }
-  }, [title, description, canonicalPath, robots, ogType, jsonLd]);
+  }, [title, description, canonicalPath, robots, ogType, ogImage, ogImageAlt, jsonLd]);
 }

@@ -8,7 +8,7 @@ import {
   getFounderBySlug,
 } from '@/data/founders';
 import { FOLIO_PROJECTS } from '@/components/landing/magazine/folio-projects';
-import { useSeoMeta } from '@/lib/seo';
+import { SITE_URL, useSeoMeta } from '@/lib/seo';
 import { trackSeoEvent } from '@/lib/analytics';
 
 const NotFoundPage = lazy(() =>
@@ -32,6 +32,8 @@ export function FounderDetailPage() {
           canonicalPath: founder.profilePath,
           robots: 'index, follow',
           ogType: 'profile',
+          ogImage: `${SITE_URL}${founder.image}`,
+          ogImageAlt: founder.alt,
           jsonLd,
         }
       : {
@@ -100,11 +102,15 @@ export function FounderDetailPage() {
                 className="text-3xl sm:text-5xl font-normal tracking-[-0.025em] text-[#FAF8F2]"
                 style={{ fontFamily: "'Fraunces', serif", lineHeight: 1.08 }}
               >
-                {founder.name}
+                {founder.id === 'moiz'
+                  ? `${founder.name} — Co-Founder of DuoKarma`
+                  : founder.name}
               </h1>
 
               <p className="mt-4 text-[13.5px] text-[#A2AAB7]">
-                DuoKarma &mdash; Independent Technology &amp; Software Company
+                {founder.id === 'moiz'
+                  ? 'DuoKarma — Independent Software Engineering & Technology Company · Gandhinagar, Gujarat, India'
+                  : 'DuoKarma — Independent Technology & Software Company'}
               </p>
 
               <p className="mt-5 text-[16px] sm:text-[18px] leading-[1.7] text-[#C6CEDB] max-w-[680px]">
