@@ -142,7 +142,8 @@ const HERO_STYLES = `
   left: calc(73 * var(--u));
   gap: calc(19 * var(--u));
   color: var(--gold);
-  font: 400 calc(31.5 * var(--u))/1 'Libre Caslon Display', serif;
+  font: 300 calc(29.5 * var(--u))/1 'Fraunces', Georgia, serif;
+  letter-spacing: -0.02em;
 }
 .dk-hero-brand svg {
   width: calc(39 * var(--u));
@@ -1002,15 +1003,15 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
         for (let i = 0; i < RN; i++) {
           const theta = rnd() * Math.PI * 2;
           const veil = rnd() < 0.36 ? 1 : 0;
-          const radialSpread = veil ? gauss() * 0.42 : gauss() * 0.065;
-          const vertSpread = veil ? gauss() * 0.18 : gauss() * 0.025;
-          const rx = 3.55 + radialSpread;
-          const rz = 3.05 + radialSpread * 0.86;
+          const radialSpread = veil ? gauss() * 0.34 : gauss() * 0.055;
+          const vertSpread = veil ? gauss() * 0.14 : gauss() * 0.02;
+          const rx = 2.65 + radialSpread;
+          const rz = 1.95 + radialSpread * 0.74;
           rPos[i * 3] = Math.cos(theta) * rx;
           rPos[i * 3 + 1] = vertSpread;
           rPos[i * 3 + 2] = Math.sin(theta) * rz;
           rSeed[i] = rnd();
-          rBand[i] = veil ? 0.32 : 1.0;
+          rBand[i] = veil ? 0.34 : 1.0;
         }
 
         rgeo = new THREE.BufferGeometry();
@@ -1056,16 +1057,16 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
               float ang = atan(p.z, p.x);
               float flareDist = abs(sin((ang - 1.12) * 0.5));
               float flare = exp(-(flareDist * flareDist) * 44.0) * band;
-              float frontness = smoothstep(-2.4, 2.6, p.z);
-              float glint = step(0.978, fract(seed * 53.0));
+              float frontness = smoothstep(-1.9, 1.8, p.z);
+              float glint = step(0.976, fract(seed * 53.0));
 
-              gl_PointSize = (0.65 + 1.1 * seed * band + flare * 2.1 + glint * 1.4) * pr * (9.2 / max(-mv.z, 0.5));
+              gl_PointSize = (0.7 + 1.15 * seed * band + flare * 2.2 + glint * 1.45) * pr * (9.2 / max(-mv.z, 0.5));
               vec3 gold = vec3(0.76, 0.61, 0.42);
               vec3 champagne = vec3(0.92, 0.83, 0.66);
               vec3 bright = vec3(1.0, 0.94, 0.78);
               col = mix(gold, champagne, 0.35 + 0.65 * frontness);
-              col = mix(col, bright, clamp(flare * 0.75 + glint * 0.45, 0.0, 1.0));
-              a = (0.08 + 0.20 * frontness * band + flare * 0.32 + glint * 0.16) * intro;
+              col = mix(col, bright, clamp(flare * 0.78 + glint * 0.48, 0.0, 1.0));
+              a = (0.12 + 0.34 * frontness * band + flare * 0.38 + glint * 0.20) * intro;
             }
           `,
           fragmentShader: `
@@ -1090,7 +1091,7 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
 
         const orbitalRing = new THREE.Points(rgeo, rmat);
         orbitalRing.frustumCulled = false;
-        orbitalRing.rotation.set(0.36, 0.0, -0.20);
+        orbitalRing.rotation.set(0.52, -0.14, -0.32);
         scene.add(orbitalRing);
 
         const dust = new THREE.Points(dgeo, mat);
@@ -1569,9 +1570,9 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
               knot.rotation.y += (aim.x * 0.42 + Math.sin(s * 0.28) * 0.08 - knot.rotation.y) * k(2.6);
               knot.rotation.x += (-aim.y * 0.24 + Math.sin(s * 0.21) * 0.05 - knot.rotation.x) * k(2.6);
 
-              orbitalRing.rotation.x += (0.36 - aim.y * 0.14 + Math.sin(s * 0.19) * 0.03 - orbitalRing.rotation.x) * k(2.2);
-              orbitalRing.rotation.y += (aim.x * 0.22 - orbitalRing.rotation.y) * k(2.2);
-              orbitalRing.rotation.z += (-0.20 + Math.cos(s * 0.17) * 0.02 - orbitalRing.rotation.z) * k(2.2);
+              orbitalRing.rotation.x += (0.52 - aim.y * 0.14 + Math.sin(s * 0.19) * 0.03 - orbitalRing.rotation.x) * k(2.2);
+              orbitalRing.rotation.y += (-0.14 + aim.x * 0.22 - orbitalRing.rotation.y) * k(2.2);
+              orbitalRing.rotation.z += (-0.32 + Math.cos(s * 0.17) * 0.02 - orbitalRing.rotation.z) * k(2.2);
 
               U.light.value.set(-0.5 + aim.x * 0.7, 0.6 + aim.y * 0.4, 0.65);
               amb.style.transform = `translate3d(${-aim.x * 9}px,${aim.y * 6}px,0)`;
