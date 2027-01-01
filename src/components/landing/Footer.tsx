@@ -160,7 +160,7 @@ export function FooterBar() {
         </nav>
 
         <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, color: '#6F685C' }}>
-          © 2026 DuoKarma
+          © 2027 DuoKarma
         </div>
       </div>
     </footer>

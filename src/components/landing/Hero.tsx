@@ -357,126 +357,6 @@ const HERO_STYLES = `
   height: 1px;
   background: #cfb38955;
 }
-.dk-hero-trust {
-  position: absolute;
-  left: calc(72 * var(--u));
-  bottom: calc(58 * var(--u));
-  display: flex;
-  align-items: center;
-  gap: calc(14 * var(--u));
-  font-size: calc(12.5 * var(--u));
-  color: #706a61;
-  z-index: 2;
-}
-.dk-hero-avatars {
-  display: flex;
-  padding: calc(5 * var(--u));
-  border: 1px solid #cfb3891c;
-  border-radius: 99px;
-}
-.dk-hero-avatars i {
-  width: calc(34 * var(--u));
-  height: calc(34 * var(--u));
-  border-radius: 50%;
-  border: 1px solid #d9cfc0aa;
-  background:
-    radial-gradient(circle at 50% 36%, #b7a48c 0 19%, transparent 21%),
-    radial-gradient(ellipse at 50% 92%, #7a6a57 0 40%, transparent 42%),
-    #2a241d;
-}
-.dk-hero-avatars i + i {
-  margin-left: calc(-9 * var(--u));
-}
-.dk-hero-down-wrap {
-  position: absolute;
-  right: calc(72 * var(--u));
-  bottom: calc(59 * var(--u));
-  z-index: 2;
-}
-.dk-hero-down {
-  display: grid;
-  place-items: center;
-  width: calc(49 * var(--u));
-  height: calc(49 * var(--u));
-  border: 1px solid #cfb38966 !important;
-  border-radius: 50%;
-  box-shadow: 0 0 14px #cfb38922;
-  position: relative;
-  transition: border-color 0.35s, box-shadow 0.35s, background 0.35s;
-}
-.dk-hero-down:hover {
-  border-color: var(--gold) !important;
-  background: #cfb38912;
-  box-shadow: 0 0 22px #cfb38944;
-}
-.dk-hero-down::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  width: 3px;
-  height: 3px;
-  margin-left: -1.5px;
-  border-radius: 50%;
-  background: #ffe5bb;
-  box-shadow: 0 0 8px 2px #ffd99a;
-}
-.dk-hero-down svg {
-  width: calc(17 * var(--u));
-  height: calc(17 * var(--u));
-  animation: dk-hero-bob 2.2s ease-in-out infinite;
-}
-.dk-hero-scroll-label {
-  position: absolute;
-  left: calc(17 * var(--u));
-  top: calc(50% - 280 * var(--u));
-  width: calc(18 * var(--u));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(14 * var(--u));
-  z-index: 2;
-  pointer-events: none;
-}
-.dk-hero-scroll-label b {
-  width: 1px;
-  height: calc(193 * var(--u));
-  background: linear-gradient(transparent, #cfb38950);
-}
-.dk-hero-scroll-label b.short {
-  height: calc(14 * var(--u));
-  margin-block: calc(-9 * var(--u));
-}
-.dk-hero-scroll-label span {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: calc(10.5 * var(--u));
-  font-weight: 500;
-  letter-spacing: 0.4em;
-  color: #a39884;
-}
-.dk-hero-scroll-label i {
-  width: calc(18 * var(--u));
-  height: calc(30 * var(--u));
-  border: 1px solid #cfb38966;
-  border-radius: 99px;
-  position: relative;
-}
-.dk-hero-scroll-label i::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 22%;
-  width: 2px;
-  height: 4px;
-  margin-left: -1px;
-  background: var(--gold);
-  animation: dk-hero-bob 2.2s ease-in-out infinite;
-}
-@keyframes dk-hero-bob {
-  50% { transform: translateY(3px); }
-}
-
 .dk-hero.is-mobile {
   --u: 1px;
   min-height: 560px;
@@ -543,10 +423,7 @@ const HERO_STYLES = `
   font-size: 15px;
 }
 .dk-hero.is-mobile .dk-hero-side,
-.dk-hero.is-mobile .dk-hero-scroll-label,
-.dk-hero.is-mobile .dk-hero-trust,
-.dk-hero.is-mobile .dk-hero-tagline,
-.dk-hero.is-mobile .dk-hero-down-wrap {
+.dk-hero.is-mobile .dk-hero-tagline {
   display: none;
 }
 .dk-hero.is-mobile .dk-hero-copy {
@@ -1842,13 +1719,6 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
         </button>
       </header>
 
-      <div className="dk-hero-scroll-label" aria-hidden="true">
-        <b />
-        <span>SCROLL</span>
-        <b className="short" />
-        <i />
-      </div>
-
       <div ref={copyRef} className="dk-hero-copy">
         <p className="dk-hero-eyebrow">WE BUILD PRODUCTS.</p>
         <h1>DuoKarma</h1>
@@ -1902,33 +1772,8 @@ export const Hero = React.memo(function Hero({ introActive = false }: HeroProps)
         )}
       </nav>
 
-      <div className="dk-hero-trust">
-        <div className="dk-hero-avatars" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-        <span>Trusted by founders worldwide</span>
-      </div>
-
       <div className="dk-hero-tagline">
         <span>We build products. We engineer possibilities.</span>
-      </div>
-
-      <div className="dk-hero-down-wrap">
-        <button
-          type="button"
-          className="dk-hero-down"
-          aria-label="Scroll to portfolio"
-          onClick={() => {
-            trackSeoEvent('project_click', { source: 'hero_down_button' });
-            scrollToTarget('folio');
-          }}
-        >
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-            <path d="M8 2.5v11M4 9.5l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
       </div>
     </section>
   );

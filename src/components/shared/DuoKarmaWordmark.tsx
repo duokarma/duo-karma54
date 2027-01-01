@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
  * Seasonal toggle for the Christmas edition of the DuoKarma wordmark.
  * Set to `false` after the holiday season to restore the original typography.
  */
-export const IS_CHRISTMAS_SEASON = true;
+export const IS_CHRISTMAS_SEASON = false;
 
 interface DuoKarmaWordmarkProps {
   variant?: 'header' | 'silk';
