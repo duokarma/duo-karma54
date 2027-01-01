@@ -20,7 +20,8 @@ Hatim Suttar and Moiz Dheela are the two equal Co-Founders of DuoKarma. Both act
 - **Moiz Dheela** — Co-Founder of DuoKarma
   - Profile: https://duokarma.in/founders/moiz-dheela
   - LinkedIn: https://www.linkedin.com/in/moiz-dheela-7829bb31b/
-  - Role: Co-Founder; actively participates in software development, engineering, technical architecture, product development, and building software systems.
+  - GitHub: https://github.com/MoizD53
+  - Role: Co-Founder; software engineer, full-stack web developer, AI automation developer, and SaaS & product developer; also leads sales, business development, client communication, and day-to-day company operations.
 
 Founders Overview: https://duokarma.in/founders
 

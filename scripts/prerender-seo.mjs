@@ -157,20 +157,20 @@ const ROUTES = [
     type: 'CollectionPage',
     breadcrumbName: 'Founders',
     h1: 'Hatim Suttar & Moiz Dheela — Co-Founders of DuoKarma',
-    bodyHtml: `<section style="margin-top:28px;"><ul style="line-height:1.8;color:#C6CEDB;"><li><a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> — Co-Founder of DuoKarma (Software Engineering, Product Development &amp; Technical Architecture) · <a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer" style="color:#DFC8A2;">Contra</a></li><li><a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> — Co-Founder of DuoKarma (Software Engineering, Product Development &amp; Technical Architecture) · <a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">LinkedIn</a></li></ul></section><section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Frequently Asked Questions About DuoKarma's Co-Founders</h2><dl style="line-height:1.7;color:#C6CEDB;"><dt><strong>Who founded DuoKarma?</strong></dt><dd>DuoKarma is an independent technology and software company co-founded by Hatim Suttar and Moiz Dheela.</dd><dt><strong>Who are the co-founders of DuoKarma?</strong></dt><dd>Hatim Suttar and Moiz Dheela are the two Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building software systems.</dd><dt><strong>Do both co-founders develop software?</strong></dt><dd>Yes. Both Hatim Suttar and Moiz Dheela actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.</dd><dt><strong>Who leads software engineering at DuoKarma?</strong></dt><dd>Software engineering and product development at DuoKarma are led jointly by both Co-Founders, Hatim Suttar and Moiz Dheela.</dd></dl></section>`,
+    bodyHtml: `<section style="margin-top:28px;"><ul style="line-height:1.8;color:#C6CEDB;"><li><a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a> — Co-Founder of DuoKarma (Software Engineering, Product Development &amp; Technical Architecture) · <a href="https://contra.com/hatim_suttar_i35iuwhz" rel="noopener noreferrer" style="color:#DFC8A2;">Contra</a></li><li><a href="/founders/moiz-dheela" style="color:#DFC8A2;">Moiz Dheela</a> — Co-Founder of DuoKarma (Software Engineering, Full-Stack Web Development, AI Automation, SaaS, Sales &amp; Operations) · <a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">LinkedIn</a> · <a href="https://github.com/MoizD53" rel="noopener noreferrer" style="color:#DFC8A2;">GitHub</a></li></ul></section><section style="margin-top:28px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Frequently Asked Questions About DuoKarma's Co-Founders</h2><dl style="line-height:1.7;color:#C6CEDB;"><dt><strong>Who founded DuoKarma?</strong></dt><dd>DuoKarma is an independent technology and software company co-founded by Hatim Suttar and Moiz Dheela.</dd><dt><strong>Who are the co-founders of DuoKarma?</strong></dt><dd>Hatim Suttar and Moiz Dheela are the two Co-Founders of DuoKarma. Both actively contribute to software engineering, product development, technical architecture, and building software systems.</dd><dt><strong>Do both co-founders develop software?</strong></dt><dd>Yes. Both Hatim Suttar and Moiz Dheela actively develop software and contribute to engineering, technical architecture, and product development at DuoKarma. Neither founder is the sole developer.</dd><dt><strong>Who leads software engineering at DuoKarma?</strong></dt><dd>Software engineering and product development at DuoKarma are led jointly by both Co-Founders, Hatim Suttar and Moiz Dheela.</dd></dl></section>`,
   },
   {
     path: '/founders/moiz-dheela',
-    title: 'Moiz Dheela — Co-Founder, Software Engineer & AI Automation Developer | DuoKarma',
+    title: 'Moiz Dheela — Co-Founder, Software Engineer & Full-Stack Developer | DuoKarma',
     description:
-      'Moiz Dheela is Co-Founder of DuoKarma, a software engineer, web developer, AI automation developer, and SaaS & product developer in Gandhinagar, Gujarat, India.',
+      'Moiz Dheela is Co-Founder of DuoKarma, a software engineer, full-stack web developer, AI automation developer, and SaaS & product developer in Gandhinagar, Gujarat, India handling sales, business development, and operations.',
     type: 'ProfilePage',
     schemaId: `${SITE_URL}/founders/moiz-dheela#person`,
     ogImage: `${SITE_URL}/founders/moiz-dheela-duokarma.webp`,
     ogImageAlt: 'Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.',
     breadcrumbName: 'Moiz Dheela',
     h1: 'Moiz Dheela — Co-Founder of DuoKarma',
-    bodyHtml: `<section style="margin-top:24px;"><p style="line-height:1.7;color:#C6CEDB;">Moiz Dheela is a Co-Founder of <a href="/" style="color:#DFC8A2;">DuoKarma</a>, an independent software engineering and technology company based in Gandhinagar, Gujarat, India, alongside Co-Founder <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>. As a software engineer, web developer, AI automation developer, and SaaS and product developer, he builds custom websites and web applications, SaaS platforms, business management systems, ERP and CRM solutions, AI-powered applications, and intelligent workflow automations designed to optimize real business operations.</p><ul style="line-height:1.8;color:#C6CEDB;"><li>Custom website, web application &amp; full-stack software engineering</li><li>SaaS platforms, business management systems, ERP &amp; CRM solutions</li><li>AI-powered applications, intelligent automations &amp; workflow optimization</li><li>End-to-end product development &amp; scalable technical architecture</li></ul><p><a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on LinkedIn</a></p></section>`,
+    bodyHtml: `<section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Professional Introduction</h2><p style="line-height:1.7;color:#C6CEDB;">Moiz Dheela is a Co-Founder of <a href="/" style="color:#DFC8A2;">DuoKarma</a>, an independent software engineering and technology company based in Gandhinagar, Gujarat, India, alongside Co-Founder <a href="/founders/hatim-suttar" style="color:#DFC8A2;">Hatim Suttar</a>. Working as a software engineer, full-stack web developer, AI automation developer, and SaaS and product developer, he builds websites, web applications, SaaS products, and business automation workflows while leading sales, client acquisition, business development, and day-to-day operations at DuoKarma.</p></section><section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">What I Do</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Develop websites, web applications and SaaS products.</li><li>Build AI-powered applications and business automation workflows.</li><li>Handle client acquisition, lead generation and sales.</li><li>Manage client communication and business development.</li><li>Handle and coordinate DuoKarma's day-to-day business operations.</li></ul></section><section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Core Expertise</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>Co-Founder of DuoKarma</li><li>Software Engineer</li><li>Full-Stack Web Developer</li><li>AI Automation Developer</li><li>SaaS &amp; Product Developer</li><li>Sales &amp; Business Development Professional</li><li>Company Operations Manager</li></ul></section><section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Technology Stack</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>React &amp; TypeScript</li><li>Next.js</li><li>Tailwind CSS &amp; Framer Motion</li><li>Supabase &amp; PostgreSQL</li><li>Prisma, LibSQL &amp; SQLite</li><li>Electron</li><li>Cloudflare R2 &amp; Vercel</li></ul></section><section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Notable Projects at DuoKarma</h2><ul style="line-height:1.8;color:#C6CEDB;"><li>TEN11 — Luxury Salon Operating System</li><li>ALVOUN — Field Sales &amp; Route Operations PWA</li><li>PATHWAY — Education Consultancy &amp; Admin CRM</li><li>LEVEL UP — Pool &amp; Snooker Club Operations</li><li>WOW SALON — Multi-Branch Web &amp; Admin Portal</li><li>AL-BHURANI — Franchise POS &amp; Barcode Inventory</li></ul></section><section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Sales &amp; Business Development</h2><p style="line-height:1.7;color:#C6CEDB;">Moiz manages client acquisition, lead generation, sales conversations, and ongoing client communication at DuoKarma, aligning business requirements with practical software solutions.</p></section><section style="margin-top:24px;"><h2 style="font-family:'Fraunces',serif;font-size:24px;">Company Operations</h2><p style="line-height:1.7;color:#C6CEDB;">Moiz handles and coordinates DuoKarma's day-to-day business operations across internal workflows, client onboarding, scheduling, and delivery coordination.</p><p><a href="https://www.linkedin.com/in/moiz-dheela-7829bb31b/" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on LinkedIn</a> · <a href="https://github.com/MoizD53" rel="noopener noreferrer" style="color:#DFC8A2;">Moiz Dheela on GitHub</a> · <a href="/" style="color:#DFC8A2;">DuoKarma Official Website</a></p></section>`,
   },
   {
     path: '/founders/hatim-suttar',
@@ -271,6 +271,7 @@ function buildRouteSchema(route, canonical) {
   }
 
   if (route.type === 'ProfilePage' && route.schemaId) {
+    const isMoiz = route.path === '/founders/moiz-dheela';
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -281,6 +282,7 @@ function buildRouteSchema(route, canonical) {
           name: route.title,
           description: route.description,
           isPartOf: { '@id': WEBSITE_ID },
+          ...(isMoiz ? { about: { '@id': ORGANIZATION_ID } } : {}),
           mainEntity: { '@id': route.schemaId },
         },
         {
@@ -522,6 +524,8 @@ for (const route of ROUTES) {
         /<meta property="og:image" content="[^"]*"\s*\/>/,
         `<meta property="og:image" content="${route.ogImage}" />`
       )
+      .replace(/\s*<meta property="og:image:width" content="[^"]*"\s*\/>/, '')
+      .replace(/\s*<meta property="og:image:height" content="[^"]*"\s*\/>/, '')
       .replace(
         /<meta name="twitter:image" content="[^"]*"\s*\/>/,
         `<meta name="twitter:image" content="${route.ogImage}" />`
@@ -595,7 +599,7 @@ const IMAGE_ENTRIES = {
   '/founders/moiz-dheela': [
     {
       loc: `${SITE_URL}/founders/moiz-dheela-duokarma.webp`,
-      title: 'Moiz Dheela — Co-Founder, Software Engineer & AI Automation Developer at DuoKarma',
+      title: 'Moiz Dheela — Co-Founder, Software Engineer & Full-Stack Web Developer at DuoKarma',
       caption: 'Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.',
     },
   ],

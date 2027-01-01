@@ -20,6 +20,8 @@ export interface FounderProfile {
   extendedBio: string;
   focusAreas: readonly string[];
   knowsAbout?: readonly string[];
+  sameAs?: readonly string[];
+  verifiedLinks?: readonly { label: string; url: string; platform: string; ariaLabel: string }[];
   metaTitle: string;
   metaDescription: string;
 }
@@ -71,7 +73,7 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     name: 'Moiz Dheela',
     role: 'Co-Founder',
     fullRole: 'Co-Founder of DuoKarma',
-    schemaJobTitle: 'Co-Founder, Software Engineer & AI Automation Developer',
+    schemaJobTitle: 'Co-Founder, Software Engineer, Full-Stack Web Developer & AI Automation Developer',
     backdrop: 'CO-FOUNDER',
     image: '/founders/moiz-dheela-duokarma.webp',
     alt: 'Moiz Dheela, Co-Founder and Software Engineer at DuoKarma.',
@@ -80,28 +82,48 @@ export const FOUNDER_PROFILES_LIST: readonly FounderProfile[] = [
     externalProfileUrl: 'https://www.linkedin.com/in/moiz-dheela-7829bb31b/',
     externalPlatform: 'LinkedIn',
     externalAriaLabel: 'Moiz Dheela on LinkedIn',
-    bio: 'Moiz Dheela is a Co-Founder of DuoKarma, working as a software engineer, web developer, AI automation developer, and SaaS and product developer in Gandhinagar, Gujarat, India. He focuses on full-stack product engineering, custom business management systems, ERP and CRM solutions, and workflow automation that helps growing businesses operate smoothly.',
+    sameAs: [
+      'https://www.linkedin.com/in/moiz-dheela-7829bb31b/',
+      'https://github.com/MoizD53',
+    ],
+    verifiedLinks: [
+      {
+        label: 'Moiz Dheela on LinkedIn',
+        url: 'https://www.linkedin.com/in/moiz-dheela-7829bb31b/',
+        platform: 'LinkedIn',
+        ariaLabel: 'Moiz Dheela on LinkedIn',
+      },
+      {
+        label: 'Moiz Dheela on GitHub',
+        url: 'https://github.com/MoizD53',
+        platform: 'GitHub',
+        ariaLabel: 'Moiz Dheela on GitHub',
+      },
+    ],
+    bio: 'Moiz Dheela is a Co-Founder of DuoKarma, working as a software engineer, full-stack web developer, AI automation developer, and SaaS and product developer in Gandhinagar, Gujarat, India. Alongside engineering, he leads sales, business development, client communication, and day-to-day company operations.',
     extendedBio:
-      'Moiz Dheela is a Co-Founder of DuoKarma, an independent software engineering and technology company based in Gandhinagar, Gujarat, India, alongside Co-Founder Hatim Suttar. As a software engineer, web developer, AI automation developer, and SaaS and product developer, he builds custom websites and web applications, SaaS platforms, business management systems, ERP and CRM solutions, AI-powered applications, and intelligent workflow automations designed to optimize real business operations.',
+      'Moiz Dheela is a Co-Founder of DuoKarma, an independent software engineering and technology company based in Gandhinagar, Gujarat, India, alongside Co-Founder Hatim Suttar. Working as a software engineer, full-stack web developer, AI automation developer, and SaaS and product developer, he builds websites, web applications, SaaS products, and business automation workflows while leading sales, client acquisition, business development, and day-to-day operations at DuoKarma.',
     focusAreas: [
-      'Custom website, web application & full-stack software engineering',
-      'SaaS platforms, business management systems, ERP & CRM solutions',
-      'AI-powered applications, intelligent automations & workflow optimization',
-      'End-to-end product development & scalable technical architecture',
+      'Websites, full-stack web applications & SaaS product development',
+      'AI-powered applications & business automation workflows',
+      'Client acquisition, lead generation, sales & client communication',
+      'Day-to-day business operations & delivery coordination at DuoKarma',
     ],
     knowsAbout: [
       'Software Engineering',
-      'Web Development',
+      'Full-Stack Web Development',
       'AI Automation Development',
       'SaaS and Product Development',
       'ERP and CRM Solutions',
       'Business Management Systems',
       'Workflow Automation',
-      'Full-Stack Software Engineering',
+      'Sales and Business Development',
+      'Client Acquisition and Lead Generation',
+      'Company Operations Management',
     ],
-    metaTitle: 'Moiz Dheela — Co-Founder, Software Engineer & AI Automation Developer | DuoKarma',
+    metaTitle: 'Moiz Dheela — Co-Founder, Software Engineer & Full-Stack Developer | DuoKarma',
     metaDescription:
-      'Moiz Dheela is Co-Founder of DuoKarma, a software engineer, web developer, AI automation developer, and SaaS & product developer in Gandhinagar, Gujarat, India.',
+      'Moiz Dheela is Co-Founder of DuoKarma, a software engineer, full-stack web developer, AI automation developer, and SaaS & product developer in Gandhinagar, Gujarat, India handling sales, business development, and operations.',
   },
   {
     id: 'hatim',
@@ -147,13 +169,14 @@ export function buildFounderPersonEntity(founder: FounderProfile) {
     image: `${SITE_URL}${founder.image}`,
     url: `${SITE_URL}${founder.profilePath}`,
     ...(founder.knowsAbout?.length ? { knowsAbout: founder.knowsAbout } : {}),
-    sameAs: [founder.externalProfileUrl],
+    sameAs: founder.sameAs?.length ? [...founder.sameAs] : [founder.externalProfileUrl],
     worksFor: { '@id': ORGANIZATION_ID },
   };
 }
 
 export function buildFounderProfileJsonLd(founder: FounderProfile): Record<string, unknown> {
   const pageUrl = `${SITE_URL}${founder.profilePath}`;
+  const isMoiz = founder.id === 'moiz';
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -164,9 +187,11 @@ export function buildFounderProfileJsonLd(founder: FounderProfile): Record<strin
         name: founder.metaTitle,
         description: founder.metaDescription,
         isPartOf: { '@id': `${SITE_URL}/#website` },
+        ...(isMoiz ? { about: { '@id': ORGANIZATION_ID } } : {}),
         mainEntity: { '@id': founder.schemaId },
       },
-      buildFounderPersonEntity(founder),
+      // Avoid duplicating Person entity on Moiz's page (index.html already defines #person & #organization)
+      ...(!isMoiz ? [buildFounderPersonEntity(founder)] : []),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
